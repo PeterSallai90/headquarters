@@ -1,0 +1,16 @@
+node_modules/
+dist/
+coverage/
+*.log
+.env
+.env.*
+# Local project registry and settings (paths, preferences) stay on this PC.
+config/local/
+# Local AI-team state
+.claude/state/
+.claude/settings.local.json
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,16 @@
+# Glossary
+
+- **Owner:** the person who uses Headquarters and owns every managed project.
+- **Managed project / target project:** a project Headquarters manages (Cozy Aquarium, Don't Give
+  Up, later more).
+- **Project registry:** the local list of managed projects: name, folder, GitHub repo, how to run
+  it. Local only, never committed.
+- **Team:** the AI agent team of a project (orchestrator, BAs, architect, tester, developer,
+  reviewers, board-keeper).
+- **Decision:** a question an agent team escalated to the owner, marked `needs:decision` on GitHub.
+- **Story studio:** the Headquarters screen that shows and edits an ink story as a graph.
+- **Point:** a place in the story graph the owner can see and edit; in ink terms a knot or a
+  stitch.
+- **Branch (story):** a choice that leads to different points. Not the same as a git branch.
+- **Change PR:** the pull request Headquarters opens in a target project to deliver the owner's
+  edits.
