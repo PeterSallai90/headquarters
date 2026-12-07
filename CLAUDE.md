@@ -20,7 +20,12 @@ Up) from one place. Non-negotiable rules:
 TypeScript (strict), Node 24. The rest of the stack is decided in docs/adr/0001-tech-stack.md
 (M0, not written yet). Text files are UTF-8, LF line endings.
 
+## AI statistics
+
+`node tools/ai-stats/collect.ts report --by role,model,effort` (filters and keys in
+docs/ai-statistics.md). Hooks in .claude/settings.json update the ledger at session start and end.
+
 ## Team
 
-The agent team, workflow, hooks and orchestrator instructions are set up in M0, adapted from
-Don't Give Up. Until then the main session works only on M0 setup tasks the owner approves.
+The proposed team, models and flow are in docs/team.md; agent files, workflow and hooks are set
+up in M0 after the owner approves it. Until then the main session works only on M0 setup tasks the owner approves.

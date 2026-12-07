@@ -38,6 +38,11 @@ as a desktop app later.
 8. **Statistics:** project statistics as lists, tables and charts (issues, pull requests,
    milestones, story size, translation coverage, test results and more).
 
+9. **AI statistics:** time and token use of the AI teams per project, task, role (the
+   orchestrator, every team agent and every throwaway agent), model, effort and date, with
+   filters, as lists, tables and charts. Covers Headquarters' own team too. Read from Claude
+   Code's transcripts, so no project has to log anything (docs/ai-statistics.md).
+
 The owner has more ideas; they come in as issues.
 
 ## Rules
@@ -53,10 +58,11 @@ The owner has more ideas; they come in as issues.
 
 ## Proposed milestones (owner to confirm)
 
-- **M0 Foundation:** repository, agent team, tech-stack ADR, app skeleton, project registry.
+- **M0 Foundation:** repository, agent team, tech-stack ADR, app skeleton, project registry, AI
+  usage collector (done: tools/ai-stats/collect.ts).
 - **M1 Cockpit:** project list and home, GitHub issues, pull requests and decisions (read, create,
   answer), library browser, run the current version.
 - **M2 Story studio:** graph view, text editing, new points and branches, pictures, save as PR.
 - **M3 Translations:** side-by-side editor for UI strings and story text, save as PR.
-- **M4 Statistics:** lists, tables and charts.
+- **M4 Statistics:** project and AI statistics as lists, tables and charts.
 - **M5 Settings and agent sessions:** settings editor; start and talk to agent sessions.

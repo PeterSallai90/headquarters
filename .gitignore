@@ -14,3 +14,4 @@ config/local/
 Thumbs.db
 .vscode/
 .idea/
+data/
