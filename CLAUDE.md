@@ -20,6 +20,14 @@ Up) from one place. Non-negotiable rules:
 TypeScript (strict), Node 24. The rest of the stack is decided in docs/adr/0001-tech-stack.md
 (M0, not written yet). Text files are UTF-8, LF line endings.
 
+## Night rule
+
+On a night before a work day the owner turns the PC off at about midnight. The night guard hook
+(tools/night-guard/night-guard.ts) adds a "Night guard" message from 22:00; follow it. Plan
+long runs so they finish before the wrap-up time, split work that would not, and always leave a
+resumable state (commit or handoff note) before shutdown. Times and extra work days or bridge
+days: config/local/night-guard.json (gitignored; format in the script header).
+
 ## AI statistics
 
 `node tools/ai-stats/collect.ts report --by role,model,effort` (filters and keys in

@@ -1,4 +1,5 @@
 {
+  "cleanupPeriodDays": 365,
   "hooks": {
     "SessionStart": [
       {
@@ -7,8 +8,26 @@
           {
             "type": "command",
             "command": "node",
-            "args": ["${CLAUDE_PROJECT_DIR}/tools/ai-stats/collect.ts", "collect", "--quiet"],
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/tools/ai-stats/collect.ts",
+              "collect",
+              "--quiet"
+            ],
             "timeout": 60
+          }
+        ]
+      },
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/tools/night-guard/night-guard.ts",
+              "SessionStart"
+            ],
+            "timeout": 10
           }
         ]
       }
@@ -19,8 +38,42 @@
           {
             "type": "command",
             "command": "node",
-            "args": ["${CLAUDE_PROJECT_DIR}/tools/ai-stats/collect.ts", "collect", "--quiet"],
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/tools/ai-stats/collect.ts",
+              "collect",
+              "--quiet"
+            ],
             "timeout": 60
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/tools/night-guard/night-guard.ts",
+              "UserPromptSubmit"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/tools/night-guard/night-guard.ts",
+              "PostToolUse"
+            ],
+            "timeout": 10
           }
         ]
       }

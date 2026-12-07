@@ -26,9 +26,10 @@ as a desktop app later.
    digests and `needs:decision` questions; create issues, answer decisions, approve. Later: start
    and talk to agent sessions directly from the tool.
 3. **Settings:** view and change project settings the owner is allowed to change.
-4. **Translations:** read and edit UI strings and story text side by side per language
-   (Don't Give Up: src/i18n/*.json and story/<lang>/*.ink; Cozy Aquarium: .po files), with
-   missing and empty entries highlighted.
+4. **Translations, every project:** read and edit UI strings and story text side by side per
+   language, with missing and empty entries highlighted. Works for every managed project through
+   a format adapter per project: Don't Give Up (src/i18n/*.json, story/<lang>/*.ink), Cozy
+   Aquarium (.po files) and later projects (a new adapter when needed).
 5. **Story studio (Don't Give Up):** the ink story as a graph (knots, stitches, choices,
    diverts); edit texts, add new points and branches, attach an example picture to a point.
 6. **Library browser:** browse the project's files and open them from the UI in the default
