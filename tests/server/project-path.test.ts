@@ -172,6 +172,14 @@ test("AC10 a link or junction leading outside is refused", async () => {
   await refused(r.resolveInProject("alpha", "link/new.txt"), "through-link");
 });
 
+test("AC10 a link whose target is missing is refused, also with a path below it", async () => {
+  const s = setup();
+  fs.symlinkSync(path.join(s.base, "gone"), path.join(s.folder, "dj"), "junction");
+  const r = await reg(s.file);
+  await refused(r.resolveInProject("alpha", "dj"), "through-link");
+  await refused(r.resolveInProject("alpha", "dj/x/y"), "through-link");
+});
+
 test("AC10 a link that stays inside is allowed", async () => {
   const s = setup();
   fs.symlinkSync(path.join(s.folder, "inner"), path.join(s.folder, "ok"), "junction");

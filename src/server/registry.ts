@@ -89,7 +89,8 @@ function validateFolder(value: unknown, platform: NodeJS.Platform): string | und
   } else if (!value.startsWith("/")) {
     return "use a full path that starts with /.";
   }
-  if (api.parse(value).root === api.normalize(value)) return "must be a project folder, not a whole drive.";
+  const n = api.normalize(value);
+  if (api.parse(n).root === n) return "must be a project folder, not a whole drive.";
   return undefined;
 }
 
@@ -133,6 +134,16 @@ function validBranch(b: string): boolean {
   );
 }
 
+/**
+ * Where JSON.parse stopped, in plain words. V8's own message can quote a piece of the file (for
+ * example a folder path), so only the position is taken from it, never its text.
+ */
+function jsonErrorPlace(e: unknown): string {
+  const m = e instanceof Error ? /at position (\d+)(?: \(line (\d+) column (\d+)\))?/.exec(e.message) : null;
+  if (!m) return " (position unknown; check the start of the file)";
+  return m[2] ? ` at position ${m[1]} (line ${m[2]}, column ${m[3]})` : ` at position ${m[1]}`;
+}
+
 /** Pure: parses and validates the text of the registry file. No file system access. */
 export function parseRegistry(text: string, opts: RegistryOptions = {}): ParseResult {
   const label = opts.label ?? REGISTRY_LABEL;
@@ -145,7 +156,7 @@ export function parseRegistry(text: string, opts: RegistryOptions = {}): ParseRe
   try {
     data = JSON.parse(body);
   } catch (e) {
-    return fail("invalid-json", `${label} is not valid JSON: ${e instanceof Error ? e.message : "unknown problem"}`);
+    return fail("invalid-json", `${label} is not valid JSON${jsonErrorPlace(e)}.`);
   }
   if (!Array.isArray(data)) {
     return fail("not-a-list", `${label} must hold a list of projects between [ and ].`);

@@ -72,6 +72,10 @@ const bad: [string, Record<string, unknown>, string, string][] = [
   ["name wrong type", proj({ name: 3 }), "alpha", "name"],
   ["folder relative", proj({ folder: "proj\\alpha" }), "alpha", "folder"],
   ["folder drive root", proj({ folder: "X:\\" }), "alpha", "folder"],
+  ["folder drive root with slash", proj({ folder: "X:/" }), "alpha", "folder"],
+  ["folder drive root with dot", proj({ folder: "X:/." }), "alpha", "folder"],
+  ["folder that climbs to the drive root", proj({ folder: "X:/a/.." }), "alpha", "folder"],
+  ["folder that climbs to the drive root, backslashes", proj({ folder: "X:\\a\\.." }), "alpha", "folder"],
   ["folder UNC", proj({ folder: "\\\\server\\share\\a" }), "alpha", "folder"],
   [
     "folder missing",
@@ -167,6 +171,16 @@ test("AC6 not JSON names the file and gives a position", () => {
   assert.equal(r.reason, "invalid-json");
   assert.match(r.message, /config\/local\/projects\.json/);
   assert.match(r.message, /position|line/i);
+});
+
+test("AC6 a JSON error never repeats text from the file", () => {
+  const secret = "SECRET-FOLDER-TEXT";
+  for (const t of [`Q:/${secret}/x`, `tru ${secret}`, `{"folder":${secret}}`, `["${secret}`, `[1] ${secret}`]) {
+    const r = parse(t);
+    assert.equal(r.reason, "invalid-json", t);
+    assert.ok(!r.message.includes("SECRET") && !r.message.includes("Q:"), r.message);
+    assert.match(r.message, /position|line/i);
+  }
 });
 
 test("AC6 empty and whitespace-only text", () => {
