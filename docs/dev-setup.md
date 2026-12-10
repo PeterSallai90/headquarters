@@ -59,8 +59,8 @@ If the terminal says that port 5190 is already in use, another program (maybe a 
 Headquarters) is using it. Stop that program, or start on another port by setting `HQ_PORT`:
 
 ```
-HQ_PORT=5181 npm run dev
+HQ_PORT=5191 npm run dev
 ```
 
-On Windows PowerShell: `$env:HQ_PORT = "5181"; npm run dev`. The port must be a whole number from 1
+On Windows PowerShell: `$env:HQ_PORT = "5191"; npm run dev`. The port must be a whole number from 1
 to 65535. The address (`127.0.0.1`) cannot be changed.
