@@ -6,6 +6,7 @@ import { createApp } from "../../src/server/app.ts";
 import { createDevUi } from "../../src/server/dev.ts";
 import { listen } from "../../src/server/listen.ts";
 import { cleanEnv, getFreePort, rawGet, startNode, stopChild, waitForLine } from "../helpers/net.ts";
+import { stubRegistry } from "../helpers/registry.ts";
 
 let port = 0;
 let closeAll: () => Promise<void> = async () => {};
@@ -13,7 +14,7 @@ let closeAll: () => Promise<void> = async () => {};
 before(async () => {
   // The app needs the ui handler and Vite needs the listening server: bind the handler late.
   let ui: MiddlewareHandler = async (_c, next) => next();
-  const app = createApp({ port: () => port, ui: (c, next) => ui(c, next) });
+  const app = createApp({ port: () => port, ui: (c, next) => ui(c, next), registry: stubRegistry() });
   const listening = await listen(app, 0);
   port = listening.port;
   const dev = await createDevUi(listening.server);

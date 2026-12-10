@@ -7,6 +7,7 @@ import { createApp } from "../../src/server/app.ts";
 import { DEFAULT_PORT, HOST, readPort } from "../../src/server/config.ts";
 import { StartupError } from "../../src/server/errors.ts";
 import { listen } from "../../src/server/listen.ts";
+import { stubRegistry } from "../helpers/registry.ts";
 
 const servers: http.Server[] = [];
 after(async () => {
@@ -18,7 +19,7 @@ test("AC7 HOST is the constant 127.0.0.1", () => {
 });
 
 test("AC7 the server listens on 127.0.0.1 only", async () => {
-  const app = createApp({ port: () => 0, ui: async (c) => c.text("x") });
+  const app = createApp({ port: () => 0, ui: async (c) => c.text("x"), registry: stubRegistry() });
   const { server, port } = await listen(app, 0);
   servers.push(server);
   const addr = server.address() as net.AddressInfo;
@@ -31,7 +32,10 @@ test("AC7 a HOST environment variable does not change the bind address", async (
   const old = process.env.HOST;
   process.env.HOST = "0.0.0.0";
   try {
-    const { server } = await listen(createApp({ port: () => 0, ui: async (c) => c.text("x") }), 0);
+    const { server } = await listen(
+      createApp({ port: () => 0, ui: async (c) => c.text("x"), registry: stubRegistry() }),
+      0,
+    );
     servers.push(server);
     assert.equal((server.address() as net.AddressInfo).address, "127.0.0.1");
   } finally {
@@ -54,10 +58,10 @@ test("AC7 readPort rejects bad values with a StartupError", () => {
 });
 
 test("AC7 a port already in use gives a one-line StartupError", async () => {
-  const first = await listen(createApp({ port: () => 0, ui: async (c) => c.text("x") }), 0);
+  const first = await listen(createApp({ port: () => 0, ui: async (c) => c.text("x"), registry: stubRegistry() }), 0);
   servers.push(first.server);
   await assert.rejects(
-    listen(createApp({ port: () => first.port, ui: async (c) => c.text("x") }), first.port),
+    listen(createApp({ port: () => first.port, ui: async (c) => c.text("x"), registry: stubRegistry() }), first.port),
     (e: unknown) => e instanceof StartupError && /in use/.test(e.message) && !e.message.includes("\n"),
   );
 });

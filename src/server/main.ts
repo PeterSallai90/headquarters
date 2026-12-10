@@ -1,9 +1,10 @@
 import type http from "node:http";
 import type { MiddlewareHandler } from "hono";
 import { createApp } from "./app.ts";
-import { readPort, UI_DIST } from "./config.ts";
+import { REGISTRY_FILE, readPort, UI_DIST } from "./config.ts";
 import { StartupError } from "./errors.ts";
 import { listen } from "./listen.ts";
+import { createRegistry, toStatus } from "./registry.ts";
 import { assertBuilt, productionUi } from "./static.ts";
 
 async function start(): Promise<void> {
@@ -14,7 +15,9 @@ async function start(): Promise<void> {
   let ui: MiddlewareHandler = async (_c, next) => next();
   let closeUi: () => Promise<void> = async () => {};
   if (!dev) ui = productionUi(UI_DIST);
-  const app = createApp({ port: () => port, ui: (c, next) => ui(c, next) });
+  const registry = createRegistry(REGISTRY_FILE);
+  const status = toStatus(await registry.reload());
+  const app = createApp({ port: () => port, ui: (c, next) => ui(c, next), registry });
   // Listen first, so a failed listen exits before Vite starts any watchers.
   const listening = await listen(app, wanted);
   port = listening.port;
@@ -34,6 +37,14 @@ async function start(): Promise<void> {
     }
     ui = devUi.handler;
     closeUi = devUi.close;
+  }
+  // Registry problems are reported only after a successful listen, so a port error stays one line.
+  if (status.ok) {
+    console.log(status.message);
+    for (const n of status.notices) console.log(n);
+  } else {
+    console.warn(status.message);
+    for (const p of status.problems) console.warn(p);
   }
   console.log(`Headquarters is running at http://127.0.0.1:${port} (Ctrl+C to stop)`);
   const stop = () => {
