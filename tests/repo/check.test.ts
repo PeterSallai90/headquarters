@@ -60,7 +60,10 @@ test("AC11 a failing part gives exit 1, every part still runs, failures print be
   assert.match(text, /ok\s+test:node/, "must not stop after the first failure");
   assert.match(text, /FAIL\s+test:ui/);
   assert.ok(text.indexOf("TYPECHECK-BROKEN") >= 0 && text.indexOf("UI-BROKEN") >= 0);
-  assert.ok(text.indexOf("TYPECHECK-BROKEN") < text.search(/ok\s+lint/), "failure output comes before the summary lines");
+  assert.ok(
+    text.indexOf("TYPECHECK-BROKEN") < text.search(/ok\s+lint/),
+    "failure output comes before the summary lines",
+  );
 });
 
 test("AC11 all parts passing gives exit 0 and ok per part", () => {

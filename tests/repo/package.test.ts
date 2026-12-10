@@ -89,7 +89,18 @@ test("AC2 package.json basics: private, module, engines node 26, scripts", () =>
   assert.equal(pkg.private, true);
   assert.equal(pkg.type, "module");
   assert.equal(pkg.engines?.node, ">=26");
-  for (const s of ["dev", "build", "start", "check", "lint", "typecheck", "test", "test:node", "test:ui", "test:build"]) {
+  for (const s of [
+    "dev",
+    "build",
+    "start",
+    "check",
+    "lint",
+    "typecheck",
+    "test",
+    "test:node",
+    "test:ui",
+    "test:build",
+  ]) {
     assert.equal(typeof pkg.scripts?.[s], "string", `script missing: ${s}`);
   }
 });

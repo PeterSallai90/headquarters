@@ -1,7 +1,7 @@
 // AC4: in-process dev start (Vite in middleware mode behind Hono). Run: node --test tests/server/dev.test.ts
 import assert from "node:assert/strict";
-import type { MiddlewareHandler } from "hono";
 import { after, before, test } from "node:test";
+import type { MiddlewareHandler } from "hono";
 import { createApp } from "../../src/server/app.ts";
 import { createDevUi } from "../../src/server/dev.ts";
 import { listen } from "../../src/server/listen.ts";

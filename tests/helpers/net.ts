@@ -7,7 +7,10 @@ import path from "node:path";
 export const root = path.resolve(import.meta.dirname, "..", "..");
 
 /** Environment for a child process: process.env minus the given keys, plus extra values. */
-export function cleanEnv(extra: Record<string, string> = {}, drop: string[] = ["HQ_PORT", "HOST", "PORT"]): NodeJS.ProcessEnv {
+export function cleanEnv(
+  extra: Record<string, string> = {},
+  drop: string[] = ["HQ_PORT", "HOST", "PORT"],
+): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = { ...process.env };
   for (const k of drop) delete env[k];
   return { ...env, ...extra };

@@ -3,7 +3,8 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import * as appModule from "../../src/ui/App.tsx";
 
-const App = ((appModule as Record<string, unknown>).default ?? (appModule as Record<string, unknown>).App) as () => React.JSX.Element;
+const App = ((appModule as Record<string, unknown>).default ??
+  (appModule as Record<string, unknown>).App) as () => React.JSX.Element;
 
 afterEach(cleanup);
 

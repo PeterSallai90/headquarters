@@ -70,14 +70,19 @@ test("AC16 lint runs lint and typecheck, test runs tests, build runs build", () 
 });
 
 test("AC16 every uses: is pinned to a 40-character SHA with a version comment", () => {
-  const uses = ci().split("\n").filter((l) => /^\s*-?\s*uses:/.test(l));
+  const uses = ci()
+    .split("\n")
+    .filter((l) => /^\s*-?\s*uses:/.test(l));
   assert.ok(uses.length >= 6);
   for (const l of uses) assert.match(l.trim().replace(/^- /, ""), /^uses: [\w.-]+\/[\w.-]+@[0-9a-f]{40} # v\d+/, l);
 });
 
 test("AC16 permissions: top level empty, each job contents: read only", () => {
   const lines = ci().split("\n");
-  assert.ok(lines.some((l) => /^permissions:\s*\{\}\s*$/.test(l)), "top-level permissions: {}");
+  assert.ok(
+    lines.some((l) => /^permissions:\s*\{\}\s*$/.test(l)),
+    "top-level permissions: {}",
+  );
   for (const name of ["lint", "test", "build"]) {
     const perms = block(job(name), "permissions", 4);
     assert.deepEqual(
