@@ -1,0 +1,2 @@
+{"type":"user","timestamp":"2027-01-04T10:00:00.000Z","gitBranch":"3-app-skeleton"}
+{"type":"assistant","timestamp":"2027-01-04T10:00:20.000Z","gitBranch":"3-app-skeleton","effort":"medium","message":{"id":"msg_t1","model":"claude-sonnet-5-5","usage":{"input_tokens":7,"output_tokens":8,"cache_read_input_tokens":9,"cache_creation_input_tokens":10}}}

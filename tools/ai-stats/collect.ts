@@ -176,6 +176,7 @@ export function scan(): Map<string, UsageRow> {
   const rows = new Map<string, UsageRow>();
   for (const cfg of configDirs()) {
     const projectsDir = join(cfg, "projects");
+    if (!existsSync(projectsDir)) continue;
     for (const projDir of readdirSync(projectsDir)) {
       const full = join(projectsDir, projDir);
       if (!statSync(full).isDirectory()) continue;

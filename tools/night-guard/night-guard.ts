@@ -39,7 +39,16 @@ export function loadSettings(): Settings {
   const file = join(ROOT, "config", "local", "night-guard.json");
   if (!existsSync(file)) return DEFAULTS;
   try {
-    return { ...DEFAULTS, ...(JSON.parse(readFileSync(file, "utf8")) as Partial<Settings>) };
+    const raw = JSON.parse(readFileSync(file, "utf8")) as Record<string, unknown>;
+    const out: Record<string, unknown> = { ...DEFAULTS };
+    for (const key of Object.keys(DEFAULTS) as (keyof Settings)[]) {
+      const v = raw?.[key];
+      const def = DEFAULTS[key];
+      if (Array.isArray(def) ? Array.isArray(v) && v.every((x) => typeof x === "string") : typeof v === "string") {
+        out[key] = v;
+      }
+    }
+    return out as unknown as Settings;
   } catch {
     return DEFAULTS;
   }
