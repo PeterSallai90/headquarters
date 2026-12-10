@@ -20,7 +20,7 @@ export interface TempRoot {
 }
 
 export function makeTempRoot(tool: keyof typeof FILES): TempRoot {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), `hq-${tool}-`)));
+  const root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), `hq-${tool}-`)));
   fs.writeFileSync(path.join(root, "package.json"), '{"type":"module"}\n');
   const dir = path.join(root, "tools", tool);
   fs.mkdirSync(dir, { recursive: true });
