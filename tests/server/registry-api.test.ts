@@ -9,7 +9,7 @@ import { createRegistry } from "../../src/server/registry.ts";
 
 const P = 5190;
 const H = { Host: `127.0.0.1:${P}` };
-const dir = () => fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "hq-api-")));
+const dir = () => fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "hq-api-")));
 const make = (file: string) =>
   createApp({
     port: () => P,

@@ -32,7 +32,7 @@ function parse(v: unknown, opts: object = W) {
   };
 }
 function tmp(): string {
-  return fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "hq-reg-")));
+  return fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "hq-reg-")));
 }
 function mkProject(base: string, id: string): Record<string, unknown> {
   const folder = path.join(base, id);
@@ -315,7 +315,7 @@ test("AC8 a missing folder marks only that project and refuses path resolving", 
     (e: { reason?: string }) => e.reason === "folder-not-found",
   );
   const ok = await reg.resolveInProject("good", "a.txt");
-  assert.equal(ok, path.join(fs.realpathSync(path.join(base, "good")), "a.txt"));
+  assert.equal(ok, path.join(fs.realpathSync.native(path.join(base, "good")), "a.txt"));
 });
 
 test("AC8 messages never contain absolute paths of the file or folders", async () => {

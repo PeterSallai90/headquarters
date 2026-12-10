@@ -87,7 +87,7 @@ test("AC10 isInside on posix", () => {
 
 // Real file system
 function setup() {
-  const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "hq-path-")));
+  const base = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "hq-path-")));
   const folder = path.join(base, "root");
   const out = path.join(base, "outside");
   fs.mkdirSync(path.join(folder, "inner"), { recursive: true });
