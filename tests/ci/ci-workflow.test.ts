@@ -47,8 +47,8 @@ test("AC16 ci.yml triggers only on pull_request", () => {
   assert.deepEqual(keys(on, 2), ["pull_request"]);
 });
 
-test("AC16 ci.yml has exactly the jobs lint, test, build", () => {
-  assert.deepEqual(keys(jobs(), 2), ["lint", "test", "build"]);
+test("AC16 ci.yml has exactly the jobs lint, test, build, test-windows (#22)", () => {
+  assert.deepEqual(keys(jobs(), 2), ["lint", "test", "build", "test-windows"]);
 });
 
 test("AC16 every job uses Node 26, checkout, setup-node and npm ci", () => {
