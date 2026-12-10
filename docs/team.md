@@ -1,4 +1,6 @@
-# Team (proposal, waiting for owner approval)
+# Team
+
+Adopted 2026-12-10; agent files in .claude/agents, orchestrator rules in .claude/orchestrator.md.
 
 The Headquarters team is designed for the least tokens at the same quality. It is not a copy of
 the Cozy Aquarium or Don't Give Up setup: the numbers below come from their transcripts
