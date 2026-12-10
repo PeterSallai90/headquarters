@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": { "includes": ["**", "!.claude", "!package-lock.json", "!**/*.md"] },
+  "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 120, "lineEnding": "lf" },
+  "javascript": { "formatter": { "quoteStyle": "double" } },
+  "linter": {
+    "rules": {
+      "recommended": true,
+      "security": { "noDangerouslySetInnerHtml": "error" },
+      "correctness": { "noUnusedImports": "error", "noUnusedVariables": "error" },
+      "nursery": { "noFloatingPromises": "error" }
+    }
+  },
+  "overrides": [
+    { "includes": ["tests/repo/**"], "linter": { "rules": { "suspicious": { "noExportsInTest": "off" } } } },
+    { "includes": ["tests/ci/**"], "linter": { "rules": { "suspicious": { "noTemplateCurlyInString": "off" } } } }
+  ]
+}

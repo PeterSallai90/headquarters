@@ -26,8 +26,13 @@ interface Settings {
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const DEFAULTS: Settings = {
-  shutdown: "23:55", plan: "22:00", wrapUp: "23:15", stop: "23:40",
-  country: "HU", extraHolidays: [], extraWorkdays: [],
+  shutdown: "23:55",
+  plan: "22:00",
+  wrapUp: "23:15",
+  stop: "23:40",
+  country: "HU",
+  extraHolidays: [],
+  extraWorkdays: [],
 };
 
 export function loadSettings(): Settings {
@@ -45,11 +50,20 @@ const iso = (d: Date): string =>
 
 function easter(year: number): Date {
   // Anonymous Gregorian algorithm
-  const a = year % 19, b = Math.floor(year / 100), c = year % 100;
-  const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
-  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
-  const l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
-  const month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+  const a = year % 19,
+    b = Math.floor(year / 100),
+    c = year % 100;
+  const d = Math.floor(b / 4),
+    e = b % 4,
+    f = Math.floor((b + 8) / 25),
+    g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30,
+    i = Math.floor(c / 4),
+    k = c % 4;
+  const l = (32 + 2 * e + 2 * i - h - k) % 7,
+    m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31),
+    day = ((h + l - 7 * m + 114) % 31) + 1;
   return new Date(year, month - 1, day);
 }
 
@@ -87,16 +101,28 @@ export function check(now: Date, s: Settings): { stage: Stage; message: string }
   const clock = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
   const ahead = `${afterMidnight ? "Today" : "Tomorrow"} (${iso(nextDay)}) is a work day; the owner turns the PC off at ${s.shutdown}.`;
   if (afterMidnight) {
-    return { stage: "late", message: `Night guard ${clock}: past the owner's bedtime. ${ahead} Do not start anything new: leave the work in a resumable state (commit or handoff note) and tell the owner to go to sleep.` };
+    return {
+      stage: "late",
+      message: `Night guard ${clock}: past the owner's bedtime. ${ahead} Do not start anything new: leave the work in a resumable state (commit or handoff note) and tell the owner to go to sleep.`,
+    };
   }
   if (mins >= minutesOf(s.stop)) {
-    return { stage: "stop", message: `Night guard ${clock}: ${left} min to shutdown. ${ahead} Stop now: no new runs; save the state (commit or handoff note) and give the owner a short summary of where to resume.` };
+    return {
+      stage: "stop",
+      message: `Night guard ${clock}: ${left} min to shutdown. ${ahead} Stop now: no new runs; save the state (commit or handoff note) and give the owner a short summary of where to resume.`,
+    };
   }
   if (mins >= minutesOf(s.wrapUp)) {
-    return { stage: "wrapUp", message: `Night guard ${clock}: ${left} min to shutdown. ${ahead} Wrap up: finish only what ends well before ${s.stop}; start no long runs; plan the rest for tomorrow.` };
+    return {
+      stage: "wrapUp",
+      message: `Night guard ${clock}: ${left} min to shutdown. ${ahead} Wrap up: finish only what ends well before ${s.stop}; start no long runs; plan the rest for tomorrow.`,
+    };
   }
   if (mins >= minutesOf(s.plan)) {
-    return { stage: "plan", message: `Night guard ${clock}: ${left} min to shutdown. ${ahead} Plan accordingly: only start work that finishes before ${s.wrapUp}; split longer runs and leave a resumable state.` };
+    return {
+      stage: "plan",
+      message: `Night guard ${clock}: ${left} min to shutdown. ${ahead} Plan accordingly: only start work that finishes before ${s.wrapUp}; split longer runs and leave a resumable state.`,
+    };
   }
   return { stage: "none", message: "" };
 }
@@ -133,7 +159,10 @@ function main(event: string | undefined): void {
   if (event === "PostToolUse" && !stageChanged(stage, iso(t))) return;
   if (event !== "PostToolUse") stageChanged(stage, iso(t));
   process.stdout.write(
-    JSON.stringify({ systemMessage: message, hookSpecificOutput: { hookEventName: event, additionalContext: message } }),
+    JSON.stringify({
+      systemMessage: message,
+      hookSpecificOutput: { hookEventName: event, additionalContext: message },
+    }),
   );
 }
 

@@ -6,6 +6,7 @@ project statistics. A local web app, built by an AI agent team led by the produc
 
 - Vision: [docs/vision.md](docs/vision.md)
 - Decisions: [docs/decisions.md](docs/decisions.md)
+- Run it on your PC: [docs/dev-setup.md](docs/dev-setup.md)
 - How the team works: [CLAUDE.md](CLAUDE.md)
 
-Status: M0 Foundation, no app code yet.
+Status: M0 Foundation. The app skeleton runs; see [docs/dev-setup.md](docs/dev-setup.md) to start it.

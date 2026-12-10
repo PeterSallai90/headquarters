@@ -11,7 +11,7 @@
 //
 // The ledger (data/ai-usage.json) holds local paths and task descriptions: it is gitignored.
 
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -140,9 +140,21 @@ function addRun(rows: Map<string, UsageRow>, entries: Entry[], info: RunInfo): v
     let r = rows.get(key);
     if (!r) {
       r = {
-        key, ...info, task: taskOf(info.description, branch), branch, model: m.model!, effort, day,
-        calls: 0, input: 0, output: 0, cacheRead: 0, cacheWrite: 0, activeMs: 0,
-        firstTs: e.timestamp ?? "", lastTs: e.timestamp ?? "",
+        key,
+        ...info,
+        task: taskOf(info.description, branch),
+        branch,
+        model: m.model!,
+        effort,
+        day,
+        calls: 0,
+        input: 0,
+        output: 0,
+        cacheRead: 0,
+        cacheWrite: 0,
+        activeMs: 0,
+        firstTs: e.timestamp ?? "",
+        lastTs: e.timestamp ?? "",
       };
       rows.set(key, r);
       const slot = `${day}|${branch}`;
@@ -174,8 +186,13 @@ export function scan(): Map<string, UsageRow> {
         const cwd = main.find((e) => e.cwd)?.cwd ?? projDir;
         const project = basename(cwd.replace(/\\/g, "/"));
         addRun(rows, main, {
-          project, session, run: "main", role: "orchestrator", kind: "orchestrator",
-          description: "", overridden: false,
+          project,
+          session,
+          run: "main",
+          role: "orchestrator",
+          kind: "orchestrator",
+          description: "",
+          overridden: false,
         });
         const subDir = join(full, session, "subagents");
         if (!existsSync(subDir)) continue;
@@ -194,7 +211,10 @@ export function scan(): Map<string, UsageRow> {
           const role = typeof meta.agentType === "string" ? meta.agentType : "general-purpose";
           const throwaway = meta.isBuiltIn === true || THROWAWAY.has(role);
           addRun(rows, readJsonl(join(subDir, sub)), {
-            project, session, run, role,
+            project,
+            session,
+            run,
+            role,
             kind: throwaway ? "throwaway" : "team",
             description: typeof meta.description === "string" ? meta.description : "",
             overridden: meta.launchedWithDefaults === false,
@@ -260,7 +280,19 @@ export function groupBy(rows: UsageRow[], keys: (keyof UsageRow)[]): Group[] {
     const id = JSON.stringify(group);
     let g = map.get(id);
     if (!g) {
-      g = { group, runs: 0, calls: 0, input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0, weighted: 0, activeMin: 0, runSet: new Set() };
+      g = {
+        group,
+        runs: 0,
+        calls: 0,
+        input: 0,
+        output: 0,
+        cacheRead: 0,
+        cacheWrite: 0,
+        total: 0,
+        weighted: 0,
+        activeMin: 0,
+        runSet: new Set(),
+      };
       map.set(id, g);
     }
     g.runSet.add(`${r.project}|${r.session}|${r.run}`);
@@ -280,10 +312,29 @@ export function groupBy(rows: UsageRow[], keys: (keyof UsageRow)[]): Group[] {
 
 function printTable(groups: Group[], keys: string[]): void {
   const fmt = (n: number): string => n.toLocaleString("en-US");
-  const head = [...keys, "runs", "calls", "input", "output", "cache read", "cache write", "total", "weighted", "active min"];
+  const head = [
+    ...keys,
+    "runs",
+    "calls",
+    "input",
+    "output",
+    "cache read",
+    "cache write",
+    "total",
+    "weighted",
+    "active min",
+  ];
   const body = groups.map((g) => [
     ...keys.map((k) => g.group[k]),
-    fmt(g.runs), fmt(g.calls), fmt(g.input), fmt(g.output), fmt(g.cacheRead), fmt(g.cacheWrite), fmt(g.total), fmt(g.weighted), g.activeMin.toFixed(1),
+    fmt(g.runs),
+    fmt(g.calls),
+    fmt(g.input),
+    fmt(g.output),
+    fmt(g.cacheRead),
+    fmt(g.cacheWrite),
+    fmt(g.total),
+    fmt(g.weighted),
+    g.activeMin.toFixed(1),
   ]);
   const widths = head.map((h, i) => Math.max(h.length, ...body.map((row) => row[i].length)));
   const line = (cells: string[]): string =>
@@ -300,7 +351,8 @@ function main(argv: string[]): void {
   };
   if (cmd === "collect") {
     const { total, fresh } = collect();
-    if (!rest.includes("--quiet")) console.log(`Ledger updated: ${fresh} rows from transcripts, ${total} rows in ${LEDGER}`);
+    if (!rest.includes("--quiet"))
+      console.log(`Ledger updated: ${fresh} rows from transcripts, ${total} rows in ${LEDGER}`);
   } else if (cmd === "report") {
     collect();
     const f: Filters = {};
@@ -310,7 +362,12 @@ function main(argv: string[]): void {
     if (rest.includes("--json")) console.log(JSON.stringify(groups, null, 1));
     else printTable(groups, keys);
   } else {
-    console.log(readFileSync(fileURLToPath(import.meta.url), "utf8").split("\n").slice(0, 12).join("\n"));
+    console.log(
+      readFileSync(fileURLToPath(import.meta.url), "utf8")
+        .split("\n")
+        .slice(0, 12)
+        .join("\n"),
+    );
   }
 }
 

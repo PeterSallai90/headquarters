@@ -1,0 +1,39 @@
+{
+  "name": "headquarters",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "dev": "node src/server/main.ts --dev",
+    "build": "vite build && tsc -p tsconfig.build.json",
+    "start": "node dist/server/main.js",
+    "check": "node scripts/check.ts",
+    "lint": "biome ci .",
+    "format": "biome check --write .",
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/check.ts test:node test:ui",
+    "test:node": "node --test \"tests/ci/**/*.test.ts\" \"tests/repo/**/*.test.ts\" \"tests/server/**/*.test.ts\" \"tests/tools/**/*.test.ts\"",
+    "test:ui": "vitest run",
+    "test:build": "node --test \"tests/build/**/*.test.ts\""
+  },
+  "dependencies": {
+    "@hono/node-server": "2.1.11",
+    "hono": "4.13.23",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@testing-library/react": "16.3.3",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "jsdom": "31.0.1",
+    "typescript": "7.0.2",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  }
+}
