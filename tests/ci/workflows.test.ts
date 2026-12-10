@@ -212,6 +212,14 @@ test("AC9: one comment starting with the owner mention, login set once, minimal 
   assert.equal(t.split("createComment(").length - 1, 1);
   assert.match(t, /needs:decision/);
   assert.match(t, /owner-approved/);
+  assert.match(t, /IS_ISSUE:\s*\$\{\{\s*github\.event_name == 'issues'\s*\}\}/, "issue vs pull request");
+  assert.ok(t.includes("this issue is waiting for you (`needs:owner`). Have a look and reply in the comments."));
+  assert.ok(!/this issue[^\n]*owner-approved/.test(t), "issue text must not mention owner-approved");
+  assert.ok(
+    t.includes(
+      "this pull request is waiting for you (`needs:owner`). Review it and add the `owner-approved` label to let it merge.",
+    ),
+  );
   assert.deepEqual(perms(job(t, "notify")), { issues: "write", "pull-requests": "write" });
   assert.ok(!/secrets\./.test(t));
   assert.ok(!/actions\/checkout/.test(t));
