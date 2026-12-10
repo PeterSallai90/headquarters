@@ -15,7 +15,7 @@ const make = (file: string) =>
     port: () => P,
     ui: async (c) => c.html("<h1>Headquarters</h1>"),
     registry: createRegistry(file),
-  } as never);
+  });
 
 test("AC5 missing file: the home page works and the API says what to do", async () => {
   const app = make(path.join(dir(), "none.json"));

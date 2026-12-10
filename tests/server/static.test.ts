@@ -10,6 +10,7 @@ import { StartupError } from "../../src/server/errors.ts";
 import { listen } from "../../src/server/listen.ts";
 import { assertBuilt, productionUi } from "../../src/server/static.ts";
 import { rawGet } from "../helpers/net.ts";
+import { stubRegistry } from "../helpers/registry.ts";
 
 const SENTINEL = "TOP-SECRET-SENTINEL-TEXT";
 let tmp = "";
@@ -23,7 +24,7 @@ before(async () => {
   fs.writeFileSync(path.join(ui, "index.html"), "<title>Headquarters</title>");
   fs.writeFileSync(path.join(ui, "assets", "a.js"), "console.log(1);");
   fs.writeFileSync(path.join(tmp, "secret.txt"), SENTINEL);
-  const app = createApp({ port: () => port, ui: productionUi(ui) });
+  const app = createApp({ port: () => port, ui: productionUi(ui), registry: stubRegistry() });
   app.get("/boom", () => {
     throw new Error("secret detail at C:\\some\\path\\file.ts");
   });

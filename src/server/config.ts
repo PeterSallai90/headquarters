@@ -20,3 +20,8 @@ export function readPort(env: NodeJS.ProcessEnv): number {
   }
   return port;
 }
+
+/** The owner's local project list (gitignored) and the labels used in messages instead of real paths. */
+export const REGISTRY_FILE = join(ROOT, "config", "local", "projects.json");
+export const REGISTRY_LABEL = "config/local/projects.json";
+export const EXAMPLE_LABEL = "config/projects.example.json";
