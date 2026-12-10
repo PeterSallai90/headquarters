@@ -207,3 +207,46 @@ test("AC10 Windows: a folder registered in other case still contains its paths",
   assert.equal(await r.resolveInProject("alpha", "inner/x"), path.join(fs.realpathSync.native(s.folder), "inner", "x"));
   await refused(r.resolveInProject("alpha", "..\\ROOT-OLD\\x"), "outside");
 });
+
+const DEVICE_NAMES = [
+  ...[1, 2, 3, 4, 5, 6, 7, 8, 9].flatMap((n) => [`COM${n}`, `LPT${n}`]),
+  "COM¹",
+  "COM²",
+  "COM³",
+  "LPT¹",
+  "LPT²",
+  "LPT³",
+  "CONIN$",
+  "CONOUT$",
+];
+
+test("#23 reserved device names are refused: plain, lower case, with extension, in the middle", () => {
+  for (const name of DEVICE_NAMES) {
+    for (const p of [name, name.toLowerCase(), `${name}.txt`, `${name.toLowerCase()}.log`, `a/${name}/b`]) {
+      assert.throws(() => normalizeRelative(p), { reason: "bad-name" }, p);
+    }
+  }
+});
+
+test("#23 names that only start like a device stay allowed", () => {
+  for (const name of [
+    "com10",
+    "console",
+    "lpt",
+    "comx",
+    "conin",
+    "CONIN$x",
+    "communication.txt",
+    "price$list.txt",
+    "a$b",
+  ]) {
+    assert.deepEqual(normalizeRelative(name), [name]);
+  }
+});
+
+test("#23 a 5,000-segment path is checked quickly", () => {
+  const p = Array.from({ length: 5000 }, (_, i) => `dir${i}`).join("/");
+  const t = Date.now();
+  assert.equal(normalizeRelative(p).length, 5000);
+  assert.ok(Date.now() - t < 500);
+});

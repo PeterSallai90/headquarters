@@ -25,7 +25,7 @@ export class PathRefusedError extends Error {
 type PathApi = typeof path.posix;
 
 const BAD_CHARS = /[:<>"|?*]/;
-const RESERVED = /^(con|prn|aux|nul|com[0-9]|lpt[0-9])(\..*)?$/i;
+const RESERVED = /^(con|prn|aux|nul|com[0-9\u00b9\u00b2\u00b3]|lpt[0-9\u00b9\u00b2\u00b3]|conin\$|conout\$)(\..*)?$/i;
 
 /**
  * Lexical rules, the same on every platform. Returns the clean segments of a relative path.
