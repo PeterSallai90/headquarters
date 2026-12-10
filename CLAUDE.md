@@ -17,8 +17,8 @@ Up) from one place. Non-negotiable rules:
 
 ## Tech
 
-TypeScript (strict), Node 24. The rest of the stack is decided in docs/adr/0001-tech-stack.md
-(M0, not written yet). Text files are UTF-8, LF line endings.
+TypeScript (strict), Node 26. The rest of the stack is decided in docs/adr/0001-tech-stack.md
+(accepted). Text files are UTF-8, LF line endings.
 
 ## Night rule
 
