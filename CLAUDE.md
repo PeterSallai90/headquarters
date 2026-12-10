@@ -52,6 +52,10 @@ docs/ai-statistics.md). Hooks in .claude/settings.json update the ledger at sess
   asks; the owner merges it.
 - Never change CLAUDE.md, .claude/, CI workflows or pinned versions without an issue that asks
   for it.
+- CI workflows never use `pull_request_target`: GitHub blocks it by default in public
+  repositories since 2026-12-02 (runs end in `startup_failure`). Use `pull_request`; for the
+  owner notification copy Cozy Aquarium's notify-owner.yml (fixed in its PR #193), which also
+  skips fork pull requests.
 
 ## Escalation triggers
 

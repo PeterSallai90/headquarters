@@ -17,6 +17,9 @@ Claude Code's own session transcripts, read from every Claude config folder in t
 
 No project has to log anything itself. The `agent-runs.jsonl` hook logs in Don't Give Up record
 only the launch of a background agent (no tokens, model or effort), so they are not used.
+Cozy Aquarium's own report (tools/scripts/agent_stats.py, its issue #176) reads the same
+transcripts for one project and one config folder; Headquarters covers every project and
+folder, adds effort, throwaway agents and the ledger, and keeps the same per-field-maximum rule.
 
 ## Ledger
 

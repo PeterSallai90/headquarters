@@ -99,7 +99,7 @@ interface RunInfo {
 
 function addRun(rows: Map<string, UsageRow>, entries: Entry[], info: RunInfo): void {
   // Pass 1: active time per day and the branch; pass 2: one usage per response. A response is
-  // split over several transcript lines that repeat its usage; the last line is the complete one.
+  // split over several transcript lines that repeat its usage; the per-field maximum is kept.
   const responses = new Map<string, Entry>();
   const activeByDay = new Map<string, number>();
   let prevTs = 0;
@@ -117,7 +117,16 @@ function addRun(rows: Map<string, UsageRow>, entries: Entry[], info: RunInfo): v
     }
     const m = e.message;
     if (e.type === "assistant" && m?.usage && m.model && m.model !== "<synthetic>") {
-      responses.set(m.id ?? `line-${i}`, { ...e, gitBranch: branch });
+      const id = m.id ?? `line-${i}`;
+      const prev = responses.get(id);
+      const usage = { ...m.usage };
+      if (prev) {
+        // per-field maximum: the lines of one response repeat its usage, sometimes partially
+        for (const [k, v] of Object.entries(prev.message!.usage!)) {
+          if (typeof v === "number" && v > (usage[k] ?? 0)) usage[k] = v;
+        }
+      }
+      responses.set(id, { ...e, gitBranch: prev?.gitBranch ?? branch, message: { ...m, usage } });
     }
   });
   const slotOwner = new Set<string>(); // the first row of a day and branch gets its active time
