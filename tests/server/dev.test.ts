@@ -5,7 +5,7 @@ import type { MiddlewareHandler } from "hono";
 import { createApp } from "../../src/server/app.ts";
 import { createDevUi } from "../../src/server/dev.ts";
 import { listen } from "../../src/server/listen.ts";
-import { rawGet } from "../helpers/net.ts";
+import { cleanEnv, getFreePort, rawGet, startNode, stopChild, waitForLine } from "../helpers/net.ts";
 
 let port = 0;
 let closeAll: () => Promise<void> = async () => {};
@@ -41,4 +41,30 @@ test("AC4/AC9 an unknown path in dev still reaches the 404 handler", async () =>
 test("AC8 dev server rejects a foreign Host with 403", async () => {
   const res = await rawGet(port, "/", { host: "evil.example" });
   assert.equal(res.status, 403);
+});
+
+test("dev assets keep a JavaScript content-type and the security headers, and the log stays clean", async () => {
+  const port = await getFreePort();
+  const child = startNode(["src/server/main.ts", "--dev"], cleanEnv({ HQ_PORT: String(port) }));
+  let log = "";
+  child.stdout?.on("data", (d) => {
+    log += String(d);
+  });
+  child.stderr?.on("data", (d) => {
+    log += String(d);
+  });
+  try {
+    await waitForLine(child, /running at/);
+    for (const path of ["/", "/@vite/client", "/main.tsx"]) {
+      const res = await fetch(`http://127.0.0.1:${port}${path}`);
+      await res.text();
+      assert.equal(res.status, 200, path);
+      assert.ok(res.headers.get("x-content-type-options"), `${path} security header`);
+      if (path !== "/") assert.match(res.headers.get("content-type") ?? "", /javascript/, path);
+    }
+    await new Promise((r) => setTimeout(r, 300));
+  } finally {
+    await stopChild(child);
+  }
+  assert.doesNotMatch(log, /ERR_HTTP_HEADERS_SENT|Error/);
 });

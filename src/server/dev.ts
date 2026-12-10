@@ -8,6 +8,10 @@ import { secureHeaders } from "hono/secure-headers";
 import { createServer } from "vite";
 import { ROOT, UI_SRC } from "./config.ts";
 
+// @hono/node-server sends a "cached" Response through a path that ignores the already-sent marker and
+// writes the head again (ERR_HTTP_HEADERS_SENT). Reading .url drops that cache, so the marker is honoured.
+void RESPONSE_ALREADY_SENT.url;
+
 /**
  * Vite in middleware mode: serves the UI with hot reload. The home page is served here (appType "custom"),
  * because Vite's own "mpa" mode answers unknown paths with an empty 404; ours must reach the shared 404 handler.
@@ -31,7 +35,9 @@ export async function createDevUi(
       return c.html(await vite.transformIndexHtml("/", raw));
     }
     const { incoming, outgoing } = c.env;
-    for (const [name, value] of probe.headers) outgoing.setHeader(name, value);
+    for (const [name, value] of probe.headers) {
+      if (name !== "content-type") outgoing.setHeader(name, value);
+    }
     const handled = await new Promise<boolean>((resolve, reject) => {
       outgoing.once("finish", () => resolve(true));
       vite.middlewares(incoming, outgoing, (err?: unknown) => (err ? reject(err) : resolve(false)));
