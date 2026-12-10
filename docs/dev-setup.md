@@ -24,7 +24,7 @@ changes.
 npm run dev
 ```
 
-The terminal prints the address, normally `http://127.0.0.1:5180`. Open it in your browser: you
+The terminal prints the address, normally `http://127.0.0.1:5190`. Open it in your browser: you
 see a page with the heading "Headquarters". Changes to the page in `src/ui` show up in the browser
 by themselves. After a change in `src/server`, stop the app with Ctrl+C and start it again.
 Ctrl+C also stops the app when you are done.
@@ -55,7 +55,7 @@ the built page from `dist/ui` at the same address. If `dist/ui` is missing, `npm
 
 ## The port is in use
 
-If the terminal says that port 5180 is already in use, another program (maybe a second copy of
+If the terminal says that port 5190 is already in use, another program (maybe a second copy of
 Headquarters) is using it. Stop that program, or start on another port by setting `HQ_PORT`:
 
 ```

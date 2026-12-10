@@ -5,7 +5,7 @@ import { createApp } from "../../src/server/app.ts";
 import { isAllowedRequest } from "../../src/server/guard.ts";
 import { stubRegistry } from "../helpers/registry.ts";
 
-const P = 5180;
+const P = 5190;
 const app = createApp({ port: () => P, ui: async (c) => c.html("<h1>Headquarters</h1>"), registry: stubRegistry() });
 
 const table: [string, string | undefined, string | undefined, boolean][] = [

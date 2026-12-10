@@ -3,7 +3,7 @@ import { StartupError } from "./errors.ts";
 
 /** The server only ever listens on this address. It is a constant, never read from the environment. */
 export const HOST = "127.0.0.1";
-export const DEFAULT_PORT = 5180;
+export const DEFAULT_PORT = 5190;
 
 /** Project root: the same folder whether this runs from src/server or dist/server. */
 export const ROOT = resolve(import.meta.dirname, "..", "..");
