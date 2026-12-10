@@ -8,14 +8,12 @@ import { assertBuilt, productionUi } from "./static.ts";
 
 async function start(): Promise<void> {
   const dev = process.argv.includes("--dev");
+  if (!dev) assertBuilt(UI_DIST);
   const wanted = readPort(process.env);
   let port = wanted;
   let ui: MiddlewareHandler = async (_c, next) => next();
   let closeUi: () => Promise<void> = async () => {};
-  if (!dev) {
-    assertBuilt(UI_DIST);
-    ui = productionUi(UI_DIST);
-  }
+  if (!dev) ui = productionUi(UI_DIST);
   const app = createApp({ port: () => port, ui: (c, next) => ui(c, next) });
   // Listen first, so a failed listen exits before Vite starts any watchers.
   const listening = await listen(app, wanted);

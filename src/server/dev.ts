@@ -1,21 +1,29 @@
+import { readFile } from "node:fs/promises";
 import type http from "node:http";
 import { join } from "node:path";
 import type { HttpBindings } from "@hono/node-server";
 import { RESPONSE_ALREADY_SENT } from "@hono/node-server/utils/response";
 import type { MiddlewareHandler } from "hono";
 import { createServer } from "vite";
-import { ROOT } from "./config.ts";
+import { ROOT, UI_SRC } from "./config.ts";
 
-/** Vite in middleware mode: serves the UI with hot reload; unknown paths fall through to our 404. */
+/**
+ * Vite in middleware mode: serves the UI with hot reload. The home page is served here (appType "custom"),
+ * because Vite's own "mpa" mode answers unknown paths with an empty 404; ours must reach the shared 404 handler.
+ */
 export async function createDevUi(
   server: http.Server,
 ): Promise<{ handler: MiddlewareHandler; close(): Promise<void> }> {
   const vite = await createServer({
     configFile: join(ROOT, "vite.config.ts"),
-    appType: "mpa",
+    appType: "custom",
     server: { middlewareMode: true, hmr: { server } },
   });
   const handler: MiddlewareHandler<{ Bindings: HttpBindings }> = async (c, next) => {
+    if (c.req.method === "GET" && (c.req.path === "/" || c.req.path === "/index.html")) {
+      const raw = await readFile(join(UI_SRC, "index.html"), "utf8");
+      return c.html(await vite.transformIndexHtml("/", raw));
+    }
     const { incoming, outgoing } = c.env;
     const handled = await new Promise<boolean>((resolve, reject) => {
       outgoing.once("finish", () => resolve(true));
