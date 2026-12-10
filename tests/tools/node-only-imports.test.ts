@@ -17,12 +17,34 @@ function listSources(dir: string): string[] {
   return out;
 }
 
+// Removes comments but keeps string, template and regex-free code intact: a scanner walks the
+// text, so "/*" inside a string literal never starts a comment.
 function stripComments(text: string): string {
-  return text
-    .replace(/\/\*[\s\S]*?\*\//g, "")
-    .split("\n")
-    .filter((l) => !l.trim().startsWith("//"))
-    .join("\n");
+  let out = "";
+  let i = 0;
+  while (i < text.length) {
+    const c = text[i];
+    const next = text[i + 1];
+    if (c === "'" || c === '"' || c === "`") {
+      let j = i + 1;
+      while (j < text.length && text[j] !== c) {
+        if (text[j] === "\\") j++;
+        else if (c !== "`" && text[j] === "\n") break;
+        j++;
+      }
+      out += text.slice(i, j + 1);
+      i = j + 1;
+    } else if (c === "/" && next === "/") {
+      while (i < text.length && text[i] !== "\n") i++;
+    } else if (c === "/" && next === "*") {
+      const end = text.indexOf("*/", i + 2);
+      i = end === -1 ? text.length : end + 2;
+    } else {
+      out += c;
+      i++;
+    }
+  }
+  return out;
 }
 
 // Returns one entry per forbidden import: "<relative file>: <specifier or expression>".
@@ -120,6 +142,18 @@ test("imports inside comments are ignored", () => {
   withTools(
     { "c.ts": "// import x from 'hono';\n/* import y from 'react';\n   require('vite') */\nexport const ok = 1;\n" },
     (dir) => assert.deepEqual(findForbiddenImports(dir), []),
+  );
+});
+
+test("a /* inside a string literal does not hide a later import", () => {
+  withTools({ "s.ts": "const glob = 'src/*';\nimport x from 'hono';\nconst end = 'a */ b';\n" }, (dir) =>
+    assert.deepEqual(findForbiddenImports(dir), ["s.ts: hono"]),
+  );
+});
+
+test("an import inside a block comment is still ignored after a string with a slash", () => {
+  withTools({ "s.ts": "const p = 'a//b';\n/* import y from 'react'; */\nexport const ok = 1;\n" }, (dir) =>
+    assert.deepEqual(findForbiddenImports(dir), []),
   );
 });
 

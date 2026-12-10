@@ -208,6 +208,15 @@ describe("settings file", () => {
     assert.deepEqual(m.loadSettings(), defaults);
     assert.equal(stageAt(at(2027, 3, 8, 22, 30), m.loadSettings()), "plan");
   });
+  test("an invalid HH:MM value falls back to its default, valid ones are kept", () => {
+    writeConfig(JSON.stringify({ shutdown: "soon", plan: "25:00", wrapUp: "23:5", stop: "23:30" }));
+    const s = m.loadSettings();
+    assert.equal(s.shutdown, defaults.shutdown);
+    assert.equal(s.plan, defaults.plan);
+    assert.equal(s.wrapUp, defaults.wrapUp);
+    assert.equal(s.stop, "23:30");
+    assert.doesNotMatch(m.check(at(2027, 3, 8, 23, 50), s).message, /NaN/);
+  });
   test("an empty file gives the defaults", () => {
     writeConfig("");
     assert.deepEqual(m.loadSettings(), defaults);

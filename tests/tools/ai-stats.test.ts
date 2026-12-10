@@ -3,8 +3,9 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
+import { syncBuiltinESMExports } from "node:module";
 import path from "node:path";
-import { after, afterEach, before, beforeEach, describe, test } from "node:test";
+import { after, afterEach, beforeEach, describe, test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { isolatedEnv, isolateHome, makeTempRoot, REPO, type TempRoot } from "./helpers/temp-root.ts";
 
@@ -53,24 +54,24 @@ interface Mod {
 
 const FIXTURES = path.join(REPO, "tests", "tools", "fixtures", "ai-stats", "projects");
 const REAL_LEDGER = path.join(REPO, "data", "ai-usage.json");
-const stat = (): string => {
-  try {
-    const s = fs.statSync(REAL_LEDGER);
-    return `${s.size}|${s.mtimeMs}`;
-  } catch {
-    return "absent";
-  }
-};
+// A real Claude Code session hook may write the real ledger while the tests run, so the guard
+// cannot compare the real file before and after. Instead the real path is made unreachable for
+// writes made by this test process: any write to it through node:fs is recorded and fails the run.
+const realWrites: string[] = [];
+for (const name of ["writeFileSync", "appendFileSync", "renameSync", "copyFileSync", "rmSync", "unlinkSync"] as const) {
+  const orig = fs[name] as (...a: unknown[]) => unknown;
+  (fs as unknown as Record<string, unknown>)[name] = (...a: unknown[]): unknown => {
+    for (const x of a.slice(0, 2)) if (typeof x === "string" && path.resolve(x) === REAL_LEDGER) realWrites.push(name);
+    return orig.apply(fs, a);
+  };
+}
+syncBuiltinESMExports(); // named imports of node:fs in the script under test see the wrapped functions
 
 let t: TempRoot;
 let restore: () => void;
-let ledgerBefore = "";
 
-before(() => {
-  ledgerBefore = stat();
-});
 after(() => {
-  assert.equal(stat(), ledgerBefore, "the real data/ai-usage.json must not change");
+  assert.deepEqual(realWrites, [], "the tests must never write the real data/ai-usage.json");
 });
 beforeEach(() => {
   t = makeTempRoot("ai-stats");
@@ -247,6 +248,29 @@ describe("large transcript", () => {
       [6000, 6000, 12000, 18000, 24000, 5999000], // 5999 gaps of 1 s
     );
     assert.ok(ms < 5000, `scan took ${ms} ms`);
+  });
+});
+
+describe("split responses", () => {
+  test("a response crossing midnight UTC takes its first line's timestamp and day", async () => {
+    const dir = path.join(t.home, ".claude", "projects", "split-project");
+    fs.mkdirSync(dir, { recursive: true });
+    const line = (ts: string, out: number): string =>
+      JSON.stringify({
+        type: "assistant",
+        timestamp: ts,
+        cwd: "/fixtures/split-project",
+        message: { id: "msg_x", model: "claude-opus-5-5", usage: { input_tokens: 1, output_tokens: out } },
+      });
+    fs.writeFileSync(
+      path.join(dir, "s.jsonl"),
+      [line("2027-02-01T23:59:58.000Z", 1), line("2027-02-02T00:00:03.000Z", 5)].join("\n") + "\n",
+    );
+    const rows = [...(await load()).scan().values()].filter((r) => r.project === "split-project");
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].day, "2027-02-01");
+    assert.equal(rows[0].firstTs, "2027-02-01T23:59:58.000Z");
+    assert.equal(rows[0].output, 5);
   });
 });
 
