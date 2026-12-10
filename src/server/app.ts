@@ -11,8 +11,8 @@ export const errorHandler: ErrorHandler = (err, c) => {
 
 export function createApp(opts: { port: () => number; ui: MiddlewareHandler }): Hono {
   const app = new Hono();
+  app.use("*", secureHeaders()); // first, so 403 and error responses carry the headers too
   app.use("*", hostOriginGuard(opts.port));
-  app.use("*", secureHeaders());
   // API routes come here (none yet).
   app.use("*", opts.ui);
   app.notFound(notFoundHandler);

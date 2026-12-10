@@ -56,6 +56,8 @@ test("AC8 foreign host (DNS rebinding) gets 403 with body Forbidden", async () =
   assert.equal(res.status, 403);
   assert.equal(await res.text(), "Forbidden");
   assert.match(res.headers.get("content-type") ?? "", /^text\/plain/);
+  assert.equal(res.headers.get("x-content-type-options"), "nosniff");
+  assert.ok(res.headers.get("x-frame-options"));
 });
 
 test("AC8 foreign origin gets 403", async () => {

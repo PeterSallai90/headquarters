@@ -21,7 +21,17 @@ async function start(): Promise<void> {
   const server: http.Server = listening.server;
   if (dev) {
     const { createDevUi } = await import("./dev.ts");
-    const devUi = await createDevUi(server);
+    let devUi: Awaited<ReturnType<typeof createDevUi>>;
+    try {
+      devUi = await createDevUi(server);
+    } catch (err) {
+      console.error(
+        `Headquarters could not start the page server: ${err instanceof Error ? err.message : String(err)}`,
+      );
+      server.close();
+      server.closeAllConnections();
+      process.exit(1);
+    }
     ui = devUi.handler;
     closeUi = devUi.close;
   }
