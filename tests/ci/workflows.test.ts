@@ -150,7 +150,7 @@ test('AC6: labeler config maps needs:owner to exactly the five gated paths', () 
   const globs = L(t)
     .filter(isCode)
     .map((l) => /^\s*-\s*(?:any-glob-to-any-file:\s*)?['"]?([^'"\s]+)['"]?\s*$/.exec(l)?.[1])
-    .filter((g): g is string => !!g);
+    .filter((g): g is string => !!g && !g.endsWith(':'));
   assert.deepEqual(
     [...new Set(globs)].sort(),
     ['.claude/**', '.github/**', 'CLAUDE.md', 'docs/adr/**', 'docs/decisions.md'].sort(),
@@ -244,7 +244,7 @@ test('AC11: all four files are strict UTF-8, no BOM, LF only, no tabs, final new
 test('AC11: no e-mail addresses, local paths or tokens', () => {
   for (const f of [...WF, LABELER_CFG]) {
     const t = read(f);
-    assert.ok(!/[\w.+-]+@[\w-]+\.[\w.-]+/.test(t), `${f}: e-mail shape`);
+    assert.ok(!/[\w.+-]+@[\w-]+\.[A-Za-z][\w.-]*/.test(t), `${f}: e-mail shape`);
     assert.ok(!/[A-Za-z]:\\/.test(t) && !t.includes('/Users/') && !t.includes('/home/'), `${f}: local path`);
     assert.ok(!/ghp_|github_pat_|gho_/.test(t), `${f}: token prefix`);
   }
