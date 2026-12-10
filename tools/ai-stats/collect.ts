@@ -126,7 +126,10 @@ function addRun(rows: Map<string, UsageRow>, entries: Entry[], info: RunInfo): v
           if (typeof v === "number" && v > (usage[k] ?? 0)) usage[k] = v;
         }
       }
-      responses.set(id, { ...e, gitBranch: prev?.gitBranch ?? branch, message: { ...m, usage } });
+      // the earliest line gives the response its timestamp (and so its day)
+      const timestamp =
+        prev?.timestamp && (!e.timestamp || prev.timestamp <= e.timestamp) ? prev.timestamp : e.timestamp;
+      responses.set(id, { ...e, timestamp, gitBranch: prev?.gitBranch ?? branch, message: { ...m, usage } });
     }
   });
   const slotOwner = new Set<string>(); // the first row of a day and branch gets its active time

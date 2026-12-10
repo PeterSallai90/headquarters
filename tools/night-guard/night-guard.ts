@@ -44,7 +44,12 @@ export function loadSettings(): Settings {
     for (const key of Object.keys(DEFAULTS) as (keyof Settings)[]) {
       const v = raw?.[key];
       const def = DEFAULTS[key];
-      if (Array.isArray(def) ? Array.isArray(v) && v.every((x) => typeof x === "string") : typeof v === "string") {
+      const isClock = key === "shutdown" || key === "plan" || key === "wrapUp" || key === "stop";
+      if (isClock) {
+        if (typeof v === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(v)) out[key] = v; // else keep the default
+      } else if (
+        Array.isArray(def) ? Array.isArray(v) && v.every((x) => typeof x === "string") : typeof v === "string"
+      ) {
         out[key] = v;
       }
     }

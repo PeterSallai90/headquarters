@@ -4,9 +4,18 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { after, afterEach, before, beforeEach, describe, test } from "node:test";
+import { after, afterEach, beforeEach, describe, test } from "node:test";
 import { pathToFileURL } from "node:url";
-import { isolatedEnv, isolateHome, makeTempRoot, REPO, type TempRoot } from "./helpers/temp-root.ts";
+import {
+  guardMarker,
+  isolatedEnv,
+  isolateHome,
+  makeTempRoot,
+  REAL_LEDGER,
+  REPO,
+  type TempRoot,
+} from "./helpers/temp-root.ts";
+import { installWriteGuard } from "./helpers/write-guard.ts";
 
 interface Row {
   key: string;
@@ -52,31 +61,25 @@ interface Mod {
 }
 
 const FIXTURES = path.join(REPO, "tests", "tools", "fixtures", "ai-stats", "projects");
-const REAL_LEDGER = path.join(REPO, "data", "ai-usage.json");
-const stat = (): string => {
-  try {
-    const s = fs.statSync(REAL_LEDGER);
-    return `${s.size}|${s.mtimeMs}`;
-  } catch {
-    return "absent";
-  }
-};
+// A real Claude Code session hook may write the real ledger while the tests run, so the guard
+// cannot compare the real file before and after. Instead every write to the real path is recorded:
+// in this process by a wrapper on node:fs, in spawned children by a preload (see isolatedEnv).
+const realWrites: string[] = [];
+installWriteGuard(REAL_LEDGER, (op) => realWrites.push(op));
 
 let t: TempRoot;
 let restore: () => void;
-let ledgerBefore = "";
 
-before(() => {
-  ledgerBefore = stat();
-});
 after(() => {
-  assert.equal(stat(), ledgerBefore, "the real data/ai-usage.json must not change");
+  assert.deepEqual(realWrites, [], "the tests must never write the real data/ai-usage.json");
 });
 beforeEach(() => {
   t = makeTempRoot("ai-stats");
   restore = isolateHome(t.home);
 });
 afterEach(() => {
+  const marker = guardMarker(t.home);
+  if (fs.existsSync(marker)) realWrites.push(...fs.readFileSync(marker, "utf8").split("\n").filter(Boolean));
   restore();
   t.cleanup();
 });
@@ -247,6 +250,70 @@ describe("large transcript", () => {
       [6000, 6000, 12000, 18000, 24000, 5999000], // 5999 gaps of 1 s
     );
     assert.ok(ms < 5000, `scan took ${ms} ms`);
+  });
+});
+
+describe("write guard", () => {
+  test("a child with the preload records writes to the guarded stand-in path, in every fs variant", () => {
+    const standIn = path.join(t.root, "stand-in.json");
+    const probe = path.join(t.root, "probe.mjs");
+    fs.writeFileSync(
+      probe,
+      [
+        'import fs from "node:fs";',
+        'import { writeFile } from "node:fs/promises";',
+        'import { pathToFileURL } from "node:url";',
+        "const p = process.argv[2];",
+        'fs.writeFileSync(p, "a");',
+        'fs.appendFileSync(Buffer.from(p), "b");',
+        'fs.writeFileSync(pathToFileURL(p), "c");',
+        'fs.closeSync(fs.openSync(p, "w"));',
+        "fs.createWriteStream(p).end();",
+        'await writeFile(p, "d");',
+        'await new Promise((r) => fs.writeFile(p, "e", r));',
+        'fs.writeFileSync(p + ".other", "not guarded");',
+        'fs.readFileSync(p, "utf8");',
+      ].join("\n"),
+    );
+    execFileSync(process.execPath, [probe, standIn], {
+      env: isolatedEnv(t.home, { HQ_GUARD_PATH: standIn }),
+      cwd: t.root,
+    });
+    const ops = fs.readFileSync(guardMarker(t.home), "utf8").split("\n").filter(Boolean);
+    fs.rmSync(guardMarker(t.home)); // the stand-in writes are expected, so they do not fail the run
+    for (const op of [
+      "writeFileSync",
+      "appendFileSync",
+      "openSync",
+      "createWriteStream",
+      "promises.writeFile",
+      "writeFile",
+    ])
+      assert.ok(ops.includes(op), `${op} should be recorded, got ${ops.join(",")}`);
+    assert.ok(ops.filter((o) => o === "writeFileSync").length >= 2, "string and URL paths are recorded");
+  });
+});
+
+describe("split responses", () => {
+  test("a response crossing midnight UTC takes its first line's timestamp and day", async () => {
+    const dir = path.join(t.home, ".claude", "projects", "split-project");
+    fs.mkdirSync(dir, { recursive: true });
+    const line = (ts: string, out: number): string =>
+      JSON.stringify({
+        type: "assistant",
+        timestamp: ts,
+        cwd: "/fixtures/split-project",
+        message: { id: "msg_x", model: "claude-opus-5-5", usage: { input_tokens: 1, output_tokens: out } },
+      });
+    fs.writeFileSync(
+      path.join(dir, "s.jsonl"),
+      [line("2027-02-01T23:59:58.000Z", 1), line("2027-02-02T00:00:03.000Z", 5)].join("\n") + "\n",
+    );
+    const rows = [...(await load()).scan().values()].filter((r) => r.project === "split-project");
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].day, "2027-02-01");
+    assert.equal(rows[0].firstTs, "2027-02-01T23:59:58.000Z");
+    assert.equal(rows[0].output, 5);
   });
 });
 

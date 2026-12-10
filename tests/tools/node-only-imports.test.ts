@@ -17,12 +17,71 @@ function listSources(dir: string): string[] {
   return out;
 }
 
+// Removes comments but keeps everything else. A scanner walks the text, so "/*" inside a string,
+// a template (also nested `${ `...` }`) or a regex literal (/a\/*/, /[/*]/) never starts a comment.
+// A "/" starts a regex when the previous code character cannot end an expression (heuristic).
 function stripComments(text: string): string {
-  return text
-    .replace(/\/\*[\s\S]*?\*\//g, "")
-    .split("\n")
-    .filter((l) => !l.trim().startsWith("//"))
-    .join("\n");
+  let i = 0;
+  const scan = (untilBrace: boolean): string => {
+    let out = "";
+    let depth = 0;
+    let last = ""; // last significant code character
+    while (i < text.length) {
+      const c = text[i];
+      const next = text[i + 1];
+      if (c === "'" || c === '"') {
+        let j = i + 1;
+        while (j < text.length && text[j] !== c && text[j] !== "\n") j += text[j] === "\\" ? 2 : 1;
+        out += text.slice(i, j + 1);
+        i = j + 1;
+        last = c;
+      } else if (c === "`") {
+        out += c;
+        i++;
+        while (i < text.length && text[i] !== "`") {
+          if (text[i] === "\\") {
+            out += text.slice(i, i + 2);
+            i += 2;
+          } else if (text[i] === "$" && text[i + 1] === "{") {
+            out += "${";
+            i += 2;
+            out += scan(true);
+            out += "}";
+          } else out += text[i++];
+        }
+        out += "`";
+        i++;
+        last = "`";
+      } else if (c === "/" && next === "/") {
+        while (i < text.length && text[i] !== "\n") i++;
+      } else if (c === "/" && next === "*") {
+        const end = text.indexOf("*/", i + 2);
+        i = end === -1 ? text.length : end + 2;
+      } else if (c === "/" && (last === "" || "(,=:[!&|?{};+-*%<>~^".includes(last))) {
+        let j = i + 1;
+        let inClass = false;
+        while (j < text.length && text[j] !== "\n" && (inClass || text[j] !== "/")) {
+          if (text[j] === "\\") j++;
+          else if (text[j] === "[") inClass = true;
+          else if (text[j] === "]") inClass = false;
+          j++;
+        }
+        out += text.slice(i, j + 1);
+        i = j + 1;
+        last = "/";
+      } else {
+        if (untilBrace) {
+          if (c === "{") depth++;
+          else if (c === "}" && depth-- === 0) return out;
+        }
+        out += c;
+        i++;
+        if (!/\s/.test(c)) last = c;
+      }
+    }
+    return out;
+  };
+  return scan(false);
 }
 
 // Returns one entry per forbidden import: "<relative file>: <specifier or expression>".
@@ -120,6 +179,28 @@ test("imports inside comments are ignored", () => {
   withTools(
     { "c.ts": "// import x from 'hono';\n/* import y from 'react';\n   require('vite') */\nexport const ok = 1;\n" },
     (dir) => assert.deepEqual(findForbiddenImports(dir), []),
+  );
+});
+
+test("a /* inside a string literal does not hide a later import", () => {
+  withTools({ "s.ts": "const glob = 'src/*';\nimport x from 'hono';\nconst end = 'a */ b';\n" }, (dir) =>
+    assert.deepEqual(findForbiddenImports(dir), ["s.ts: hono"]),
+  );
+});
+
+test("an import inside a block comment is still ignored after a string with a slash", () => {
+  withTools({ "s.ts": "const p = 'a//b';\n/* import y from 'react'; */\nexport const ok = 1;\n" }, (dir) =>
+    assert.deepEqual(findForbiddenImports(dir), []),
+  );
+});
+
+test("a /* inside a regex literal or a nested template does not hide a later import", () => {
+  withTools(
+    {
+      "r.ts": "const a = /a\\/*/;\nconst b = /[/*]/;\nimport x from 'hono';\n",
+      "t.ts": "const s = `a ${`b ${'/*'}`} c`;\nimport y from 'react';\n",
+    },
+    (dir) => assert.deepEqual(findForbiddenImports(dir).sort(), ["r.ts: hono", "t.ts: react"]),
   );
 });
 
