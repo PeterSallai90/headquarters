@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { createRegistry, parseRegistry, type RegistryState } from "../../src/server/registry.ts";
+import { createRegistry, jsonErrorPlace, parseRegistry, type RegistryState } from "../../src/server/registry.ts";
 import { root } from "../helpers/net.ts";
 
 const W = { platform: "win32" as const };
@@ -179,7 +179,7 @@ test("AC6 a JSON error never repeats text from the file", () => {
     const r = parse(t);
     assert.equal(r.reason, "invalid-json", t);
     assert.ok(!r.message.includes("SECRET") && !r.message.includes("Q:"), r.message);
-    assert.match(r.message, /position|line/i);
+    assert.match(r.message, /position|line|the exact place could not be found/i);
   }
 });
 
@@ -374,4 +374,36 @@ test("AC12 100 projects load in under 100 ms, without writing the file", async (
   assert.ok(times[1] < 100, `median ${times[1]} ms`);
   assert.equal(fs.readFileSync(file, "utf8"), before);
   assert.equal(fs.statSync(file).mtimeMs, mtime);
+});
+
+const NEUTRAL = /the exact place could not be found; check for a missing quote, comma or bracket/;
+
+test("#24 no position from the parser gives a neutral sentence, no location claim", () => {
+  const msg = jsonErrorPlace(new SyntaxError("Unexpected token b MARKER-XYZ"));
+  assert.match(msg, NEUTRAL);
+  assert.ok(!/position unknown|start of the file|MARKER/.test(msg), msg);
+});
+
+test("#24 position-bearing errors keep their wording", () => {
+  assert.equal(jsonErrorPlace(new SyntaxError("x at position 7")), " at position 7");
+  assert.equal(
+    jsonErrorPlace(new SyntaxError("x at position 7 (line 2 column 3)")),
+    " at position 7 (line 2, column 3)",
+  );
+});
+
+test("#24 inputs without a position never say 'start of the file' and never leak text", () => {
+  for (const t of ['{"a":b}', "tru", '{"a":MARKER-XYZ}']) {
+    const r = parse(t);
+    assert.equal(r.reason, "invalid-json", t);
+    assert.ok(!/position unknown|start of the file|MARKER/.test(r.message), r.message);
+    assert.match(r.message, /config\/local\/projects\.json/);
+    assert.match(r.message, /position|line|the exact place could not be found/);
+  }
+});
+
+test("#24 a 5000-line broken file gives one short message", () => {
+  const r = parse(`[\n${'{"a": 1},\n'.repeat(5000)}MARKER-XYZ`);
+  assert.equal(r.reason, "invalid-json");
+  assert.ok(r.message.length < 300 && !r.message.includes("MARKER") && !r.message.includes("\n"));
 });

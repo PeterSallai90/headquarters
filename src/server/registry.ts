@@ -138,9 +138,9 @@ function validBranch(b: string): boolean {
  * Where JSON.parse stopped, in plain words. V8's own message can quote a piece of the file (for
  * example a folder path), so only the position is taken from it, never its text.
  */
-function jsonErrorPlace(e: unknown): string {
+export function jsonErrorPlace(e: unknown): string {
   const m = e instanceof Error ? /at position (\d+)(?: \(line (\d+) column (\d+)\))?/.exec(e.message) : null;
-  if (!m) return " (position unknown; check the start of the file)";
+  if (!m) return " (the exact place could not be found; check for a missing quote, comma or bracket)";
   return m[2] ? ` at position ${m[1]} (line ${m[2]}, column ${m[3]})` : ` at position ${m[1]}`;
 }
 
