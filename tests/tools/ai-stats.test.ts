@@ -3,11 +3,19 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
-import { syncBuiltinESMExports } from "node:module";
 import path from "node:path";
 import { after, afterEach, beforeEach, describe, test } from "node:test";
 import { pathToFileURL } from "node:url";
-import { isolatedEnv, isolateHome, makeTempRoot, REPO, type TempRoot } from "./helpers/temp-root.ts";
+import {
+  guardMarker,
+  isolatedEnv,
+  isolateHome,
+  makeTempRoot,
+  REAL_LEDGER,
+  REPO,
+  type TempRoot,
+} from "./helpers/temp-root.ts";
+import { installWriteGuard } from "./helpers/write-guard.ts";
 
 interface Row {
   key: string;
@@ -53,19 +61,11 @@ interface Mod {
 }
 
 const FIXTURES = path.join(REPO, "tests", "tools", "fixtures", "ai-stats", "projects");
-const REAL_LEDGER = path.join(REPO, "data", "ai-usage.json");
 // A real Claude Code session hook may write the real ledger while the tests run, so the guard
-// cannot compare the real file before and after. Instead the real path is made unreachable for
-// writes made by this test process: any write to it through node:fs is recorded and fails the run.
+// cannot compare the real file before and after. Instead every write to the real path is recorded:
+// in this process by a wrapper on node:fs, in spawned children by a preload (see isolatedEnv).
 const realWrites: string[] = [];
-for (const name of ["writeFileSync", "appendFileSync", "renameSync", "copyFileSync", "rmSync", "unlinkSync"] as const) {
-  const orig = fs[name] as (...a: unknown[]) => unknown;
-  (fs as unknown as Record<string, unknown>)[name] = (...a: unknown[]): unknown => {
-    for (const x of a.slice(0, 2)) if (typeof x === "string" && path.resolve(x) === REAL_LEDGER) realWrites.push(name);
-    return orig.apply(fs, a);
-  };
-}
-syncBuiltinESMExports(); // named imports of node:fs in the script under test see the wrapped functions
+installWriteGuard(REAL_LEDGER, (op) => realWrites.push(op));
 
 let t: TempRoot;
 let restore: () => void;
@@ -78,6 +78,8 @@ beforeEach(() => {
   restore = isolateHome(t.home);
 });
 afterEach(() => {
+  const marker = guardMarker(t.home);
+  if (fs.existsSync(marker)) realWrites.push(...fs.readFileSync(marker, "utf8").split("\n").filter(Boolean));
   restore();
   t.cleanup();
 });
@@ -248,6 +250,47 @@ describe("large transcript", () => {
       [6000, 6000, 12000, 18000, 24000, 5999000], // 5999 gaps of 1 s
     );
     assert.ok(ms < 5000, `scan took ${ms} ms`);
+  });
+});
+
+describe("write guard", () => {
+  test("a child with the preload records writes to the guarded stand-in path, in every fs variant", () => {
+    const standIn = path.join(t.root, "stand-in.json");
+    const probe = path.join(t.root, "probe.mjs");
+    fs.writeFileSync(
+      probe,
+      [
+        'import fs from "node:fs";',
+        'import { writeFile } from "node:fs/promises";',
+        'import { pathToFileURL } from "node:url";',
+        "const p = process.argv[2];",
+        'fs.writeFileSync(p, "a");',
+        'fs.appendFileSync(Buffer.from(p), "b");',
+        'fs.writeFileSync(pathToFileURL(p), "c");',
+        'fs.closeSync(fs.openSync(p, "w"));',
+        "fs.createWriteStream(p).end();",
+        'await writeFile(p, "d");',
+        'await new Promise((r) => fs.writeFile(p, "e", r));',
+        'fs.writeFileSync(p + ".other", "not guarded");',
+        'fs.readFileSync(p, "utf8");',
+      ].join("\n"),
+    );
+    execFileSync(process.execPath, [probe, standIn], {
+      env: isolatedEnv(t.home, { HQ_GUARD_PATH: standIn }),
+      cwd: t.root,
+    });
+    const ops = fs.readFileSync(guardMarker(t.home), "utf8").split("\n").filter(Boolean);
+    fs.rmSync(guardMarker(t.home)); // the stand-in writes are expected, so they do not fail the run
+    for (const op of [
+      "writeFileSync",
+      "appendFileSync",
+      "openSync",
+      "createWriteStream",
+      "promises.writeFile",
+      "writeFile",
+    ])
+      assert.ok(ops.includes(op), `${op} should be recorded, got ${ops.join(",")}`);
+    assert.ok(ops.filter((o) => o === "writeFileSync").length >= 2, "string and URL paths are recorded");
   });
 });
 

@@ -3,9 +3,12 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 export const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+
+export const REAL_LEDGER = path.join(REPO, "data", "ai-usage.json");
+export const guardMarker = (home: string): string => path.join(path.dirname(home), "write-guard.log");
 
 const FILES = { "ai-stats": "collect.ts", "night-guard": "night-guard.ts" } as const;
 
@@ -52,5 +55,10 @@ export function isolatedEnv(home: string, extra: Record<string, string> = {}): N
   const env: NodeJS.ProcessEnv = { ...process.env, HOME: home, USERPROFILE: home };
   delete env.CLAUDE_CONFIG_DIR;
   delete env.NIGHT_GUARD_NOW;
+  // every child records writes to the real ledger in a marker file next to the temp home
+  const preload = pathToFileURL(path.join(REPO, "tests", "tools", "helpers", "write-guard-preload.ts")).href;
+  env.NODE_OPTIONS = `${env.NODE_OPTIONS ?? ""} --import ${preload}`.trim();
+  env.HQ_GUARD_PATH = REAL_LEDGER;
+  env.HQ_GUARD_MARKER = guardMarker(home);
   return { ...env, ...extra };
 }
