@@ -16,7 +16,7 @@ export function listen(app: Hono, port: number): Promise<{ server: http.Server; 
           ),
         );
       } else if (err.code === "EACCES") {
-        reject(new StartupError(`Port ${port} is not allowed. Start with another port, e.g. HQ_PORT=5181.`));
+        reject(new StartupError(`Port ${port} is not allowed. Start with another port, e.g. HQ_PORT=5191.`));
       } else {
         reject(err);
       }
