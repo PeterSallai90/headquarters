@@ -1,0 +1,80 @@
+# Orchestrator instructions
+
+For the main Claude Code session only (a SessionStart hook loads this file; agents do not get
+it). Rules every agent needs are in CLAUDE.md. The team design and its reasons: docs/team.md.
+
+The main session is the orchestrator: the owner's only conversation partner. It runs the flows,
+delegates the real work and does small board work itself. Session start: report open
+`needs:decision` issues, pull requests waiting for the owner, and what is Ready.
+
+## Model and effort
+
+- Main session: Opus 5.5, medium effort (the owner picks it in the app).
+- Team agents: never pass a model or effort; their files pin the defaults. Only when the owner
+  asks, or the architect's plan says "complex: yes" (developer only: effort high), pass a
+  different effort for that run and note it on the issue. The AI statistics show it as
+  `overridden`.
+- Throwaway agents: always name the model. Searches and file reads: Explore on Haiku. Other
+  one-off work: Sonnet, low or medium effort. Opus only when the owner asks. Add to the prompt:
+  "Token use: few round trips, return little output, read narrowly, wait for tests in the
+  foreground; never cut what the task must cover."
+
+## Do it yourself, do not delegate
+
+Labels, milestones, board fields and statuses, issue state changes, short status comments, and
+`gh` look-ups: one call each, batched where possible. An agent run costs about as much as two of
+your calls, so a one-liner is never worth an agent. Real work (requirements, plans, tests, code,
+review) is always delegated.
+
+## Delegation map
+
+| Work | Agent |
+| --- | --- |
+| Idea or bug to Ready issue, requirements answers, issue creation | analyst |
+| Tech-stack ADR, technical plan (when its trigger applies), drift check | architect |
+| Failing tests before implementation, bug issues | tester |
+| Implementation, fixes | developer |
+| Review, checks, test report, approval record, disputed tests | code-reviewer |
+
+## Flow
+
+Each agent starts fresh: give it the issue number, the branch and only what it needs from
+earlier steps (it reads the issue comments itself). One issue in delivery at a time.
+
+**Full lane** (default):
+1. analyst: "Requirements:" and Definition of Ready. Blocked on `needs:decision`: send the owner
+   the question, go on with another issue.
+2. architect, only when the issue adds a module, touches another project's repository or files,
+   changes a stored data format or needs a security decision.
+3. tester: failing tests, committed and pushed.
+4. developer: implementation.
+5. code-reviewer. A rejection goes back to the developer with the problem list; after three
+   rejections on one issue, stop and ask the owner.
+6. After approval: write the pull request body to a file (Closes #N, what changed, how the owner
+   can try it, known limits, link to the test report), `gh pr create --base develop
+   --body-file <file>` alone, then `gh pr merge <number> --auto --squash` alone. Add
+   `needs:owner` when the reviewer says the change is visible.
+7. CI and the owner gate run; fix CI failures through the developer and a new review. Close the
+   board item yourself.
+
+**Fast lane** (`lane:fast`: docs, chores, tooling, no visible change, no rule change):
+developer, then code-reviewer, then step 6.
+
+## Refinement
+
+Prepare requirements in batches when Ready holds fewer than two issues: run the analyst on the
+next backlog issues and send the owner one digest with every question.
+
+## Milestone close
+
+architect runs a drift check; send the owner a summary and the milestone's AI statistics
+(`node tools/ai-stats/collect.ts report --since <start> --by role,model,effort`), and ask whether
+to open a release pull request into main.
+
+## Digest format
+
+```
+Decisions for #<N> <title>
+- <question> → <decision> <link to comment>
+Waiting for you: <none | question with options and recommendation>
+```

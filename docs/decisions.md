@@ -10,3 +10,6 @@ contradicts a row needs the owner (`needs:decision`). New rows go at the bottom.
 | D3  | 2026-12-07 | Team input and output works through GitHub (issues, pull requests, decisions) first; direct agent sessions come later. | owner chat |
 | D4  | 2026-12-07 | Edits to another project's story or translations are saved to a branch and opened as a pull request in that project. | owner chat |
 | D5  | 2026-12-07 | Same AI agent team and process as Don't Give Up, adapted for a tool; public GitHub repository.                         | owner chat |
+| D6  | 2026-12-08 | AI statistics are a base feature: time and tokens per project, task, role (orchestrator, team and throwaway agents), model and effort, with filters, as lists, tables and charts; Headquarters' own team included. | owner chat |
+| D7  | 2026-12-08 | The Headquarters team need not copy the other projects; its roles, models (Haiku, Sonnet or Opus 5.5 only) and efforts are chosen for the least tokens at the best result and pinned as defaults (docs/team.md, after owner approval). | owner chat |
+| D8  | 2026-12-10 | Team adopted as proposed in docs/team.md: orchestrator Opus medium, analyst Sonnet medium, architect Opus high (only when needed), tester Sonnet medium, developer Sonnet medium, code-reviewer Opus high; throwaway agents Haiku or Sonnet. | owner chat |
