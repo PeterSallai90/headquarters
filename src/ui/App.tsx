@@ -1,5 +1,6 @@
 import ProjectHome from "./ProjectHome.tsx";
 import ProjectList from "./ProjectList.tsx";
+import PullDetail from "./PullDetail.tsx";
 import { Link, matchRoute, usePath } from "./router.tsx";
 
 export default function App() {
@@ -10,6 +11,7 @@ export default function App() {
       <p>Your place to manage your AI-team projects.</p>
       {route.page === "list" && <ProjectList />}
       {route.page === "project" && <ProjectHome id={route.id} />}
+      {route.page === "pull" && <PullDetail projectId={route.id} number={route.number} />}
       {route.page === "not-found" && (
         <div>
           <p>Page not found</p>

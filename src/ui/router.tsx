@@ -1,6 +1,10 @@
 import { type MouseEvent, type ReactNode, useSyncExternalStore } from "react";
 
-export type Route = { page: "list" } | { page: "project"; id: string } | { page: "not-found" };
+export type Route =
+  | { page: "list" }
+  | { page: "project"; id: string }
+  | { page: "pull"; id: string; number: number }
+  | { page: "not-found" };
 
 export function matchRoute(pathname: string): Route {
   if (pathname === "/") return { page: "list" };
@@ -8,6 +12,14 @@ export function matchRoute(pathname: string): Route {
   if (m?.[1]) {
     try {
       return { page: "project", id: decodeURIComponent(m[1]) };
+    } catch {
+      return { page: "not-found" };
+    }
+  }
+  const pr = /^\/projects\/([^/]+)\/pulls\/([1-9][0-9]{0,8})$/.exec(pathname);
+  if (pr?.[1] && pr[2]) {
+    try {
+      return { page: "pull", id: decodeURIComponent(pr[1]), number: Number(pr[2]) };
     } catch {
       return { page: "not-found" };
     }
