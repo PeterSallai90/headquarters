@@ -40,11 +40,11 @@ test("AC5 forbidden labels are exactly needs:decision and owner-approved", () =>
   assert.deepEqual([...FORBIDDEN_LABELS].sort(), ["needs:decision", "owner-approved"]);
 });
 
-test("AC14 the allowlist has exactly one mutation, createIssue", () => {
-  assert.deepEqual(Object.keys(MUTATIONS), ["CREATE_ISSUE"]);
+test("AC14 the allowlist has exactly three mutations (#43 added two)", () => {
+  assert.deepEqual(Object.keys(MUTATIONS).sort(), ["ADD_COMMENT", "CREATE_ISSUE", "REMOVE_LABELS"]);
   assert.match(MUTATIONS.CREATE_ISSUE, /^\s*mutation/);
   assert.match(MUTATIONS.CREATE_ISSUE, /createIssue/);
-  assert.doesNotMatch(MUTATIONS.CREATE_ISSUE, /closeIssue|addComment|deleteIssue|updateIssue|createLabel/);
+  assert.doesNotMatch(MUTATIONS.CREATE_ISSUE, /closeIssue|deleteIssue|updateIssue|createLabel/);
 });
 
 test("AC14 ghMutate refuses a string that is not on the list and calls no gh", async () => {
