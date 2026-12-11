@@ -6,11 +6,13 @@ describe("findOptions", () => {
   it("AC1 finds A. and - B. lines", () => {
     expect(findOptions("Which?\nA. keep\n- B. drop")).toEqual(["A", "B"]);
   });
-  it("AC1 finds **C)** and Option D: forms, case-insensitive, upper-cased", () => {
-    expect(findOptions("**C)** third\noption d: fourth")).toEqual(["C", "D"]);
+  // #57 criterion 4 wins over #43: options need at least two consecutive letters starting at a.
+  it("AC1 finds **A)** and Option B: forms, case-insensitive, upper-cased", () => {
+    expect(findOptions("**A)** first\noption b: second")).toEqual(["A", "B"]);
+    expect(findOptions("**C)** third\noption d: fourth")).toEqual([]);
   });
-  it("AC1 finds Option X anywhere in a line, unique, in order of appearance", () => {
-    expect(findOptions("I prefer Option B over option a.\nOption B again")).toEqual(["B", "A"]);
+  it("AC1 finds Option X anywhere in a line, unique, sorted (a, b, ...)", () => {
+    expect(findOptions("I prefer Option B over option a.\nOption B again")).toEqual(["A", "B"]);
   });
   it("AC1 returns none for text without options and for an empty text", () => {
     expect(findOptions("Just a question?")).toEqual([]);
