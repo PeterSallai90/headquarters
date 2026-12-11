@@ -59,6 +59,8 @@ export type IssuesAnswer =
 export interface IssueOptions {
   types: string[];
   lanes: string[];
+  /** The remaining labels (no type:, lane: or never-set ones), sorted. */
+  labels: string[];
   milestones: { number: number; title: string }[];
 }
 /** Answer of GET /api/projects/:id/issue-options (200). Failures are GithubError with 502, 503 or 504. */
@@ -72,7 +74,10 @@ export interface NewIssueRequest {
   title: string;
   body: string;
   type: string;
+  /** A lane: label name, or "" for no lane. */
   lane: string;
+  /** Other label names ([] for none). */
+  labels: string[];
   /** Milestone number, or null for none. */
   milestone: number | null;
 }

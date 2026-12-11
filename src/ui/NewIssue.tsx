@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { IssueOptionsAnswer, IssueOptionsOk, NewIssueAnswer, NewIssueRequest } from "../shared/api.ts";
-import { bodyProblem, titleProblem } from "../shared/issue-rules.ts";
+import { bodyProblem, isOtherLabel, titleProblem } from "../shared/issue-rules.ts";
 import { safeGithubUrl } from "./github-url.ts";
 
 type Phase = "form" | "review" | "sending" | "done" | "error";
 type Options = { state: "loading" } | { state: "error"; message: string } | { state: "ready"; data: IssueOptionsOk };
 interface Fields {
+  /** Names of the chosen other labels. */
+  labels: string[];
   title: string;
   body: string;
   type: string;
@@ -19,7 +21,7 @@ interface Done {
   logged: boolean;
 }
 
-const EMPTY: Fields = { title: "", body: "", type: "", lane: "", milestone: "" };
+const EMPTY: Fields = { title: "", body: "", type: "", lane: "", labels: [], milestone: "" };
 const OPTIONS_ERROR = "Could not load the labels and milestones from GitHub.";
 const NETWORK_ERROR =
   "Headquarters did not answer. The issue may have been created; Try again checks GitHub first and never creates it twice.";
@@ -82,7 +84,7 @@ export default function NewIssue({
     return () => loadCtl.current?.abort();
   }, [loadOptions]);
 
-  const set = (k: keyof Fields) => (e: { target: { value: string } }) =>
+  const set = (k: Exclude<keyof Fields, "labels">) => (e: { target: { value: string } }) =>
     setF((old) => ({ ...old, [k]: e.target.value }));
   const closeBtn = (
     <button type="button" onClick={onClose}>
@@ -120,6 +122,7 @@ export default function NewIssue({
     );
   }
 
+  const offered = lists.labels.filter(isOtherLabel);
   const milestoneNumber = f.milestone === "" ? null : Number(f.milestone);
   const milestoneTitle =
     milestoneNumber === null ? "none" : (lists.milestones.find((m) => m.number === milestoneNumber)?.title ?? "none");
@@ -131,7 +134,7 @@ export default function NewIssue({
     );
     setProblems(found);
     if (found.length > 0) return;
-    const key = JSON.stringify([f.title, f.body, f.type, f.lane, f.milestone]);
+    const key = JSON.stringify([f.title, f.body, f.type, f.lane, [...f.labels].sort(), f.milestone]);
     if (confirmation.current?.key !== key) confirmation.current = { id: newId(), key };
     setPhase("review");
   }
@@ -146,6 +149,7 @@ export default function NewIssue({
       body: f.body,
       type: f.type,
       lane: f.lane,
+      labels: f.labels,
       milestone: milestoneNumber,
     };
     const fail = (message: string, retry: boolean) => {
@@ -179,6 +183,7 @@ export default function NewIssue({
             ...old,
             type: fresh.types.includes(old.type) ? old.type : "",
             lane: fresh.lanes.includes(old.lane) ? old.lane : "",
+            labels: old.labels.filter((l) => fresh.labels.includes(l)),
             milestone: fresh.milestones.some((m) => String(m.number) === old.milestone) ? old.milestone : "",
           }));
         }
@@ -261,7 +266,7 @@ export default function NewIssue({
             </pre>
           </dd>
           <dt>Labels</dt>
-          <dd>{f.lane === "" ? f.type : `${f.type}, ${f.lane}`}</dd>
+          <dd>{[f.type, ...(f.lane === "" ? [] : [f.lane]), ...f.labels].join(", ")}</dd>
           <dt>Milestone</dt>
           <dd>{milestoneTitle}</dd>
         </dl>
@@ -304,6 +309,28 @@ export default function NewIssue({
           <select id={`${uid}-lane`} value={f.lane} onChange={set("lane")}>
             <option value="">No lane</option>
             {lists.lanes.map((l) => (
+              <option key={l} value={l}>
+                {l}
+              </option>
+            ))}
+          </select>
+        </p>
+      )}
+      {offered.length > 0 && (
+        <p>
+          <label htmlFor={`${uid}-labels`}>Other labels (optional)</label>
+          <br />
+          <select
+            id={`${uid}-labels`}
+            multiple
+            size={Math.min(offered.length, 6)}
+            value={f.labels}
+            onChange={(e) => {
+              const chosen = Array.from(e.target.selectedOptions, (o) => o.value);
+              setF((old) => ({ ...old, labels: chosen }));
+            }}
+          >
+            {offered.map((l) => (
               <option key={l} value={l}>
                 {l}
               </option>

@@ -7,6 +7,13 @@ export const BODY_MAX = 60_000;
 /** Labels that carry a meaning for the teams. They can never be set from the new-issue form. */
 export const FORBIDDEN_LABELS: readonly string[] = ["needs:decision", "owner-approved"];
 
+/** Labels no form may ever set or offer (needs:owner is the owner's own signal), compared without case. */
+export const NEVER_SET_LABELS: readonly string[] = [...FORBIDDEN_LABELS, "needs:owner"];
+export const isNeverSet = (name: string): boolean => NEVER_SET_LABELS.includes(name.toLowerCase());
+/** True for a label the "Other labels" list may offer: not type:*, not lane:*, not a never-set label. */
+export const isOtherLabel = (name: string): boolean =>
+  !name.startsWith("type:") && !name.startsWith("lane:") && !isNeverSet(name);
+
 const hasControl = (s: string): boolean => [...s].some((ch) => ch.charCodeAt(0) < 32 || ch.charCodeAt(0) === 127);
 
 /** The plain-words problem with a title, or null when it is fine. Trimming is used only for the empty check. */

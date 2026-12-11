@@ -1,13 +1,13 @@
 // Reads what the new-issue form may offer: the repository's type:* and lane:* labels and open milestones,
 // with their GitHub ids. The ids stay on the server; toOptionsAnswer() drops them (ADR 0006 rule 3).
 import type { IssueOptionsOk } from "../../shared/api.ts";
-import { FORBIDDEN_LABELS } from "../../shared/issue-rules.ts";
+import { isNeverSet, isOtherLabel } from "../../shared/issue-rules.ts";
 import { FAILURES, type GithubFailure } from "./failures.ts";
 import type { GhRunner } from "./gh.ts";
 import { ghGraphql } from "./graphql.ts";
 
 export const OPTIONS_QUERY =
-  "query($owner: String!, $name: String!, $typeQ: String!, $laneQ: String!) { repository(owner: $owner, name: $name) { id hasIssuesEnabled types: labels(first: 100, query: $typeQ) { nodes { id name } } lanes: labels(first: 100, query: $laneQ) { nodes { id name } } milestones(first: 100, states: OPEN, orderBy: {field: NUMBER, direction: ASC}) { nodes { id number title } } } }";
+  "query($owner: String!, $name: String!, $typeQ: String!, $laneQ: String!) { repository(owner: $owner, name: $name) { id hasIssuesEnabled types: labels(first: 100, query: $typeQ) { nodes { id name } } lanes: labels(first: 100, query: $laneQ) { nodes { id name } } labels(first: 100, orderBy: {field: NAME, direction: ASC}) { nodes { id name } } milestones(first: 100, states: OPEN, orderBy: {field: NUMBER, direction: ASC}) { nodes { id number title } } } }";
 
 export interface NamedId {
   id: string;
@@ -23,6 +23,8 @@ export interface IssueOptionsData {
   issuesEnabled: boolean;
   types: NamedId[];
   lanes: NamedId[];
+  /** All other labels (no type:, lane: or never-set ones). */
+  labels: NamedId[];
   milestones: MilestoneId[];
 }
 export type OptionsResult = { ok: true; options: IssueOptionsData } | { ok: false; failure: GithubFailure };
@@ -33,14 +35,14 @@ const rec = (v: unknown): Record<string, unknown> | undefined =>
 const hasControl = (s: string): boolean => [...s].some((ch) => ch.charCodeAt(0) < 32 || ch.charCodeAt(0) === 127);
 
 /** GitHub's label search also matches descriptions, so only names that start with the prefix are kept. */
-function readLabels(raw: unknown, prefix: string): NamedId[] | undefined {
+function readLabels(raw: unknown, keep: (name: string) => boolean): NamedId[] | undefined {
   const nodes = rec(raw)?.nodes;
   if (!Array.isArray(nodes)) return undefined;
   const out: NamedId[] = [];
   for (const n of nodes) {
     const r = rec(n);
     if (typeof r?.id !== "string" || typeof r.name !== "string") return undefined;
-    if (!r.name.startsWith(prefix) || FORBIDDEN_LABELS.includes(r.name)) continue;
+    if (!keep(r.name) || isNeverSet(r.name)) continue;
     if (r.name.length > 50 || hasControl(r.name)) return undefined;
     out.push({ id: r.id, name: r.name });
   }
@@ -67,11 +69,15 @@ export async function readIssueOptions(run: GhRunner, repo: string): Promise<Opt
   if (!res.ok) return res;
   const r = rec(rec(res.data)?.repository);
   if (typeof r?.id !== "string" || typeof r.hasIssuesEnabled !== "boolean") return bad;
-  const types = readLabels(r.types, "type:");
-  const lanes = readLabels(r.lanes, "lane:");
+  const types = readLabels(r.types, (n) => n.startsWith("type:"));
+  const lanes = readLabels(r.lanes, (n) => n.startsWith("lane:"));
+  const labels = readLabels(r.labels, isOtherLabel);
   const milestones = readMilestones(r.milestones);
-  if (!types || !lanes || !milestones) return bad;
-  return { ok: true, options: { repositoryId: r.id, issuesEnabled: r.hasIssuesEnabled, types, lanes, milestones } };
+  if (!types || !lanes || !labels || !milestones) return bad;
+  return {
+    ok: true,
+    options: { repositoryId: r.id, issuesEnabled: r.hasIssuesEnabled, types, lanes, labels, milestones },
+  };
 }
 
 /** The part that may go to the browser: names and numbers only, never an id. */
@@ -82,6 +88,7 @@ export function toOptionsAnswer(repo: string, o: IssueOptionsData): IssueOptions
     issuesEnabled: o.issuesEnabled,
     types: o.types.map((t) => t.name),
     lanes: o.lanes.map((l) => l.name),
+    labels: o.labels.map((l) => l.name),
     milestones: o.milestones.map((m) => ({ number: m.number, title: m.title })),
   };
 }

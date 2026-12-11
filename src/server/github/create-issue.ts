@@ -83,7 +83,7 @@ export async function createIssue(
   // First statement with an effect: nothing may be awaited between building the fingerprint and the claim.
   const claim = store.claim(
     id,
-    fingerprintOf([project.id, req.title, req.body, req.type, req.lane, req.milestone]),
+    fingerprintOf([project.id, req.title, req.body, req.type, req.lane, req.milestone, req.labels]),
     now(),
   );
   const entry = (phase: "start" | "end", result: string | null, issue: number | null): WriteLogEntry => ({
@@ -139,7 +139,8 @@ export async function createIssue(
     // The lane is optional: an empty lane adds no lane label.
     const lane = req.lane === "" ? null : pick(o.lanes, (l) => l.name === req.lane);
     const milestone = req.milestone === null ? null : pick(o.milestones, (m) => m.number === req.milestone);
-    if (!type || lane === undefined || milestone === undefined) {
+    const others = req.labels.map((n) => pick(o.labels, (l) => l.name === n));
+    if (!type || lane === undefined || milestone === undefined || others.includes(undefined)) {
       return await stop(WRITE_FAILURES["choice-gone"], toOptionsAnswer(repo, o));
     }
     if (claim.kind === "lookup") {
@@ -158,7 +159,7 @@ export async function createIssue(
       repositoryId: o.repositoryId,
       title: req.title,
       body: req.body,
-      labelIds: lane ? [type.id, lane.id] : [type.id],
+      labelIds: [type.id, ...(lane ? [lane.id] : []), ...others.flatMap((l) => (l ? [l.id] : []))],
       milestoneId: milestone ? milestone.id : null,
     });
     if (w.kind === "ok") {

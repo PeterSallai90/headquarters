@@ -2,12 +2,15 @@
 import type { MiddlewareHandler } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import type { NewIssueRequest } from "../../shared/api.ts";
-import { bodyProblem, FORBIDDEN_LABELS, titleProblem } from "../../shared/issue-rules.ts";
+import { bodyProblem, isNeverSet, isOtherLabel, titleProblem } from "../../shared/issue-rules.ts";
 
 export const MAX_BODY_BYTES = 512 * 1024;
 const JSON_TYPE = /^application\/json\s*(;.*)?$/i;
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
-const KEYS = ["body", "confirmationId", "lane", "milestone", "title", "type"];
+const KEYS = ["body", "confirmationId", "labels", "lane", "milestone", "title", "type"];
+const MAX_LABELS = 100;
+// biome-ignore lint/suspicious/noControlCharactersInRegex: control characters are exactly what is refused
+const CONTROL = /[\u0000-\u001f\u007f]/;
 
 /**
  * On top of the Host and Origin guard: a write needs an Origin (the guard already checked it is this page),
@@ -35,7 +38,7 @@ export function parseNewIssueRequest(json: unknown): ParsedRequest {
   const o = json as Record<string, unknown>;
   const keys = Object.keys(o).sort();
   if (keys.length !== KEYS.length || keys.some((k, i) => k !== KEYS[i])) return invalid("The request is not valid.");
-  const { confirmationId, title, body, type, lane, milestone } = o;
+  const { confirmationId, title, body, type, lane, milestone, labels } = o;
   if (typeof confirmationId !== "string" || !UUID_V4.test(confirmationId)) return invalid("The request is not valid.");
   if (typeof title !== "string") return invalid("The request is not valid.");
   const tp = titleProblem(title);
@@ -44,8 +47,13 @@ export function parseNewIssueRequest(json: unknown): ParsedRequest {
   const bp = bodyProblem(body);
   if (bp) return invalid(bp);
   if (typeof type !== "string" || typeof lane !== "string") return invalid("The request is not valid.");
-  if (FORBIDDEN_LABELS.includes(type) || FORBIDDEN_LABELS.includes(lane)) {
-    return invalid("This label cannot be set here.");
+  if (isNeverSet(type) || isNeverSet(lane)) return invalid("This label cannot be set here.");
+  if (!Array.isArray(labels) || labels.length > MAX_LABELS) return invalid("The request is not valid.");
+  for (const l of labels) {
+    if (typeof l !== "string" || l === "" || l.length > 50 || CONTROL.test(l))
+      return invalid("The request is not valid.");
+    if (isNeverSet(l)) return invalid("This label cannot be set here.");
+    if (!isOtherLabel(l)) return invalid("The request is not valid.");
   }
   if (!type.startsWith("type:") || (lane !== "" && !lane.startsWith("lane:")))
     return invalid("The request is not valid.");
@@ -53,5 +61,7 @@ export function parseNewIssueRequest(json: unknown): ParsedRequest {
   if (milestone !== null && (typeof milestone !== "number" || !Number.isInteger(milestone) || milestone < 1)) {
     return invalid("The request is not valid.");
   }
-  return { ok: true, value: { confirmationId, title, body, type, lane, milestone } };
+  // Sorted and without duplicates, so the same set is the same content whatever the order.
+  const names = [...new Set(labels as string[])].sort();
+  return { ok: true, value: { confirmationId, title, body, type, lane, labels: names, milestone } };
 }
