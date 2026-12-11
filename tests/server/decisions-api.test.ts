@@ -488,3 +488,31 @@ test("AC9 unknown query parameters are ignored", async () => {
   const b = await read(await get(make(gh), "/api/decisions?foo=bar&id=game"));
   assert.deepEqual(a, b);
 });
+
+// Review fix for #40: the real needs:decision comments are one-line, not "Option"/"Recommendation" at line start.
+test("AC2 the real one-line owner question (Options: inline, Recommendation (role): inline) is the question", async () => {
+  const body =
+    "Owner question (scope, escalation trigger): should we ship the cache now? Options: (a) x; (b) y. Recommendation (product-ba): b.";
+  assert.equal((await q([comment({ body })])).question, body);
+});
+
+test("AC2 a comment with a 'BA recommendation:' line and 'Option' in the text is the question", async () => {
+  const body = "Question for the owner\nWe could pick one Option or the other.\nBA recommendation: take the first.";
+  assert.equal((await q([comment({ body })])).question, body);
+});
+
+test("AC2 the negatives stay: 'Option A / Option B' alone and 'Recommendation: go' alone give null", async () => {
+  assert.equal((await q([comment({ body: "Option A / Option B" })])).question, null);
+  assert.equal((await q([comment({ body: "Recommendation: go" })])).question, null);
+});
+
+for (const url of ["https://evil.example/x", "https://github.com/other/repo/issues/1#issuecomment-1"]) {
+  test(`AC7 a comment url outside the registry repo (${url}) falls back to the registry-built issue URL`, async () => {
+    const i = issue({ number: 9, title: "Nine", updatedAt: "2026-12-10T00:00:00Z" }, [
+      comment({ body: "BA decision: go", createdAt: "2026-12-09T10:00:00Z", url }),
+    ]);
+    const j = await answerOf(only(A, decisionsJson([], [i])));
+    assert.equal(j.recent.length, 1);
+    assert.equal(j.recent[0]?.url, `https://github.com/${A}/issues/9`);
+  });
+}
