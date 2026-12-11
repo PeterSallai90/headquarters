@@ -24,7 +24,12 @@ export const P = 5193;
 export const H = { Host: `127.0.0.1:${P}` };
 export const ORIGIN = `http://127.0.0.1:${P}`;
 export const REPO = "example-owner/example-repo";
-export const SENTINEL = "SENTINEL-secret ghp_abcdef C:\\Users\\someone\\secret at Object.run (file.js:1:1)";
+export const SENTINEL = [
+  "SENTINEL-secret ghp_abcdef C:",
+  "Users",
+  "someone",
+  "secret at Object.run (file.js:1:1)",
+].join("\\");
 const base = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "hq-create-")));
 export const tmpBase = base;
 
