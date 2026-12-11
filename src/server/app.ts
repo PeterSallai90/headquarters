@@ -1,8 +1,19 @@
 import { type ErrorHandler, Hono, type MiddlewareHandler, type NotFoundHandler } from "hono";
 import { secureHeaders } from "hono/secure-headers";
-import type { IssueOptionsAnswer, IssuesAnswer, NewIssueAnswer, PullDetailAnswer, PullsAnswer } from "../shared/api.ts";
+import type {
+  DecisionProject,
+  DecisionsAnswer,
+  IssueOptionsAnswer,
+  IssuesAnswer,
+  NewIssueAnswer,
+  PullDetailAnswer,
+  PullsAnswer,
+  RecentDecision,
+  WaitingDecision,
+} from "../shared/api.ts";
 import { PRODUCTION_CSP } from "./csp.ts";
 import { type Created, createIssue } from "./github/create-issue.ts";
+import { readDecisions } from "./github/decisions.ts";
 import { WRITE_FAILURES } from "./github/failures.ts";
 import type { GhRunner } from "./github/gh.ts";
 import { readIssueOptions, toOptionsAnswer } from "./github/issue-options.ts";
@@ -76,6 +87,42 @@ export function createApp(opts: {
       return c.json({ ok: false, code: f.code, message: f.message }, f.status);
     }
     return c.json<IssuesAnswer>({ ok: true, issues: result.issues, hasMore: result.hasMore });
+  });
+  app.get("/api/decisions", async (c) => {
+    c.header("Cache-Control", "no-store");
+    const state = await opts.registry.reload();
+    if (!state.ok) {
+      const st = toStatus(state);
+      return c.json<DecisionsAnswer>({ ok: false, message: st.message, problems: st.problems });
+    }
+    const now = (opts.now ?? (() => new Date()))();
+    const results = await Promise.all(state.projects.map((p) => readDecisions(opts.gh, p.repo, now)));
+    const waiting: WaitingDecision[] = [];
+    const recent: RecentDecision[] = [];
+    const projects: DecisionProject[] = [];
+    state.projects.forEach((p, i) => {
+      const r = results[i];
+      if (!r) return;
+      if (!r.ok) {
+        console.warn(`GitHub read failed: ${r.failure.code}`);
+        projects.push({ id: p.id, name: p.name, ok: false, code: r.failure.code, message: r.failure.message });
+        return;
+      }
+      const who = { projectId: p.id, projectName: p.name };
+      for (const w of r.waiting) waiting.push({ ...who, ...w });
+      for (const x of r.recent) recent.push({ ...who, ...x });
+      projects.push({
+        id: p.id,
+        name: p.name,
+        ok: true,
+        waitingCount: r.waitingCount,
+        waitingHasMore: r.waitingHasMore,
+        recentCount: r.recent.length,
+      });
+    });
+    waiting.sort((a, b) => (a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : 0));
+    recent.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+    return c.json<DecisionsAnswer>({ ok: true, waiting, recent, projects });
   });
   app.get("/api/projects/:id/pulls", async (c) => {
     c.header("Cache-Control", "no-store");
@@ -173,6 +220,7 @@ export function createApp(opts: {
     return c.json(reply.body, reply.status);
   });
   // Reads only: any other method on these routes ends in the shared 404, not in the page.
+  app.all("/api/decisions", notFoundHandler);
   app.all("/api/projects", notFoundHandler);
   app.all("/api/projects/*", notFoundHandler);
   app.use("*", opts.ui);

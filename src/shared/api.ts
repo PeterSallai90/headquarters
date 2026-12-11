@@ -141,3 +141,35 @@ export interface PullDetailAnswer {
   ok: true;
   pull: PullDetailItem;
 }
+
+/** Answer of GET /api/decisions (200 always). Failures are per project, in `projects`. */
+export interface WaitingDecision {
+  projectId: string;
+  projectName: string;
+  number: number;
+  title: string;
+  createdAt: string;
+  updatedAt: string;
+  url: string;
+  /** Total comments on the issue. */
+  comments: number;
+  /** First 1,500 characters of the question, or null when no comment looks like one. */
+  question: string | null;
+  /** The text after those 1,500 characters (capped), shown with "Show more". */
+  questionRest: string;
+}
+export interface RecentDecision {
+  projectId: string;
+  projectName: string;
+  number: number;
+  title: string;
+  line: string;
+  date: string;
+  url: string;
+}
+export type DecisionProject =
+  | { id: string; name: string; ok: true; waitingCount: number; waitingHasMore: boolean; recentCount: number }
+  | { id: string; name: string; ok: false; code: GithubErrorCode; message: string };
+export type DecisionsAnswer =
+  | { ok: true; waiting: WaitingDecision[]; recent: RecentDecision[]; projects: DecisionProject[] }
+  | { ok: false; message: string; problems: string[] };

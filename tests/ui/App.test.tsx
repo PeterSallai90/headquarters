@@ -21,10 +21,11 @@ describe("home page", () => {
     expect((first?.textContent ?? "").trim().length).toBeGreaterThan(10);
   });
 
-  it("#37 has no buttons and no navigation landmark (links only appear with projects)", () => {
+  it("#37 has no buttons; #40 the only navigation landmark holds the Decisions link", () => {
     render(<App />);
     expect(screen.queryAllByRole("button")).toEqual([]);
-    expect(screen.queryAllByRole("navigation")).toEqual([]);
+    expect(screen.getAllByRole("navigation").length).toBe(1);
+    expect(screen.getByRole("link", { name: "Decisions" })).toBeTruthy();
   });
 });
 

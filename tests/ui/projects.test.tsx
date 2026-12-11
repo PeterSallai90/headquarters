@@ -1,5 +1,5 @@
 // #37: project list, project home and the small router. Run: npx vitest run
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as appModule from "../../src/ui/App.tsx";
 import { matchRoute } from "../../src/ui/router.tsx";
@@ -97,7 +97,10 @@ describe("project list", () => {
     expect(await screen.findByText("The project list has errors.")).toBeTruthy();
     expect(screen.getByText(/bad repo/)).toBeTruthy();
     expect(screen.queryAllByRole("listitem").length).toBe(0);
-    expect(screen.queryAllByRole("link")).toEqual([]);
+    const nav = screen.getByRole("navigation");
+    const outsideNav = screen.queryAllByRole("link").filter((l) => !nav.contains(l));
+    expect(outsideNav).toEqual([]);
+    expect(within(nav).getByRole("link", { name: "Decisions" })).toBeTruthy();
   });
 
   it("AC9 registry text is rendered as text", async () => {

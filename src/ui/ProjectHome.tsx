@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { ProjectAnswer, RunKind } from "../shared/api.ts";
+import type { DecisionsAnswer, ProjectAnswer, RunKind } from "../shared/api.ts";
 import IssueList from "./IssueList.tsx";
 import NewIssue from "./NewIssue.tsx";
 import PullList from "./PullList.tsx";
@@ -20,6 +20,7 @@ const SECTIONS = ["Files", "Run"];
 
 export default function ProjectHome({ id }: { id: string }) {
   const [load, setLoad] = useState<Load>({ state: "loading" });
+  const [waitingCount, setWaitingCount] = useState<number | null>(null);
   const [writing, setWriting] = useState(false);
   // Bumped after a new issue, so the list below loads again.
   const [listKey, setListKey] = useState(0);
@@ -35,6 +36,21 @@ export default function ProjectHome({ id }: { id: string }) {
       .catch(() => {
         if (!controller.signal.aborted) setLoad({ state: "failed" });
       });
+    return () => controller.abort();
+  }, [id]);
+
+  // The count of waiting decisions is a bonus: any failure here is ignored.
+  useEffect(() => {
+    const controller = new AbortController();
+    setWaitingCount(null);
+    fetch("/api/decisions", { signal: controller.signal, cache: "no-store" })
+      .then(async (res) => {
+        const body = (await res.json()) as DecisionsAnswer;
+        if (!res.ok || !body.ok || !Array.isArray(body.projects)) return;
+        const mine = body.projects.find((p) => p.id === id);
+        if (mine?.ok === true && typeof mine.waitingCount === "number") setWaitingCount(mine.waitingCount);
+      })
+      .catch(() => {});
     return () => controller.abort();
   }, [id]);
 
@@ -85,6 +101,11 @@ export default function ProjectHome({ id }: { id: string }) {
       <p>How it runs: {RUN_TEXT[p.runKind]}</p>
       <section>
         <h3>Issues and pull requests</h3>
+        {waitingCount !== null && waitingCount > 0 && (
+          <p>
+            {waitingCount} {waitingCount === 1 ? "decision" : "decisions"} waiting
+          </p>
+        )}
         {writing ? (
           <NewIssue
             projectId={p.id}
