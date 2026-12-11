@@ -3,10 +3,16 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createApp } from "../../src/server/app.ts";
 import { isAllowedRequest } from "../../src/server/guard.ts";
+import { noGh } from "../helpers/gh.ts";
 import { stubRegistry } from "../helpers/registry.ts";
 
 const P = 5190;
-const app = createApp({ port: () => P, ui: async (c) => c.html("<h1>Headquarters</h1>"), registry: stubRegistry() });
+const app = createApp({
+  port: () => P,
+  ui: async (c) => c.html("<h1>Headquarters</h1>"),
+  registry: stubRegistry(),
+  gh: noGh,
+});
 
 const table: [string, string | undefined, string | undefined, boolean][] = [
   ["allowed 127.0.0.1 host", `127.0.0.1:${P}`, undefined, true],

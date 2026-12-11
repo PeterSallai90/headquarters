@@ -222,3 +222,35 @@ describe("project home", () => {
     await waitFor(() => expect(screen.getByRole("link", { name: /Back to all projects/ })).toBeTruthy());
   });
 });
+
+describe("#38 project home shows the issue list", () => {
+  it("AC6 the Issues and pull requests section renders the open issues", async () => {
+    const fn = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes("/api/projects/example-story/issues"))
+        return json({
+          ok: true,
+          hasMore: false,
+          issues: [
+            {
+              number: 12,
+              title: "Home issue",
+              labels: [],
+              milestone: null,
+              author: "example-user",
+              createdAt: "2026-12-01T09:00:00Z",
+              updatedAt: "2026-12-02T09:00:00Z",
+              url: "https://github.com/example-owner/example-story/issues/12",
+            },
+          ],
+        });
+      if (url.endsWith("/api/projects")) return json(list([story]));
+      return json({ ok: true, project: story });
+    });
+    vi.stubGlobal("fetch", fn);
+    history.pushState({}, "", "/projects/example-story");
+    render(<App />);
+    expect(await screen.findByText(/Home issue/)).toBeTruthy();
+    expect(screen.getByText("Issues and pull requests")).toBeTruthy();
+  });
+});

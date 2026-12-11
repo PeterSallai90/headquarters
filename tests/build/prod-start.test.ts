@@ -38,3 +38,27 @@ test("#37 production start serves the page for /projects/<id>", async () => {
     await stopChild(child);
   }
 });
+
+test("#38 production start sends the Content-Security-Policy on / and /projects/x", async () => {
+  const port = await getFreePort();
+  const child = startNode(["dist/server/main.js"], cleanEnv({ HQ_PORT: String(port) }));
+  try {
+    await waitForLine(child, /running at http:\/\/127\.0\.0\.1:\d+/);
+    for (const p of ["/", "/projects/x"]) {
+      const csp = String((await rawGet(port, p)).headers["content-security-policy"] ?? "");
+      assert.match(csp, /script-src 'self'/, p);
+      assert.match(csp, /frame-ancestors 'none'/, p);
+      assert.doesNotMatch(csp, /unsafe/, p);
+    }
+  } finally {
+    await stopChild(child);
+  }
+});
+
+test("#38 built index.html has no inline script or style and only root-relative URLs", () => {
+  const html = fs.readFileSync(path.join(root, "dist", "ui", "index.html"), "utf8");
+  for (const m of html.matchAll(/<script\b([^>]*)>/gi)) assert.match(m[1] ?? "", /\bsrc=/, "inline <script>");
+  assert.doesNotMatch(html, /<style\b/i);
+  assert.doesNotMatch(html, /\sstyle\s*=/i);
+  for (const m of html.matchAll(/\b(?:src|href)="([^"]*)"/gi)) assert.match(m[1] ?? "", /^\/(?!\/)/, `URL ${m[1]}`);
+});
