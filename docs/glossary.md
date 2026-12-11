@@ -8,6 +8,8 @@
 - **Team:** the AI agent team of a project (orchestrator, BAs, architect, tester, developer,
   reviewers, board-keeper).
 - **Decision:** a question an agent team escalated to the owner, marked `needs:decision` on GitHub.
+- **Owner question:** a question to the owner in the standard format (`Owner questions (N):`,
+  `Q1.`, `a)`, `(recommended)`); see docs/question-format.md.
 - **Story studio:** the Headquarters screen that shows and edits an ink story as a graph.
 - **Point:** a place in the story graph the owner can see and edit; in ink terms a knot or a
   stitch.

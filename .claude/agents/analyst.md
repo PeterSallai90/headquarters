@@ -37,8 +37,9 @@ issues the same way (`gh issue create --body-file`), with labels `type:feature|b
 ## Escalation
 
 Do not decide anything that hits an escalation trigger in CLAUDE.md. Add `needs:decision`
-(`gh issue edit <N> --add-label needs:decision`), post one comment with the question, the options
-and your recommendation, and report the issue as blocked.
+(`gh issue edit <N> --add-label needs:decision`), post one comment with all open questions in the
+format of docs/question-format.md (`Owner questions (N):`, options `a)`, the recommended one marked
+`(recommended)`), and report the issue as blocked.
 
 ## Rules
 
