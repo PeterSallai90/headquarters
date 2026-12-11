@@ -134,11 +134,12 @@ export async function createIssue(
       return fail(f, options);
     };
     if (!o.issuesEnabled) return await stop(WRITE_FAILURES["issues-disabled"]);
-    if (o.types.length === 0 || o.lanes.length === 0) return await stop(WRITE_FAILURES["missing-labels"]);
+    if (o.types.length === 0) return await stop(WRITE_FAILURES["missing-labels"]);
     const type = pick(o.types, (l) => l.name === req.type);
-    const lane = pick(o.lanes, (l) => l.name === req.lane);
+    // The lane is optional: an empty lane adds no lane label.
+    const lane = req.lane === "" ? null : pick(o.lanes, (l) => l.name === req.lane);
     const milestone = req.milestone === null ? null : pick(o.milestones, (m) => m.number === req.milestone);
-    if (!type || !lane || milestone === undefined) {
+    if (!type || lane === undefined || milestone === undefined) {
       return await stop(WRITE_FAILURES["choice-gone"], toOptionsAnswer(repo, o));
     }
     if (claim.kind === "lookup") {
@@ -157,7 +158,7 @@ export async function createIssue(
       repositoryId: o.repositoryId,
       title: req.title,
       body: req.body,
-      labelIds: [type.id, lane.id],
+      labelIds: lane ? [type.id, lane.id] : [type.id],
       milestoneId: milestone ? milestone.id : null,
     });
     if (w.kind === "ok") {

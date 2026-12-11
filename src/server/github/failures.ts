@@ -93,8 +93,7 @@ export const WRITE_FAILURES: Record<WriteOnlyCode, WriteFailure> = {
   "missing-labels": {
     code: "missing-labels",
     status: 409,
-    message:
-      "This repository has no type:… or lane:… labels. Add them on GitHub first; Headquarters does not create labels.",
+    message: "This repository has no type:… labels. Add them on GitHub first; Headquarters does not create labels.",
   },
   "issues-disabled": { code: "issues-disabled", status: 409, message: "Issues are turned off in this repository." },
   "in-progress": { code: "in-progress", status: 409, message: "This issue is already being sent." },

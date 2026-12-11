@@ -47,7 +47,8 @@ export function parseNewIssueRequest(json: unknown): ParsedRequest {
   if (FORBIDDEN_LABELS.includes(type) || FORBIDDEN_LABELS.includes(lane)) {
     return invalid("This label cannot be set here.");
   }
-  if (!type.startsWith("type:") || !lane.startsWith("lane:")) return invalid("The request is not valid.");
+  if (!type.startsWith("type:") || (lane !== "" && !lane.startsWith("lane:")))
+    return invalid("The request is not valid.");
   if (type.length > 50 || lane.length > 50) return invalid("The request is not valid.");
   if (milestone !== null && (typeof milestone !== "number" || !Number.isInteger(milestone) || milestone < 1)) {
     return invalid("The request is not valid.");

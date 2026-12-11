@@ -111,12 +111,10 @@ export default function NewIssue({
       </div>
     );
   }
-  if (lists.types.length === 0 || lists.lanes.length === 0) {
+  if (lists.types.length === 0) {
     return (
       <div>
-        <p>
-          This repository has no type:… or lane:… labels. Add them on GitHub first; Headquarters does not create labels.
-        </p>
+        <p>This repository has no type:… labels. Add them on GitHub first; Headquarters does not create labels.</p>
         {closeBtn}
       </div>
     );
@@ -128,12 +126,9 @@ export default function NewIssue({
 
   function review(e: { preventDefault: () => void }) {
     e.preventDefault();
-    const found = [
-      titleProblem(f.title),
-      bodyProblem(f.body),
-      f.type === "" ? "Choose a type." : null,
-      f.lane === "" ? "Choose a lane." : null,
-    ].filter((p): p is string => p !== null);
+    const found = [titleProblem(f.title), bodyProblem(f.body), f.type === "" ? "Choose a type." : null].filter(
+      (p): p is string => p !== null,
+    );
     setProblems(found);
     if (found.length > 0) return;
     const key = JSON.stringify([f.title, f.body, f.type, f.lane, f.milestone]);
@@ -266,9 +261,7 @@ export default function NewIssue({
             </pre>
           </dd>
           <dt>Labels</dt>
-          <dd>
-            {f.type}, {f.lane}
-          </dd>
+          <dd>{f.lane === "" ? f.type : `${f.type}, ${f.lane}`}</dd>
           <dt>Milestone</dt>
           <dd>{milestoneTitle}</dd>
         </dl>
@@ -305,17 +298,19 @@ export default function NewIssue({
           ))}
         </select>
       </p>
-      <p>
-        <label htmlFor={`${uid}-lane`}>Lane</label>{" "}
-        <select id={`${uid}-lane`} value={f.lane} onChange={set("lane")}>
-          <option value="">Choose a lane</option>
-          {lists.lanes.map((l) => (
-            <option key={l} value={l}>
-              {l}
-            </option>
-          ))}
-        </select>
-      </p>
+      {lists.lanes.length > 0 && (
+        <p>
+          <label htmlFor={`${uid}-lane`}>Lane</label>{" "}
+          <select id={`${uid}-lane`} value={f.lane} onChange={set("lane")}>
+            <option value="">No lane</option>
+            {lists.lanes.map((l) => (
+              <option key={l} value={l}>
+                {l}
+              </option>
+            ))}
+          </select>
+        </p>
+      )}
       <p>
         <label htmlFor={`${uid}-milestone`}>Milestone</label>{" "}
         <select id={`${uid}-milestone`} value={f.milestone} onChange={set("milestone")}>
