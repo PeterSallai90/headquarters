@@ -206,11 +206,11 @@ test("AC6 a leading BOM is accepted", () => {
   assert.equal(r.ok, true, JSON.stringify(r));
 });
 
-test("AC9 an empty list is valid with the message No projects registered.", () => {
+test("AC9 an empty list is valid with the message No projects registered yet.", () => {
   const r = parse("[]");
   assert.equal(r.ok, true);
   assert.equal(r.projects?.length, 0);
-  assert.equal(r.message, "No projects registered.");
+  assert.equal(r.message, "No projects registered yet.");
 });
 
 test("AC13 an unknown field is a warning naming project and field, not an error", () => {

@@ -69,3 +69,13 @@ test("dev assets keep a JavaScript content-type and the security headers, and th
   }
   assert.doesNotMatch(log, /ERR_HTTP_HEADERS_SENT|Error/);
 });
+
+test("#37 /projects/<id> in dev serves the page and its script path is root-relative", async () => {
+  for (const p of ["/projects/example-story", "/projects/no-such"]) {
+    const res = await rawGet(port, p);
+    assert.equal(res.status, 200, p);
+    assert.match(res.body, /\/@vite\/client/);
+    assert.ok(!res.body.includes('src="./'), "script src must not be relative");
+  }
+  for (const p of ["/projects", "/projects/a/b", "/projects/a.b"]) assert.equal((await rawGet(port, p)).status, 404, p);
+});

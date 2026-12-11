@@ -24,3 +24,17 @@ test("AC5 production start serves the built home page with 200", async () => {
     await stopChild(child);
   }
 });
+
+test("#37 production start serves the page for /projects/<id>", async () => {
+  const port = await getFreePort();
+  const child = startNode(["dist/server/main.js"], cleanEnv({ HQ_PORT: String(port) }));
+  try {
+    await waitForLine(child, /running at http:\/\/127\.0\.0\.1:\d+/);
+    const res = await rawGet(port, "/projects/x");
+    assert.equal(res.status, 200);
+    assert.match(res.body, /Headquarters/);
+    assert.equal((await rawGet(port, "/projects")).status, 404);
+  } finally {
+    await stopChild(child);
+  }
+});

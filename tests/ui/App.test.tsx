@@ -14,16 +14,15 @@ describe("home page", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Headquarters" })).toBeTruthy();
   });
 
-  it("AC6 has exactly one plain-words paragraph", () => {
+  it("AC6 has a plain-words intro paragraph", () => {
     const { container } = render(<App />);
-    const paragraphs = container.querySelectorAll("p");
-    expect(paragraphs.length).toBe(1);
-    expect((paragraphs[0].textContent ?? "").trim().length).toBeGreaterThan(10);
+    const first = container.querySelector("p");
+    expect(first).not.toBeNull();
+    expect((first?.textContent ?? "").trim().length).toBeGreaterThan(10);
   });
 
-  it("AC6 has no navigation, links or buttons", () => {
+  it("#37 has no buttons and no navigation landmark (links only appear with projects)", () => {
     render(<App />);
-    expect(screen.queryAllByRole("link")).toEqual([]);
     expect(screen.queryAllByRole("button")).toEqual([]);
     expect(screen.queryAllByRole("navigation")).toEqual([]);
   });
@@ -52,6 +51,7 @@ describe("home page registry message", () => {
       problems: ['Project "x" (repo): must look like owner/name.'],
       notices: [],
       projectCount: 0,
+      projects: [],
     });
     render(<App />);
     expect(await screen.findByText("The project list has errors.")).toBeTruthy();
@@ -65,10 +65,17 @@ describe("home page registry message", () => {
     expect(container.querySelector("b")).toBeNull();
   });
 
-  it("#4 shows No projects registered. for an empty list", async () => {
-    mockFetch({ ok: true, message: "No projects registered.", problems: [], notices: [], projectCount: 0 });
+  it("#4 shows No projects registered yet. for an empty list", async () => {
+    mockFetch({
+      ok: true,
+      message: "No projects registered yet.",
+      problems: [],
+      notices: [],
+      projectCount: 0,
+      projects: [],
+    });
     render(<App />);
-    expect(await screen.findByText("No projects registered.")).toBeTruthy();
+    expect(await screen.findByText("No projects registered yet.")).toBeTruthy();
   });
 
   it("#4 shows notices of a valid list", async () => {
@@ -78,6 +85,7 @@ describe("home page registry message", () => {
       problems: [],
       notices: ['Folder not found for project "x".'],
       projectCount: 2,
+      projects: [],
     });
     render(<App />);
     expect(await screen.findByText(/Folder not found for project/)).toBeTruthy();

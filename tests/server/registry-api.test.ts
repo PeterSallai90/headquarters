@@ -74,7 +74,7 @@ test("AC8/AC9 empty list is ok with zero projects; folder not found is a notice"
     message: string;
     projectCount: number;
   };
-  assert.deepEqual([j.ok, j.message, j.projectCount], [true, "No projects registered.", 0]);
+  assert.deepEqual([j.ok, j.message, j.projectCount], [true, "No projects registered yet.", 0]);
   fs.writeFileSync(
     file,
     JSON.stringify([
