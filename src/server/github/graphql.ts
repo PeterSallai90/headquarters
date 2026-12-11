@@ -1,19 +1,22 @@
 import { classifyFailure, FAILURES, type GithubFailure } from "./failures.ts";
-import type { GhLimits, GhRunner } from "./gh.ts";
+import type { GhLimits, GhOutcome, GhRunner } from "./gh.ts";
 
 export type GraphqlResult = { ok: true; data: unknown } | { ok: false; failure: GithubFailure };
 
-/** Every value goes in with -f (raw text, never -F, which would read @file). */
-export async function ghGraphql(
-  run: GhRunner,
-  query: string,
-  vars: Record<string, string>,
-  limits?: GhLimits,
-): Promise<GraphqlResult> {
-  const args = ["api", "graphql", "-f", `query=${query}`];
-  for (const [k, v] of Object.entries(vars)) args.push("-f", `${k}=${v}`);
-  const outcome = await run(args, limits);
-  if (outcome.kind !== "done") return { ok: false, failure: classifyFailure(outcome) };
+/** What `gh api graphql` answered, before any wording is chosen. Shared by the read and the write path. */
+export type GraphqlParsed =
+  | { kind: "data"; data: unknown }
+  /** The answer holds a GraphQL errors array (types: the "type" of each error, if any). */
+  | { kind: "errors"; types: string[] }
+  /** Non-zero exit and no errors array. */
+  | { kind: "exit" }
+  /** Exit 0, but no JSON or no data. */
+  | { kind: "unreadable" }
+  /** The command did not run to its end (missing, timeout, too large, spawn failed). */
+  | { kind: "not-done" };
+
+export function parseGraphqlOutcome(outcome: GhOutcome): GraphqlParsed {
+  if (outcome.kind !== "done") return { kind: "not-done" };
   let parsed: unknown;
   try {
     parsed = JSON.parse(outcome.stdout);
@@ -28,9 +31,32 @@ export async function ghGraphql(
         ? [(e as { type: string }).type]
         : [],
     );
-    return { ok: false, failure: classifyFailure(outcome, types) };
+    return { kind: "errors", types };
   }
-  if (outcome.exitCode !== 0) return { ok: false, failure: classifyFailure(outcome) };
-  if (!obj || !("data" in obj)) return { ok: false, failure: FAILURES["bad-output"] };
-  return { ok: true, data: obj.data };
+  if (outcome.exitCode !== 0) return { kind: "exit" };
+  if (!obj || !("data" in obj)) return { kind: "unreadable" };
+  return { kind: "data", data: obj.data };
+}
+
+/** Every value goes in with -f (raw text, never -F, which would read @file). */
+export async function ghGraphql(
+  run: GhRunner,
+  query: string,
+  vars: Record<string, string>,
+  limits?: GhLimits,
+): Promise<GraphqlResult> {
+  const args = ["api", "graphql", "-f", `query=${query}`];
+  for (const [k, v] of Object.entries(vars)) args.push("-f", `${k}=${v}`);
+  const outcome = await run(args, limits);
+  const parsed = parseGraphqlOutcome(outcome);
+  switch (parsed.kind) {
+    case "data":
+      return { ok: true, data: parsed.data };
+    case "errors":
+      return { ok: false, failure: classifyFailure(outcome, parsed.types) };
+    case "unreadable":
+      return { ok: false, failure: FAILURES["bad-output"] };
+    default:
+      return { ok: false, failure: classifyFailure(outcome) };
+  }
 }

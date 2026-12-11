@@ -54,3 +54,40 @@ export interface IssueItem {
 export type IssuesAnswer =
   | { ok: true; issues: IssueItem[]; hasMore: boolean }
   | { ok: false; message: string; problems: string[] };
+
+/** A label or milestone list read from the project's repository (no GitHub ids; those stay on the server). */
+export interface IssueOptions {
+  types: string[];
+  lanes: string[];
+  milestones: { number: number; title: string }[];
+}
+/** Answer of GET /api/projects/:id/issue-options (200). Failures are GithubError with 502, 503 or 504. */
+export type IssueOptionsOk = { ok: true; repo: string; issuesEnabled: boolean } & IssueOptions;
+export type IssueOptionsAnswer = IssueOptionsOk | { ok: false; message: string; problems: string[] };
+
+/** Body of POST /api/projects/:id/issues (exactly these six keys). */
+export interface NewIssueRequest {
+  /** UUID v4 made by the page when the owner reaches the confirmation screen. */
+  confirmationId: string;
+  title: string;
+  body: string;
+  type: string;
+  lane: string;
+  /** Milestone number, or null for none. */
+  milestone: number | null;
+}
+export type WriteErrorCode =
+  | GithubErrorCode
+  | "invalid"
+  | "forbidden"
+  | "choice-gone"
+  | "missing-labels"
+  | "issues-disabled"
+  | "in-progress"
+  | "mismatch"
+  | "unknown-outcome"
+  | "log-failed";
+/** Answer of POST /api/projects/:id/issues. Failures carry an HTTP status of 400, 409, 500, 502, 503 or 504. */
+export type NewIssueAnswer =
+  | { ok: true; number: number; url: string; repeated: boolean; logged: boolean }
+  | { ok: false; code: WriteErrorCode; message: string; options?: IssueOptionsOk };
