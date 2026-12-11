@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { IssueOptionsAnswer, IssueOptionsOk, NewIssueAnswer, NewIssueRequest } from "../shared/api.ts";
 import { bodyProblem, isOtherLabel, titleProblem } from "../shared/issue-rules.ts";
+import { newId } from "./confirmation-id.ts";
 import { safeGithubUrl } from "./github-url.ts";
 
 type Phase = "form" | "review" | "sending" | "done" | "error";
@@ -28,15 +29,6 @@ const NETWORK_ERROR =
 const REFUSED = "The request was not accepted, so nothing was created.";
 // After these the text must change first, so only Back makes sense.
 const NO_RETRY = new Set(["invalid", "mismatch", "choice-gone", "missing-labels", "issues-disabled"]);
-
-function newId(): string {
-  if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
-  const b = crypto.getRandomValues(new Uint8Array(16));
-  b[6] = ((b[6] ?? 0) & 0x0f) | 0x40;
-  b[8] = ((b[8] ?? 0) & 0x3f) | 0x80;
-  const h = Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
-  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
-}
 
 export default function NewIssue({
   projectId,

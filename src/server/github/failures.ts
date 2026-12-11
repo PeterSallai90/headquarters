@@ -72,7 +72,9 @@ export type WriteOnlyCode =
   | "in-progress"
   | "mismatch"
   | "unknown-outcome"
-  | "log-failed";
+  | "log-failed"
+  | "already-answered"
+  | "not-answered";
 export interface WriteFailure {
   code: WriteErrorCode;
   status: 400 | 409 | 500 | 502 | 503 | 504;
@@ -113,7 +115,31 @@ export const WRITE_FAILURES: Record<WriteOnlyCode, WriteFailure> = {
     status: 500,
     message: "The local write log could not be written, so nothing was sent.",
   },
+  "already-answered": {
+    code: "already-answered",
+    status: 400,
+    message: "This decision is already answered or closed.",
+  },
+  "not-answered": {
+    code: "not-answered",
+    status: 409,
+    message: "The answer was not found on GitHub, so the label was not removed.",
+  },
 };
+
+/** Wording for answering a decision; codes and statuses stay the same as for the other write. */
+const ANSWER_MESSAGES: Partial<Record<WriteErrorCode, string>> = {
+  failed: "GitHub did not post the answer. Try again later.",
+  forbidden: "This GitHub account may not comment on or change labels in this repository.",
+  "unknown-outcome":
+    "GitHub did not confirm in time. The answer may have been posted; Try again checks GitHub first and never posts it twice.",
+  "in-progress": "This answer is already being sent.",
+  "choice-gone": "The issue or its label no longer exists on GitHub. Reload the decisions and check.",
+};
+export function answerFailure(f: WriteFailure): WriteFailure {
+  const message = ANSWER_MESSAGES[f.code];
+  return message === undefined ? f : { ...f, message };
+}
 /** A write that failed for a reason that proves nothing was written. */
 export const WRITE_FAILED: WriteFailure = {
   code: "failed",

@@ -121,7 +121,7 @@ describe("Decisions screen", () => {
     render(<Decisions />);
     expect(await screen.findByText("waiting 1 day")).toBeTruthy();
     expect(screen.queryByRole("textbox")).toBeNull();
-    expect(screen.queryByRole("button", { name: /answer|send|close/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /send|close/i })).toBeNull();
   });
 
   it("AC2 an item without a question shows the title and 'No question found, open the issue'", async () => {

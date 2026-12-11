@@ -1,6 +1,8 @@
 import { type ErrorHandler, Hono, type MiddlewareHandler, type NotFoundHandler } from "hono";
 import { secureHeaders } from "hono/secure-headers";
 import type {
+  AnswerAnswer,
+  DecisionIssueAnswer,
   DecisionProject,
   DecisionsAnswer,
   IssueOptionsAnswer,
@@ -12,6 +14,7 @@ import type {
   WaitingDecision,
 } from "../shared/api.ts";
 import { PRODUCTION_CSP } from "./csp.ts";
+import { type Answered, answerDecision, isAnswerable, readDecisionIssue } from "./github/answer-decision.ts";
 import { type Created, createIssue } from "./github/create-issue.ts";
 import { readDecisions } from "./github/decisions.ts";
 import { WRITE_FAILURES } from "./github/failures.ts";
@@ -23,7 +26,7 @@ import { hostOriginGuard } from "./guard.ts";
 import { toProjectAnswer, toProjectList } from "./projects.ts";
 import { isProjectId, type Registry, toStatus } from "./registry.ts";
 import { createConfirmationStore } from "./writes/confirmations.ts";
-import { parseNewIssueRequest, writeRoute } from "./writes/request.ts";
+import { parseAnswerRequest, parseNewIssueRequest, writeRoute } from "./writes/request.ts";
 import type { WriteLog } from "./writes/write-log.ts";
 
 export const notFoundHandler: NotFoundHandler = (c) => c.text("Not found", 404);
@@ -33,6 +36,7 @@ export const errorHandler: ErrorHandler = (err, c) => {
   return c.text("Internal error", 500);
 };
 
+const ISSUE_NUMBER = /^[1-9][0-9]{0,8}$/;
 const hasControl = (s: string): boolean => [...s].some((ch) => ch.charCodeAt(0) < 32 || ch.charCodeAt(0) === 127);
 
 export function createApp(opts: {
@@ -48,6 +52,8 @@ export function createApp(opts: {
 }): Hono {
   const app = new Hono();
   const confirmations = createConfirmationStore<Created>();
+  // Kept apart from the store of the new-issue route: an id of one can never be an id of the other.
+  const answers = createConfirmationStore<Answered>();
   const writeGuard = writeRoute();
   app.use("*", opts.csp ? secureHeaders({ contentSecurityPolicy: PRODUCTION_CSP }) : secureHeaders()); // first, so 403 and error responses carry the headers too
   app.use("*", hostOriginGuard(opts.port));
@@ -215,6 +221,75 @@ export function createApp(opts: {
     const reply = await createIssue(
       { run: opts.gh, log: opts.writeLog, store: confirmations, now: opts.now ?? (() => new Date()) },
       { id: project.id, repo: project.repo },
+      parsed.value,
+    );
+    return c.json(reply.body, reply.status);
+  });
+  // #43: the fresh read behind the "Review" button. It only reads.
+  app.get("/api/projects/:id/decisions/:n", async (c) => {
+    c.header("Cache-Control", "no-store");
+    const id = c.req.param("id");
+    if (!isProjectId(id)) return c.text("Project not found", 404);
+    const raw = c.req.param("n");
+    if (!ISSUE_NUMBER.test(raw)) return c.text("Not found", 404);
+    const number = Number(raw);
+    const state = await opts.registry.reload();
+    if (!state.ok) {
+      const st = toStatus(state);
+      return c.json({ ok: false, message: st.message, problems: st.problems });
+    }
+    const project = state.projects.find((x) => x.id === id);
+    if (!project) return c.text("Project not found", 404);
+    const result = await readDecisionIssue(opts.gh, project.repo, number);
+    if (!result.ok) {
+      const f = result.failure;
+      console.warn(`GitHub read failed: ${f.code}`);
+      return c.json({ ok: false, code: f.code, message: f.message }, f.status);
+    }
+    return c.json<DecisionIssueAnswer>({
+      ok: true,
+      repo: project.repo,
+      number,
+      url: `https://github.com/${project.repo}/issues/${number}`,
+      title: result.issue?.title ?? null,
+      answerable: isAnswerable(result.issue),
+    });
+  });
+  // #43: answers a decision (one comment, then removes needs:decision). Same request rules as the other write.
+  app.post("/api/projects/:id/decisions/:n/answer", writeGuard[0], writeGuard[1], writeGuard[2], async (c) => {
+    c.header("Cache-Control", "no-store");
+    const id = c.req.param("id");
+    if (!isProjectId(id)) return c.text("Project not found", 404);
+    const raw = c.req.param("n");
+    if (!ISSUE_NUMBER.test(raw)) return c.text("Not found", 404);
+    const number = Number(raw);
+    const refuse = (message: string) =>
+      c.json<AnswerAnswer>({ ok: false, code: "invalid", message, posted: false }, 400);
+    let json: unknown;
+    try {
+      json = await c.req.json();
+    } catch {
+      return refuse("The request is not valid.");
+    }
+    const parsed = parseAnswerRequest(json);
+    if (!parsed.ok) return refuse(parsed.message);
+    const state = await opts.registry.reload();
+    if (!state.ok) {
+      const st = toStatus(state);
+      return c.json({ ok: false, message: st.message, problems: st.problems });
+    }
+    const project = state.projects.find((x) => x.id === id);
+    if (!project) return c.text("Project not found", 404);
+    if (!opts.writeLog) {
+      return c.json<AnswerAnswer>(
+        { ok: false, code: "log-failed", message: WRITE_FAILURES["log-failed"].message, posted: false },
+        500,
+      );
+    }
+    const reply = await answerDecision(
+      { run: opts.gh, log: opts.writeLog, store: answers, now: opts.now ?? (() => new Date()) },
+      { id: project.id, repo: project.repo },
+      number,
       parsed.value,
     );
     return c.json(reply.body, reply.status);

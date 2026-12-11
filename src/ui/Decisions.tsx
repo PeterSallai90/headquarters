@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { DecisionProject, DecisionsAnswer, RecentDecision, WaitingDecision } from "../shared/api.ts";
+import AnswerDecision from "./AnswerDecision.tsx";
 
 type Load =
   | { state: "loading" }
@@ -15,7 +16,7 @@ function waitingText(createdAt: string): string {
   return `waiting ${days} ${days === 1 ? "day" : "days"}`;
 }
 
-function Item({ w }: { w: WaitingDecision }) {
+function Item({ w, canAnswer, onAnswer }: { w: WaitingDecision; canAnswer: boolean; onAnswer: () => void }) {
   const [more, setMore] = useState(false);
   return (
     <li>
@@ -39,6 +40,10 @@ function Item({ w }: { w: WaitingDecision }) {
           )}
         </div>
       )}
+      <button type="button" disabled={!canAnswer} onClick={onAnswer}>
+        Answer
+      </button>{" "}
+      {!canAnswer && <span>This project has no GitHub repo registered</span>}{" "}
       <a href={w.url} target="_blank" rel="noopener noreferrer">
         Open on GitHub
       </a>
@@ -48,6 +53,7 @@ function Item({ w }: { w: WaitingDecision }) {
 
 export default function Decisions() {
   const [load, setLoad] = useState<Load>({ state: "loading" });
+  const [answering, setAnswering] = useState<WaitingDecision | null>(null);
   const controller = useRef<AbortController | null>(null);
 
   const fetchAll = useCallback(() => {
@@ -120,7 +126,7 @@ export default function Decisions() {
             ))}
           </ul>
         )}
-        {good.length === 0 ? (
+        {good.length === 0 && load.waiting.length === 0 ? (
           <button type="button" onClick={fetchAll}>
             Try again
           </button>
@@ -138,7 +144,12 @@ export default function Decisions() {
               ) : (
                 <ul>
                   {load.waiting.map((w) => (
-                    <Item key={`${w.projectId}#${w.number}`} w={w} />
+                    <Item
+                      key={`${w.projectId}#${w.number}`}
+                      w={w}
+                      canAnswer={good.some((p) => p.id === w.projectId)}
+                      onAnswer={() => setAnswering(w)}
+                    />
                   ))}
                 </ul>
               )}
@@ -170,6 +181,21 @@ export default function Decisions() {
             </section>
           </>
         )}
+      </div>
+    );
+  }
+
+  if (answering) {
+    return (
+      <div>
+        <h2>Answer a decision</h2>
+        <AnswerDecision
+          item={answering}
+          onClose={() => {
+            setAnswering(null);
+            fetchAll();
+          }}
+        />
       </div>
     );
   }

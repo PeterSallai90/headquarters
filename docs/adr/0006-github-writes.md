@@ -92,3 +92,27 @@ PC; browsers are stopped by the Origin rule plus JSON-only bodies.
   (rare, visible in the issue list and the log).
 - The drift check compares `src/server/github/write.ts`, `src/server/writes/`, the write routes in
   `src/server/app.ts` and the runner's `input` handling with this ADR.
+
+## Addendum for #43 (answer a decision)
+
+Fixed in the technical plan of #43; it adds to the rules above and loosens none of them.
+
+- **Two steps, one route.** `POST /api/projects/:id/decisions/:n/answer` takes exactly
+  `{ "confirmationId", "text", "step" }` with `step` `"answer"` (comment, then label) or `"label"`
+  (label only, for "Try removing the label again"). The label name and the action never come from
+  the browser; any other key is 400.
+- **The comment is the unit of rule 5.** The confirmation id is marked `done` with the comment's
+  URL as soon as the comment is posted, before the label is touched, so no later request with that
+  id can post it again. Removing a label that is already gone is harmless, so the label step may
+  repeat.
+- **Label only with a posted answer.** `step: "label"` removes `needs:decision` only when the
+  answer is proven posted: the store holds the id as `done`, or (after a server restart) the issue's
+  last 30 comments hold one by the `gh` account with the same text. Otherwise 409, nothing sent.
+  It never calls `addComment`.
+- **Variables are checked per mutation** in `write.ts`: exact keys, and `removeLabelsFromLabelable`
+  gets exactly one label ID, which is the ID of the issue's own `needs:decision` label from the
+  fresh read.
+- **Log.** `answer-decision` lines carry `step`, `comment` and `label` results besides `result`;
+  no title, never the answer text.
+- **Wording.** Failure messages name the action (`create-issue` or `answer-decision`); codes and
+  statuses stay as in rule 7, plus `already-answered` (400) and `not-answered` (409).
