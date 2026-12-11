@@ -9,3 +9,18 @@ export interface RegistryStatus {
   notices: string[];
   projectCount: number;
 }
+
+export type RunKind = "url" | "command" | "none";
+export interface ProjectSummary {
+  id: string;
+  name: string;
+  repo: string;
+  runKind: RunKind;
+  folderFound: boolean;
+}
+/** Answer of GET /api/projects. */
+export interface ProjectList extends RegistryStatus {
+  projects: ProjectSummary[];
+}
+/** Answer of GET /api/projects/:id (200 only; an unknown id is a 404 text). */
+export type ProjectAnswer = { ok: true; project: ProjectSummary } | { ok: false; message: string; problems: string[] };

@@ -7,6 +7,7 @@ import { Hono, type MiddlewareHandler } from "hono";
 import { secureHeaders } from "hono/secure-headers";
 import { createServer } from "vite";
 import { ROOT, UI_SRC } from "./config.ts";
+import { isPagePath } from "./pages.ts";
 
 // @hono/node-server sends a "cached" Response through a path that ignores the already-sent marker and
 // writes the head again (ERR_HTTP_HEADERS_SENT). Reading .url drops that cache, so the marker is honoured.
@@ -30,7 +31,7 @@ export async function createDevUi(
     .get("/", (c) => c.text(""))
     .request("/");
   const handler: MiddlewareHandler<{ Bindings: HttpBindings }> = async (c, next) => {
-    if (c.req.method === "GET" && (c.req.path === "/" || c.req.path === "/index.html")) {
+    if (c.req.method === "GET" && (isPagePath(c.req.path) || c.req.path === "/index.html")) {
       const raw = await readFile(join(UI_SRC, "index.html"), "utf8");
       return c.html(await vite.transformIndexHtml("/", raw));
     }
