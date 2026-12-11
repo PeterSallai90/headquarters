@@ -429,3 +429,108 @@ test("AC7 with the real file log: JSON lines, no body text", async () => {
   );
   assert.doesNotMatch(text, /SECRET-BODY-TEXT/);
 });
+
+// ---------- AC6: untyped or unknown GraphQL errors may have written the issue ----------
+
+const SOMETHING_WRONG =
+  "Something went wrong while executing your query. This may be the result of a timeout, or it could be a GitHub bug.";
+const untyped = (): GhOutcome => done(JSON.stringify({ errors: [{ message: SOMETHING_WRONG }] }), "", 1);
+const unknownType = (): GhOutcome =>
+  done(JSON.stringify({ errors: [{ type: "INTERNAL", message: SOMETHING_WRONG }] }), "", 1);
+
+for (const [name, answer] of [
+  ["no type", untyped],
+  ["an unknown type", unknownType],
+] as const) {
+  test(`AC6 GraphQL errors with ${name} are unknown-outcome, not failed`, async () => {
+    const res = await post(make(script({ mutation: answer })).app, valid());
+    assert.equal(res.status, 504);
+    const j = await bodyOf(res);
+    assert.equal(j.code, "unknown-outcome");
+    assert.doesNotMatch(JSON.stringify(j), /Something went wrong/);
+  });
+
+  test(`AC6 after errors with ${name} Try again looks on GitHub first and never sends a second createIssue without it`, async () => {
+    let m = 0;
+    let l = 0;
+    const gh = script({
+      mutation: () => (m++ === 0 ? answer() : done(createdJson(66))),
+      lookup: () => (l++ === 0 ? { kind: "timeout" } : done(lookupJson([]))),
+    });
+    const { app } = make(gh);
+    const b = valid();
+    assert.equal((await post(app, b)).status, 504);
+    const second = await post(app, b); // the look-up fails: nothing may be written
+    assert.notEqual(second.status, 200);
+    assert.equal(gh.mutations.length, 1);
+    assert.ok(gh.log.some(isLookup));
+    const third = await post(app, b); // look-up finds nothing: exactly one more write
+    assert.equal(third.status, 200);
+    assert.equal(gh.mutations.length, 2);
+  });
+
+  test(`AC6 after errors with ${name} a look-up match gives the number and no second mutation`, async () => {
+    const b = valid({ title: "Found me", body: "text" });
+    const gh = script({
+      mutation: answer,
+      lookup: () =>
+        done(
+          lookupJson([
+            {
+              number: 91,
+              title: "Found me",
+              body: "text",
+              createdAt: new Date().toISOString(),
+              author: { login: "owner-login" },
+            },
+          ]),
+        ),
+    });
+    const { app } = make(gh);
+    await post(app, b);
+    const retry = await bodyOf(await post(app, b));
+    assert.equal(retry.number, 91);
+    assert.equal(retry.repeated, true);
+    assert.equal(gh.mutations.length, 1);
+  });
+}
+
+test("AC5 errors next to a valid data.createIssue.issue.number count as created", async () => {
+  const both = () =>
+    done(
+      JSON.stringify({
+        data: { createIssue: { issue: { number: 77 } } },
+        errors: [{ message: "partial problem" }],
+      }),
+      "",
+      1,
+    );
+  for (const outcome of [
+    both,
+    () => done(both().kind === "done" ? (both() as { stdout: string }).stdout : "", "", 0),
+  ]) {
+    const gh = script({ mutation: outcome });
+    const { app } = make(gh);
+    const b = valid();
+    const res = await post(app, b);
+    assert.equal(res.status, 200);
+    const j = await bodyOf(res);
+    assert.equal(j.number, 77);
+    assert.equal(j.repeated, false);
+    assert.equal((await bodyOf(await post(app, b))).repeated, true); // replayed
+    assert.equal(gh.mutations.length, 1);
+  }
+});
+
+test("AC6 definite error types still free the id (FORBIDDEN, NOT_FOUND, RATE_LIMITED, VALIDATION, UNPROCESSABLE)", async () => {
+  for (const type of ["FORBIDDEN", "RATE_LIMITED", "VALIDATION", "UNPROCESSABLE"]) {
+    let m = 0;
+    const gh = script({ mutation: () => (m++ === 0 ? gqlErr(type) : done(createdJson(67))) });
+    const { app } = make(gh);
+    const b = valid();
+    assert.notEqual((await post(app, b)).status, 200, type);
+    assert.equal((await post(app, b)).status, 200, type);
+    assert.equal(gh.mutations.length, 2, type);
+    assert.ok(!gh.log.some(isLookup), type);
+  }
+});

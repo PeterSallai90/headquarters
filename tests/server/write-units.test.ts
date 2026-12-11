@@ -127,3 +127,14 @@ test("AC7 write log returns false when the file cannot be written", async () => 
   const log = createWriteLog(path.join(blocker, "sub", "log.jsonl")); // parent is a file
   assert.equal(await log.append({ a: 1 } as never), false);
 });
+
+test("AC6 ghMutate: errors without a type or with an unknown type are unknown; errors plus a valid number are ok", async () => {
+  const untyped = scriptedGh(() => done(JSON.stringify({ errors: [{ message: "Something went wrong" }] }), "", 1));
+  assert.equal((await ghMutate(untyped, MUTATIONS.CREATE_ISSUE, {})).kind, "unknown");
+  const odd = scriptedGh(() => done(JSON.stringify({ errors: [{ type: "INTERNAL", message: "x" }] }), "", 1));
+  assert.equal((await ghMutate(odd, MUTATIONS.CREATE_ISSUE, {})).kind, "unknown");
+  const both = scriptedGh(() =>
+    done(JSON.stringify({ data: { createIssue: { issue: { number: 5 } } }, errors: [{ message: "x" }] }), "", 1),
+  );
+  assert.equal((await ghMutate(both, MUTATIONS.CREATE_ISSUE, {})).kind, "ok");
+});
