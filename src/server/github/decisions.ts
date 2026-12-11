@@ -91,8 +91,8 @@ function mapList(v: unknown): { total: number; issues: Issue[] } | undefined {
   return { total: list.totalCount, issues };
 }
 
-const OPTION = /^[\s>*_-]*option/im;
-const RECOMMENDATION = /^[\s>*_-]*recommendation/im;
+const OPTION = /\boptions?\b/i;
+const RECOMMENDATION = /\brecommendation\b/i;
 const asc = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
 export async function readDecisions(run: GhRunner, repo: string, now: Date): Promise<DecisionsResult> {
@@ -139,7 +139,7 @@ export async function readDecisions(run: GhRunner, repo: string, now: Date): Pro
         title: i.title,
         line: (c.body.split(/\r?\n/, 1)[0] ?? "").slice(0, LINE_CHARS),
         date: c.createdAt,
-        url: c.url,
+        url: c.url.startsWith(`https://github.com/${repo}/issues/`) ? c.url : issueUrl(i.number),
       });
     }
   }
