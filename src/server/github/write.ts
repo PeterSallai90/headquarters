@@ -8,6 +8,10 @@ import { parseGraphqlOutcome } from "./graphql.ts";
 export const MUTATIONS = {
   CREATE_ISSUE:
     "mutation($repositoryId: ID!, $title: String!, $body: String!, $labelIds: [ID!], $milestoneId: ID) { createIssue(input: {repositoryId: $repositoryId, title: $title, body: $body, labelIds: $labelIds, milestoneId: $milestoneId}) { issue { number } } }",
+  ADD_COMMENT:
+    "mutation($subjectId: ID!, $body: String!) { addComment(input: {subjectId: $subjectId, body: $body}) { commentEdge { node { url } } } }",
+  REMOVE_LABELS:
+    "mutation($labelableId: ID!, $labelIds: [ID!]!) { removeLabelsFromLabelable(input: {labelableId: $labelableId, labelIds: $labelIds}) { clientMutationId } }",
 } as const;
 export type MutationText = (typeof MUTATIONS)[keyof typeof MUTATIONS];
 
@@ -28,8 +32,36 @@ export function createdIssueNumber(data: unknown): number | undefined {
   return typeof n === "number" && Number.isInteger(n) && n > 0 ? n : undefined;
 }
 
+/** The comment url of an addComment answer, or undefined when the answer is not what GitHub promises. */
+export function addedCommentUrl(data: unknown): string | undefined {
+  const url = rec(rec(rec(rec(data)?.addComment)?.commentEdge)?.node)?.url;
+  return typeof url === "string" && url !== "" ? url : undefined;
+}
+
 const SHAPE_OK: Record<MutationText, (data: unknown) => boolean> = {
   [MUTATIONS.CREATE_ISSUE]: (data) => createdIssueNumber(data) !== undefined,
+  [MUTATIONS.ADD_COMMENT]: (data) => addedCommentUrl(data) !== undefined,
+  [MUTATIONS.REMOVE_LABELS]: (data) => rec(rec(data)?.removeLabelsFromLabelable) !== undefined,
+};
+
+const hasExactKeys = (v: Record<string, unknown>, keys: readonly string[]): boolean => {
+  const own = Object.keys(v).sort();
+  return own.length === keys.length && own.every((k, i) => k === keys[i]);
+};
+
+/**
+ * The exact variables an answer-a-decision write may carry (the issue-creation write is checked by its caller).
+ * Removing labels is limited to exactly one label id.
+ */
+const VARIABLES_OK: Partial<Record<MutationText, (v: Record<string, unknown>) => boolean>> = {
+  [MUTATIONS.ADD_COMMENT]: (v) =>
+    hasExactKeys(v, ["body", "subjectId"]) && typeof v.subjectId === "string" && typeof v.body === "string",
+  [MUTATIONS.REMOVE_LABELS]: (v) =>
+    hasExactKeys(v, ["labelIds", "labelableId"]) &&
+    typeof v.labelableId === "string" &&
+    Array.isArray(v.labelIds) &&
+    v.labelIds.length === 1 &&
+    typeof v.labelIds[0] === "string",
 };
 
 export async function ghMutate(
@@ -39,6 +71,8 @@ export async function ghMutate(
 ): Promise<WriteResult> {
   // Checked at run time as well: a cast cannot smuggle another string through.
   if (!(Object.values(MUTATIONS) as string[]).includes(mutation)) return { kind: "failed", failure: WRITE_FAILED };
+  const variablesOk = VARIABLES_OK[mutation];
+  if (variablesOk && !variablesOk(variables)) return { kind: "failed", failure: WRITE_FAILED };
   const outcome = await run(["api", "graphql", "--input", "-"], {
     input: JSON.stringify({ query: mutation, variables }),
   });

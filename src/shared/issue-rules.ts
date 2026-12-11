@@ -30,3 +30,13 @@ export function bodyProblem(body: string): string | null {
   if (body.includes("\u0000")) return "The description cannot contain the NUL character.";
   return null;
 }
+
+export const ANSWER_MAX = 60_000;
+
+/** The plain-words problem with an answer to a decision, or null when it is fine. The text is never trimmed or cut. */
+export function answerProblem(text: string): string | null {
+  if (text.trim() === "") return "Enter an answer.";
+  if (text.length > ANSWER_MAX) return `The answer is longer than ${ANSWER_MAX.toLocaleString("en-US")} characters.`;
+  if (text.includes("\u0000")) return "The answer cannot contain the NUL character.";
+  return null;
+}

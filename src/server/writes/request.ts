@@ -1,8 +1,8 @@
 // Request rules of the write routes (ADR 0006 rule 4) and the parser of the new-issue body.
 import type { MiddlewareHandler } from "hono";
 import { bodyLimit } from "hono/body-limit";
-import type { NewIssueRequest } from "../../shared/api.ts";
-import { bodyProblem, isNeverSet, isOtherLabel, titleProblem } from "../../shared/issue-rules.ts";
+import type { AnswerRequest, NewIssueRequest } from "../../shared/api.ts";
+import { answerProblem, bodyProblem, isNeverSet, isOtherLabel, titleProblem } from "../../shared/issue-rules.ts";
 
 export const MAX_BODY_BYTES = 512 * 1024;
 const JSON_TYPE = /^application\/json\s*(;.*)?$/i;
@@ -64,4 +64,23 @@ export function parseNewIssueRequest(json: unknown): ParsedRequest {
   // Sorted and without duplicates, so the same set is the same content whatever the order.
   const names = [...new Set(labels as string[])].sort();
   return { ok: true, value: { confirmationId, title, body, type, lane, labels: names, milestone } };
+}
+
+export type ParsedAnswer = { ok: true; value: AnswerRequest } | { ok: false; message: string };
+
+/** Exactly confirmationId, step and text. Any other key is refused, so no label, action or repo can be named. */
+export function parseAnswerRequest(json: unknown): ParsedAnswer {
+  const invalid = (message: string): ParsedAnswer => ({ ok: false, message });
+  if (typeof json !== "object" || json === null || Array.isArray(json)) return invalid("The request is not valid.");
+  const o = json as Record<string, unknown>;
+  const keys = Object.keys(o).sort();
+  const want = ["confirmationId", "step", "text"];
+  if (keys.length !== want.length || keys.some((k, i) => k !== want[i])) return invalid("The request is not valid.");
+  const { confirmationId, step, text } = o;
+  if (typeof confirmationId !== "string" || !UUID_V4.test(confirmationId)) return invalid("The request is not valid.");
+  if (step !== "answer" && step !== "label") return invalid("The request is not valid.");
+  if (typeof text !== "string") return invalid("The request is not valid.");
+  const problem = answerProblem(text);
+  if (problem) return invalid(problem);
+  return { ok: true, value: { confirmationId, step, text } };
 }

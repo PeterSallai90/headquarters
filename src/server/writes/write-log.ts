@@ -14,6 +14,10 @@ export interface WriteLogEntry {
   /** null on the start line. */
   result: string | null;
   issue: number | null;
+  /** answer-decision only: which step ran, and how the comment and the label ended. */
+  step?: "answer" | "label";
+  comment?: string | null;
+  label?: string | null;
 }
 export interface WriteLog {
   /** Never throws; false when the line could not be written. */

@@ -91,11 +91,31 @@ export type WriteErrorCode =
   | "in-progress"
   | "mismatch"
   | "unknown-outcome"
-  | "log-failed";
+  | "log-failed"
+  | "already-answered"
+  | "not-answered";
 /** Answer of POST /api/projects/:id/issues. Failures carry an HTTP status of 400, 409, 500, 502, 503 or 504. */
 export type NewIssueAnswer =
   | { ok: true; number: number; url: string; repeated: boolean; logged: boolean }
   | { ok: false; code: WriteErrorCode; message: string; options?: IssueOptionsOk };
+
+/** Answer of GET /api/projects/:id/decisions/:n (the review read of #43). Failures are GithubError. */
+export type DecisionIssueAnswer =
+  | { ok: true; repo: string; number: number; url: string; title: string | null; answerable: boolean }
+  | GithubError;
+
+/** Body of POST /api/projects/:id/decisions/:n/answer (exactly these three keys). */
+export interface AnswerRequest {
+  /** UUID v4 made by the page when the owner reaches the confirmation screen. */
+  confirmationId: string;
+  /** "answer" posts the comment and removes the label; "label" only repeats the label removal. */
+  step: "answer" | "label";
+  text: string;
+}
+/** posted: true means the comment is on GitHub but the label is still there. */
+export type AnswerAnswer =
+  | { ok: true; number: number; url: string; commentUrl: string; repeated: boolean; logged: boolean }
+  | { ok: false; code: WriteErrorCode; message: string; posted: boolean; commentUrl?: string; logged?: boolean };
 
 export type PullState = "open" | "draft" | "merged";
 export type ChecksState = "passing" | "failing" | "pending" | "none";
