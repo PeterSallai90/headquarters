@@ -174,7 +174,6 @@ test("AC5 forbidden labels, extra keys and wrong prefixes are 400, no gh call, n
     valid({ type: "lane:full" }),
     valid({ lane: "type:bug" }),
     valid({ type: "bug" }),
-    { ...valid(), labels: ["needs:decision"] },
     { ...valid(), extra: 1 },
     protoBody,
   ];
@@ -185,7 +184,7 @@ test("AC5 forbidden labels, extra keys and wrong prefixes are 400, no gh call, n
     assert.equal(j.code, "invalid");
     assert.equal(typeof j.message, "string");
   }
-  for (const key of ["confirmationId", "title", "body", "type", "lane", "milestone"]) {
+  for (const key of ["confirmationId", "title", "body", "type", "lane", "milestone", "labels"]) {
     const b = valid() as Record<string, unknown>;
     delete b[key];
     assert.equal((await post(app, b)).status, 400, `missing ${key}`);
@@ -456,4 +455,127 @@ test("AC14 every call of a successful create is a read or the one allowlisted mu
   const q = stdinOf(gh.mutations[0]).query;
   assert.match(q, /createIssue/);
   assert.doesNotMatch(q, /createLabel|createMilestone|addComment|closeIssue|updateIssue/);
+});
+
+// ---------- Other labels ----------
+
+const OTHERS = ["area:ui", "area:server", "bug", "needs:decision", "needs:owner", "owner-approved"];
+const withOthers = () => done(optionsJson({ others: OTHERS }));
+const labelIdsOf = (gh: ReturnType<typeof script>) =>
+  [...(stdinOf(gh.mutations[0]).variables.labelIds as string[])].sort();
+
+test("other labels: the options list the remaining labels, sorted, without ids, type:, lane: and forbidden ones", async () => {
+  const gh = script({ options: withOthers });
+  const j = await bodyOf(await make(gh).app.request("/api/projects/story/issue-options", { headers: H }));
+  assert.deepEqual(j.labels, ["area:server", "area:ui", "bug"]);
+  assert.doesNotMatch(JSON.stringify(j), /LA_|needs:|owner-approved/);
+  assert.deepEqual(j.types, ["type:bug", "type:chore", "type:feature"]);
+  assert.equal(gh.mutations.length, 0);
+});
+
+test("other labels: a repo with no other labels gives an empty list", async () => {
+  const j = await bodyOf(await make(script()).app.request("/api/projects/story/issue-options", { headers: H }));
+  assert.deepEqual(j.labels, []);
+});
+
+test("other labels: the chosen labels join type and lane in labelIds (order does not matter)", async () => {
+  const gh = script({ options: withOthers });
+  const res = await post(make(gh).app, valid({ labels: ["bug", "area:ui"] }));
+  assert.equal(res.status, 200);
+  assert.deepEqual(labelIdsOf(gh), ["LA_area:ui", "LA_bug", "LA_lane:fast", "LA_type:bug"]);
+});
+
+test("other labels: with an empty lane the labels are type plus the others", async () => {
+  const gh = script({ options: withOthers });
+  const res = await post(make(gh).app, valid({ lane: "", labels: ["area:ui"] }));
+  assert.equal(res.status, 200);
+  assert.deepEqual(labelIdsOf(gh), ["LA_area:ui", "LA_type:bug"]);
+});
+
+test("other labels: forbidden, type:, lane:, non-string and malformed entries are 400 with no gh call and no log line", async () => {
+  const gh = script({ options: withOthers });
+  const { app, log } = make(gh);
+  const bad: unknown[] = [
+    ["needs:decision"],
+    ["needs:owner"],
+    ["owner-approved"],
+    ["area:ui", "needs:owner"],
+    ["type:bug"],
+    ["lane:fast"],
+    [5],
+    [null],
+    "area:ui",
+    null,
+    { 0: "area:ui" },
+    [""],
+    ["a".repeat(51)],
+    ["bad\nname"],
+  ];
+  for (const labels of bad) assert.equal((await post(app, valid({ labels }))).status, 400, JSON.stringify(labels));
+  assert.equal(gh.log.length, 0);
+  assert.equal(log.entries.length, 0);
+});
+
+test("other labels: a label that is not in the fresh read is refused with no mutation", async () => {
+  const gh = script({ options: withOthers });
+  const res = await post(make(gh).app, valid({ labels: ["area:gone"] }));
+  assert.ok([400, 409].includes(res.status));
+  assert.notEqual(res.status, 200);
+  assert.equal(gh.mutations.length, 0);
+});
+
+test("other labels: a label deleted between review and send is 409 choice-gone with fresh options", async () => {
+  const gh = script({ options: () => done(optionsJson({ others: ["area:ui"] })) });
+  const res = await post(make(gh).app, valid({ labels: ["area:ui", "area:server"] }));
+  assert.equal(res.status, 409);
+  const j = await bodyOf(res);
+  assert.equal(j.code, "choice-gone");
+  assert.deepEqual((j.options as Record<string, unknown>).labels, ["area:ui"]);
+  assert.equal(gh.mutations.length, 0);
+});
+
+test("other labels: the same set in a different order is the same content (replayed, one mutation)", async () => {
+  const gh = script({ options: withOthers });
+  const { app } = make(gh);
+  const b = valid({ labels: ["bug", "area:ui"] });
+  assert.equal((await post(app, b)).status, 200);
+  const again = await post(app, { ...b, labels: ["area:ui", "bug"] });
+  assert.equal(again.status, 200);
+  assert.equal((await bodyOf(again)).repeated, true);
+  assert.equal(gh.mutations.length, 1);
+});
+
+test("other labels: a different set for the same id is 409 mismatch (added, removed or swapped)", async () => {
+  const gh = script({ options: withOthers });
+  const { app } = make(gh);
+  const b = valid({ labels: ["bug"] });
+  assert.equal((await post(app, b)).status, 200);
+  for (const labels of [["bug", "area:ui"], [], ["area:ui"]]) {
+    const res = await post(app, { ...b, labels });
+    assert.equal(res.status, 409, JSON.stringify(labels));
+    assert.equal((await bodyOf(res)).code, "mismatch");
+  }
+  assert.equal(gh.mutations.length, 1);
+});
+
+test("other labels: after a timeout a reordered retry still looks up first and sends at most one more mutation", async () => {
+  let m = 0;
+  const gh = script({
+    options: withOthers,
+    mutation: () => (m++ === 0 ? { kind: "timeout" } : done(createdJson(69))),
+  });
+  const { app } = make(gh);
+  const b = valid({ labels: ["bug", "area:ui"] });
+  assert.equal((await post(app, b)).status, 504);
+  const retry = await post(app, { ...b, labels: ["area:ui", "bug"] });
+  assert.equal(retry.status, 200);
+  assert.ok(gh.log.some(isLookup));
+  assert.equal(gh.mutations.length, 2);
+});
+
+test("other labels: the log never holds the description even with labels", async () => {
+  const { app, log } = make(script({ options: withOthers }));
+  await post(app, valid({ labels: ["bug"], body: "SECRET-BODY-TEXT" }));
+  assert.ok(log.entries.length >= 2);
+  assert.doesNotMatch(JSON.stringify(log.entries), /SECRET-BODY-TEXT/);
 });

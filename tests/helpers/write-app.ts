@@ -99,6 +99,7 @@ export const valid = (over: Record<string, unknown> = {}) => ({
   type: "type:bug",
   lane: "lane:fast",
   milestone: 2,
+  labels: [] as string[],
   ...over,
 });
 type App = ReturnType<typeof make>["app"];

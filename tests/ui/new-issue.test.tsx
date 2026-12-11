@@ -22,6 +22,7 @@ const options = (over: Record<string, unknown> = {}) => ({
   types: ["type:bug", "type:chore", "type:feature"],
   lanes: ["lane:fast", "lane:full"],
   milestones: [{ number: 2, title: "M1 Cockpit" }],
+  labels: ["area:server", "area:ui", "bug"],
   ...over,
 });
 
@@ -245,7 +246,15 @@ describe("Create issue", () => {
     const headers = new Headers(posts[0]?.init.headers);
     expect(headers.get("content-type")).toMatch(/application\/json/i);
     const body = JSON.parse(String(posts[0]?.init.body));
-    expect(Object.keys(body).sort()).toEqual(["body", "confirmationId", "lane", "milestone", "title", "type"]);
+    expect(Object.keys(body).sort()).toEqual([
+      "body",
+      "confirmationId",
+      "labels",
+      "lane",
+      "milestone",
+      "title",
+      "type",
+    ]);
     expect(body.confirmationId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
     expect(body.milestone).toBe(2);
     expect(body.type).toBe("type:bug");
@@ -328,6 +337,95 @@ describe("Create issue", () => {
     await screen.findByText(/Issue #59 created/);
     const ids = posts.map((p) => JSON.parse(String(p.init.body)).confirmationId);
     expect(ids[0]).not.toBe(ids[1]);
+  });
+});
+
+describe("Other labels", () => {
+  const pick = (names: string[]) => {
+    const sel = screen.getByLabelText(/Other labels/) as HTMLSelectElement;
+    for (const o of Array.from(sel.options)) o.selected = names.includes(o.value);
+    fireEvent.change(sel);
+  };
+
+  it("a multi-select lists the repo's remaining labels and is empty by default", async () => {
+    stub();
+    await openForm();
+    const sel = screen.getByLabelText(/Other labels/) as HTMLSelectElement;
+    expect(sel.multiple).toBe(true);
+    expect(Array.from(sel.options).map((o) => o.value)).toEqual(["area:server", "area:ui", "bug"]);
+    expect(Array.from(sel.selectedOptions)).toHaveLength(0);
+  });
+
+  it("forbidden labels are never offered even if the options contained them", async () => {
+    stub({ options: options({ labels: ["area:ui", "needs:decision", "needs:owner", "owner-approved"] }) });
+    await openForm();
+    const values = Array.from((screen.getByLabelText(/Other labels/) as HTMLSelectElement).options).map((o) => o.value);
+    expect(values).toEqual(["area:ui"]);
+  });
+
+  it("the confirmation screen shows every label that will be added, and the POST carries them", async () => {
+    const { posts } = stub();
+    await openForm();
+    pick(["area:ui", "bug"]);
+    await fillAndReview();
+    await screen.findByRole("button", { name: "Create issue" });
+    const page = document.body.textContent ?? "";
+    for (const l of ["type:bug", "lane:fast", "area:ui", "bug"]) expect(page).toContain(l);
+    expect(page).not.toContain("area:server");
+    fireEvent.click(screen.getByRole("button", { name: "Create issue" }));
+    await screen.findByText(/Issue #57 created/);
+    expect([...JSON.parse(String(posts[0]?.init.body)).labels].sort()).toEqual(["area:ui", "bug"]);
+  });
+
+  it("Back keeps the chosen other labels", async () => {
+    stub();
+    await openForm();
+    pick(["area:server"]);
+    await fillAndReview();
+    fireEvent.click(await screen.findByRole("button", { name: "Back" }));
+    const sel = (await screen.findByLabelText(/Other labels/)) as HTMLSelectElement;
+    expect(Array.from(sel.selectedOptions).map((o) => o.value)).toEqual(["area:server"]);
+  });
+
+  it("with none chosen the POST carries an empty labels list", async () => {
+    const { posts } = stub();
+    await openForm();
+    await fillAndReview();
+    fireEvent.click(await screen.findByRole("button", { name: "Create issue" }));
+    await screen.findByText(/Issue #57 created/);
+    expect(JSON.parse(String(posts[0]?.init.body)).labels).toEqual([]);
+  });
+
+  it("a repo with no other labels shows no empty multi-select error and still works", async () => {
+    stub({ options: options({ labels: [] }) });
+    await openForm();
+    const sel = screen.queryByLabelText(/Other labels/) as HTMLSelectElement | null;
+    if (sel) expect(sel.options).toHaveLength(0);
+  });
+
+  it("choice-gone refreshes the other labels list", async () => {
+    stub({
+      onPost: () =>
+        json(
+          {
+            ok: false,
+            code: "choice-gone",
+            message:
+              "The chosen label or milestone no longer exists on GitHub. The lists were refreshed; choose again.",
+            options: options({ labels: ["area:ui"] }),
+          },
+          409,
+        ),
+    });
+    await openForm();
+    pick(["bug"]);
+    await fillAndReview();
+    fireEvent.click(await screen.findByRole("button", { name: "Create issue" }));
+    await screen.findByText(/choose again/);
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    const sel = (await screen.findByLabelText(/Other labels/)) as HTMLSelectElement;
+    expect(Array.from(sel.options).map((o) => o.value)).toEqual(["area:ui"]);
+    expect(Array.from(sel.selectedOptions)).toHaveLength(0);
   });
 });
 

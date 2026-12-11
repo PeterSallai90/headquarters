@@ -76,6 +76,8 @@ export function optionsJson(
     milestones?: { number: number; title: string }[];
     issuesEnabled?: boolean;
     extraLabels?: string[];
+    /** Labels that are not type:/lane:, e.g. area:ui; also forbidden ones to prove they are dropped. */
+    others?: string[];
   } = {},
 ): string {
   const types = over.types ?? ["type:bug", "type:chore", "type:feature"];
@@ -89,6 +91,8 @@ export function optionsJson(
         hasIssuesEnabled: over.issuesEnabled ?? true,
         types: { nodes: [...types, ...(over.extraLabels ?? [])].map(lab) },
         lanes: { nodes: lanes.map(lab) },
+        // every label of the repo (assumed field name `labels`), for the "Other labels" list
+        labels: { nodes: [...types, ...lanes, ...(over.extraLabels ?? []), ...(over.others ?? [])].map(lab) },
         milestones: { nodes: ms.map((m) => ({ id: `MI_${m.number}`, ...m })) },
       },
     },
