@@ -34,7 +34,6 @@ import {
   REPO,
   registry,
   SENTINEL,
-  tick,
   tmpBase,
 } from "../helpers/write-app.ts";
 
