@@ -1,3 +1,4 @@
+import Decisions from "./Decisions.tsx";
 import ProjectHome from "./ProjectHome.tsx";
 import ProjectList from "./ProjectList.tsx";
 import PullDetail from "./PullDetail.tsx";
@@ -9,6 +10,10 @@ export default function App() {
     <main>
       <h1>Headquarters</h1>
       <p>Your place to manage your AI-team projects.</p>
+      <nav>
+        <Link to="/decisions">Decisions</Link>
+      </nav>
+      {route.page === "decisions" && <Decisions />}
       {route.page === "list" && <ProjectList />}
       {route.page === "project" && <ProjectHome id={route.id} />}
       {route.page === "pull" && <PullDetail projectId={route.id} number={route.number} />}
