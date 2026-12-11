@@ -6,6 +6,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { createApp } from "../../src/server/app.ts";
 import { createRegistry } from "../../src/server/registry.ts";
+import { noGh } from "../helpers/gh.ts";
 
 const P = 5190;
 const H = { Host: `127.0.0.1:${P}` };
@@ -15,6 +16,7 @@ const make = (file: string) =>
     port: () => P,
     ui: async (c) => c.html("<h1>Headquarters</h1>"),
     registry: createRegistry(file),
+    gh: noGh,
   });
 
 test("AC5 missing file: the home page works and the API says what to do", async () => {

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ProjectAnswer, RunKind } from "../shared/api.ts";
+import IssueList from "./IssueList.tsx";
 import { Link } from "./router.tsx";
 
 type Load =
@@ -13,7 +14,7 @@ const RUN_TEXT: Record<RunKind, string> = {
   command: "starts a command",
   none: "not set up",
 };
-const SECTIONS = ["Issues and pull requests", "Files", "Run"];
+const SECTIONS = ["Files", "Run"];
 
 export default function ProjectHome({ id }: { id: string }) {
   const [load, setLoad] = useState<Load>({ state: "loading" });
@@ -77,6 +78,11 @@ export default function ProjectHome({ id }: { id: string }) {
       </p>
       <p>Folder: {p.folderFound ? "folder found" : "folder not found"}</p>
       <p>How it runs: {RUN_TEXT[p.runKind]}</p>
+      <section>
+        <h3>Issues and pull requests</h3>
+        <h4>Issues</h4>
+        <IssueList projectId={p.id} />
+      </section>
       {SECTIONS.map((title) => (
         <section key={title}>
           <h3>{title}</h3>

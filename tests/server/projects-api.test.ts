@@ -7,12 +7,18 @@ import { test } from "node:test";
 import { createApp } from "../../src/server/app.ts";
 import { isPagePath } from "../../src/server/pages.ts";
 import { createRegistry } from "../../src/server/registry.ts";
+import { noGh } from "../helpers/gh.ts";
 
 const P = 5191;
 const H = { Host: `127.0.0.1:${P}` };
 const base = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "hq-projects-")));
 const make = (file: string) =>
-  createApp({ port: () => P, ui: async (c) => c.html("<h1>Headquarters</h1>"), registry: createRegistry(file) });
+  createApp({
+    port: () => P,
+    ui: async (c) => c.html("<h1>Headquarters</h1>"),
+    registry: createRegistry(file),
+    gh: noGh,
+  });
 
 function entry(id: string, over: Record<string, unknown> = {}) {
   const folder = path.join(base, id);

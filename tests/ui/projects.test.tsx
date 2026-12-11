@@ -171,14 +171,14 @@ describe("project home", () => {
     expect(await screen.findByText(/not set up/)).toBeTruthy();
   });
 
-  it("AC6 three placeholder sections", async () => {
+  it("AC6 Issues section lists issues, Files and Run stay placeholders", async () => {
     const { container } = await open(story);
     await screen.findByRole("heading", { level: 2, name: "Example Story" });
     for (const h of ["Issues and pull requests", "Files", "Run"]) {
       expect(screen.getByRole("heading", { level: 3, name: h })).toBeTruthy();
     }
     expect(container.querySelectorAll("section").length).toBe(3);
-    expect(screen.getAllByText(/Coming in a later step/).length).toBe(3);
+    expect(screen.getAllByText(/Coming in a later step/).length).toBe(2);
   });
 
   it("AC6 has a Back to all projects link to /", async () => {
@@ -220,5 +220,37 @@ describe("project home", () => {
     render(<App />);
     expect(await screen.findByText(/Page not found/)).toBeTruthy();
     await waitFor(() => expect(screen.getByRole("link", { name: /Back to all projects/ })).toBeTruthy());
+  });
+});
+
+describe("#38 project home shows the issue list", () => {
+  it("AC6 the Issues and pull requests section renders the open issues", async () => {
+    const fn = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes("/api/projects/example-story/issues"))
+        return json({
+          ok: true,
+          hasMore: false,
+          issues: [
+            {
+              number: 12,
+              title: "Home issue",
+              labels: [],
+              milestone: null,
+              author: "example-user",
+              createdAt: "2026-12-01T09:00:00Z",
+              updatedAt: "2026-12-02T09:00:00Z",
+              url: "https://github.com/example-owner/example-story/issues/12",
+            },
+          ],
+        });
+      if (url.endsWith("/api/projects")) return json(list([story]));
+      return json({ ok: true, project: story });
+    });
+    vi.stubGlobal("fetch", fn);
+    history.pushState({}, "", "/projects/example-story");
+    render(<App />);
+    expect(await screen.findByText(/Home issue/)).toBeTruthy();
+    expect(screen.getByText("Issues and pull requests")).toBeTruthy();
   });
 });
