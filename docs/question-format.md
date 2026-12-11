@@ -55,9 +55,13 @@ for now.
 
 ## Fallback
 
-Comments in other shapes are still read as far as possible: inline `(a) ... (b) ...`, `a) x, b) y`,
-`A.` or `Option A`, and "recommended" anywhere near an option. Only the standard guarantees quick
-answers.
+Comments in other shapes are still read as far as possible. Option lines at the start of a line:
+`A.`, `A)`, `- B.`, `**A.**`, `Option A:`. Inline: `(a) first (b) second` and `a) first, b) second` (comma
+or semicolon). A new question starts when the letters start again at a, or at a line `Question 2`, `Q2.` or `2.`
+that is followed by options. `Option A` anywhere in a one-question comment counts too. Guard: options count only
+when at least two consecutive letters starting at a are found (a lone `(a)` in a sentence, `4.5 cm` or `6 px` are
+not options). "Recommended" in an option, or a line `Recommendation: b.`, marks the recommended option. Only the
+standard guarantees quick answers.
 
 ## Adopting the format in other projects (proposal, nothing is edited here)
 
