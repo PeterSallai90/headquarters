@@ -75,9 +75,10 @@ to open a release pull request into main.
 
 Once a month (first due January 2027) open one "Dependency update" issue (ADR 0001 section 9).
 Developer: `npm outdated`; minor and patch updates together in one pull request, each major update
-in its own; adopt releases only 7 days after publication. Checks: `tsc --noEmit`, Biome, all
+in its own; adopt releases only 7 days after publication, except security fixes. Checks: `tsc --noEmit`, Biome, all
 tests, the UI build and `npm audit --audit-level=high`; code-reviewer approves as usual. A high or
-critical security advisory gets its own issue at once, not at the monthly cycle.
+critical security advisory (GitHub alert or `npm audit`) gets its own issue at once, not at the
+monthly cycle.
 
 ## Digest format
 
