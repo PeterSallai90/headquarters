@@ -1,7 +1,6 @@
 # ADR 0003: Project registry and path containment
 
-- Status: Proposed (accepted when the owner approves the pull request of issue #4; `docs/adr/**`
-  is owner-gated)
+- Status: Accepted (owner approved PR #21, 2026-12-10)
 - Date: 2026-12-10
 - Issue: #4
 - Elaborates: ADR 0001, section "Security" ("Every file access is resolved (real path) and checked
@@ -62,8 +61,8 @@ rules hold:
      is none (so `a/../../x` is refused, `a/../b` is allowed);
    - every remaining segment is refused if it contains `:` (drives, alternate data streams) or any
      of `< > " | ? *`, ends in `.` or a space (Windows strips these), or is a Windows reserved
-     device name (`CON`, `PRN`, `AUX`, `NUL`, `COM0`-`COM9`, `LPT0`-`LPT9`, with or without an
-     extension, any case).
+     device name (`CON`, `PRN`, `AUX`, `NUL`, `COM0`-`COM9`, `COM¹²³`, `LPT0`-`LPT9`, `LPT¹²³`, `CONIN$`, `CONOUT$`, with or
+     without an extension, any case).
 3. Real-path rule: the project root is the real path of the registered folder (computed on each
    call). The deepest existing ancestor of the lexical target is resolved with `realpath`; it must
    be inside the real root. The returned path is that real ancestor plus the remaining clean
@@ -87,7 +86,7 @@ rules hold:
   them needs local access already).
 - Some legal names (a file ending in a dot, `aux.txt`, a name with `:` on Linux) are not reachable
   through Headquarters; accepted for the safety of one rule set on every platform.
-- CI runs on Linux. Windows-only behaviour (junctions, drive letters, case) is covered by
-  platform-independent tests with `path.win32` plus Windows-only tests that run on the owner's PC;
-  a Windows CI job would close the gap (follow-up, it changes a CI workflow).
+- CI runs on Linux, and `test:node` also runs on `windows-2025` (#22). Windows-only behaviour
+  (junctions, drive letters, case) is covered by platform-independent tests with `path.win32` plus
+  Windows-only tests that run in that job and on the owner's PC.
 - The drift check compares the registry and path modules in `src/server/` with this ADR.
