@@ -6,7 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { createRegistry } from "../../src/server/registry.ts";
-import { done, type GhCall, isMutation, optionsJson } from "../helpers/gh.ts";
+import { createdJson, done, type GhCall, isLookup, isMutation, optionsJson } from "../helpers/gh.ts";
 import {
   bodyOf,
   H,
@@ -341,16 +341,101 @@ test("AC5 an invalid registry answers 200 with ok:false and does nothing", async
 
 // ---------- AC10: labels / issues ----------
 
-test("AC10 no type or no lane labels: 409 missing-labels and no mutation", async () => {
-  for (const o of [{ types: [] }, { lanes: [] }]) {
-    const gh = script({ options: () => done(optionsJson(o)) });
-    const res = await post(make(gh).app, valid());
-    assert.equal(res.status, 409);
-    const j = await bodyOf(res);
-    assert.equal(j.code, "missing-labels");
-    assert.match(String(j.message), /Headquarters does not create labels/);
-    assert.equal(gh.mutations.length, 0);
-  }
+test("AC10 no type labels: 409 missing-labels naming only type: and no mutation", async () => {
+  const gh = script({ options: () => done(optionsJson({ types: [] })) });
+  const res = await post(make(gh).app, valid());
+  assert.equal(res.status, 409);
+  const j = await bodyOf(res);
+  assert.equal(j.code, "missing-labels");
+  assert.match(String(j.message), /type:/);
+  assert.doesNotMatch(String(j.message), /lane:/);
+  assert.match(String(j.message), /Headquarters does not create labels/);
+  assert.equal(gh.mutations.length, 0);
+});
+
+test("lane optional: a repo with no lane: labels is not missing anything; the issue gets only the type label", async () => {
+  const gh = script({ options: () => done(optionsJson({ lanes: [] })) });
+  const res = await post(make(gh).app, valid({ lane: "" }));
+  assert.equal(res.status, 200);
+  assert.equal(gh.mutations.length, 1);
+  assert.deepEqual(stdinOf(gh.mutations[0]).variables.labelIds, ["LA_type:bug"]);
+});
+
+test("lane optional: a repo with no type: and no lane: labels names only type:", async () => {
+  const gh = script({ options: () => done(optionsJson({ types: [], lanes: [] })) });
+  const j = await bodyOf(await post(make(gh).app, valid({ lane: "" })));
+  assert.equal(j.code, "missing-labels");
+  assert.doesNotMatch(String(j.message), /lane:/);
+  assert.equal(gh.mutations.length, 0);
+});
+
+test("lane optional: with only lane:fast, an empty lane is accepted and adds no lane label", async () => {
+  const gh = script({ options: () => done(optionsJson({ lanes: ["lane:fast"] })) });
+  const res = await post(make(gh).app, valid({ lane: "" }));
+  assert.equal(res.status, 200);
+  assert.deepEqual(stdinOf(gh.mutations[0]).variables.labelIds, ["LA_type:bug"]);
+});
+
+test("lane optional: with only lane:fast, choosing lane:fast adds both labels", async () => {
+  const gh = script({ options: () => done(optionsJson({ lanes: ["lane:fast"] })) });
+  const res = await post(make(gh).app, valid({ lane: "lane:fast" }));
+  assert.equal(res.status, 200);
+  assert.deepEqual([...(stdinOf(gh.mutations[0]).variables.labelIds as string[])].sort(), [
+    "LA_lane:fast",
+    "LA_type:bug",
+  ]);
+});
+
+test("lane optional: a chosen lane that the repo does not have is 409 choice-gone, no mutation", async () => {
+  const gh = script({ options: () => done(optionsJson({ lanes: [] })) });
+  const res = await post(make(gh).app, valid({ lane: "lane:fast" }));
+  assert.equal(res.status, 409);
+  assert.equal((await bodyOf(res)).code, "choice-gone");
+  assert.equal(gh.mutations.length, 0);
+});
+
+test("lane optional: the lane key is still required, an empty type is still invalid, and null lane is invalid", async () => {
+  const gh = script();
+  const { app } = make(gh);
+  const noLane = valid() as Record<string, unknown>;
+  delete noLane.lane;
+  assert.equal((await post(app, noLane)).status, 400);
+  assert.equal((await post(app, valid({ lane: null }))).status, 400);
+  assert.equal((await post(app, valid({ type: "" }))).status, 400);
+  assert.equal((await post(app, valid({ lane: "needs:decision" }))).status, 400);
+  assert.equal(gh.log.length, 0);
+});
+
+test("lane optional: an empty lane and lane:fast are different content for the same confirmation id (409 mismatch)", async () => {
+  const gh = script();
+  const { app } = make(gh);
+  const b = valid({ lane: "" });
+  assert.equal((await post(app, b)).status, 200);
+  const res = await post(app, { ...b, lane: "lane:fast" });
+  assert.equal(res.status, 409);
+  assert.equal((await bodyOf(res)).code, "mismatch");
+  assert.equal(gh.mutations.length, 1);
+});
+
+test("lane optional: the same id with an empty lane twice is replayed, not written twice", async () => {
+  const gh = script();
+  const { app } = make(gh);
+  const b = valid({ lane: "" });
+  await post(app, b);
+  const again = await bodyOf(await post(app, b));
+  assert.equal(again.repeated, true);
+  assert.equal(gh.mutations.length, 1);
+});
+
+test("lane optional: after a timeout an empty-lane retry looks up first and a second write needs the look-up", async () => {
+  let m = 0;
+  const gh = script({ mutation: () => (m++ === 0 ? { kind: "timeout" } : done(createdJson(68))) });
+  const { app } = make(gh);
+  const b = valid({ lane: "" });
+  assert.equal((await post(app, b)).status, 504);
+  assert.equal((await post(app, b)).status, 200);
+  assert.ok(gh.log.some(isLookup));
+  assert.equal(gh.mutations.length, 2);
 });
 
 test("AC8 issues turned off: 409 issues-disabled and no mutation", async () => {

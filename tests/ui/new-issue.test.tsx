@@ -106,13 +106,57 @@ describe("New issue form", () => {
     expect(opts[0]?.textContent).toMatch(/none/i);
   });
 
-  it("AC10 no type or lane labels shows the missing-label message and blocks Review", async () => {
+  it("AC10 no type labels shows a message naming only type: and blocks Review", async () => {
     stub({ options: options({ types: [] }) });
     render(<ProjectHome id="story" />);
     fireEvent.click(await screen.findByRole("button", { name: "New issue" }));
-    expect(await screen.findByText(/does not create labels/)).toBeTruthy();
+    const msg = await screen.findByText(/does not create labels/);
+    expect(msg.textContent).toMatch(/type:/);
+    expect(msg.textContent).not.toMatch(/lane:/);
     const review = screen.queryByRole("button", { name: "Review" }) as HTMLButtonElement | null;
     if (review) expect(review.disabled).toBe(true);
+  });
+
+  it("lane optional: a repo with no lane: labels shows no Lane field and posts an empty lane", async () => {
+    const { posts } = stub({ options: options({ lanes: [] }) });
+    await openForm();
+    expect(screen.queryByLabelText(/^Lane/)).toBeNull();
+    expect(document.body.textContent).not.toMatch(/does not create labels/);
+    type(/Title/, "No lane here");
+    type(/^Type/, "type:bug");
+    fireEvent.click(screen.getByRole("button", { name: "Review" }));
+    await screen.findByRole("button", { name: "Create issue" });
+    expect(document.body.textContent).not.toMatch(/lane:/);
+    fireEvent.click(screen.getByRole("button", { name: "Create issue" }));
+    await screen.findByText(/Issue #57 created/);
+    expect(JSON.parse(String(posts[0]?.init.body)).lane).toBe("");
+  });
+
+  it("lane optional: with only lane:fast the Lane field can be left empty and the review shows no lane label", async () => {
+    const { posts } = stub({ options: options({ lanes: ["lane:fast"] }) });
+    await openForm();
+    const lane = screen.getByLabelText(/^Lane/) as HTMLSelectElement;
+    expect(lane.value).toBe("");
+    expect(Array.from(lane.options).map((o) => o.value)).toContain("lane:fast");
+    type(/Title/, "Empty lane");
+    type(/^Type/, "type:bug");
+    fireEvent.click(screen.getByRole("button", { name: "Review" }));
+    await screen.findByRole("button", { name: "Create issue" });
+    expect(document.body.textContent).toContain("type:bug");
+    expect(document.body.textContent).not.toContain("lane:fast");
+    fireEvent.click(screen.getByRole("button", { name: "Create issue" }));
+    await screen.findByText(/Issue #57 created/);
+    expect(JSON.parse(String(posts[0]?.init.body)).lane).toBe("");
+  });
+
+  it("lane optional: Type stays required (Review is blocked without a type)", async () => {
+    const { fn } = stub();
+    await openForm();
+    type(/Title/, "No type");
+    type(/^Type/, "");
+    fireEvent.click(screen.getByRole("button", { name: "Review" }));
+    expect(screen.queryByRole("button", { name: "Create issue" })).toBeNull();
+    expect(posted(fn)).toHaveLength(0);
   });
 
   it("AC3 an empty or whitespace title shows Enter a title and sends nothing", async () => {
