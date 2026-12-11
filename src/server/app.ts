@@ -117,7 +117,10 @@ export function createApp(opts: {
     const project = state.projects.find((x) => x.id === id);
     if (!project) return c.text("Project not found", 404);
     if (!opts.writeLog) {
-      return c.json<NewIssueAnswer>({ ok: false, code: "log-failed", message: WRITE_FAILURES["log-failed"].message }, 500);
+      return c.json<NewIssueAnswer>(
+        { ok: false, code: "log-failed", message: WRITE_FAILURES["log-failed"].message },
+        500,
+      );
     }
     const reply = await createIssue(
       { run: opts.gh, log: opts.writeLog, store: confirmations, now: opts.now ?? (() => new Date()) },
