@@ -1,6 +1,6 @@
 # ADR 0004: Page routes and API answers
 
-- Status: Proposed
+- Status: Accepted (owner approved PR #49, 2026-12-11)
 - Date: 2026-12-11
 - Issue: #37
 - Elaborates: ADR 0001 (stack), ADR 0002 (request guard) and ADR 0003 (registry). It changes
@@ -49,8 +49,9 @@ and turns typos in API or asset paths into a 200 page; an explicit list keeps th
 ### API answers
 
 5. API routes live under `/api/`, answer JSON and set `Cache-Control: no-store`. Read routes are
-   GET only and never write (ADR 0002 rule 5); every route reads the registry again (ADR 0003
-   rule 4) so a reload shows the latest file.
+   GET only and never write (ADR 0002 rule 5); any other method (POST, PUT, PATCH, DELETE ...) on
+   `/api/projects` and `/api/projects/*` gets the same plain 404 as an unknown item (rule 7);
+   every route reads the registry again (ADR 0003 rule 4) so a reload shows the latest file.
 6. A registry that is missing or invalid is not an HTTP error: the answer is 200 with
    `ok: false`, the one plain sentence and the same problem lines as `/api/registry`.
 7. An unknown item (for example a project id that is not registered, or not even a valid id) is
