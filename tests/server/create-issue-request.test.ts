@@ -49,6 +49,7 @@ test("AC2 options come from the repo: a different set shows that set, with no id
     issuesEnabled: true,
     types: ["type:docs"],
     lanes: ["lane:x", "lane:y"],
+    labels: ["area:ui", "bug"],
     milestones: [
       { number: 4, title: "Beta" },
       { number: 5, title: "GA" },
