@@ -437,7 +437,16 @@ test("AC7 at most 50 per project (the newest), across projects newest first", as
   );
   const gh = ghByRepo({
     [A]: done(decisionsJson([], [many])),
-    [B]: done(decisionsJson([], [issue({ number: 3 }, [ba("BA decision: other", "2026-12-10T00:00:00Z", 99)])])),
+    [B]: done(
+      decisionsJson(
+        [],
+        [
+          issue({ number: 3 }, [
+            ba("BA decision: other", "2026-12-10T00:00:00Z", 99, { login: "other-owner", __typename: "User" }),
+          ]),
+        ],
+      ),
+    ),
   });
   const j = await answerOf(gh, two());
   assert.equal(j.recent.filter((r) => r.projectId === "story").length, 50);
