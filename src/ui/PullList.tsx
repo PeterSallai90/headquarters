@@ -50,7 +50,11 @@ export default function PullList({ projectId }: { projectId: string }) {
           setLoad({ state: "error", message });
           return;
         }
-        setLoad({ state: "done", pulls: Array.isArray(body.pulls) ? body.pulls : [], hasMore: body.hasMore === true });
+        if (!Array.isArray(body.pulls)) {
+          setLoad({ state: "error", message: GENERIC });
+          return;
+        }
+        setLoad({ state: "done", pulls: body.pulls, hasMore: body.hasMore === true });
       })
       .catch(() => {
         if (!ctl.signal.aborted) setLoad({ state: "error", message: GENERIC });

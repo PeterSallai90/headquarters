@@ -6,9 +6,11 @@ import { ghGraphql } from "./graphql.ts";
 export const BODY_LIMIT = 50_000;
 
 const FIELDS =
-  "number title isDraft state headRefName author { login } createdAt updatedAt mergedAt labels(first: 20) { nodes { name } } url reviewDecision commits(last: 1) { nodes { commit { statusCheckRollup { state contexts(first: 100) { nodes { __typename ... on CheckRun { name conclusion status detailsUrl } ... on StatusContext { context state targetUrl } } } } } } }";
-export const PULLS_QUERY = `query($owner: String!, $name: String!) { repository(owner: $owner, name: $name) { open: pullRequests(first: 100, states: OPEN, orderBy: {field: UPDATED_AT, direction: DESC}) { totalCount nodes { ${FIELDS} } } merged: pullRequests(first: 20, states: MERGED, orderBy: {field: UPDATED_AT, direction: DESC}) { nodes { ${FIELDS} } } } }`;
-export const PULL_QUERY = `query($owner: String!, $name: String!, $number: Int!) { repository(owner: $owner, name: $name) { pullRequest(number: $number) { ${FIELDS} body baseRefName changedFiles additions deletions } } }`;
+  "number title isDraft state headRefName author { login } createdAt updatedAt mergedAt labels(first: 30) { nodes { name } } url reviewDecision commits(last: 1) { nodes { commit { statusCheckRollup { state contexts(first: 100) { nodes { __typename ... on CheckRun { name conclusion status detailsUrl } ... on StatusContext { context state targetUrl } } } } } } }";
+export const PULLS_QUERY = `query($owner: String!, $name: String!) { repository(owner: $owner, name: $name) { open: pullRequests(first: 100, states: OPEN, orderBy: {field: UPDATED_AT, direction: DESC}) { totalCount nodes { ${FIELDS} } } merged: pullRequests(first: 50, states: MERGED, orderBy: {field: UPDATED_AT, direction: DESC}) { nodes { ${FIELDS} } } } }`;
+/** The number goes into the query text (the adapter sends variables as strings only), so it must be a checked integer. */
+export const pullQuery = (number: number): string =>
+  `query($owner: String!, $name: String!) { repository(owner: $owner, name: $name) { pullRequest(number: ${number}) { ${FIELDS} body baseRefName changedFiles additions deletions } } }`;
 
 export type PullsResult = { ok: true; pulls: PullItem[]; hasMore: boolean } | { ok: false; failure: GithubFailure };
 export type PullResult =
@@ -166,6 +168,7 @@ export async function listPulls(run: GhRunner, repo: string): Promise<PullsResul
   const openItems = map(open.nodes as unknown[]);
   const mergedItems = map(mergedNodes);
   if (!openItems || !mergedItems) return bad;
+  // GitHub cannot order pull requests by merge time, so we fetch 50 by last update and keep the 20 merged latest.
   openItems.sort(byDesc((p) => p.updatedAt));
   mergedItems.sort(byDesc((p) => p.mergedAt ?? ""));
   return {
@@ -178,8 +181,9 @@ export async function listPulls(run: GhRunner, repo: string): Promise<PullsResul
 export async function readPull(run: GhRunner, repo: string, number: number): Promise<PullResult> {
   const [owner, name] = repo.split("/");
   if (!owner || !name) return bad;
-  const res = await ghGraphql(run, PULL_QUERY, { owner, name, number: String(number) });
-  if (!res.ok) return res;
+  if (!Number.isSafeInteger(number) || number <= 0) return bad;
+  const res = await ghGraphql(run, pullQuery(number), { owner, name });
+  if (!res.ok) return res.pullRequestMissing ? { ok: false, notFound: true } : res;
   const repository = rec(rec(res.data)?.repository);
   if (!repository || !("pullRequest" in repository)) return bad;
   if (repository.pullRequest === null) return { ok: false, notFound: true };
