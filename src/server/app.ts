@@ -1,12 +1,13 @@
 import { type ErrorHandler, Hono, type MiddlewareHandler, type NotFoundHandler } from "hono";
 import { secureHeaders } from "hono/secure-headers";
-import type { IssueOptionsAnswer, IssuesAnswer, NewIssueAnswer } from "../shared/api.ts";
+import type { IssueOptionsAnswer, IssuesAnswer, NewIssueAnswer, PullDetailAnswer, PullsAnswer } from "../shared/api.ts";
 import { PRODUCTION_CSP } from "./csp.ts";
 import { type Created, createIssue } from "./github/create-issue.ts";
 import { WRITE_FAILURES } from "./github/failures.ts";
 import type { GhRunner } from "./github/gh.ts";
 import { readIssueOptions, toOptionsAnswer } from "./github/issue-options.ts";
 import { listOpenIssues } from "./github/issues.ts";
+import { listPulls, readPull } from "./github/pulls.ts";
 import { hostOriginGuard } from "./guard.ts";
 import { toProjectAnswer, toProjectList } from "./projects.ts";
 import { isProjectId, type Registry, toStatus } from "./registry.ts";
@@ -75,6 +76,48 @@ export function createApp(opts: {
       return c.json({ ok: false, code: f.code, message: f.message }, f.status);
     }
     return c.json<IssuesAnswer>({ ok: true, issues: result.issues, hasMore: result.hasMore });
+  });
+  app.get("/api/projects/:id/pulls", async (c) => {
+    c.header("Cache-Control", "no-store");
+    const id = c.req.param("id");
+    if (!isProjectId(id)) return c.text("Project not found", 404);
+    const state = await opts.registry.reload();
+    if (!state.ok) {
+      const st = toStatus(state);
+      return c.json({ ok: false, message: st.message, problems: st.problems });
+    }
+    const project = state.projects.find((x) => x.id === id);
+    if (!project) return c.text("Project not found", 404);
+    const result = await listPulls(opts.gh, project.repo);
+    if (!result.ok) {
+      const f = result.failure;
+      console.warn(`GitHub read failed: ${f.code}`);
+      return c.json({ ok: false, code: f.code, message: f.message }, f.status);
+    }
+    return c.json<PullsAnswer>({ ok: true, pulls: result.pulls, hasMore: result.hasMore });
+  });
+  app.get("/api/projects/:id/pulls/:number", async (c) => {
+    c.header("Cache-Control", "no-store");
+    const id = c.req.param("id");
+    if (!isProjectId(id)) return c.text("Project not found", 404);
+    const raw = c.req.param("number");
+    const number = /^[1-9][0-9]{0,8}$/.test(raw) ? Number(raw) : 0;
+    if (number < 1) return c.text("Invalid pull request number", 400);
+    const state = await opts.registry.reload();
+    if (!state.ok) {
+      const st = toStatus(state);
+      return c.json({ ok: false, message: st.message, problems: st.problems });
+    }
+    const project = state.projects.find((x) => x.id === id);
+    if (!project) return c.text("Project not found", 404);
+    const result = await readPull(opts.gh, project.repo, number);
+    if (!result.ok) {
+      if (result.notFound) return c.text("Pull request not found", 404);
+      const f = result.failure;
+      console.warn(`GitHub read failed: ${f.code}`);
+      return c.json({ ok: false, code: f.code, message: f.message }, f.status);
+    }
+    return c.json<PullDetailAnswer>({ ok: true, pull: result.pull });
   });
   app.get("/api/projects/:id/issue-options", async (c) => {
     c.header("Cache-Control", "no-store");

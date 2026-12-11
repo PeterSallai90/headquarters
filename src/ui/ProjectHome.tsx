@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { ProjectAnswer, RunKind } from "../shared/api.ts";
 import IssueList from "./IssueList.tsx";
 import NewIssue from "./NewIssue.tsx";
+import PullList from "./PullList.tsx";
 import { Link } from "./router.tsx";
 
 type Load =
@@ -101,6 +102,8 @@ export default function ProjectHome({ id }: { id: string }) {
         )}
         <h4>Issues</h4>
         <IssueList key={listKey} projectId={p.id} />
+        <h4>Pull requests</h4>
+        <PullList projectId={p.id} />
       </section>
       {SECTIONS.map((title) => (
         <section key={title}>

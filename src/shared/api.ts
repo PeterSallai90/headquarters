@@ -96,3 +96,48 @@ export type WriteErrorCode =
 export type NewIssueAnswer =
   | { ok: true; number: number; url: string; repeated: boolean; logged: boolean }
   | { ok: false; code: WriteErrorCode; message: string; options?: IssueOptionsOk };
+
+export type PullState = "open" | "draft" | "merged";
+export type ChecksState = "passing" | "failing" | "pending" | "none";
+export type ReviewState = "approved" | "changes-requested" | "review-required" | "none";
+export interface PullItem {
+  number: number;
+  title: string;
+  headBranch: string;
+  /** "ghost" when GitHub returns no author. */
+  author: string;
+  state: PullState;
+  createdAt: string;
+  updatedAt: string;
+  mergedAt: string | null;
+  labels: string[];
+  checks: ChecksState;
+  review: ReviewState;
+  url: string;
+}
+/** Answer of GET /api/projects/:id/pulls (200). Failures are GithubError with 502, 503 or 504. */
+export interface PullsAnswer {
+  ok: true;
+  pulls: PullItem[];
+  hasMore: boolean;
+}
+export interface PullCheck {
+  name: string;
+  result: "passing" | "failing" | "pending";
+  url: string;
+}
+export interface PullDetailItem extends PullItem {
+  body: string;
+  /** True when the description was cut at 50,000 characters. */
+  truncated: boolean;
+  baseBranch: string;
+  changedFiles: number;
+  additions: number;
+  deletions: number;
+  checkRuns: PullCheck[];
+}
+/** Answer of GET /api/projects/:id/pulls/:number (200). A missing pull request is a 404 text. */
+export interface PullDetailAnswer {
+  ok: true;
+  pull: PullDetailItem;
+}
