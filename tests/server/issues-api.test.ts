@@ -269,13 +269,17 @@ test("AC4 a missing registry file answers 200 ok:false with message and problems
   assert.ok(Array.isArray(j.problems));
 });
 
-test("AC9 POST, PUT and DELETE give 404, a foreign Origin gives 403, and gh args never write", async () => {
+test("AC9 PUT, PATCH and DELETE give 404 (POST is the #42 write route: without Origin it is 403), a foreign Origin gives 403, and gh args never write", async () => {
   const gh = fakeGh(done(issuesJson([])));
   const app = make(gh);
-  for (const method of ["POST", "PUT", "DELETE"]) {
-    const res = await app.request("/api/projects/story/issues", { method, headers: H });
+  for (const method of ["PUT", "PATCH", "DELETE"]) {
+    const res = await app.request("/api/projects/story/issues", {
+      method,
+      headers: { ...H, Origin: `http://${H.Host}` },
+    });
     assert.equal(res.status, 404, method);
   }
+  assert.equal((await app.request("/api/projects/story/issues", { method: "POST", headers: H })).status, 403);
   const foreign = await app.request("/api/projects/story/issues", {
     headers: { ...H, Origin: "https://evil.example" },
   });

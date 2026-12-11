@@ -54,10 +54,25 @@ test("AC1 node:child_process is imported only in src/server/github/gh.ts", () =>
   assert.ok(src.some((s) => s.file.replaceAll("\\", "/").endsWith("src/server/github/gh.ts")));
 });
 
-test("AC1 src has no shell use, no token handling and no mutation", () => {
+test("AC1 src has no shell use, no token handling; #42 mutation only in write.ts", () => {
   for (const s of src) {
     assert.doesNotMatch(s.text, /shell:\s*true|\bexecSync\b|\bspawnSync\b|(?<!\.)\bexec\(/, s.file);
     assert.doesNotMatch(s.text, /GH_TOKEN|GITHUB_TOKEN|auth token/, s.file);
-    assert.doesNotMatch(s.text, /\bmutation\b/, s.file);
+    // #42 AC14: the only write file may use the word; every other file must not.
+    if (s.file.replaceAll("\\", "/").endsWith("src/server/github/write.ts")) continue;
+    assert.doesNotMatch(s.text, /\bmutation\b/i, s.file);
   }
+});
+
+test("#42 AC11 input is written to stdin as UTF-8 and comes back unchanged (60,000 characters)", async () => {
+  const text = "héllo wörld ✓ 日本語 \n".repeat(3000).slice(0, 60_000);
+  const out = await run(["stdin"], { input: text, timeoutMs: 10_000 });
+  assert.equal(out.kind, "done");
+  if (out.kind === "done") assert.equal(out.stdout, text);
+});
+
+test("#42 without input stdin is closed at once (the child does not wait)", async () => {
+  const out = await run(["stdin"], { timeoutMs: 5000 });
+  assert.equal(out.kind, "done");
+  if (out.kind === "done") assert.equal(out.stdout, "");
 });

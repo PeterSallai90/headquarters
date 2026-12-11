@@ -10,7 +10,9 @@ export interface GhLimits {
   timeoutMs?: number;
   maxBytes?: number;
 }
-export type GhRunner = (args: readonly string[], limits?: GhLimits) => Promise<GhOutcome>;
+/** input: text written to the command's stdin as UTF-8 (ADR 0006). Without it stdin is closed at once. */
+export type GhRunOptions = GhLimits & { input?: string };
+export type GhRunner = (args: readonly string[], opts?: GhRunOptions) => Promise<GhOutcome>;
 
 const MAX_TIMEOUT_MS = 30_000;
 const DEFAULT_BYTES = 4 * 1024 * 1024;
@@ -25,18 +27,18 @@ function clamp(value: number | undefined, fallback: number, max: number): number
 export function createGhRunner(opts: { command?: string; prefixArgs?: readonly string[] } = {}): GhRunner {
   const command = opts.command ?? "gh";
   const prefix = opts.prefixArgs ?? [];
-  return (args, limits) =>
+  return (args, opts) =>
     new Promise<GhOutcome>((resolve) => {
       try {
-        execFile(
+        const child = execFile(
           command,
           [...prefix, ...args],
           {
             shell: false,
             windowsHide: true,
             encoding: "utf8",
-            timeout: clamp(limits?.timeoutMs, MAX_TIMEOUT_MS, MAX_TIMEOUT_MS),
-            maxBuffer: clamp(limits?.maxBytes, DEFAULT_BYTES, MAX_BYTES),
+            timeout: clamp(opts?.timeoutMs, MAX_TIMEOUT_MS, MAX_TIMEOUT_MS),
+            maxBuffer: clamp(opts?.maxBytes, DEFAULT_BYTES, MAX_BYTES),
             env: { ...process.env, GH_PROMPT_DISABLED: "1", GH_NO_UPDATE_NOTIFIER: "1", NO_COLOR: "1" },
           },
           (err, stdout, stderr) => {
@@ -49,6 +51,9 @@ export function createGhRunner(opts: { command?: string; prefixArgs?: readonly s
             resolve({ kind: "spawn-failed" });
           },
         );
+        // A child that exits early closes the pipe (EPIPE); the runner must still never reject.
+        child.stdin?.on("error", () => {});
+        child.stdin?.end(opts?.input, "utf8");
       } catch {
         resolve({ kind: "spawn-failed" });
       }

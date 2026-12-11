@@ -1,4 +1,4 @@
-import type { GithubErrorCode } from "../../shared/api.ts";
+import type { GithubErrorCode, WriteErrorCode } from "../../shared/api.ts";
 import type { GhOutcome } from "./gh.ts";
 
 export interface GithubFailure {
@@ -60,4 +60,97 @@ export function classifyFailure(outcome: GhOutcome, graphqlTypes: readonly strin
   if (graphqlTypes.includes("NOT_FOUND") || NOT_FOUND.test(err)) return FAILURES["repo-not-found"];
   if (OFFLINE.test(err)) return FAILURES.offline;
   return FAILURES.failed;
+}
+
+// ---------- Writes (ADR 0006) ----------
+
+export type WriteOnlyCode =
+  | "forbidden"
+  | "choice-gone"
+  | "missing-labels"
+  | "issues-disabled"
+  | "in-progress"
+  | "mismatch"
+  | "unknown-outcome"
+  | "log-failed";
+export interface WriteFailure {
+  code: WriteErrorCode;
+  status: 400 | 409 | 500 | 502 | 503 | 504;
+  message: string;
+}
+
+export const WRITE_FAILURES: Record<WriteOnlyCode, WriteFailure> = {
+  forbidden: {
+    code: "forbidden",
+    status: 502,
+    message: "This GitHub account may not create issues in this repository.",
+  },
+  "choice-gone": {
+    code: "choice-gone",
+    status: 409,
+    message: "The chosen label or milestone no longer exists on GitHub. The lists were refreshed; choose again.",
+  },
+  "missing-labels": {
+    code: "missing-labels",
+    status: 409,
+    message: "This repository has no type:… labels. Add them on GitHub first; Headquarters does not create labels.",
+  },
+  "issues-disabled": { code: "issues-disabled", status: 409, message: "Issues are turned off in this repository." },
+  "in-progress": { code: "in-progress", status: 409, message: "This issue is already being sent." },
+  mismatch: {
+    code: "mismatch",
+    status: 409,
+    message: "This confirmation belongs to different content. Go back and review again.",
+  },
+  "unknown-outcome": {
+    code: "unknown-outcome",
+    status: 504,
+    message:
+      "GitHub did not confirm in time. The issue may have been created; Try again checks GitHub first and never creates it twice.",
+  },
+  "log-failed": {
+    code: "log-failed",
+    status: 500,
+    message: "The local write log could not be written, so nothing was sent.",
+  },
+};
+/** A write that failed for a reason that proves nothing was written. */
+export const WRITE_FAILED: WriteFailure = {
+  code: "failed",
+  status: 502,
+  message: "GitHub did not create the issue. Try again later.",
+};
+
+export type WriteVerdict = { kind: "failed" | "unknown"; failure: WriteFailure };
+
+/** GraphQL error types that prove GitHub refused the write. */
+const DEFINITE_TYPES = new Set(["FORBIDDEN", "NOT_FOUND", "RATE_LIMITED", "VALIDATION", "UNPROCESSABLE"]);
+const FORBIDDEN = /HTTP 403|Resource not accessible|FORBIDDEN/i;
+const NOT_FOUND_WRITE = /HTTP 404|Could not resolve to a/i;
+const BEFORE_CONNECT = /dial tcp|no such host|could not resolve host|connection refused|network is unreachable/i;
+
+/**
+ * Decides what a failed write means. "failed": nothing was written, so the confirmation can be tried again.
+ * "unknown": it may have been written, so the next try must look on GitHub first.
+ * graphqlTypes: the "type" of each GraphQL error ("" if it has none), or null when the answer holds no errors array.
+ */
+export function classifyWriteFailure(outcome: GhOutcome, graphqlTypes: readonly string[] | null): WriteVerdict {
+  const failed = (failure: WriteFailure): WriteVerdict => ({ kind: "failed", failure });
+  const unknown: WriteVerdict = { kind: "unknown", failure: WRITE_FAILURES["unknown-outcome"] };
+  if (outcome.kind === "missing") return failed(FAILURES["gh-missing"]);
+  if (outcome.kind === "spawn-failed") return failed(WRITE_FAILED);
+  if (outcome.kind === "timeout" || outcome.kind === "too-large") return unknown;
+  const err = outcome.stderr;
+  const types = graphqlTypes ?? [];
+  if (outcome.exitCode === 4 || LOGIN.test(err)) return failed(FAILURES["not-logged-in"]);
+  if (types.includes("RATE_LIMITED") || RATE.test(err)) return failed(FAILURES["rate-limited"]);
+  if (types.includes("FORBIDDEN") || FORBIDDEN.test(err)) return failed(WRITE_FAILURES.forbidden);
+  if (types.includes("NOT_FOUND") || NOT_FOUND_WRITE.test(err)) return failed(WRITE_FAILURES["choice-gone"]);
+  // Errors without a type, or with a type we do not know (for example INTERNAL), may still have written the issue.
+  if (graphqlTypes !== null && graphqlTypes.length > 0 && graphqlTypes.every((t) => DEFINITE_TYPES.has(t))) {
+    return failed(WRITE_FAILED);
+  }
+  if (graphqlTypes !== null) return unknown;
+  if (BEFORE_CONNECT.test(err)) return failed(FAILURES.offline);
+  return unknown;
 }

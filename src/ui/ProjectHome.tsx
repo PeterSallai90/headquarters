@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { ProjectAnswer, RunKind } from "../shared/api.ts";
 import IssueList from "./IssueList.tsx";
+import NewIssue from "./NewIssue.tsx";
 import { Link } from "./router.tsx";
 
 type Load =
@@ -18,6 +19,9 @@ const SECTIONS = ["Files", "Run"];
 
 export default function ProjectHome({ id }: { id: string }) {
   const [load, setLoad] = useState<Load>({ state: "loading" });
+  const [writing, setWriting] = useState(false);
+  // Bumped after a new issue, so the list below loads again.
+  const [listKey, setListKey] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -80,8 +84,23 @@ export default function ProjectHome({ id }: { id: string }) {
       <p>How it runs: {RUN_TEXT[p.runKind]}</p>
       <section>
         <h3>Issues and pull requests</h3>
+        {writing ? (
+          <NewIssue
+            projectId={p.id}
+            repo={p.repo}
+            onClose={() => setWriting(false)}
+            onCreated={() => setListKey((k) => k + 1)}
+          />
+        ) : (
+          <p>
+            <button type="button" disabled={p.repo === ""} onClick={() => setWriting(true)}>
+              New issue
+            </button>
+            {p.repo === "" && <span> This project has no GitHub repo registered</span>}
+          </p>
+        )}
         <h4>Issues</h4>
-        <IssueList projectId={p.id} />
+        <IssueList key={listKey} projectId={p.id} />
       </section>
       {SECTIONS.map((title) => (
         <section key={title}>

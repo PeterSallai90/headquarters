@@ -1,12 +1,18 @@
 import { type ErrorHandler, Hono, type MiddlewareHandler, type NotFoundHandler } from "hono";
 import { secureHeaders } from "hono/secure-headers";
-import type { IssuesAnswer } from "../shared/api.ts";
+import type { IssueOptionsAnswer, IssuesAnswer, NewIssueAnswer } from "../shared/api.ts";
 import { PRODUCTION_CSP } from "./csp.ts";
+import { type Created, createIssue } from "./github/create-issue.ts";
+import { WRITE_FAILURES } from "./github/failures.ts";
 import type { GhRunner } from "./github/gh.ts";
+import { readIssueOptions, toOptionsAnswer } from "./github/issue-options.ts";
 import { listOpenIssues } from "./github/issues.ts";
 import { hostOriginGuard } from "./guard.ts";
 import { toProjectAnswer, toProjectList } from "./projects.ts";
 import { isProjectId, type Registry, toStatus } from "./registry.ts";
+import { createConfirmationStore } from "./writes/confirmations.ts";
+import { parseNewIssueRequest, writeRoute } from "./writes/request.ts";
+import type { WriteLog } from "./writes/write-log.ts";
 
 export const notFoundHandler: NotFoundHandler = (c) => c.text("Not found", 404);
 
@@ -22,9 +28,15 @@ export function createApp(opts: {
   ui: MiddlewareHandler;
   registry: Registry;
   gh: GhRunner;
+  /** Where write attempts are logged. Without it the write route refuses to send anything. */
+  writeLog?: WriteLog;
+  /** The clock; tests only. */
+  now?: () => Date;
   csp?: boolean;
 }): Hono {
   const app = new Hono();
+  const confirmations = createConfirmationStore<Created>();
+  const writeGuard = writeRoute();
   app.use("*", opts.csp ? secureHeaders({ contentSecurityPolicy: PRODUCTION_CSP }) : secureHeaders()); // first, so 403 and error responses carry the headers too
   app.use("*", hostOriginGuard(opts.port));
   // Reading the list again on each request is how a fixed file shows up on reload (no watcher).
@@ -63,6 +75,59 @@ export function createApp(opts: {
       return c.json({ ok: false, code: f.code, message: f.message }, f.status);
     }
     return c.json<IssuesAnswer>({ ok: true, issues: result.issues, hasMore: result.hasMore });
+  });
+  app.get("/api/projects/:id/issue-options", async (c) => {
+    c.header("Cache-Control", "no-store");
+    const id = c.req.param("id");
+    if (!isProjectId(id)) return c.text("Project not found", 404);
+    const state = await opts.registry.reload();
+    if (!state.ok) {
+      const st = toStatus(state);
+      return c.json<IssueOptionsAnswer>({ ok: false, message: st.message, problems: st.problems });
+    }
+    const project = state.projects.find((x) => x.id === id);
+    if (!project) return c.text("Project not found", 404);
+    const result = await readIssueOptions(opts.gh, project.repo);
+    if (!result.ok) {
+      const f = result.failure;
+      console.warn(`GitHub read failed: ${f.code}`);
+      return c.json({ ok: false, code: f.code, message: f.message }, f.status);
+    }
+    return c.json<IssueOptionsAnswer>(toOptionsAnswer(project.repo, result.options));
+  });
+  // The one write route of #42 (ADR 0006): the Origin, JSON and size rules run before the handler.
+  app.post("/api/projects/:id/issues", writeGuard[0], writeGuard[1], writeGuard[2], async (c) => {
+    c.header("Cache-Control", "no-store");
+    const id = c.req.param("id");
+    if (!isProjectId(id)) return c.text("Project not found", 404);
+    const refuse = (message: string) => c.json<NewIssueAnswer>({ ok: false, code: "invalid", message }, 400);
+    let json: unknown;
+    try {
+      json = await c.req.json();
+    } catch {
+      return refuse("The request is not valid.");
+    }
+    const parsed = parseNewIssueRequest(json);
+    if (!parsed.ok) return refuse(parsed.message);
+    const state = await opts.registry.reload();
+    if (!state.ok) {
+      const st = toStatus(state);
+      return c.json({ ok: false, message: st.message, problems: st.problems });
+    }
+    const project = state.projects.find((x) => x.id === id);
+    if (!project) return c.text("Project not found", 404);
+    if (!opts.writeLog) {
+      return c.json<NewIssueAnswer>(
+        { ok: false, code: "log-failed", message: WRITE_FAILURES["log-failed"].message },
+        500,
+      );
+    }
+    const reply = await createIssue(
+      { run: opts.gh, log: opts.writeLog, store: confirmations, now: opts.now ?? (() => new Date()) },
+      { id: project.id, repo: project.repo },
+      parsed.value,
+    );
+    return c.json(reply.body, reply.status);
   });
   // Reads only: any other method on these routes ends in the shared 404, not in the page.
   app.all("/api/projects", notFoundHandler);

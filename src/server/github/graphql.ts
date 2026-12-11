@@ -1,7 +1,42 @@
 import { classifyFailure, FAILURES, type GithubFailure } from "./failures.ts";
-import type { GhLimits, GhRunner } from "./gh.ts";
+import type { GhLimits, GhOutcome, GhRunner } from "./gh.ts";
 
 export type GraphqlResult = { ok: true; data: unknown } | { ok: false; failure: GithubFailure };
+
+/** What `gh api graphql` answered, before any wording is chosen. Shared by the read and the write path. */
+export type GraphqlParsed =
+  | { kind: "data"; data: unknown }
+  /** The answer holds a GraphQL errors array (types: the "type" of each error, "" when it has none; data: any data next to it). */
+  | { kind: "errors"; types: string[]; data?: unknown }
+  /** Non-zero exit and no errors array. */
+  | { kind: "exit" }
+  /** Exit 0, but no JSON or no data. */
+  | { kind: "unreadable" }
+  /** The command did not run to its end (missing, timeout, too large, spawn failed). */
+  | { kind: "not-done" };
+
+export function parseGraphqlOutcome(outcome: GhOutcome): GraphqlParsed {
+  if (outcome.kind !== "done") return { kind: "not-done" };
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(outcome.stdout);
+  } catch {
+    parsed = undefined;
+  }
+  const obj = typeof parsed === "object" && parsed !== null ? (parsed as Record<string, unknown>) : undefined;
+  const errors = obj?.errors;
+  if (Array.isArray(errors) && errors.length > 0) {
+    const types = errors.map((e) =>
+      typeof e === "object" && e !== null && typeof (e as { type?: unknown }).type === "string"
+        ? (e as { type: string }).type
+        : "",
+    );
+    return { kind: "errors", types, data: obj?.data };
+  }
+  if (outcome.exitCode !== 0) return { kind: "exit" };
+  if (!obj || !("data" in obj)) return { kind: "unreadable" };
+  return { kind: "data", data: obj.data };
+}
 
 /** Every value goes in with -f (raw text, never -F, which would read @file). */
 export async function ghGraphql(
@@ -13,24 +48,15 @@ export async function ghGraphql(
   const args = ["api", "graphql", "-f", `query=${query}`];
   for (const [k, v] of Object.entries(vars)) args.push("-f", `${k}=${v}`);
   const outcome = await run(args, limits);
-  if (outcome.kind !== "done") return { ok: false, failure: classifyFailure(outcome) };
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(outcome.stdout);
-  } catch {
-    parsed = undefined;
+  const parsed = parseGraphqlOutcome(outcome);
+  switch (parsed.kind) {
+    case "data":
+      return { ok: true, data: parsed.data };
+    case "errors":
+      return { ok: false, failure: classifyFailure(outcome, parsed.types) };
+    case "unreadable":
+      return { ok: false, failure: FAILURES["bad-output"] };
+    default:
+      return { ok: false, failure: classifyFailure(outcome) };
   }
-  const obj = typeof parsed === "object" && parsed !== null ? (parsed as Record<string, unknown>) : undefined;
-  const errors = obj?.errors;
-  if (Array.isArray(errors) && errors.length > 0) {
-    const types = errors.flatMap((e) =>
-      typeof e === "object" && e !== null && typeof (e as { type?: unknown }).type === "string"
-        ? [(e as { type: string }).type]
-        : [],
-    );
-    return { ok: false, failure: classifyFailure(outcome, types) };
-  }
-  if (outcome.exitCode !== 0) return { ok: false, failure: classifyFailure(outcome) };
-  if (!obj || !("data" in obj)) return { ok: false, failure: FAILURES["bad-output"] };
-  return { ok: true, data: obj.data };
 }
