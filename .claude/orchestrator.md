@@ -60,6 +60,12 @@ earlier steps (it reads the issue comments itself). One issue in delivery at a t
 **Fast lane** (`lane:fast`: docs, chores, tooling, no visible change, no rule change):
 developer, then code-reviewer, then step 6.
 
+## Questions to the owner
+
+Every question to the owner (issue comments with `needs:decision`, chat digests, "Waiting for
+you") uses the format in docs/question-format.md: one comment for all questions, the
+recommendation marked `(recommended)`.
+
 ## Refinement
 
 Prepare requirements in batches when Ready holds fewer than two issues: run the analyst on the
@@ -85,5 +91,5 @@ monthly cycle.
 ```
 Decisions for #<N> <title>
 - <question> → <decision> <link to comment>
-Waiting for you: <none | question with options and recommendation>
+Waiting for you: <none | the open questions in the owner question format>
 ```
