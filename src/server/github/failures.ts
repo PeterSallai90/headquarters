@@ -124,6 +124,8 @@ export const WRITE_FAILED: WriteFailure = {
 
 export type WriteVerdict = { kind: "failed" | "unknown"; failure: WriteFailure };
 
+/** GraphQL error types that prove GitHub refused the write. */
+const DEFINITE_TYPES = new Set(["FORBIDDEN", "NOT_FOUND", "RATE_LIMITED", "VALIDATION", "UNPROCESSABLE"]);
 const FORBIDDEN = /HTTP 403|Resource not accessible|FORBIDDEN/i;
 const NOT_FOUND_WRITE = /HTTP 404|Could not resolve to a/i;
 const BEFORE_CONNECT = /dial tcp|no such host|could not resolve host|connection refused|network is unreachable/i;
@@ -131,7 +133,7 @@ const BEFORE_CONNECT = /dial tcp|no such host|could not resolve host|connection 
 /**
  * Decides what a failed write means. "failed": nothing was written, so the confirmation can be tried again.
  * "unknown": it may have been written, so the next try must look on GitHub first.
- * graphqlTypes: the "type" of each GraphQL error, or null when the answer holds no errors array.
+ * graphqlTypes: the "type" of each GraphQL error ("" if it has none), or null when the answer holds no errors array.
  */
 export function classifyWriteFailure(outcome: GhOutcome, graphqlTypes: readonly string[] | null): WriteVerdict {
   const failed = (failure: WriteFailure): WriteVerdict => ({ kind: "failed", failure });
@@ -145,7 +147,11 @@ export function classifyWriteFailure(outcome: GhOutcome, graphqlTypes: readonly 
   if (types.includes("RATE_LIMITED") || RATE.test(err)) return failed(FAILURES["rate-limited"]);
   if (types.includes("FORBIDDEN") || FORBIDDEN.test(err)) return failed(WRITE_FAILURES.forbidden);
   if (types.includes("NOT_FOUND") || NOT_FOUND_WRITE.test(err)) return failed(WRITE_FAILURES["choice-gone"]);
-  if (graphqlTypes !== null) return failed(WRITE_FAILED);
+  // Errors without a type, or with a type we do not know (for example INTERNAL), may still have written the issue.
+  if (graphqlTypes !== null && graphqlTypes.length > 0 && graphqlTypes.every((t) => DEFINITE_TYPES.has(t))) {
+    return failed(WRITE_FAILED);
+  }
+  if (graphqlTypes !== null) return unknown;
   if (BEFORE_CONNECT.test(err)) return failed(FAILURES.offline);
   return unknown;
 }

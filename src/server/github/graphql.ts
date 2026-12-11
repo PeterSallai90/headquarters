@@ -6,8 +6,8 @@ export type GraphqlResult = { ok: true; data: unknown } | { ok: false; failure: 
 /** What `gh api graphql` answered, before any wording is chosen. Shared by the read and the write path. */
 export type GraphqlParsed =
   | { kind: "data"; data: unknown }
-  /** The answer holds a GraphQL errors array (types: the "type" of each error, if any). */
-  | { kind: "errors"; types: string[] }
+  /** The answer holds a GraphQL errors array (types: the "type" of each error, "" when it has none; data: any data next to it). */
+  | { kind: "errors"; types: string[]; data?: unknown }
   /** Non-zero exit and no errors array. */
   | { kind: "exit" }
   /** Exit 0, but no JSON or no data. */
@@ -26,12 +26,12 @@ export function parseGraphqlOutcome(outcome: GhOutcome): GraphqlParsed {
   const obj = typeof parsed === "object" && parsed !== null ? (parsed as Record<string, unknown>) : undefined;
   const errors = obj?.errors;
   if (Array.isArray(errors) && errors.length > 0) {
-    const types = errors.flatMap((e) =>
+    const types = errors.map((e) =>
       typeof e === "object" && e !== null && typeof (e as { type?: unknown }).type === "string"
-        ? [(e as { type: string }).type]
-        : [],
+        ? (e as { type: string }).type
+        : "",
     );
-    return { kind: "errors", types };
+    return { kind: "errors", types, data: obj?.data };
   }
   if (outcome.exitCode !== 0) return { kind: "exit" };
   if (!obj || !("data" in obj)) return { kind: "unreadable" };

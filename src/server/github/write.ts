@@ -43,6 +43,8 @@ export async function ghMutate(
     input: JSON.stringify({ query: mutation, variables }),
   });
   const parsed = parseGraphqlOutcome(outcome);
+  // An answer that carries the promised result counts as written, even with errors next to it.
+  if (parsed.kind === "errors" && SHAPE_OK[mutation](parsed.data)) return { kind: "ok", data: parsed.data };
   if (parsed.kind === "data") {
     // The write happened; an answer without the promised shape still means "probably created".
     if (SHAPE_OK[mutation](parsed.data)) return { kind: "ok", data: parsed.data };
