@@ -1,0 +1,9 @@
+# Path rules for actions/labeler: changes to these paths need the product owner (owner gate).
+needs:owner:
+  - changed-files:
+      - any-glob-to-any-file:
+          - CLAUDE.md
+          - .claude/**
+          - .github/**
+          - docs/decisions.md
+          - docs/adr/**

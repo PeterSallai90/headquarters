@@ -1,0 +1,64 @@
+name: Notify owner
+
+# Posts a comment as the GitHub Actions bot that mentions the product owner. The agents act as the
+# owner's account, and GitHub never notifies anyone about their own comments or labels.
+#
+# Pull requests use `pull_request`, not `pull_request_target`: GitHub blocks pull_request_target
+# by default in public repositories since 2026-12-02 (runs fail at startup with no jobs), see
+# https://github.blog/changelog/2026-11-02-pull_request_target-blocked-by-default-december-2/
+# This workflow needs neither secrets nor fork code. Inside a workflow_call, github.event_name is
+# the caller's event, so the labeler path is told apart by inputs.label, never by the event name.
+on:
+  issues:
+    types: [labeled]
+  pull_request:
+    types: [labeled]
+  workflow_call:
+    inputs:
+      number:
+        type: number
+        required: true
+      label:
+        type: string
+        required: true
+
+permissions: {}
+
+jobs:
+  notify:
+    # The label is inputs.label when called from labeler.yml, else the label of the event. Pull
+    # requests from forks are skipped: their token is read-only, so the comment would fail.
+    if: >-
+      ((inputs.label || github.event.label.name) == 'needs:decision' ||
+       (inputs.label || github.event.label.name) == 'needs:owner') &&
+      github.event.pull_request.head.repo.fork != true
+    runs-on: ubuntu-24.04
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          OWNER_LOGIN: PeterSallai90
+          NUMBER: ${{ inputs.number || github.event.issue.number || github.event.pull_request.number }}
+          LABEL: ${{ inputs.label || github.event.label.name }}
+          IS_ISSUE: ${{ github.event_name == 'issues' }}
+        with:
+          script: |
+            const { OWNER_LOGIN, NUMBER, LABEL, IS_ISSUE } = process.env;
+            const waiting = {
+              'needs:decision':
+                'a product decision is waiting for you (`needs:decision`). The question and the options are in the comments above; answer here or in the Claude Code session.',
+              'needs:owner':
+                'this pull request is waiting for you (`needs:owner`). Review it and add the `owner-approved` label to let it merge.',
+            };
+            if (LABEL === 'needs:owner' && IS_ISSUE === 'true') {
+              waiting[LABEL] =
+                'this issue is waiting for you (`needs:owner`). Have a look and reply in the comments.';
+            }
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: Number(NUMBER),
+              body: `@${OWNER_LOGIN} ${waiting[LABEL] ?? `the label \`${LABEL}\` was added.`}`,
+            });

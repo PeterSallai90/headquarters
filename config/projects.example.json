@@ -1,0 +1,20 @@
+[
+  {
+    "id": "example-story",
+    "name": "Example Story",
+    "folder": "C:\\path\\to\\example-story",
+    "repo": "example-owner/example-story",
+    "defaultBranch": "develop",
+    "run": { "url": "https://example.com/play/" },
+    "translations": "json-ink"
+  },
+  {
+    "id": "example-game",
+    "name": "Example Game",
+    "folder": "C:\\path\\to\\example-game",
+    "repo": "example-owner/example-game",
+    "defaultBranch": "main",
+    "run": { "command": ["npm", "run", "dev"] },
+    "translations": "po"
+  }
+]

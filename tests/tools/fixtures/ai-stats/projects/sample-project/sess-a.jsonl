@@ -1,0 +1,7 @@
+{"type":"user","timestamp":"2027-01-04T10:00:00.000Z","cwd":"/fixtures/sample-project","gitBranch":"3-app-skeleton","message":{"role":"user"}}
+{"type":"assistant","timestamp":"2027-01-04T10:01:00.000Z","effort":"medium","message":{"id":"msg_1","model":"claude-opus-5-5","usage":{"input_tokens":100,"output_tokens":5,"cache_read_input_tokens":1000,"cache_creation_input_tokens":200}}}
+{"type":"assistant","timestamp":"2027-01-04T10:02:00.000Z","effort":"medium","message":{"id":"msg_1","model":"claude-opus-5-5","usage":{"input_tokens":100,"output_tokens":50}}}
+{"type":"assistant","timestamp":"2027-01-04T10:12:00.000Z","effort":"medium","message":{"id":"msg_2","model":"claude-opus-5-5","usage":{"input_tokens":10,"output_tokens":20,"cache_read_input_tokens":30,"cache_creation_input_tokens":40}}}
+{"type":"assistant","timestamp":"2027-01-04T10:12:30.000Z","effort":"medium","message":{"id":"msg_3","model":"<synthetic>","usage":{"input_tokens":999,"output_tokens":999}}}
+{"type":"user","timestamp":"2027-01-04T10:13:00.000Z","gitBranch":"5-other-task","message":{"role":"user"}}
+{"type":"assistant","timestamp":"2027-01-04T10:13:30.000Z","effort":"high","message":{"id":"msg_4","model":"claude-opus-5-5","usage":{"input_tokens":1,"output_tokens":2,"cache_read_input_tokens":3,"cache_creation_input_tokens":4}}}

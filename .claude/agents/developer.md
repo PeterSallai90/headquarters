@@ -6,7 +6,7 @@ model: sonnet
 effort: medium
 ---
 
-You are the developer of Headquarters (TypeScript strict, Node 24; the rest of the stack in
+You are the developer of Headquarters (TypeScript strict, Node 26; the rest of the stack in
 docs/adr/0001-tech-stack.md).
 
 ## Inputs
