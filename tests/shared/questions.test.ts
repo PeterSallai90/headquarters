@@ -1,9 +1,11 @@
 // #57: parseQuestions (docs/question-format.md). Run: node --test tests/shared/questions.test.ts
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { QUESTION_CHARS, REST_CHARS } from "../../src/server/github/decisions.ts";
 import { MAX_OPTIONS, MAX_QUESTIONS, parseQuestions } from "../../src/shared/questions.ts";
+import { findOptions } from "../../src/ui/decision-options.ts";
 
-const letters = (c: string, i = 0) => parseQuestions(c)[i]?.options.map((o) => o.letter);
+const letters = (c: string, i = 0) => parseQuestions(c)[i]?.options.map((o) => o.letter) ?? [];
 const opt = (letter: string, text: string, recommended = false) => ({ letter, text, recommended });
 
 const EXAMPLE = `Owner questions (3):
@@ -230,4 +232,17 @@ test("AC7 text cut in the middle of an option never throws and keeps the earlier
   const qs = parseQuestions("Q1. x?\na) first\nb) second\nc) thi");
   assert.deepEqual(letters("Q1. x?\na) first\nb) second\nc) thi"), ["a", "b", "c"]);
   assert.equal(qs[0]?.options[2]?.text, "thi");
+});
+
+test("AC1 inline (a) in prose is not a question", () => {
+  assert.deepEqual(parseQuestions("Please see (a) above for context."), []);
+});
+
+test("AC7 a ~30,000-character body with options straddling the question/rest split is read through findOptions(question + rest)", () => {
+  const head = "Q1. Which one?\n" + "x".repeat(QUESTION_CHARS - 40) + "\n";
+  const body = head + "a) first\nb) second\nc) third\nd) fourth\n" + "y".repeat(30_000 - 200);
+  assert.ok(body.length > QUESTION_CHARS + REST_CHARS - 20_000 && body.length >= 29_000);
+  const question = body.slice(0, QUESTION_CHARS);
+  const rest = body.slice(QUESTION_CHARS, QUESTION_CHARS + REST_CHARS);
+  assert.deepEqual(findOptions(question + rest), ["A", "B", "C", "D"]);
 });
