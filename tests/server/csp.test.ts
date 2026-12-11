@@ -34,7 +34,7 @@ const DIRECTIVES = [
 test("AC8 the policy has the ADR 0005 directives and no unsafe source", () => {
   const text = typeof PRODUCTION_CSP === "string" ? PRODUCTION_CSP : JSON.stringify(PRODUCTION_CSP);
   assert.ok(!text.includes("unsafe"));
-  const res = make(true).request("/", { headers: H });
+  const res = Promise.resolve(make(true).request("/", { headers: H }));
   return res.then((r) => {
     const header = r.headers.get("content-security-policy") ?? "";
     for (const d of DIRECTIVES) assert.ok(header.includes(d), `missing ${d}`);

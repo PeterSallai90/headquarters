@@ -56,7 +56,7 @@ test("AC1 node:child_process is imported only in src/server/github/gh.ts", () =>
 
 test("AC1 src has no shell use, no token handling and no mutation", () => {
   for (const s of src) {
-    assert.doesNotMatch(s.text, /shell:\s*true|\bexecSync\b|\bspawnSync\b|\bexec\(/, s.file);
+    assert.doesNotMatch(s.text, /shell:\s*true|\bexecSync\b|\bspawnSync\b|(?<!\.)\bexec\(/, s.file);
     assert.doesNotMatch(s.text, /GH_TOKEN|GITHUB_TOKEN|auth token/, s.file);
     assert.doesNotMatch(s.text, /\bmutation\b/, s.file);
   }

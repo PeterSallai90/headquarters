@@ -164,7 +164,7 @@ describe("IssueList", () => {
 
   it("AC7 the UI source never uses dangerouslySetInnerHTML", async () => {
     const fs = await import("node:fs");
-    const text = fs.readFileSync(new URL("../../src/ui/IssueList.tsx", import.meta.url), "utf8");
+    const text = fs.readFileSync(`${process.cwd()}/src/ui/IssueList.tsx`, "utf8");
     expect(text).not.toContain("dangerouslySetInnerHTML");
   });
 });

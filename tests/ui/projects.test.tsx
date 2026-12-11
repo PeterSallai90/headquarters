@@ -171,14 +171,14 @@ describe("project home", () => {
     expect(await screen.findByText(/not set up/)).toBeTruthy();
   });
 
-  it("AC6 three placeholder sections", async () => {
+  it("AC6 Issues section lists issues, Files and Run stay placeholders", async () => {
     const { container } = await open(story);
     await screen.findByRole("heading", { level: 2, name: "Example Story" });
     for (const h of ["Issues and pull requests", "Files", "Run"]) {
       expect(screen.getByRole("heading", { level: 3, name: h })).toBeTruthy();
     }
     expect(container.querySelectorAll("section").length).toBe(3);
-    expect(screen.getAllByText(/Coming in a later step/).length).toBe(3);
+    expect(screen.getAllByText(/Coming in a later step/).length).toBe(2);
   });
 
   it("AC6 has a Back to all projects link to /", async () => {
