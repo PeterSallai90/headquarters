@@ -5,8 +5,9 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { createApp } from "../../src/server/app.ts";
+import type { GhRunner } from "../../src/server/github/gh.ts";
 import { createRegistry } from "../../src/server/registry.ts";
-import { done, type GhRunner, noGh } from "../helpers/gh.ts";
+import { done, noGh } from "../helpers/gh.ts";
 import {
   checkRun,
   detailJson,
