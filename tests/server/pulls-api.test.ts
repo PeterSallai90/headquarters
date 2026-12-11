@@ -12,9 +12,11 @@ import {
   checkRun,
   detailJson,
   detailNode,
+  detailNotFoundJson,
   listJson,
   prNode,
   pullsGh,
+  repoNotFoundJson,
   statusCtx,
   withRollup,
 } from "../helpers/pulls.ts";
@@ -142,7 +144,8 @@ test("AC2 the query asks for 100 open and 20 merged, never closed-unmerged, and 
   await get(make(gh), "/api/projects/story/pulls");
   const q = gh.log[0]?.args.join(" ") ?? "";
   assert.match(q, /first: ?100/);
-  assert.match(q, /first: ?20/);
+  assert.match(q, /first: ?50/);
+  assert.doesNotMatch(q, /first: ?20\b/);
   assert.match(q, /OPEN/);
   assert.match(q, /MERGED/);
   assert.doesNotMatch(q, /CLOSED/);
@@ -150,6 +153,26 @@ test("AC2 the query asks for 100 open and 20 merged, never closed-unmerged, and 
     merged(i + 1, `2026-11-${String(i + 1).padStart(2, "0")}T00:00:00Z`),
   );
   assert.equal((await list(listOf([], many))).pulls.length, 20);
+});
+
+test("AC2 with more than 20 merged in non-merge order the 20 latest by mergedAt are returned, newest first", async () => {
+  // 40 merged, numbers 1..40, merge day = a scrambled permutation of 1..40 (updated order differs from merge order)
+  const day = (n: number) => ((n * 17) % 40) + 1;
+  const all = Array.from({ length: 40 }, (_, i) => {
+    const n = i + 1;
+    const at = `2026-11-${String(day(n) <= 30 ? day(n) : day(n) - 30).padStart(2, "0")}T${day(n) <= 30 ? "00" : "12"}:00:00Z`;
+    return merged(n, at);
+  });
+  const expected = [...all]
+    .sort((a, b) => String(b.mergedAt).localeCompare(String(a.mergedAt)))
+    .slice(0, 20)
+    .map((p) => p.number);
+  const j = await list(listOf([], all));
+  assert.equal(j.pulls.length, 20);
+  assert.deepEqual(
+    j.pulls.map((p) => p.number),
+    expected,
+  );
 });
 
 test("AC2 an empty repository gives an empty list; a null author becomes ghost", async () => {
@@ -251,19 +274,38 @@ test("AC4 the number must be a positive integer, otherwise 400 without calling g
   }
 });
 
-test("AC4 a pull request that does not exist gives 404 with a plain message", async () => {
-  const res = await get(make(detailGh(null)), "/api/projects/story/pulls/999");
+test("AC4 a pull request that does not exist (real GitHub NOT_FOUND shape) gives 404 with a plain message", async () => {
+  const res = await get(
+    make(pullsGh(done(listJson([])), done(detailNotFoundJson()))),
+    "/api/projects/story/pulls/99999",
+  );
   assert.equal(res.status, 404);
   const t = await res.text();
-  assert.ok(t.length > 0 && !t.includes("example-owner") && !t.includes("graphql"));
+  assert.ok(t.length > 0 && !t.includes("example-owner") && !t.includes("graphql") && !t.includes("Could not resolve"));
 });
 
-test("AC4 the detail query passes the number as one -f value", async () => {
+test("AC4 a pull request answered as plain null data also gives 404", async () => {
+  assert.equal((await get(make(detailGh(null)), "/api/projects/story/pulls/999")).status, 404);
+});
+
+test("AC4 when the repository itself is NOT_FOUND the answer stays 502 repo-not-found", async () => {
+  const res = await get(make(pullsGh(done(listJson([])), done(repoNotFoundJson()))), "/api/projects/story/pulls/7");
+  assert.equal(res.status, 502);
+  assert.deepEqual(JSON.parse(await res.text()), { ok: false, code: "repo-not-found", message: M.notFound });
+});
+
+test("AC4 the detail query inlines the validated integer and passes no number variable through -f", async () => {
   const gh = detailGh(detailNode());
   await get(make(gh), "/api/projects/story/pulls/7");
   const a = gh.log[0]?.args as string[];
-  assert.ok(a.includes("number=7") || a.includes("number=007") || a.some((x) => /number/.test(x)));
   assert.ok(isArgs(a));
+  assert.ok(!a.some((x) => x.startsWith("number=")), "number must not be sent as a -f variable");
+  assert.ok(a.includes("owner=example-owner") && a.includes("name=example-repo"));
+  assert.ok(
+    a.some((x) => /pullRequest\(number: 7\)/.test(x)),
+    "query text must contain pullRequest(number: 7)",
+  );
+  assert.ok(!a.some((x) => /\$number/.test(x)), "query must not declare a $number variable");
 });
 function isArgs(a: string[]) {
   return a[0] === "api" && a[1] === "graphql";

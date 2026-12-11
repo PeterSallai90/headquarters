@@ -117,6 +117,14 @@ describe("PullList", () => {
     expect(await screen.findByText("No open pull requests")).toBeTruthy();
   });
 
+  it("AC7 an ok answer without a pulls array shows the error state, not the empty state", async () => {
+    stub(() => json({ ok: true }));
+    render(<PullList projectId="story" />);
+    expect(await screen.findByText("Could not load the pull requests.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
+    expect(screen.queryByText("No open pull requests")).toBeNull();
+  });
+
   it("AC7 the label dropdown lists labels present and narrows the list", async () => {
     stub(() => ok([pull(1, { labels: ["ui"] }), pull(2, { labels: ["bug"] })]));
     render(<PullList projectId="story" />);

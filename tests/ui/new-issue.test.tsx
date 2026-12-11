@@ -45,6 +45,7 @@ function stub(
     }
     if (url.includes("/issue-options")) return json(opts.options ?? options());
     if (url.includes("/issues")) return json({ ok: true, issues: [], hasMore: false });
+    if (url.includes("/pulls")) return json({ ok: true, pulls: [], hasMore: false });
     return json({ ok: true, project: opts.project ?? project() });
   });
   vi.stubGlobal("fetch", fn);

@@ -46,6 +46,32 @@ export function listJson(open: unknown[], merged: unknown[] = [], openTotal = op
 export function detailJson(pr: unknown | null): string {
   return JSON.stringify({ data: { repository: { pullRequest: pr } } });
 }
+/** What GitHub really answers for a missing pull request (data with null, plus a NOT_FOUND error). */
+export function detailNotFoundJson(number = 99999): string {
+  return JSON.stringify({
+    data: { repository: { pullRequest: null } },
+    errors: [
+      {
+        type: "NOT_FOUND",
+        path: ["repository", "pullRequest"],
+        message: `Could not resolve to a PullRequest with the number of ${number}.`,
+      },
+    ],
+  });
+}
+/** What GitHub answers when the repository itself is missing. */
+export function repoNotFoundJson(): string {
+  return JSON.stringify({
+    data: { repository: null },
+    errors: [
+      {
+        type: "NOT_FOUND",
+        path: ["repository"],
+        message: "Could not resolve to a Repository with the name 'example-owner/example-repo'.",
+      },
+    ],
+  });
+}
 export function detailNode(over: Record<string, unknown> = {}) {
   return {
     ...prNode({ number: 7, url: "https://github.com/example-owner/example-repo/pull/7" }),
