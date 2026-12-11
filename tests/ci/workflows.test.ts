@@ -175,7 +175,7 @@ test("AC6: sync-labels is false", () => {
 
 test("AC7: labeler workflow uses actions/labeler, exposes new-labels, notifies only for newly added needs:owner", () => {
   const t = labeler();
-  assert.match(t, /uses:\s*actions\/labeler@v7\.0\.0/);
+  assert.match(t, /uses:\s*actions\/labeler@[0-9a-f]{40} # v7\.0\.0\s*$/m);
   assert.match(t, /configuration-path:\s*\.github\/labeler\.yml/);
   assert.match(joined(block(job(t, "label"), "outputs", 4)), /new-labels:/);
   const n = joined(job(t, "notify"));
@@ -227,8 +227,8 @@ test("AC9: one comment starting with the owner mention, login set once, minimal 
 
 test("AC10: only the pinned actions and local workflows are used, no secrets", () => {
   const allowed = [
-    "actions/github-script@v9.0.0",
-    "actions/labeler@v7.0.0",
+    /^actions\/github-script@[0-9a-f]{40}$/,
+    /^actions\/labeler@[0-9a-f]{40}$/,
     "./.github/workflows/labeler.yml",
     "./.github/workflows/notify-owner.yml",
   ];
@@ -237,10 +237,19 @@ test("AC10: only the pinned actions and local workflows are used, no secrets", (
     const t = read(f);
     assert.ok(!/secrets\./.test(t) && !/secrets:/.test(t), `${f}: secrets`);
     for (const l of L(t).filter(isCode)) {
-      const m = /^\s*(?:- )?uses:\s*(\S+)/.exec(l);
+      const m = /^\s*(?:- )?uses:\s*(\S+)(.*)$/.exec(l);
       if (m) {
         count++;
-        assert.ok(allowed.includes(m[1]), `${f}: ${m[1]}`);
+        assert.ok(
+          allowed.some((a) => (typeof a === "string" ? a === m[1] : a.test(m[1]))),
+          `${f}: ${m[1]}`,
+        );
+        const want = m[1].startsWith("actions/github-script@")
+          ? " # v9.0.0"
+          : m[1].startsWith("actions/labeler@")
+            ? " # v7.0.0"
+            : "";
+        assert.equal(m[2].trimEnd(), want, `${f}: version comment for ${m[1]}`);
       }
     }
   }

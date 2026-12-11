@@ -32,12 +32,12 @@ jobs:
       ((inputs.label || github.event.label.name) == 'needs:decision' ||
        (inputs.label || github.event.label.name) == 'needs:owner') &&
       github.event.pull_request.head.repo.fork != true
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       issues: write
       pull-requests: write
     steps:
-      - uses: actions/github-script@v9.0.0
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           OWNER_LOGIN: PeterSallai90
           NUMBER: ${{ inputs.number || github.event.issue.number || github.event.pull_request.number }}
