@@ -63,8 +63,13 @@ const BRANCH_RE = /^[A-Za-z0-9][A-Za-z0-9._/-]*$/;
 const CONTROL_RE = /[\u0000-\u001f\u007f]/;
 const KNOWN = new Set(["id", "name", "folder", "repo", "defaultBranch", "run", "translations"]);
 
+/** True for an id the registry could hold (shape and length). */
+export function isProjectId(s: string): boolean {
+  return s.length <= 64 && ID_RE.test(s);
+}
+
 function countMessage(n: number): string {
-  if (n === 0) return "No projects registered.";
+  if (n === 0) return "No projects registered yet.";
   return n === 1 ? "1 project registered." : `${n} projects registered.`;
 }
 

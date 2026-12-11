@@ -1,0 +1,89 @@
+import { useEffect, useState } from "react";
+import type { ProjectAnswer, RunKind } from "../shared/api.ts";
+import { Link } from "./router.tsx";
+
+type Load =
+  | { state: "loading" }
+  | { state: "failed" }
+  | { state: "missing" }
+  | { state: "done"; answer: ProjectAnswer };
+
+const RUN_TEXT: Record<RunKind, string> = {
+  url: "opens a link",
+  command: "starts a command",
+  none: "not set up",
+};
+const SECTIONS = ["Issues and pull requests", "Files", "Run"];
+
+export default function ProjectHome({ id }: { id: string }) {
+  const [load, setLoad] = useState<Load>({ state: "loading" });
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoad({ state: "loading" });
+    fetch(`/api/projects/${encodeURIComponent(id)}`, { signal: controller.signal, cache: "no-store" })
+      .then(async (res) => {
+        if (res.status === 404) return setLoad({ state: "missing" });
+        setLoad({ state: "done", answer: (await res.json()) as ProjectAnswer });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setLoad({ state: "failed" });
+      });
+    return () => controller.abort();
+  }, [id]);
+
+  const back = <Link to="/">Back to all projects</Link>;
+  if (load.state === "loading") return null;
+  if (load.state === "failed") {
+    return (
+      <div>
+        <div>Could not load the project.</div>
+        {back}
+      </div>
+    );
+  }
+  if (load.state === "missing") {
+    return (
+      <div>
+        <div>Project not found</div>
+        {back}
+      </div>
+    );
+  }
+  const a = load.answer;
+  if (!a.ok) {
+    return (
+      <div>
+        <div>{a.message}</div>
+        <ul>
+          {a.problems.map((line, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: a static list of text lines
+            <li key={i}>{line}</li>
+          ))}
+        </ul>
+        {back}
+      </div>
+    );
+  }
+  const p = a.project;
+  return (
+    <div>
+      <h2>{p.name}</h2>
+      <p>
+        Repository:{" "}
+        <a href={`https://github.com/${p.repo}`} target="_blank" rel="noopener noreferrer">
+          {p.repo}
+        </a>
+      </p>
+      <p>Folder: {p.folderFound ? "folder found" : "folder not found"}</p>
+      <p>How it runs: {RUN_TEXT[p.runKind]}</p>
+      {SECTIONS.map((title) => (
+        <section key={title}>
+          <h3>{title}</h3>
+          <p>Coming in a later step</p>
+        </section>
+      ))}
+      {back}
+    </div>
+  );
+}

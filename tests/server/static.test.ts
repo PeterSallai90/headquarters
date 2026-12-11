@@ -85,3 +85,22 @@ test("AC10 assertBuilt throws a one-line StartupError naming npm run build", () 
 test("AC10 assertBuilt passes when index.html exists", () => {
   assert.doesNotThrow(() => assertBuilt(path.join(tmp, "ui")));
 });
+
+// #37: page paths are served with index.html, everything else stays 404.
+test("#37 /projects/<id> serves index.html as text/html with the security headers", async () => {
+  for (const p of ["/projects/example-story", "/projects/no-such"]) {
+    const res = await rawGet(port, p);
+    assert.equal(res.status, 200, p);
+    assert.match(res.headers["content-type"] ?? "", /^text\/html/);
+    assert.match(res.body, /Headquarters/);
+    assert.ok(res.headers["x-content-type-options"]);
+  }
+});
+
+for (const p of ["/projects", "/projects/", "/projects/a/b", "/projects/a.b", "/projects/a%2Fb"]) {
+  test(`#37 ${p} is not a page and gives the shared 404`, async () => {
+    const res = await rawGet(port, p);
+    assert.equal(res.status, 404);
+    assert.equal(res.body, "Not found");
+  });
+}
