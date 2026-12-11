@@ -1,7 +1,6 @@
 # ADR 0002: Local server request security
 
-- Status: Proposed (accepted when the owner approves the pull request of issue #3; `docs/adr/**`
-  is owner-gated)
+- Status: Accepted (owner approved PR #15, 2026-12-10)
 - Date: 2026-12-10
 - Issue: #3
 - Elaborates: ADR 0001, section "Security". It changes nothing in it; it fixes the exact rules so

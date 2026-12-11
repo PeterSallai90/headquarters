@@ -242,11 +242,11 @@ CLIs instead), Express, Fastify, ESLint, Prettier.
 - TypeScript is limited to erasable syntax (enforced by `tsc`).
 - Biome may lack a rule we want later; the fallback is ESLint + Prettier (option A of 4/5).
 - `tools/` stays dependency-free, so hooks keep working when the app is broken.
-- Node 26 is ahead of CLAUDE.md until follow-up issue #9 is merged.
+- Node 26 was ahead of CLAUDE.md until follow-up issue #9 was merged (done, #13).
 
 ## Follow-up issues
 
-- #9: change CLAUDE.md "Tech" from "Node 24" to "Node 26" and drop "(M0, not written yet)" from
+- #9 (done, #13): change CLAUDE.md "Tech" from "Node 24" to "Node 26" and drop "(M0, not written yet)" from
   the ADR reference. Until then the paragraph still reads correctly ("the rest of the stack is
   decided in docs/adr/0001-tech-stack.md"), apart from the Node major, which this ADR settles.
 - App skeleton issue: `package.json` (`engines`, scripts), `.nvmrc`, `.npmrc`, `tsconfig`, Biome
