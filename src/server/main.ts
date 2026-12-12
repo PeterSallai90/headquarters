@@ -1,11 +1,12 @@
 import type http from "node:http";
 import type { MiddlewareHandler } from "hono";
 import { createApp } from "./app.ts";
-import { REGISTRY_FILE, readPort, UI_DIST, WRITE_LOG_FILE } from "./config.ts";
+import { REGISTRY_FILE, readPort, SETTINGS_FILE, UI_DIST, WRITE_LOG_FILE } from "./config.ts";
 import { StartupError } from "./errors.ts";
 import { createGhRunner } from "./github/gh.ts";
 import { listen } from "./listen.ts";
 import { createRegistry, toStatus } from "./registry.ts";
+import { createSettingsStore } from "./settings.ts";
 import { assertBuilt, productionUi } from "./static.ts";
 import { createWriteLog } from "./writes/write-log.ts";
 
@@ -25,6 +26,7 @@ async function start(): Promise<void> {
     registry,
     gh: createGhRunner(),
     writeLog: createWriteLog(WRITE_LOG_FILE),
+    settings: createSettingsStore(SETTINGS_FILE),
     csp: !dev,
   });
   // Listen first, so a failed listen exits before Vite starts any watchers.

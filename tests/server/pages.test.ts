@@ -16,6 +16,7 @@ import { stubRegistry } from "../helpers/registry.ts";
 const YES = [
   "/",
   "/decisions",
+  "/settings",
   "/projects/example-story",
   "/projects/a/pulls/1",
   "/projects/A_b-1/pulls/42",
@@ -24,6 +25,8 @@ const YES = [
 ];
 const NO = [
   "/decisions/",
+  "/settings/",
+  "/settings/x",
   "/decisions/x",
   "/projects/a/pulls",
   "/projects/a/pulls/",
