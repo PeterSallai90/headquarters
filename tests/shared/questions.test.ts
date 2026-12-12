@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { QUESTION_CHARS, REST_CHARS } from "../../src/server/github/decisions.ts";
 import { MAX_OPTIONS, MAX_QUESTIONS, parseQuestions } from "../../src/shared/questions.ts";
-import { findOptions } from "../../src/ui/decision-options.ts";
 
 const letters = (c: string, i = 0) => parseQuestions(c)[i]?.options.map((o) => o.letter) ?? [];
 const opt = (letter: string, text: string, recommended = false) => ({ letter, text, recommended });
@@ -238,11 +237,63 @@ test("AC1 inline (a) in prose is not a question", () => {
   assert.deepEqual(parseQuestions("Please see (a) above for context."), []);
 });
 
-test("AC7 a ~30,000-character body with options straddling the question/rest split is read through findOptions(question + rest)", () => {
+test("AC7 a ~30,000-character body with options straddling the question/rest split is read through parseQuestions(question + rest)", () => {
   const head = "Q1. Which one?\n" + "x".repeat(QUESTION_CHARS - 40) + "\n";
   const body = head + "a) first\nb) second\nc) third\nd) fourth\n" + "y".repeat(30_000 - 200);
   assert.ok(body.length > QUESTION_CHARS + REST_CHARS - 20_000 && body.length >= 29_000);
   const question = body.slice(0, QUESTION_CHARS);
   const rest = body.slice(QUESTION_CHARS, QUESTION_CHARS + REST_CHARS);
-  assert.deepEqual(findOptions(question + rest), ["A", "B", "C", "D"]);
+  assert.deepEqual(letters(question + rest), ["a", "b", "c", "d"]);
+});
+
+// ---- #62: option shapes carried over from the removed option-finder tests ----
+
+test("#62 AC2 option shapes (a), **A)**, Option a. and option b: at line start", () => {
+  assert.deepEqual(letters("Which?\n(a) keep\n(b) drop"), ["a", "b"]);
+  assert.deepEqual(letters("**A)** first\noption b: second"), ["a", "b"]);
+  assert.deepEqual(letters("Which?\nOption a. keep\nOption b. drop"), ["a", "b"]);
+  assert.equal(parseQuestions("Which?\nOption a. keep\nOption b. drop")[0]?.options[1]?.text, "drop");
+});
+
+test("#62 AC2 options that do not start at a, markup and no-option text give no options", () => {
+  assert.deepEqual(parseQuestions("**C)** third\noption d: fourth"), []);
+  assert.deepEqual(parseQuestions("<script>alert(1)</script>\n[x](javascript:alert(1))"), []);
+  assert.deepEqual(parseQuestions("Just a question?"), []);
+});
+
+// ---- #62: weak number markers are removed from the question text in the free-form fallback ----
+
+const OPTS = "\na) Red\nb) Blue";
+const textOf = (c: string) => parseQuestions(c)[0]?.text;
+
+test("#62 AC3 free-form fallback: leading 1. is removed from the question text", () => {
+  const qs = parseQuestions(`Some intro\n1. Which colour?${OPTS}`);
+  assert.equal(qs.length, 1);
+  assert.equal(qs[0]?.number, 1);
+  assert.equal(qs[0]?.text, "Which colour?");
+  assert.deepEqual(qs[0]?.options, [opt("a", "Red"), opt("b", "Blue")]);
+});
+
+test("#62 AC4 the weak markers 1), **1.** and Question 1: are removed from the question text", () => {
+  for (const head of ["1)", "**1.**", "Question 1:", "Question 1"]) {
+    assert.equal(textOf(`Some intro\n${head} Which colour?${OPTS}`), "Which colour?", head);
+  }
+});
+
+test("#62 AC6 no intro line: same text, minus the marker", () => {
+  for (const head of ["1.", "1)", "**1.**", "Question 1:"]) {
+    assert.equal(textOf(`${head} Which colour?${OPTS}`), "Which colour?", head);
+  }
+});
+
+test("#62 AC7 a marker with no text falls back to the marker as written, never blank", () => {
+  assert.equal(textOf(`Some intro\n1.${OPTS}`), "1.");
+  assert.equal(textOf(`1.${OPTS}`), "1.");
+});
+
+test("#62 AC5 standard format is unchanged", () => {
+  const qs = parseQuestions(`Owner questions (1):\n\nQ1. Which colour?${OPTS}\nWhy: because.`);
+  assert.equal(qs[0]?.text, "Which colour?");
+  assert.equal(qs[0]?.why, "because.");
+  assert.equal(qs[0]?.number, 1);
 });

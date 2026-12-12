@@ -296,3 +296,42 @@ describe("AC9 and AC11 accessibility and highlight", () => {
     }
   });
 });
+
+describe("#62 free-form fallback shows no duplicate number", () => {
+  it("AC3 intro once, question text without 1., and no 1. anywhere on screen", async () => {
+    await open("Some intro\n1. Which colour?\na) Red\nb) Blue");
+    expect(screen.getAllByText(/Some intro/)).toHaveLength(1);
+    expect(screen.getByText(/Which colour\?/).textContent).not.toMatch(/Some intro/);
+    expect(document.body.textContent ?? "").not.toMatch(/(^|[\s>])1\.(\s|$)/);
+    expect(document.body.textContent ?? "").toMatch(/Question 1/);
+    expect(opt(1, "a")).toBeTruthy();
+  });
+  it("AC4 the weak markers 1), **1.** and Question 1: are not shown", async () => {
+    for (const head of ["1)", "**1.**", "Question 1:"]) {
+      await open(`Some intro\n${head} Which colour?\na) Red\nb) Blue`);
+      expect(screen.getByText(/Which colour\?/).textContent).not.toMatch(/1\)|\*\*|Question 1:|1\./);
+      cleanup();
+    }
+  });
+  it("AC7 a marker without text is shown as written, so the question is not blank", async () => {
+    await open("Some intro\n1.\na) Red\nb) Blue");
+    expect(screen.getAllByText(/1\./).length).toBeGreaterThan(0);
+  });
+  it("AC8 the answer text still uses the question numbers", async () => {
+    await open("Some intro\n1. Which colour?\na) Red\nb) Blue");
+    fireEvent.click(opt(1, "b"));
+    expect(field().value).toBe("1. b");
+  });
+  it("AC4 two free-form questions: no marker in either text, Question N labels, intro once", async () => {
+    await open("Some intro\n1. Which colour?\na) Red\nb) Blue\n2. Which size?\na) Small\nb) Large");
+    expect(screen.getAllByText(/Some intro/)).toHaveLength(1);
+    expect(screen.getByText(/Which size\?/).textContent).not.toMatch(/2\./);
+    expect(screen.getByText(/Which colour\?/).textContent).not.toMatch(/1\./);
+    expect(document.body.textContent ?? "").toMatch(/Question 2/);
+    expect(opt(2, "b")).toBeTruthy();
+  });
+  it("AC5 standard format still shows 1. before the question text", async () => {
+    await open("Owner questions (1):\nQ1. Which colour?\na) red\nb) blue");
+    expect(screen.getByText(/^1\. Which colour\?/)).toBeTruthy();
+  });
+});

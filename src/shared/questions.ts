@@ -16,6 +16,8 @@ export interface Question {
   text: string;
   options: QuestionOption[];
   why: string | null;
+  freeForm?: true; // free-form fallback with a number marker: the UI shows a "Question N" label, not "N."
+  intro?: string; // free-form fallback only: lines written before the question, shown once as context
 }
 
 const HEADER = /^\s*(?:\*\*)?owner questions?\s*\(\d{1,2}\)\s*:?/i;
@@ -43,6 +45,7 @@ interface Draft {
   options: Opt[];
   why: string | null;
   scope: string[];
+  intro?: string[];
 }
 
 const nextLetter = (l: string): string => String.fromCharCode(l.charCodeAt(0) + 1);
@@ -129,7 +132,13 @@ function build(drafts: Draft[]): Question[] {
   return drafts.map((d, i) => {
     const options = d.options.map((o) => ({ letter: o.letter, text: o.lines.join("\n"), recommended: false }));
     markRecommended(d, options);
-    return { number: i + 1, text: d.text.join("\n").trim(), options, why: d.why };
+    let text = d.text.join("\n").trim();
+    if (text === "" && d.kind === "weak") text = d.head; // a bare marker is shown as written, never blank
+    const q: Question = { number: i + 1, text, options, why: d.why };
+    const intro = d.intro?.join("\n").trim();
+    if (intro) q.intro = intro;
+    if (d.kind === "weak") q.freeForm = true;
+    return q;
   });
 }
 
@@ -203,12 +212,15 @@ export function parseQuestions(comment: string): Question[] {
       pending = [];
     } else {
       if (letter === "a" && cur && orphans.length > 0) {
-        // A weak head ("2. bar") is context here, so it stays as written.
-        if (cur.kind === "weak") {
-          if (cur.text[0] !== undefined && cur.head.endsWith(cur.text[0])) cur.text.shift();
-          cur.text.unshift(cur.head);
+        if (cur.kind === "weak" && !orphans.some((l) => WEAK.test(l))) cur.intro = orphans;
+        else {
+          // A numbered context list: the weak head ("2. bar") is context too, so it stays as written.
+          if (cur.kind === "weak") {
+            if (cur.text[0] !== undefined && cur.head.endsWith(cur.text[0])) cur.text.shift();
+            cur.text.unshift(cur.head);
+          }
+          cur.text.unshift(...orphans);
         }
-        cur.text.unshift(...orphans);
         orphans = [];
       }
       if (cur && prefix) cur.text.push(prefix);
