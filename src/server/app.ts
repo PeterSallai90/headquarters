@@ -17,7 +17,7 @@ import type {
   SettingsAnswer,
   WaitingDecision,
 } from "../shared/api.ts";
-import { checkBackupFolder, type FolderCheckContext, parseFolderInput } from "./backup/folder-check.ts";
+import { checkBackupFolder, type FolderCheckContext, parseBrowsePath } from "./backup/folder-check.ts";
 import { ROOT, SETTINGS_FILE } from "./config.ts";
 import { PRODUCTION_CSP } from "./csp.ts";
 import { listDrives, listFolders, parentOf } from "./folders.ts";
@@ -313,22 +313,31 @@ export function createApp(opts: {
     return c.json(reply.body, reply.status);
   });
   // #71: the backup folder setting (ADR 0007). A GET never changes anything, so it has no write probe.
-  app.get("/api/settings", async (c) => {
+  // A website in the browser must not make this server touch the file system (UNC and drive probing).
+  const sameSiteOnly: MiddlewareHandler = async (c, next) => {
+    if (c.req.header("sec-fetch-site")?.toLowerCase() === "cross-site") return c.text("Forbidden", 403);
+    await next();
+  };
+  app.get("/api/settings", sameSiteOnly, async (c) => {
     c.header("Cache-Control", "no-store");
     const stored = await settings.read();
     const state = await opts.registry.reload();
     let problem: string | null = null;
     let warnings: string[] = [];
     let notice = stored.notice;
+    let shown = stored.backupFolder;
     if (stored.backupFolder !== null) {
       const ctx: FolderCheckContext = { registry: state, repoRoot: ROOT, otherFolders: [] };
       const r = await checkBackupFolder(stored.backupFolder, ctx, { probeWrite: false });
       if (r.ok) warnings = r.warnings;
-      else if (r.code === "registry-invalid") notice ??= r.message;
+      else if (r.code === "inside-project" || r.code === "contains-project") {
+        problem = r.message;
+        shown = null;
+      } else if (r.code === "registry-invalid") notice ??= r.message;
       else if (r.code === "not-found" || r.code === "not-a-folder") problem = "The backup folder cannot be reached.";
       else problem = r.message;
     }
-    return c.json<SettingsAnswer>({ backupFolder: stored.backupFolder, problem, warnings, notice });
+    return c.json<SettingsAnswer>({ backupFolder: shown, problem, warnings, notice });
   });
   app.post("/api/settings/backup-folder", writeGuard[0], writeGuard[1], writeGuard[2], async (c) => {
     c.header("Cache-Control", "no-store");
@@ -362,17 +371,23 @@ export function createApp(opts: {
     return c.json<SaveFolderAnswer>({ ok: true, backupFolder: r.real, warnings: r.warnings });
   });
   // #71: names of drives and folders for the folder browser; never files.
-  app.get("/api/folders", async (c) => {
+  app.get("/api/folders", sameSiteOnly, async (c) => {
     c.header("Cache-Control", "no-store");
     const raw = c.req.query("path");
     if (raw === undefined) {
       const drives = await folders.listDrives();
       return c.json<FoldersAnswer>({ ok: true, path: null, parent: null, drives, folders: [], truncated: false });
     }
-    const abs = parseFolderInput(raw);
+    const abs = parseBrowsePath(raw);
     if (abs === null) return c.json<FoldersAnswer>({ ok: false, message: "Enter the full path of a folder." }, 400);
     const state = await opts.registry.reload();
     if (state.ok) {
+      let absReal: string | null = null;
+      try {
+        absReal = await fs.promises.realpath(abs);
+      } catch {
+        // the folder does not exist: only the typed path is compared
+      }
       for (const p of state.projects) {
         let real = p.folder;
         try {
@@ -380,7 +395,11 @@ export function createApp(opts: {
         } catch {
           // folder missing: compare the registered value
         }
-        if (isInside(real, abs) || isInside(p.folder, abs)) {
+        if (
+          isInside(real, abs) ||
+          isInside(p.folder, abs) ||
+          (absReal !== null && (isInside(real, absReal) || isInside(p.folder, absReal)))
+        ) {
           return c.json<FoldersAnswer>({ ok: false, message: "This folder belongs to a managed project." }, 400);
         }
       }

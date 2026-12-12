@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FoldersAnswer } from "../shared/api.ts";
 
 type View = { state: "loading" } | { state: "failed" } | { state: "done"; answer: FoldersAnswer; asked: string | null };
@@ -17,6 +17,7 @@ export default function FolderBrowser({
 }) {
   const [target, setTarget] = useState<string | null>(null);
   const [view, setView] = useState<View>({ state: "loading" });
+  const lastGood = useRef<string | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -24,7 +25,10 @@ export default function FolderBrowser({
     const query = target === null ? "" : `?path=${encodeURIComponent(target)}`;
     fetch(`/api/folders${query}`, { signal: controller.signal, cache: "no-store" })
       .then((res) => res.json() as Promise<FoldersAnswer>)
-      .then((answer) => setView({ state: "done", answer, asked: target }))
+      .then((answer) => {
+        if (answer.ok) lastGood.current = target;
+        setView({ state: "done", answer, asked: target });
+      })
       .catch(() => {
         if (!controller.signal.aborted) setView({ state: "failed" });
       });
@@ -36,7 +40,14 @@ export default function FolderBrowser({
       Cancel
     </button>
   );
-  if (view.state === "loading") return <div>Looking at the folders...</div>;
+  if (view.state === "loading") {
+    return (
+      <div>
+        <p>Looking at the folders...</p>
+        {close}
+      </div>
+    );
+  }
   if (view.state === "failed") {
     return (
       <div>
@@ -52,9 +63,13 @@ export default function FolderBrowser({
       <div>
         {a.path && <p>{a.path}</p>}
         <p>{a.message}</p>
-        {a.path !== undefined && (
+        {a.path !== undefined ? (
           <button type="button" onClick={() => setTarget(parent ?? null)}>
             Up
+          </button>
+        ) : (
+          <button type="button" onClick={() => setTarget(lastGood.current)}>
+            Back
           </button>
         )}{" "}
         {close}

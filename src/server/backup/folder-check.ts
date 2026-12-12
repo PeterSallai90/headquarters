@@ -64,6 +64,12 @@ export function parseFolderInput(input: unknown, platform: NodeJS.Platform = pro
   return input.startsWith("/") ? path.posix.resolve(input) : null;
 }
 
+/** The folder browser's rule: a drive letter on Windows, an absolute path elsewhere; never a network (UNC) path. */
+export function parseBrowsePath(input: unknown, platform: NodeJS.Platform = process.platform): string | null {
+  if (platform === "win32" && !(typeof input === "string" && /^[A-Za-z]:[\\/]/.test(input))) return null;
+  return parseFolderInput(input, platform);
+}
+
 async function realOrResolved(p: string): Promise<string> {
   try {
     return await realpath(p);

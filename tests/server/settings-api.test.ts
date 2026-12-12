@@ -357,3 +357,16 @@ test("AC15 methods not listed answer 404", async () => {
   );
   assert.equal((await get(f, "/api/settings/backup-folder")).status, 404);
 });
+
+test("a stored folder inside a project gives backupFolder null plus the problem, no project path", async () => {
+  const f = fixture();
+  const inner = path.join(f.projectFolder, "inner");
+  fs.mkdirSync(inner);
+  fs.mkdirSync(path.dirname(f.settingsFile), { recursive: true });
+  fs.writeFileSync(f.settingsFile, JSON.stringify({ version: 1, backup: { folder: inner } }));
+  const text = await (await get(f, "/api/settings")).text();
+  const b = JSON.parse(text) as Record<string, unknown>;
+  assert.equal(b.backupFolder, null);
+  assert.match(String(b.problem), /Story/);
+  assert.ok(!text.includes(f.projectFolder));
+});

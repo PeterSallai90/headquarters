@@ -30,7 +30,13 @@ export interface Fixture {
 }
 
 export function fixture(
-  opts: { projects?: number; isRunActive?: () => boolean; settingsJson?: string; registryText?: string } = {},
+  opts: {
+    projects?: number;
+    isRunActive?: () => boolean;
+    settingsJson?: string;
+    registryText?: string;
+    folders?: unknown;
+  } = {},
 ): Fixture {
   const work = dir("w-*");
   const projectFolders: string[] = [];
@@ -61,6 +67,7 @@ export function fixture(
     registry: createRegistry(registryFile),
     gh: noGh,
     settings: createSettingsStore(settingsFile),
+    ...(opts.folders ? { folders: opts.folders } : {}),
     ...(opts.isRunActive ? { isRunActive: opts.isRunActive } : {}),
   } as never);
   return { app, settingsFile, projectFolder: projectFolders[0] ?? "", projectFolders, registryFile };

@@ -278,4 +278,30 @@ describe("folder browser", () => {
     fireEvent.click(screen.getByRole("button", { name: "Up" }));
     await waitFor(() => expect(folderCalls(fn).at(-1)).toBe("C:\\"));
   });
+
+  it("a refused folder offers Back to the previous listing", async () => {
+    const fn = browser((url) =>
+      url.searchParams.get("path") === "C:\\Other"
+        ? json({ ok: false, message: "This folder belongs to a managed project." }, 400)
+        : undefined,
+    );
+    openSettings();
+    await choose();
+    fireEvent.click(await screen.findByText("C:\\"));
+    fireEvent.click(await screen.findByText("Other"));
+    expect(await screen.findByText("This folder belongs to a managed project.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    await waitFor(() => expect(folderCalls(fn).at(-1)).toBe("C:\\"));
+  });
+
+  it("Cancel is offered while the folders load", async () => {
+    stub((url) => {
+      if (url.pathname === "/api/settings") return json(settings());
+      return new Promise<Response>(() => {}) as never;
+    });
+    openSettings();
+    await choose();
+    fireEvent.click(await screen.findByRole("button", { name: "Cancel" }));
+    expect(screen.queryByText(/Looking at the folders/)).toBeNull();
+  });
 });

@@ -62,11 +62,15 @@ const collator = new Intl.Collator(undefined, { sensitivity: "base" });
 export async function listFolders(abs: string): Promise<ListFoldersResult> {
   const fail = { ok: false, message: "This folder cannot be read." } as const;
   try {
-    const st = await fs.promises.stat(abs);
-    if (!st.isDirectory()) return fail;
-    const r = await race(fs.promises.readdir(abs, { withFileTypes: true }), READ_TIMEOUT_MS);
+    const r = await race(
+      fs.promises
+        .stat(abs)
+        .then(async (st) => (st.isDirectory() ? fs.promises.readdir(abs, { withFileTypes: true }) : null)),
+      READ_TIMEOUT_MS,
+    );
+    if (!r.timeout && r.value === null) return fail;
     if (r.timeout) return { ok: false, message: "This folder is not answering." };
-    const names = r.value
+    const names = (r.value ?? [])
       .filter((d) => d.isDirectory() && !d.isSymbolicLink())
       .map((d) => d.name)
       .sort((a, b) => collator.compare(a, b) || (a < b ? -1 : a > b ? 1 : 0));

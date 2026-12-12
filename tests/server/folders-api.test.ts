@@ -164,3 +164,49 @@ test("AC9 a drive that does not answer is unavailable after about 2 s, absent dr
   assert.ok(third.some((d) => d.path === "Q:\\"));
   assert.equal(calls.filter((p) => p === "Q:\\").length, 1, "still one probe while the first hangs");
 });
+
+test("a network (UNC) path is refused with 400 and the file system is never touched", async () => {
+  let touched = 0;
+  const folders = {
+    listDrives: async () => [],
+    listFolders: async () => {
+      touched++;
+      return { ok: true, folders: [], truncated: false };
+    },
+  };
+  const f = fixture({ folders });
+  const real = fs.promises.stat;
+  const statCalls: string[] = [];
+  (fs.promises as { stat: unknown }).stat = (p: string, ...r: unknown[]) => {
+    statCalls.push(String(p));
+    return (real as (...a: unknown[]) => unknown)(p, ...r);
+  };
+  try {
+    for (const p of ["\\\\server\\share", "\\\\server\\share\\x", "//server/share"]) {
+      const res = await get(f, q(p));
+      assert.equal(res.status, 400, p);
+    }
+  } finally {
+    (fs.promises as { stat: unknown }).stat = real;
+  }
+  assert.equal(touched, 0);
+  assert.ok(!statCalls.some((p) => p.includes("server")));
+});
+
+test("a cross-site request to the folder and settings reads is refused with 403", async () => {
+  const f = fixture();
+  for (const p of ["/api/folders", "/api/settings"]) {
+    assert.equal((await get(f, p, { "Sec-Fetch-Site": "cross-site" })).status, 403, p);
+    assert.equal((await get(f, p, { "Sec-Fetch-Site": "same-origin" })).status, 200, p);
+    assert.equal((await get(f, p)).status, 200, p);
+  }
+});
+
+test("a folder that is a project folder by its real path is refused", async () => {
+  const f = fixture();
+  const link = path.join(dir("fb-*"), "alias");
+  fs.symlinkSync(f.projectFolder, link, win ? "junction" : "dir");
+  const res = await get(f, q(link));
+  assert.equal(res.status, 400);
+  assert.equal((await json(res)).ok, false);
+});

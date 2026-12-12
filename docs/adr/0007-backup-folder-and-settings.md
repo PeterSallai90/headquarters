@@ -37,6 +37,12 @@ browser, because a non-developer should not have to type a path.
    seconds; a drive that does not answer is listed as unavailable. At most one probe per drive
    letter is in flight, because a hung network drive holds one of the four libuv pool threads and
    repeated clicks would otherwise stall every other file access of the server.
+5. **Read routes touch the file system only for the owner's page.** The folder browser accepts only
+   drive-letter paths on Windows (absolute paths elsewhere), never UNC paths: a request from any
+   website must not make the server contact a network share. (Typing a UNC path for the save stays
+   allowed.) `GET /api/folders` and `GET /api/settings` refuse `Sec-Fetch-Site: cross-site`.
+   The browser also refuses a folder whose real path (junctions, short names) is a project folder,
+   and the settings read never returns a stored folder that lies inside or contains a project.
 
 ## Consequences
 
