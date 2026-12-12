@@ -57,11 +57,14 @@ test("AC4 an option replaces a custom block including the owner's words, and the
 test("AC5 a block typed by hand is replaced like any other", () => {
   assert.equal(applyAnswer("Hello\n2. a", 2, "c", 3), "Hello\n2. c");
 });
-test("AC4 the text is not changed by lines that merely contain a number", () => {
-  assert.equal(
-    applyAnswer("1. a\nversion 2. beta\n2. b", 1, "c", 2),
-    "1. c\n2. b".replace("1. c\n", "1. c\nversion 2. beta\n"),
-  );
+test("AC4 a line that merely contains a number does not end a block", () => {
+  assert.equal(applyAnswer("1. a\nversion 2. beta\n2. b", 1, "c", 2), "1. c\n2. b");
+});
+test("AC4 a line containing `2.` is not block 2", () => {
+  assert.equal(applyAnswer("1. a\nversion 2. beta", 2, "b", 2), "1. a\nversion 2. beta\n2. b");
+});
+test("AC4 a block runs over lines that contain a number and a dot mid-line", () => {
+  assert.equal(applyAnswer("1. CUSTOM RESPONSE do it\nas in step 2. of the plan\n2. b", 1, "a", 2), "1. a\n2. b");
 });
 test("AC8 a 60,000-character box is edited without loss", () => {
   const head = `${"x".repeat(29_990)}\n`;
@@ -78,5 +81,5 @@ test("#57 note: a numbered context list stays in the question text, options stil
     q[0]?.options.map((o) => o.letter),
     ["a", "b"],
   );
-  for (const word of ["Context", "foo", "bar"]) assert.ok(q[0]?.text.includes(word), word);
+  assert.equal(q[0]?.text, "Context:\n1. foo\n2. bar\nOptions:");
 });
