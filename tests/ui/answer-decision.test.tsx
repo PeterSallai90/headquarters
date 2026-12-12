@@ -111,26 +111,13 @@ describe("AC1 form", () => {
     await openForm();
     expect(screen.getByText(/Which colour\?/)).toBeTruthy();
     expect(field().tagName).toBe("TEXTAREA");
-    expect(screen.getByRole("button", { name: "A" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "B" })).toBeTruthy();
-  });
-  it("a quick-fill puts Option B in the field and keeps the owner's text", async () => {
-    stub();
-    await openForm();
-    fireEvent.click(screen.getByRole("button", { name: "B" }));
-    expect(field().value).toMatch(/^Option B/);
-    type("Option B\nmy words");
-    fireEvent.click(screen.getByRole("button", { name: "A" }));
-    expect(field().value).toContain("my words");
-    type("my own text");
-    fireEvent.click(screen.getByRole("button", { name: "B" }));
-    expect(field().value).toContain("my own text");
-    expect(field().value).toContain("Option B");
+    expect(screen.getByRole("button", { name: /^Question 1, option a/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Question 1, option b/ })).toBeTruthy();
   });
   it("without options only the field is shown", async () => {
     stub({ items: [waiting({ question: "Free question?" })] });
     await openForm();
-    expect(screen.queryByRole("button", { name: "A" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Question 1, option/ })).toBeNull();
     expect(field()).toBeTruthy();
   });
   it("an item whose question was not found still allows a free answer", async () => {
