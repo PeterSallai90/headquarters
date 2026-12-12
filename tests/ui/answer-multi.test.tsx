@@ -113,9 +113,7 @@ describe("AC1 layout", () => {
 
 describe("AC1 layout: question, answers as text, then the buttons", () => {
   const lettersOf = (n: number) =>
-    screen
-      .getAllByRole("button", { name: new RegExp(`^Question ${n}, `) })
-      .map((b) => b.textContent);
+    screen.getAllByRole("button", { name: new RegExp(`^Question ${n}, `) }).map((b) => b.textContent);
   it("buttons show only the letter, plus Custom", async () => {
     await open();
     expect(lettersOf(1)).toEqual(["a", "b", "Custom"]);
@@ -147,9 +145,7 @@ describe("AC1 layout: question, answers as text, then the buttons", () => {
   });
   it("(recommended) is shown once per option even when the option text already contains it", async () => {
     await open("Q1. Which colour?\na) red\nb) blue (recommended)");
-    const shown = screen
-      .getAllByText(/\(recommended\)/)
-      .filter((e) => !e.closest("button") && !e.closest("textarea"));
+    const shown = screen.getAllByText(/\(recommended\)/).filter((e) => !e.closest("button") && !e.closest("textarea"));
     expect(shown).toHaveLength(1);
     expect((shown[0]?.textContent ?? "").match(/\(recommended\)/g)).toHaveLength(1);
   });
