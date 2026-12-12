@@ -1,4 +1,5 @@
 import type { RecentDecision, WaitingDecision } from "../../shared/api.ts";
+import { parseQuestions } from "../../shared/questions.ts";
 import { FAILURES, type GithubFailure } from "./failures.ts";
 import type { GhRunner } from "./gh.ts";
 import { ghGraphql } from "./graphql.ts";
@@ -92,7 +93,10 @@ function mapList(v: unknown): { total: number; issues: Issue[] } | undefined {
 }
 
 const OPTION = /\boptions?\b/i;
-const RECOMMENDATION = /\brecommendation\b/i;
+const RECOMMEND = /\brecommend(?:ation|ed)\b/i;
+// Options signal: the word, or at least two parsed options. Recommendation signal: "recommendation" or "recommended".
+const isQuestion = (body: string): boolean =>
+  RECOMMEND.test(body) && (OPTION.test(body) || parseQuestions(body).some((q) => q.options.length >= 2));
 const asc = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
 export async function readDecisions(run: GhRunner, repo: string, now: Date): Promise<DecisionsResult> {
@@ -115,7 +119,7 @@ export async function readDecisions(run: GhRunner, repo: string, now: Date): Pro
 
   const items = [...waiting.issues].sort((a, b) => asc(a.createdAt, b.createdAt));
   const waitingOut = items.slice(0, WAITING_MAX).map((i) => {
-    const match = i.comments.filter((c) => trusted(c) && OPTION.test(c.body) && RECOMMENDATION.test(c.body)).at(-1);
+    const match = i.comments.filter((c) => trusted(c) && isQuestion(c.body)).at(-1);
     return {
       number: i.number,
       title: i.title,

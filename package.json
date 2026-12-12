@@ -14,7 +14,7 @@
     "format": "biome check --write .",
     "typecheck": "tsc --noEmit",
     "test": "node scripts/check.ts test:node test:ui",
-    "test:node": "node --test \"tests/ci/**/*.test.ts\" \"tests/repo/**/*.test.ts\" \"tests/server/**/*.test.ts\" \"tests/tools/**/*.test.ts\"",
+    "test:node": "node --test \"tests/ci/**/*.test.ts\" \"tests/repo/**/*.test.ts\" \"tests/server/**/*.test.ts\" \"tests/shared/**/*.test.ts\" \"tests/tools/**/*.test.ts\"",
     "test:ui": "vitest run",
     "test:build": "node --test \"tests/build/**/*.test.ts\""
   },

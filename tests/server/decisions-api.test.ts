@@ -516,3 +516,40 @@ for (const url of ["https://evil.example/x", "https://github.com/other/repo/issu
     assert.equal(j.recent[0]?.url, `https://github.com/${A}/issues/9`);
   });
 }
+
+// #57 AC5, AC6: wider detection (options signal: the word or two parsed options; recommendation signal: "recommended" too).
+const LIST_BODY = [
+  "Owner question: how should the tank lights behave at night?",
+  "a) dim to 10 percent (recommended)",
+  "b) switch off",
+  "c) follow the sunset",
+].join("\n");
+
+test("#57 AC5 a/b list with (recommended), no word 'options' or 'recommendation', is the question", async () => {
+  assert.equal((await q([comment({ body: LIST_BODY })])).question, LIST_BODY);
+});
+
+test("#57 AC5 the same with the word Options in the text is the question", async () => {
+  const body = `Options:\n${LIST_BODY}`;
+  assert.equal((await q([comment({ body })])).question, body);
+});
+
+test("#57 AC5 an inline (a) ... (b) question with 'recommended' is the question", async () => {
+  const body = "Which phase first? (a) phases 1 to 3 (b) phases 2 to 5 (recommended) (c) all at once";
+  assert.equal((await q([comment({ body })])).question, body);
+});
+
+test("#57 AC5 two options without a recommendation signal is not a question; a lone (a) is no options signal", async () => {
+  assert.equal((await q([comment({ body: "Which?\na) one\nb) two" })])).question, null);
+  assert.equal((await q([comment({ body: "see (a) above, recommended reading" })])).question, null);
+});
+
+test("#57 AC5 the newest matching comment wins", async () => {
+  const newest = "Q1. again?\na) x (recommended)\nb) y";
+  const w = await q([comment({ body: LIST_BODY }, 1), comment({ body: newest }, 2)]);
+  assert.equal(w.question, newest);
+});
+
+test("#57 AC6 an untrusted comment with a (recommended) list is ignored", async () => {
+  assert.equal((await q([comment({ author: stranger, body: LIST_BODY })])).question, null);
+});
