@@ -246,7 +246,7 @@ test("AC7 a ~30,000-character body with options straddling the question/rest spl
   assert.deepEqual(letters(question + rest), ["a", "b", "c", "d"]);
 });
 
-// ---- #62: option shapes carried over from the removed findOptions tests ----
+// ---- #62: option shapes carried over from the removed option-finder tests ----
 
 test("#62 AC2 option shapes (a), **A)**, Option a. and option b: at line start", () => {
   assert.deepEqual(letters("Which?\n(a) keep\n(b) drop"), ["a", "b"]);
