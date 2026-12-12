@@ -1,6 +1,7 @@
 # ADR 0004: Page routes and API answers
 
 - Status: Accepted (owner approved PR #49, 2026-12-11)
+  Rule 8 has a narrow exception in ADR 0007 (backup folder and folder browser).
 - Date: 2026-12-11
 - Issue: #37
 - Elaborates: ADR 0001 (stack), ADR 0002 (request guard) and ADR 0003 (registry). It changes
