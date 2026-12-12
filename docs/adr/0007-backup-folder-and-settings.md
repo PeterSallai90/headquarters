@@ -31,8 +31,9 @@ browser, because a non-developer should not have to type a path.
    folder names shown by the folder browser may reach the page. Project folder paths, the registry
    file path and the settings file path never do; messages name projects by display name. The
    folder browser refuses to list a managed project's folder.
-4. **Folder browser.** It lists drives and folder names only, never files. Links and junctions are
-   left out. At most 2,000 names are returned (`truncated` says more exist). Reading a folder is
+4. **Folder browser.** It lists drives and folder names only, never files. Links and junctions that
+   point to a folder are listed (OneDrive placeholders are such links); broken links and links to
+   files are left out. Opening one is checked by its real path like any other folder. At most 2,000 names are returned (`truncated` says more exist). Reading a folder is
    limited to 5 seconds. On Windows each drive letter is probed with `stat`, raced against 2
    seconds; a drive that does not answer is listed as unavailable. At most one probe per drive
    letter is in flight, because a hung network drive holds one of the four libuv pool threads and

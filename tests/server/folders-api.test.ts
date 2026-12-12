@@ -53,14 +53,24 @@ test("AC3 with a path: folders only, sorted, no files, parent is the folder abov
   assert.deepEqual(b.drives, []);
 });
 
-test("AC3 symbolic links and junctions to folders are left out", async () => {
+test("AC3 links and junctions to folders are listed, links to files and broken links are not", async () => {
   const f = fixture();
   const root = dir("fb-*");
   const real = path.join(root, "real");
   fs.mkdirSync(real);
   fs.symlinkSync(real, path.join(root, "link"), win ? "junction" : "dir");
+  const gone = path.join(root, "gone");
+  fs.mkdirSync(gone);
+  fs.symlinkSync(gone, path.join(root, "broken"), win ? "junction" : "dir");
+  fs.rmdirSync(gone);
+  fs.writeFileSync(path.join(root, "file.txt"), "x");
+  try {
+    fs.symlinkSync(path.join(root, "file.txt"), path.join(root, "filelink"), "file");
+  } catch {
+    // creating file links may need a privilege on Windows
+  }
   const b = (await (await get(f, q(root))).json()) as Listing;
-  assert.deepEqual(b.folders, ["real"]);
+  assert.deepEqual(b.folders, ["link", "real"]);
 });
 
 test("AC3 at a root the parent is null (back to the drive list)", async () => {

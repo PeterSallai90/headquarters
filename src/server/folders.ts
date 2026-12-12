@@ -62,18 +62,30 @@ const collator = new Intl.Collator(undefined, { sensitivity: "base" });
 export async function listFolders(abs: string): Promise<ListFoldersResult> {
   const fail = { ok: false, message: "This folder cannot be read." } as const;
   try {
+    // One 5-second limit covers the whole read, including following links (OneDrive placeholders are
+    // reparse points that Node reports as links, not as folders).
     const r = await race(
-      fs.promises
-        .stat(abs)
-        .then(async (st) => (st.isDirectory() ? fs.promises.readdir(abs, { withFileTypes: true }) : null)),
+      fs.promises.stat(abs).then(async (st) => {
+        if (!st.isDirectory()) return null;
+        const entries = await fs.promises.readdir(abs, { withFileTypes: true });
+        const kept = await Promise.all(
+          entries.map(async (d) => {
+            if (d.isDirectory()) return d.name;
+            if (!d.isSymbolicLink()) return null;
+            try {
+              return (await fs.promises.stat(path.join(abs, d.name))).isDirectory() ? d.name : null;
+            } catch {
+              return null; // broken link or unreadable target
+            }
+          }),
+        );
+        return kept.filter((n): n is string => n !== null);
+      }),
       READ_TIMEOUT_MS,
     );
     if (!r.timeout && r.value === null) return fail;
     if (r.timeout) return { ok: false, message: "This folder is not answering." };
-    const names = (r.value ?? [])
-      .filter((d) => d.isDirectory() && !d.isSymbolicLink())
-      .map((d) => d.name)
-      .sort((a, b) => collator.compare(a, b) || (a < b ? -1 : a > b ? 1 : 0));
+    const names = (r.value ?? []).sort((a, b) => collator.compare(a, b) || (a < b ? -1 : a > b ? 1 : 0));
     return { ok: true, folders: names.slice(0, MAX_FOLDERS), truncated: names.length > MAX_FOLDERS };
   } catch {
     return fail;
