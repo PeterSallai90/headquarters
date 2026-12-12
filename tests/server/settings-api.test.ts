@@ -56,7 +56,8 @@ test("AC5/AC14 a valid folder is saved as its real path, in the documented file 
 test("AC4 a typed path with .. or a trailing separator saves the real path", async () => {
   const f = fixture();
   const target = dir("typed-*");
-  const sub = dir("typed-*", "sub");
+  const sub = path.join(target, "sub");
+  fs.mkdirSync(sub);
   const real = fs.realpathSync.native(target);
   const typed = `${sub}${path.sep}..${path.sep}`;
   const b = await json(await saveFolder(f, typed));

@@ -16,7 +16,7 @@ export const base = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(),
 const rnd = () => Math.random().toString(36).slice(2);
 
 export function dir(...parts: string[]): string {
-  const d = path.join(base, ...parts.map((p) => (p === "*" ? rnd() : p)));
+  const d = path.join(base, ...parts.map((p) => p.replaceAll("*", rnd())));
   fs.mkdirSync(d, { recursive: true });
   return d;
 }
