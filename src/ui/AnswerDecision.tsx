@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { AnswerAnswer, AnswerRequest, DecisionIssueAnswer, WaitingDecision } from "../shared/api.ts";
 import { answerProblem } from "../shared/issue-rules.ts";
-import { applyAnswer, CUSTOM_VALUE, currentChoices, parseQuestions } from "../shared/questions.ts";
+import { applyAnswer, CUSTOM_VALUE, currentChoices, parseQuestions, type Question } from "../shared/questions.ts";
 import { newId } from "./confirmation-id.ts";
 import { safeGithubUrl } from "./github-url.ts";
 
@@ -22,6 +22,67 @@ const REFUSED = "The request was not accepted, so nothing was sent.";
 const LABEL_FAILED = "Your answer was posted, but the label could not be removed.";
 // After these the text must change first (or the decision is gone), so only Back makes sense.
 const NO_RETRY = new Set(["invalid", "mismatch", "already-answered"]);
+
+interface QuestionViewProps {
+  q: Question;
+  selected: string | undefined;
+  onChoose: (n: number, value: string) => void;
+  onCustom: (n: number) => void;
+}
+
+function CustomButton({
+  n,
+  selected,
+  onCustom,
+}: {
+  n: number;
+  selected: string | undefined;
+  onCustom: (n: number) => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={`Question ${n}, custom`}
+      aria-pressed={selected === "custom"}
+      onClick={() => onCustom(n)}
+    >
+      Custom
+    </button>
+  );
+}
+
+// Memoized so a click re-renders only the question whose choice changed.
+const QuestionView = memo(function QuestionView({ q, selected, onChoose, onCustom }: QuestionViewProps) {
+  return (
+    <div>
+      <p style={{ whiteSpace: "pre-wrap" }}>
+        {q.number}. {q.text}
+      </p>
+      {q.options.map((o) => (
+        <p key={o.letter} style={{ margin: "2px 0", whiteSpace: "pre-wrap" }}>
+          {o.letter}) {o.text}
+          {o.recommended && !/\(recommended\)/i.test(o.text) ? " (recommended)" : ""}
+        </p>
+      ))}
+      <p>
+        {q.options.map((o) => (
+          <button
+            key={o.letter}
+            type="button"
+            aria-label={`Question ${q.number}, option ${o.letter}${o.recommended ? ", recommended" : ""}`}
+            aria-pressed={selected === o.letter}
+            style={{ fontWeight: o.recommended ? "bold" : "normal", marginRight: 4 }}
+            onClick={() => onChoose(q.number, o.letter)}
+          >
+            {o.letter}
+          </button>
+        ))}
+        <CustomButton n={q.number} selected={selected} onCustom={onCustom} />
+      </p>
+      {q.why && <p style={{ whiteSpace: "pre-wrap" }}>Why: {q.why}</p>}
+    </div>
+  );
+});
 
 export default function AnswerDecision({ item, onClose }: { item: WaitingDecision; onClose: () => void }) {
   const [text, setText] = useState("");
@@ -46,7 +107,10 @@ export default function AnswerDecision({ item, onClose }: { item: WaitingDecisio
   }, []);
 
   const path = `/api/projects/${encodeURIComponent(item.projectId)}/decisions/${item.number}`;
-  const parsed = item.question === null ? [] : parseQuestions(item.question + item.questionRest);
+  const parsed = useMemo(
+    () => (item.question === null ? [] : parseQuestions(item.question + item.questionRest)),
+    [item.question, item.questionRest],
+  );
   const count = Math.max(1, parsed.length);
   const choices = currentChoices(text);
   const area = useRef<HTMLTextAreaElement>(null);
@@ -60,31 +124,25 @@ export default function AnswerDecision({ item, onClose }: { item: WaitingDecisio
     area.current.setSelectionRange(pos, pos);
   });
 
-  function choose(n: number, value: string) {
-    setText((t) => applyAnswer(t, n, value, count));
-  }
-  function custom(n: number) {
-    const next = applyAnswer(text, n, CUSTOM_VALUE, count);
-    setText(next);
-    const lines = next.split("\n");
-    let pos = 0;
-    for (const l of lines) {
-      if (/^\d{1,3}\./.test(l) && Number.parseInt(l, 10) === n) break;
-      pos += l.length + 1;
-    }
-    const line = lines.find((l) => /^\d{1,3}\./.test(l) && Number.parseInt(l, 10) === n) ?? "";
-    cursorAtEnd.current = pos + line.length;
-  }
-  const customButton = (n: number) => (
-    <button
-      type="button"
-      aria-label={`Question ${n}, custom`}
-      aria-pressed={choices.get(n) === "custom"}
-      onClick={() => custom(n)}
-    >
-      Custom
-    </button>
+  const textRef = useRef(text);
+  textRef.current = text;
+  const choose = useCallback((n: number, value: string) => setText((t) => applyAnswer(t, n, value, count)), [count]);
+  const custom = useCallback(
+    (n: number) => {
+      const next = applyAnswer(textRef.current, n, CUSTOM_VALUE, count);
+      setText(next);
+      const lines = next.split("\n");
+      let pos = 0;
+      for (const l of lines) {
+        if (/^\d{1,3}\./.test(l) && Number.parseInt(l, 10) === n) break;
+        pos += l.length + 1;
+      }
+      const line = lines.find((l) => /^\d{1,3}\./.test(l) && Number.parseInt(l, 10) === n) ?? "";
+      cursorAtEnd.current = pos + line.length;
+    },
+    [count],
   );
+  const customButton = (n: number) => <CustomButton n={n} selected={choices.get(n)} onCustom={custom} />;
   const unanswered = Array.from({ length: count }, (_, i) => i + 1).filter((n) => !choices.has(n));
 
   async function check() {
@@ -190,33 +248,7 @@ export default function AnswerDecision({ item, onClose }: { item: WaitingDecisio
     ) : (
       <div>
         {parsed.map((q) => (
-          <div key={q.number}>
-            <p style={{ whiteSpace: "pre-wrap" }}>
-              {q.number}. {q.text}
-            </p>
-            {q.options.map((o) => (
-              <p key={o.letter} style={{ margin: "2px 0", whiteSpace: "pre-wrap" }}>
-                {o.letter}) {o.text}
-                {o.recommended && !/\(recommended\)/i.test(o.text) ? " (recommended)" : ""}
-              </p>
-            ))}
-            <p>
-              {q.options.map((o) => (
-                <button
-                  key={o.letter}
-                  type="button"
-                  aria-label={`Question ${q.number}, option ${o.letter}${o.recommended ? ", recommended" : ""}`}
-                  aria-pressed={choices.get(q.number) === o.letter}
-                  style={{ fontWeight: o.recommended ? "bold" : "normal", marginRight: 4 }}
-                  onClick={() => choose(q.number, o.letter)}
-                >
-                  {o.letter}
-                </button>
-              ))}
-              {customButton(q.number)}
-            </p>
-            {q.why && <p style={{ whiteSpace: "pre-wrap" }}>Why: {q.why}</p>}
-          </div>
+          <QuestionView key={q.number} q={q} selected={choices.get(q.number)} onChoose={choose} onCustom={custom} />
         ))}
       </div>
     );
