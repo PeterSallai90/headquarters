@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
+import { parseBrowsePath } from "../../src/server/backup/folder-check.ts";
 import { listDrives } from "../../src/server/folders.ts";
 import { dir, fixture, get, json } from "../helpers/settings-app.ts";
 
@@ -182,7 +183,10 @@ test("a network (UNC) path is refused with 400 and the file system is never touc
     return (real as (...a: unknown[]) => unknown)(p, ...r);
   };
   try {
-    for (const p of ["\\\\server\\share", "\\\\server\\share\\x", "//server/share"]) {
+    const paths = win
+      ? ["\\\\server\\share", "\\\\server\\share\\x", "//server/share"]
+      : ["\\\\server\\share", "\\\\server\\share\\x"];
+    for (const p of paths) {
       const res = await get(f, q(p));
       assert.equal(res.status, 400, p);
     }
@@ -190,6 +194,8 @@ test("a network (UNC) path is refused with 400 and the file system is never touc
     (fs.promises as { stat: unknown }).stat = real;
   }
   assert.equal(touched, 0);
+  assert.equal(parseBrowsePath("//server/share", "win32"), null);
+  assert.equal(parseBrowsePath("\\\\server\\share", "win32"), null);
   assert.ok(!statCalls.some((p) => p.includes("server")));
 });
 
