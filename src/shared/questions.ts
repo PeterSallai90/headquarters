@@ -158,6 +158,7 @@ export function parseQuestions(comment: string): Question[] {
   const committed: Draft[] = [];
   let cur: Draft | null = null;
   let pending: string[] = [];
+  let orphans: string[] = []; // context lines (e.g. a numbered list) that open no question; they join the next one
   const st: { lastOpt: Opt | null } = { lastOpt: null };
 
   const finish = (d: Draft | null): void => {
@@ -170,6 +171,10 @@ export function parseQuestions(comment: string): Question[] {
       } else {
         const prev = committed.at(-1);
         if (prev && prev.options.length === 0) prev.text.push(...(d.kind === "weak" ? [d.head, ...back] : back));
+        else if (!prev) {
+          const rest = d.kind === "weak" && d.text[0] !== undefined && d.head.endsWith(d.text[0]) ? 1 : 0;
+          orphans.push(...(d.kind === "weak" ? [d.head, ...d.text.slice(rest)] : back));
+        }
         return;
       }
     }
@@ -185,6 +190,7 @@ export function parseQuestions(comment: string): Question[] {
   });
   const close = (): void => {
     if (cur) cur.scope.push(...pending);
+    else orphans.push(...pending);
     finish(cur);
     cur = null;
     pending = [];
@@ -192,10 +198,20 @@ export function parseQuestions(comment: string): Question[] {
   const addOptions = (letter: string, prefix: string, items: { letter: string; text: string }[], raw: string): void => {
     if (letter === "a" && (!cur || cur.options.length > 0)) {
       finish(cur);
-      cur = start("implicit", "", prefix ? [...pending, prefix] : pending);
+      cur = start("implicit", "", [...orphans, ...pending, ...(prefix ? [prefix] : [])]);
+      orphans = [];
       pending = [];
-    } else if (cur && prefix) {
-      cur.text.push(prefix);
+    } else {
+      if (letter === "a" && cur && orphans.length > 0) {
+        // A weak head ("2. bar") is context here, so it stays as written.
+        if (cur.kind === "weak") {
+          if (cur.text[0] !== undefined && cur.head.endsWith(cur.text[0])) cur.text.shift();
+          cur.text.unshift(cur.head);
+        }
+        cur.text.unshift(...orphans);
+        orphans = [];
+      }
+      if (cur && prefix) cur.text.push(prefix);
     }
     if (!cur) return;
     cur.scope.push(...pending, raw);
@@ -269,4 +285,62 @@ export function parseQuestions(comment: string): Question[] {
 
   const questions = build(committed);
   return questions.length > 0 ? questions : parseOptionWords(input);
+}
+
+// ---- Answer text (#58): one block "n. x" per question inside the owner's answer box ----
+
+export const CUSTOM_VALUE = "CUSTOM RESPONSE ";
+const BLOCK_START = /^(\d{1,3})\.(?:\s|$)/;
+
+interface Block {
+  n: number;
+  start: number; // first line
+  end: number; // one past the last line (the next block's first line, or the end)
+}
+
+function findBlocks(lines: string[]): Block[] {
+  const blocks: Block[] = [];
+  let open: Block | undefined;
+  lines.forEach((line, i) => {
+    const m = BLOCK_START.exec(line);
+    if (!m) return;
+    if (open) open.end = i;
+    open = { n: Number(m[1]), start: i, end: lines.length };
+    blocks.push(open);
+  });
+  return blocks;
+}
+
+/** The choice written in a block's first line: "custom", or the trimmed value (lower-case). */
+function choiceOfLine(line: string): string {
+  const rest = line.slice(line.indexOf(".") + 1).trim();
+  return rest.startsWith(CUSTOM_VALUE.trim()) ? "custom" : rest.toLowerCase();
+}
+
+/** Current choice per question number, read from the text (first block of a number wins). */
+export function currentChoices(text: string): Map<number, string> {
+  const lines = text.split("\n");
+  const out = new Map<number, string>();
+  for (const b of findBlocks(lines)) if (!out.has(b.n)) out.set(b.n, choiceOfLine(lines[b.start] ?? ""));
+  return out;
+}
+
+/** Sets the block of question n to `n. value`; other text stays as it is. Returns the new text. */
+export function applyAnswer(text: string, n: number, value: string, count: number): string {
+  if (n < 1 || n > count) return text;
+  const line = `${n}. ${value}`;
+  const lines = text.split("\n");
+  const blocks = findBlocks(lines);
+  const own = blocks.find((b) => b.n === n);
+  if (own) {
+    if (choiceOfLine(lines[own.start] ?? "") === choiceOfLine(line)) return text;
+    lines.splice(own.start, own.end - own.start, line);
+    return lines.join("\n");
+  }
+  const later = blocks.find((b) => b.n > n);
+  if (later) {
+    lines.splice(later.start, 0, line);
+    return lines.join("\n");
+  }
+  return text === "" || text.endsWith("\n") ? text + line : `${text}\n${line}`;
 }

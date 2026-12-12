@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { AnswerAnswer, AnswerRequest, DecisionIssueAnswer, WaitingDecision } from "../shared/api.ts";
 import { answerProblem } from "../shared/issue-rules.ts";
+import { applyAnswer, CUSTOM_VALUE, currentChoices, parseQuestions, type Question } from "../shared/questions.ts";
 import { newId } from "./confirmation-id.ts";
-import { findOptions } from "./decision-options.ts";
 import { safeGithubUrl } from "./github-url.ts";
 
 type Phase = "form" | "checking" | "review" | "sending" | "closed" | "done" | "error" | "partial";
@@ -23,15 +23,66 @@ const LABEL_FAILED = "Your answer was posted, but the label could not be removed
 // After these the text must change first (or the decision is gone), so only Back makes sense.
 const NO_RETRY = new Set(["invalid", "mismatch", "already-answered"]);
 
-/** A quick-fill only sets or prefixes the "Option X" line; the owner's own words are never removed. */
-export function quickFill(text: string, letter: string): string {
-  const line = `Option ${letter}`;
-  if (text === "") return line;
-  const nl = text.indexOf("\n");
-  const first = nl === -1 ? text : text.slice(0, nl);
-  if (/^Option [A-Z]$/.test(first)) return line + (nl === -1 ? "" : text.slice(nl));
-  return `${line}\n${text}`;
+interface QuestionViewProps {
+  q: Question;
+  selected: string | undefined;
+  onChoose: (n: number, value: string) => void;
+  onCustom: (n: number) => void;
 }
+
+function CustomButton({
+  n,
+  selected,
+  onCustom,
+}: {
+  n: number;
+  selected: string | undefined;
+  onCustom: (n: number) => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={`Question ${n}, custom`}
+      aria-pressed={selected === "custom"}
+      onClick={() => onCustom(n)}
+    >
+      Custom
+    </button>
+  );
+}
+
+// Memoized so a click re-renders only the question whose choice changed.
+const QuestionView = memo(function QuestionView({ q, selected, onChoose, onCustom }: QuestionViewProps) {
+  return (
+    <div>
+      <p style={{ whiteSpace: "pre-wrap" }}>
+        {q.number}. {q.text}
+      </p>
+      {q.options.map((o) => (
+        <p key={o.letter} style={{ margin: "2px 0", whiteSpace: "pre-wrap" }}>
+          {o.letter}) {o.text}
+          {o.recommended && !/\(recommended\)/i.test(o.text) ? " (recommended)" : ""}
+        </p>
+      ))}
+      <p>
+        {q.options.map((o) => (
+          <button
+            key={o.letter}
+            type="button"
+            aria-label={`Question ${q.number}, option ${o.letter}${o.recommended ? ", recommended" : ""}`}
+            aria-pressed={selected === o.letter}
+            style={{ fontWeight: o.recommended ? "bold" : "normal", marginRight: 4 }}
+            onClick={() => onChoose(q.number, o.letter)}
+          >
+            {o.letter}
+          </button>
+        ))}
+        <CustomButton n={q.number} selected={selected} onCustom={onCustom} />
+      </p>
+      {q.why && <p style={{ whiteSpace: "pre-wrap" }}>Why: {q.why}</p>}
+    </div>
+  );
+});
 
 export default function AnswerDecision({ item, onClose }: { item: WaitingDecision; onClose: () => void }) {
   const [text, setText] = useState("");
@@ -56,7 +107,43 @@ export default function AnswerDecision({ item, onClose }: { item: WaitingDecisio
   }, []);
 
   const path = `/api/projects/${encodeURIComponent(item.projectId)}/decisions/${item.number}`;
-  const options = item.question === null ? [] : findOptions(item.question + item.questionRest);
+  const parsed = useMemo(
+    () => (item.question === null ? [] : parseQuestions(item.question + item.questionRest)),
+    [item.question, item.questionRest],
+  );
+  const count = Math.max(1, parsed.length);
+  const choices = currentChoices(text);
+  const area = useRef<HTMLTextAreaElement>(null);
+  const cursorAtEnd = useRef<number | null>(null);
+
+  useEffect(() => {
+    const pos = cursorAtEnd.current;
+    if (pos === null || !area.current) return;
+    cursorAtEnd.current = null;
+    area.current.focus();
+    area.current.setSelectionRange(pos, pos);
+  });
+
+  const textRef = useRef(text);
+  textRef.current = text;
+  const choose = useCallback((n: number, value: string) => setText((t) => applyAnswer(t, n, value, count)), [count]);
+  const custom = useCallback(
+    (n: number) => {
+      const next = applyAnswer(textRef.current, n, CUSTOM_VALUE, count);
+      setText(next);
+      const lines = next.split("\n");
+      let pos = 0;
+      for (const l of lines) {
+        if (/^\d{1,3}\./.test(l) && Number.parseInt(l, 10) === n) break;
+        pos += l.length + 1;
+      }
+      const line = lines.find((l) => /^\d{1,3}\./.test(l) && Number.parseInt(l, 10) === n) ?? "";
+      cursorAtEnd.current = pos + line.length;
+    },
+    [count],
+  );
+  const customButton = (n: number) => <CustomButton n={n} selected={choices.get(n)} onCustom={custom} />;
+  const unanswered = Array.from({ length: count }, (_, i) => i + 1).filter((n) => !choices.has(n));
 
   async function check() {
     const found = answerProblem(text);
@@ -141,8 +228,11 @@ export default function AnswerDecision({ item, onClose }: { item: WaitingDecisio
 
   const question =
     item.question === null ? (
-      <p>No question found, open the issue</p>
-    ) : (
+      <div>
+        <p>No question found, open the issue</p>
+        <p>{customButton(1)}</p>
+      </div>
+    ) : parsed.length === 0 ? (
       <div>
         <p style={{ whiteSpace: "pre-wrap" }}>
           {item.question}
@@ -153,6 +243,13 @@ export default function AnswerDecision({ item, onClose }: { item: WaitingDecisio
             Show more
           </button>
         )}
+        <p>{customButton(1)}</p>
+      </div>
+    ) : (
+      <div>
+        {parsed.map((q) => (
+          <QuestionView key={q.number} q={q} selected={choices.get(q.number)} onChoose={choose} onCustom={custom} />
+        ))}
       </div>
     );
 
@@ -230,6 +327,7 @@ export default function AnswerDecision({ item, onClose }: { item: WaitingDecisio
           Issue: #{item.number} {review.title ?? item.title}
         </p>
         <p>This answer will be posted as one comment:</p>
+        {parsed.length > 0 && unanswered.length > 0 && <p>Not answered: {unanswered.join(", ")}</p>}
         <pre style={{ whiteSpace: "pre-wrap", maxHeight: "60vh", overflow: "auto" }}>{text}</pre>
         <p>The label needs:decision will be removed</p>
         <button type="button" disabled={busy} onClick={() => send(posted.current ? "label" : "answer")}>
@@ -254,20 +352,10 @@ export default function AnswerDecision({ item, onClose }: { item: WaitingDecisio
         #{item.number} {item.title}
       </h4>
       {question}
-      {options.length > 0 && (
-        <p>
-          Quick answer:{" "}
-          {options.map((letter) => (
-            <button key={letter} type="button" onClick={() => setText((t) => quickFill(t, letter))}>
-              {letter}
-            </button>
-          ))}
-        </p>
-      )}
       <label>
         Your answer
         <br />
-        <textarea rows={8} cols={70} value={text} onChange={(e) => setText(e.target.value)} />
+        <textarea ref={area} rows={8} cols={70} value={text} onChange={(e) => setText(e.target.value)} />
       </label>
       {problem && <p role="alert">{problem}</p>}
       <p>
