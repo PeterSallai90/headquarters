@@ -3,6 +3,7 @@ import { type MouseEvent, type ReactNode, useSyncExternalStore } from "react";
 export type Route =
   | { page: "list" }
   | { page: "decisions" }
+  | { page: "settings" }
   | { page: "project"; id: string }
   | { page: "pull"; id: string; number: number }
   | { page: "not-found" };
@@ -10,6 +11,7 @@ export type Route =
 export function matchRoute(pathname: string): Route {
   if (pathname === "/") return { page: "list" };
   if (pathname === "/decisions") return { page: "decisions" };
+  if (pathname === "/settings") return { page: "settings" };
   const m = /^\/projects\/([^/]+)$/.exec(pathname);
   if (m?.[1]) {
     try {

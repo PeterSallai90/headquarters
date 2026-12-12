@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import { type ErrorHandler, Hono, type MiddlewareHandler, type NotFoundHandler } from "hono";
 import { secureHeaders } from "hono/secure-headers";
 import type {
@@ -5,15 +6,21 @@ import type {
   DecisionIssueAnswer,
   DecisionProject,
   DecisionsAnswer,
+  FoldersAnswer,
   IssueOptionsAnswer,
   IssuesAnswer,
   NewIssueAnswer,
   PullDetailAnswer,
   PullsAnswer,
   RecentDecision,
+  SaveFolderAnswer,
+  SettingsAnswer,
   WaitingDecision,
 } from "../shared/api.ts";
+import { checkBackupFolder, type FolderCheckContext, parseFolderInput } from "./backup/folder-check.ts";
+import { ROOT, SETTINGS_FILE } from "./config.ts";
 import { PRODUCTION_CSP } from "./csp.ts";
+import { listDrives, listFolders, parentOf } from "./folders.ts";
 import { type Answered, answerDecision, isAnswerable, readDecisionIssue } from "./github/answer-decision.ts";
 import { type Created, createIssue } from "./github/create-issue.ts";
 import { readDecisions } from "./github/decisions.ts";
@@ -23,8 +30,10 @@ import { readIssueOptions, toOptionsAnswer } from "./github/issue-options.ts";
 import { listOpenIssues } from "./github/issues.ts";
 import { listPulls, readPull } from "./github/pulls.ts";
 import { hostOriginGuard } from "./guard.ts";
+import { isInside } from "./project-path.ts";
 import { toProjectAnswer, toProjectList } from "./projects.ts";
 import { isProjectId, type Registry, toStatus } from "./registry.ts";
+import { createSettingsStore, type SettingsStore } from "./settings.ts";
 import { createConfirmationStore } from "./writes/confirmations.ts";
 import { parseAnswerRequest, parseNewIssueRequest, writeRoute } from "./writes/request.ts";
 import type { WriteLog } from "./writes/write-log.ts";
@@ -46,6 +55,12 @@ export function createApp(opts: {
   gh: GhRunner;
   /** Where write attempts are logged. Without it the write route refuses to send anything. */
   writeLog?: WriteLog;
+  /** The settings file; the default is config/local/settings.json. */
+  settings?: SettingsStore;
+  /** Folder browser reads; tests only. */
+  folders?: { listDrives: typeof listDrives; listFolders: typeof listFolders };
+  /** True while a backup runs (wired by the backup run, #63). */
+  isRunActive?: () => boolean;
   /** The clock; tests only. */
   now?: () => Date;
   csp?: boolean;
@@ -55,6 +70,9 @@ export function createApp(opts: {
   // Kept apart from the store of the new-issue route: an id of one can never be an id of the other.
   const answers = createConfirmationStore<Answered>();
   const writeGuard = writeRoute();
+  const settings = opts.settings ?? createSettingsStore(SETTINGS_FILE);
+  const folders = opts.folders ?? { listDrives, listFolders };
+  const isRunActive = opts.isRunActive ?? (() => false);
   app.use("*", opts.csp ? secureHeaders({ contentSecurityPolicy: PRODUCTION_CSP }) : secureHeaders()); // first, so 403 and error responses carry the headers too
   app.use("*", hostOriginGuard(opts.port));
   // Reading the list again on each request is how a fixed file shows up on reload (no watcher).
@@ -294,8 +312,96 @@ export function createApp(opts: {
     );
     return c.json(reply.body, reply.status);
   });
+  // #71: the backup folder setting (ADR 0007). A GET never changes anything, so it has no write probe.
+  app.get("/api/settings", async (c) => {
+    c.header("Cache-Control", "no-store");
+    const stored = await settings.read();
+    const state = await opts.registry.reload();
+    let problem: string | null = null;
+    let warnings: string[] = [];
+    let notice = stored.notice;
+    if (stored.backupFolder !== null) {
+      const ctx: FolderCheckContext = { registry: state, repoRoot: ROOT, otherFolders: [] };
+      const r = await checkBackupFolder(stored.backupFolder, ctx, { probeWrite: false });
+      if (r.ok) warnings = r.warnings;
+      else if (r.code === "registry-invalid") notice ??= r.message;
+      else if (r.code === "not-found" || r.code === "not-a-folder") problem = "The backup folder cannot be reached.";
+      else problem = r.message;
+    }
+    return c.json<SettingsAnswer>({ backupFolder: stored.backupFolder, problem, warnings, notice });
+  });
+  app.post("/api/settings/backup-folder", writeGuard[0], writeGuard[1], writeGuard[2], async (c) => {
+    c.header("Cache-Control", "no-store");
+    const refuse = (code: string, message: string, status: 400 | 409 | 500) =>
+      c.json<SaveFolderAnswer>({ ok: false, code, message }, status);
+    let json: unknown;
+    try {
+      json = await c.req.json();
+    } catch {
+      return refuse("invalid", "The request is not valid.", 400);
+    }
+    const keys = typeof json === "object" && json !== null && !Array.isArray(json) ? Object.keys(json) : [];
+    const folder = (json as Record<string, unknown> | null)?.folder;
+    if (keys.length !== 1 || keys[0] !== "folder" || typeof folder !== "string") {
+      return refuse("invalid", "The request is not valid.", 400);
+    }
+    if (isRunActive()) return refuse("run-active", "A backup is running. Try again when it has finished.", 409);
+    const state = await opts.registry.reload();
+    const r = await checkBackupFolder(
+      folder,
+      { registry: state, repoRoot: ROOT, otherFolders: [] },
+      { probeWrite: true },
+    );
+    if (!r.ok) return refuse(r.code, r.message, 400);
+    try {
+      await settings.setBackupFolder(r.real);
+    } catch {
+      console.error("Saving the settings failed");
+      return refuse("save-failed", "The setting could not be saved. The old setting is kept.", 500);
+    }
+    return c.json<SaveFolderAnswer>({ ok: true, backupFolder: r.real, warnings: r.warnings });
+  });
+  // #71: names of drives and folders for the folder browser; never files.
+  app.get("/api/folders", async (c) => {
+    c.header("Cache-Control", "no-store");
+    const raw = c.req.query("path");
+    if (raw === undefined) {
+      const drives = await folders.listDrives();
+      return c.json<FoldersAnswer>({ ok: true, path: null, parent: null, drives, folders: [], truncated: false });
+    }
+    const abs = parseFolderInput(raw);
+    if (abs === null) return c.json<FoldersAnswer>({ ok: false, message: "Enter the full path of a folder." }, 400);
+    const state = await opts.registry.reload();
+    if (state.ok) {
+      for (const p of state.projects) {
+        let real = p.folder;
+        try {
+          real = await fs.promises.realpath(p.folder);
+        } catch {
+          // folder missing: compare the registered value
+        }
+        if (isInside(real, abs) || isInside(p.folder, abs)) {
+          return c.json<FoldersAnswer>({ ok: false, message: "This folder belongs to a managed project." }, 400);
+        }
+      }
+    }
+    const parent = parentOf(abs);
+    const r = await folders.listFolders(abs);
+    if (!r.ok) return c.json<FoldersAnswer>({ ok: false, message: r.message, path: abs, parent });
+    return c.json<FoldersAnswer>({
+      ok: true,
+      path: abs,
+      parent,
+      drives: [],
+      folders: r.folders,
+      truncated: r.truncated,
+    });
+  });
   // Reads only: any other method on these routes ends in the shared 404, not in the page.
   app.all("/api/decisions", notFoundHandler);
+  app.all("/api/settings", notFoundHandler);
+  app.all("/api/settings/*", notFoundHandler);
+  app.all("/api/folders", notFoundHandler);
   app.all("/api/projects", notFoundHandler);
   app.all("/api/projects/*", notFoundHandler);
   app.use("*", opts.ui);

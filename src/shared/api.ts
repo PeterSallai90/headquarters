@@ -193,3 +193,29 @@ export type DecisionProject =
 export type DecisionsAnswer =
   | { ok: true; waiting: WaitingDecision[]; recent: RecentDecision[]; projects: DecisionProject[] }
   | { ok: false; message: string; problems: string[] };
+
+/** Answer of GET /api/settings. Only the backup folder path may reach the page (ADR 0007). */
+export interface SettingsAnswer {
+  backupFolder: string | null;
+  problem: string | null;
+  warnings: string[];
+  notice: string | null;
+}
+/** Body of POST /api/settings/backup-folder (exactly this key). */
+export interface SaveFolderRequest {
+  folder: string;
+}
+export type SaveFolderAnswer =
+  | { ok: true; backupFolder: string; warnings: string[] }
+  | { ok: false; code: string; message: string };
+/** Answer of GET /api/folders. A refused path is 400 with ok false and a message. */
+export type FoldersAnswer =
+  | {
+      ok: true;
+      path: string | null;
+      parent: string | null;
+      drives: { path: string; available: boolean }[];
+      folders: string[];
+      truncated: boolean;
+    }
+  | { ok: false; message: string; path?: string; parent?: string | null };

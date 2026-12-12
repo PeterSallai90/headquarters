@@ -26,5 +26,8 @@ export const REGISTRY_FILE = join(ROOT, "config", "local", "projects.json");
 export const REGISTRY_LABEL = "config/local/projects.json";
 export const EXAMPLE_LABEL = "config/projects.example.json";
 
+/** The owner's local settings (gitignored with the rest of config/local). The path never reaches the page. */
+export const SETTINGS_FILE = join(ROOT, "config", "local", "settings.json");
+
 /** Local log of GitHub writes (gitignored: data/ is ignored). The path never reaches the page or a message. */
 export const WRITE_LOG_FILE = join(ROOT, "data", "github-writes.jsonl");

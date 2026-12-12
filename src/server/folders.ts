@@ -1,0 +1,82 @@
+// Folder browser (#71): drives and folder names only. Never file names, sizes or contents.
+import fs from "node:fs";
+import path from "node:path";
+
+export interface DriveEntry {
+  path: string;
+  available: boolean;
+}
+export type ListFoldersResult = { ok: true; folders: string[]; truncated: boolean } | { ok: false; message: string };
+
+const DRIVE_TIMEOUT_MS = 2000;
+const READ_TIMEOUT_MS = 5000;
+export const MAX_FOLDERS = 2000;
+
+function race<T>(p: Promise<T>, ms: number): Promise<{ timeout: true } | { timeout: false; value: T }> {
+  let timer: NodeJS.Timeout | undefined;
+  const timeout = new Promise<{ timeout: true }>((resolve) => {
+    timer = setTimeout(() => resolve({ timeout: true }), ms);
+  });
+  return Promise.race([p.then((value) => ({ timeout: false as const, value })), timeout]).finally(() =>
+    clearTimeout(timer),
+  );
+}
+
+// One probe per drive letter at a time: a hung network drive holds a thread of the libuv pool (4 threads).
+const inFlight = new Map<string, Promise<"yes" | "no" | "absent">>();
+
+function probe(drive: string, stat: (p: string) => Promise<unknown>): Promise<"yes" | "no" | "absent"> {
+  const running = inFlight.get(drive);
+  if (running) return running;
+  const p = stat(drive).then(
+    () => "yes" as const,
+    (e: unknown) => ((e as NodeJS.ErrnoException)?.code === "ENOENT" ? ("absent" as const) : ("no" as const)),
+  );
+  inFlight.set(drive, p);
+  const clear = () => {
+    if (inFlight.get(drive) === p) inFlight.delete(drive);
+  };
+  p.then(clear, clear);
+  return p;
+}
+
+export async function listDrives(
+  opts: { stat?: (p: string) => Promise<unknown>; platform?: NodeJS.Platform } = {},
+): Promise<DriveEntry[]> {
+  if ((opts.platform ?? process.platform) !== "win32") return [{ path: "/", available: true }];
+  const stat = opts.stat ?? ((p: string) => fs.promises.stat(p));
+  const letters = Array.from({ length: 26 }, (_, i) => String.fromCharCode(65 + i));
+  const results = await Promise.all(
+    letters.map(async (l) => {
+      const drive = `${l}:\\`;
+      const r = await race(probe(drive, stat), DRIVE_TIMEOUT_MS);
+      const state = r.timeout ? "no" : r.value;
+      return state === "absent" ? null : { path: drive, available: state === "yes" };
+    }),
+  );
+  return results.filter((d): d is DriveEntry => d !== null);
+}
+
+const collator = new Intl.Collator(undefined, { sensitivity: "base" });
+
+export async function listFolders(abs: string): Promise<ListFoldersResult> {
+  const fail = { ok: false, message: "This folder cannot be read." } as const;
+  try {
+    const st = await fs.promises.stat(abs);
+    if (!st.isDirectory()) return fail;
+    const r = await race(fs.promises.readdir(abs, { withFileTypes: true }), READ_TIMEOUT_MS);
+    if (r.timeout) return { ok: false, message: "This folder is not answering." };
+    const names = r.value
+      .filter((d) => d.isDirectory() && !d.isSymbolicLink())
+      .map((d) => d.name)
+      .sort((a, b) => collator.compare(a, b) || (a < b ? -1 : a > b ? 1 : 0));
+    return { ok: true, folders: names.slice(0, MAX_FOLDERS), truncated: names.length > MAX_FOLDERS };
+  } catch {
+    return fail;
+  }
+}
+
+/** The folder above, or null at a root (the page then goes back to the drive list). */
+export function parentOf(abs: string): string | null {
+  return path.parse(abs).root === abs ? null : path.dirname(abs);
+}
