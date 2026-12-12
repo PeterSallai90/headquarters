@@ -55,16 +55,14 @@ function CustomButton({
 const QuestionView = memo(function QuestionView({ q, selected, onChoose, onCustom }: QuestionViewProps) {
   return (
     <div>
-      {q.intro !== undefined && (
-        <>
-          <p style={{ whiteSpace: "pre-wrap" }}>{q.intro}</p>
-          <p>
-            <strong>Question {q.number}</strong>
-          </p>
-        </>
+      {q.intro !== undefined && <p style={{ whiteSpace: "pre-wrap" }}>{q.intro}</p>}
+      {q.freeForm && (
+        <p>
+          <strong>Question {q.number}</strong>
+        </p>
       )}
       <p style={{ whiteSpace: "pre-wrap" }}>
-        {q.intro === undefined ? `${q.number}. ` : ""}
+        {q.freeForm ? "" : `${q.number}. `}
         {q.text}
       </p>
       {q.options.map((o) => (

@@ -16,6 +16,7 @@ export interface Question {
   text: string;
   options: QuestionOption[];
   why: string | null;
+  freeForm?: true; // free-form fallback with a number marker: the UI shows a "Question N" label, not "N."
   intro?: string; // free-form fallback only: lines written before the question, shown once as context
 }
 
@@ -136,6 +137,7 @@ function build(drafts: Draft[]): Question[] {
     const q: Question = { number: i + 1, text, options, why: d.why };
     const intro = d.intro?.join("\n").trim();
     if (intro) q.intro = intro;
+    if (d.kind === "weak") q.freeForm = true;
     return q;
   });
 }

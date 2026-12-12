@@ -322,6 +322,14 @@ describe("#62 free-form fallback shows no duplicate number", () => {
     fireEvent.click(opt(1, "b"));
     expect(field().value).toBe("1. b");
   });
+  it("AC4 two free-form questions: no marker in either text, Question N labels, intro once", async () => {
+    await open("Some intro\n1. Which colour?\na) Red\nb) Blue\n2. Which size?\na) Small\nb) Large");
+    expect(screen.getAllByText(/Some intro/)).toHaveLength(1);
+    expect(screen.getByText(/Which size\?/).textContent).not.toMatch(/2\./);
+    expect(screen.getByText(/Which colour\?/).textContent).not.toMatch(/1\./);
+    expect(document.body.textContent ?? "").toMatch(/Question 2/);
+    expect(opt(2, "b")).toBeTruthy();
+  });
   it("AC5 standard format still shows 1. before the question text", async () => {
     await open("Owner questions (1):\nQ1. Which colour?\na) red\nb) blue");
     expect(screen.getByText(/^1\. Which colour\?/)).toBeTruthy();
