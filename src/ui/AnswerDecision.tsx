@@ -195,20 +195,26 @@ export default function AnswerDecision({ item, onClose }: { item: WaitingDecisio
               {q.number}. {q.text}
             </p>
             {q.options.map((o) => (
-              <p key={o.letter} style={{ margin: "2px 0" }}>
+              <p key={o.letter} style={{ margin: "2px 0", whiteSpace: "pre-wrap" }}>
+                {o.letter}) {o.text}
+                {o.recommended && !/\(recommended\)/i.test(o.text) ? " (recommended)" : ""}
+              </p>
+            ))}
+            <p>
+              {q.options.map((o) => (
                 <button
+                  key={o.letter}
                   type="button"
                   aria-label={`Question ${q.number}, option ${o.letter}${o.recommended ? ", recommended" : ""}`}
                   aria-pressed={choices.get(q.number) === o.letter}
-                  style={{ fontWeight: o.recommended ? "bold" : "normal" }}
+                  style={{ fontWeight: o.recommended ? "bold" : "normal", marginRight: 4 }}
                   onClick={() => choose(q.number, o.letter)}
                 >
-                  {o.letter}) {o.text}
-                  {o.recommended ? " (recommended)" : ""}
+                  {o.letter}
                 </button>
-              </p>
-            ))}
-            <p>{customButton(q.number)}</p>
+              ))}
+              {customButton(q.number)}
+            </p>
             {q.why && <p style={{ whiteSpace: "pre-wrap" }}>Why: {q.why}</p>}
           </div>
         ))}
@@ -289,7 +295,7 @@ export default function AnswerDecision({ item, onClose }: { item: WaitingDecisio
           Issue: #{item.number} {review.title ?? item.title}
         </p>
         <p>This answer will be posted as one comment:</p>
-        {unanswered.length > 0 && <p>Not answered: {unanswered.join(", ")}</p>}
+        {parsed.length > 0 && unanswered.length > 0 && <p>Not answered: {unanswered.join(", ")}</p>}
         <pre style={{ whiteSpace: "pre-wrap", maxHeight: "60vh", overflow: "auto" }}>{text}</pre>
         <p>The label needs:decision will be removed</p>
         <button type="button" disabled={busy} onClick={() => send(posted.current ? "label" : "answer")}>

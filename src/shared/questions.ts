@@ -203,6 +203,11 @@ export function parseQuestions(comment: string): Question[] {
       pending = [];
     } else {
       if (letter === "a" && cur && orphans.length > 0) {
+        // A weak head ("2. bar") is context here, so it stays as written.
+        if (cur.kind === "weak") {
+          if (cur.text[0] !== undefined && cur.head.endsWith(cur.text[0])) cur.text.shift();
+          cur.text.unshift(cur.head);
+        }
         cur.text.unshift(...orphans);
         orphans = [];
       }
@@ -286,7 +291,6 @@ export function parseQuestions(comment: string): Question[] {
 
 export const CUSTOM_VALUE = "CUSTOM RESPONSE ";
 const BLOCK_START = /^(\d{1,3})\.(?:\s|$)/;
-const NUMBER_DOT = /\b\d{1,3}\.(?:\s|$)/; // a block also stops at a line that mentions "2. " anywhere
 
 interface Block {
   n: number;
@@ -299,13 +303,7 @@ function findBlocks(lines: string[]): Block[] {
   let open: Block | undefined;
   lines.forEach((line, i) => {
     const m = BLOCK_START.exec(line);
-    if (!m) {
-      if (open && NUMBER_DOT.test(line)) {
-        open.end = i;
-        open = undefined;
-      }
-      return;
-    }
+    if (!m) return;
     if (open) open.end = i;
     open = { n: Number(m[1]), start: i, end: lines.length };
     blocks.push(open);
