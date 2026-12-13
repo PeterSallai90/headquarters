@@ -108,3 +108,13 @@ export async function resolveInRoot(folder: string, rel: unknown): Promise<strin
     return path.join(real, ...segments.slice(i));
   }
 }
+
+/** The name itself when it is one clean path segment, otherwise null. Never throws. */
+export function cleanSegment(name: string): string | null {
+  try {
+    const s = normalizeRelative(name);
+    return s.length === 1 && s[0] === name ? name : null;
+  } catch {
+    return null;
+  }
+}

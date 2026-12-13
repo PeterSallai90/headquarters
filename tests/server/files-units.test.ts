@@ -52,5 +52,9 @@ test("AC7 clampPage: bad or missing input is page 1, too large is the last page"
   assert.equal(clampPage("20", 20), 20);
   assert.equal(clampPage("21", 20), 20);
   assert.equal(clampPage("999999999", 20), 20);
+  // More than 9 digits is still too large, not invalid: the last page.
+  for (const big of ["1000000000", "99999999999999999999", `1${"0".repeat(60)}`]) {
+    assert.equal(clampPage(big, 20), 20, big);
+  }
   assert.equal(clampPage("5", 1), 1);
 });

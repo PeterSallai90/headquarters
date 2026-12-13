@@ -16,7 +16,6 @@ const RUN_TEXT: Record<RunKind, string> = {
   command: "starts a command",
   none: "not set up",
 };
-const SECTIONS = ["Files", "Run"];
 
 export default function ProjectHome({ id }: { id: string }) {
   const [load, setLoad] = useState<Load>({ state: "loading" });
@@ -129,12 +128,16 @@ export default function ProjectHome({ id }: { id: string }) {
         <h4>Pull requests</h4>
         <PullList projectId={p.id} />
       </section>
-      {SECTIONS.map((title) => (
-        <section key={title}>
-          <h3>{title}</h3>
-          <p>Coming in a later step</p>
-        </section>
-      ))}
+      <section>
+        <h3>Files</h3>
+        <p>
+          <Link to={`/projects/${encodeURIComponent(p.id)}/files`}>Files</Link>
+        </p>
+      </section>
+      <section>
+        <h3>Run</h3>
+        <p>Coming in a later step</p>
+      </section>
       {back}
     </div>
   );
