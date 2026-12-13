@@ -1,12 +1,5 @@
 // #67 AC 1, 3, 4, 12: the Restore screen. Run: npx vitest run tests/ui/restore.test.tsx
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-  within,
-} from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { isPagePath } from "../../src/server/pages.ts";
 import * as appModule from "../../src/ui/App.tsx";
@@ -89,14 +82,11 @@ function stub(
     const u = new URL(String(input), "http://localhost");
     if (u.pathname === "/api/projects") return json(projects);
     if (u.pathname === "/api/restore") return json(st);
-    if (u.pathname === "/api/restore/reviews" && init?.method === "POST")
-      return json({ reviewId: "r1" }, 202);
+    if (u.pathname === "/api/restore/reviews" && init?.method === "POST") return json({ reviewId: "r1" }, 202);
     if (u.pathname === "/api/restore/reviews/r1") return json(rev);
     if (u.pathname === "/api/restore/reviews/r1/files") {
       const g = u.searchParams.get("group") ?? "new";
-      return json(
-        rowsOf(g, counts[g] ?? 0, Number(u.searchParams.get("offset") ?? 0)),
-      );
+      return json(rowsOf(g, counts[g] ?? 0, Number(u.searchParams.get("offset") ?? 0)));
     }
     if (u.pathname === "/api/restore/reviews/r1/apply") return json({}, 202);
     return json({ ok: false }, 404);
@@ -165,9 +155,7 @@ describe("#67 AC 3/4: review, confirm and button text", () => {
     });
     expect(screen.getByText(/restore with git/i)).toBeTruthy();
     expect(screen.getByText(/copy by hand/i)).toBeTruthy();
-    expect(
-      screen.getByText(/D:\\Backups\\story\\2026-12-13_190405\\files/),
-    ).toBeTruthy();
+    expect(screen.getByText(/D:\\Backups\\story\\2026-12-13_190405\\files/)).toBeTruthy();
     // the overwrite row is not ticked by default; ticking it changes the button text
     const box = await screen.findByRole("checkbox", {
       name: /overwrite\/f0\.png/i,
@@ -178,9 +166,7 @@ describe("#67 AC 3/4: review, confirm and button text", () => {
       name: /write 2 new files and overwrite 1 file\b/i,
     });
     fireEvent.click(screen.getByRole("button", { name: /cancel/i }));
-    expect(fn.mock.calls.some(([u]) => String(u).endsWith("/apply"))).toBe(
-      false,
-    );
+    expect(fn.mock.calls.some(([u]) => String(u).endsWith("/apply"))).toBe(false);
   });
   it("sends exactly the counts it shows in the apply request", async () => {
     const fn = stub(status({}, [backup()]));
@@ -191,15 +177,9 @@ describe("#67 AC 3/4: review, confirm and button text", () => {
         name: /write 2 new files and overwrite 0 files/i,
       }),
     );
-    await waitFor(() =>
-      expect(fn.mock.calls.some(([u]) => String(u).endsWith("/apply"))).toBe(
-        true,
-      ),
-    );
+    await waitFor(() => expect(fn.mock.calls.some(([u]) => String(u).endsWith("/apply"))).toBe(true));
     const call = fn.mock.calls.find(([u]) => String(u).endsWith("/apply"));
-    const body = JSON.parse(
-      String(((call as unknown[])[1] as RequestInit).body),
-    );
+    const body = JSON.parse(String(((call as unknown[])[1] as RequestInit).body));
     expect(body.expect).toEqual({ new: 2, overwrite: 0 });
     expect(body.overwrite).toEqual([]);
   });
@@ -209,9 +189,7 @@ describe("#67 AC 3/4: review, confirm and button text", () => {
     fireEvent.click(await screen.findByRole("button", { name: /review/i }));
     await screen.findByText(/restore with git/i);
     expect(screen.queryByRole("checkbox", { name: /in-git\//i })).toBeNull();
-    expect(
-      screen.queryByRole("checkbox", { name: /not-in-git\//i }),
-    ).toBeNull();
+    expect(screen.queryByRole("checkbox", { name: /not-in-git\//i })).toBeNull();
   });
   it("shows a clone-first block with no write button", async () => {
     stub(
@@ -248,9 +226,7 @@ describe("#67 AC 5: result", () => {
     fireEvent.click(await screen.findByRole("button", { name: /review/i }));
     const failed = await screen.findByText("previews/locked.png");
     expect(failed).toBeTruthy();
-    expect(
-      within(failed.closest("li") ?? document.body).getByText(/locked|in use/i),
-    ).toBeTruthy();
+    expect(within(failed.closest("li") ?? document.body).getByText(/locked|in use/i)).toBeTruthy();
     expect(screen.getByText(/\b2 skipped\b/i)).toBeTruthy();
   });
   const doneResult = (over: Record<string, unknown>) =>
@@ -273,10 +249,7 @@ describe("#67 AC 5: result", () => {
     await screen.findByText(/recorded in the local restore log/i);
   });
   it("does not claim a record when the log write failed", async () => {
-    stub(
-      status({}, [backup()]),
-      doneResult({ logNotice: "The restore log could not be written." }),
-    );
+    stub(status({}, [backup()]), doneResult({ logNotice: "The restore log could not be written." }));
     open();
     fireEvent.click(await screen.findByRole("button", { name: /review/i }));
     await screen.findByText(/restore log could not be written/i);
@@ -291,9 +264,7 @@ describe("#67 AC 5: result", () => {
     open();
     fireEvent.click(await screen.findByRole("button", { name: /review/i }));
     await screen.findByText("p/f0.png");
-    expect(
-      screen.getByText(/120 more failed files are in the local restore log/i),
-    ).toBeTruthy();
+    expect(screen.getByText(/120 more failed files are in the local restore log/i)).toBeTruthy();
   });
 });
 
@@ -313,11 +284,7 @@ describe("#67 AC 12: leaving the review", () => {
       name: /restore files from a backup/i,
     });
     expect(
-      fn.mock.calls.some(
-        ([u, i]) =>
-          String(u).endsWith("/apply") ||
-          (i as RequestInit | undefined)?.method === "PUT",
-      ),
+      fn.mock.calls.some(([u, i]) => String(u).endsWith("/apply") || (i as RequestInit | undefined)?.method === "PUT"),
     ).toBe(false);
   });
 });
@@ -353,11 +320,7 @@ describe("#67 project filter", () => {
 
 describe("#67 AC 12: a large backup", () => {
   it("renders at most 500 rows of a group until Show more", async () => {
-    stub(
-      status({}, [backup()]),
-      review({ summary: { ...summary, new: 5000 } }),
-      { new: 5000 },
-    );
+    stub(status({}, [backup()]), review({ summary: { ...summary, new: 5000 } }), { new: 5000 });
     open();
     fireEvent.click(await screen.findByRole("button", { name: /review/i }));
     await screen.findByText("new/f0.png");
