@@ -25,7 +25,29 @@ export interface ProjectList extends RegistryStatus {
   projects: ProjectSummary[];
 }
 /** Answer of GET /api/projects/:id (200 only; an unknown id is a 404 text). */
-export type ProjectAnswer = { ok: true; project: ProjectSummary } | { ok: false; message: string; problems: string[] };
+export type ProjectAnswer =
+  | { ok: true; project: ProjectSummary; run: RunDetail }
+  | { ok: false; message: string; problems: string[] };
+
+/** What the page may know about how a project runs (#47). A command never leaves the server. */
+export type RunDetail = { kind: "url"; url: string } | { kind: "command" } | { kind: "none" };
+export type LinkFailure =
+  | "offline"
+  | "timeout"
+  | "host-not-found"
+  | "refused"
+  | "certificate"
+  | "network"
+  | "http-error"
+  | "redirect-scheme"
+  | "redirect-loop"
+  | "too-many-redirects"
+  | "redirect-local"
+  | "bad-redirect";
+/** Result of the one read-only request to a project's registered address (ADR 0011). */
+export type LinkCheck = { state: "answers" } | { state: "failed"; reason: LinkFailure; status: number | null };
+/** Answer of GET /api/projects/:id/run/link-check (an unknown id or a project without a link is a 404 text). */
+export type LinkCheckAnswer = { ok: true; check: LinkCheck } | { ok: false; message: string; problems: string[] };
 
 export type GithubErrorCode =
   | "gh-missing"
