@@ -27,7 +27,7 @@ using System;
 using System.Runtime.InteropServices;
 public static class HqPicker {
   [ComImport, Guid("DC1C5A9C-E88A-4DDE-A5A1-60F82A20AEF7")] class FileOpenDialogCom {}
-  [ComImport, Guid("43826D1E-E718-42EE-BC55-A1E261C37BFA"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+  [ComImport, Guid("43826D1E-E718-42EE-BC55-A1E261C37BFE"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
   interface IShellItem {
     void BindToHandler(IntPtr pbc, ref Guid bhid, ref Guid riid, out IntPtr ppv);
     void GetParent(out IShellItem ppsi);
