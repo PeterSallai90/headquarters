@@ -55,6 +55,7 @@ test("AC2 options come from the repo: a different set shows that set, with no id
       { number: 5, title: "GA" },
     ],
     boards: { state: "ok", more: false, boards: [] },
+    epics: { state: "ok", epics: [], more: false },
   });
   assert.doesNotMatch(JSON.stringify(j), /LA_|MI_|R_repo1/);
   assert.equal(gh.mutations.length, 0);
