@@ -12,7 +12,7 @@ import type {
   RestoreReview,
   RestoreStatus,
 } from "../../shared/api.ts";
-import { checkBackupFolder } from "../backup/folder-check.ts";
+import { checkBackupFolder, folderContext } from "../backup/folder-check.ts";
 import { BACKUP_ID } from "../backup/manifest.ts";
 import { listBackupEntries } from "../backup/store.ts";
 import type { GhRunner } from "../github/gh.ts";
@@ -64,6 +64,7 @@ interface Review {
   id: string;
   project: string;
   backupId: string;
+  folder: "manual" | "auto";
   state: RestoreReview["state"];
   blocked: Blocked | null;
   progress: RestoreReview["progress"];
@@ -150,6 +151,7 @@ export function createRestoreService(opts: RestoreServiceOptions) {
     reviewId: r.id,
     project: r.project,
     backupId: r.backupId,
+    folder: r.folder,
     state: r.state,
     blocked: r.blocked ? { ...r.blocked } : null,
     progress: r.progress ? { ...r.progress } : null,
@@ -166,7 +168,7 @@ export function createRestoreService(opts: RestoreServiceOptions) {
 
   async function execute(r: Review): Promise<void> {
     try {
-      const prepared = await prepareRestore(deps, r.project, r.backupId);
+      const prepared = await prepareRestore(deps, r.project, r.backupId, r.folder);
       if (!prepared.ok) return block(r, prepared.blocked);
       r.realRoot = prepared.realRoot;
       r.backupRoot = prepared.backupRoot;
@@ -203,10 +205,11 @@ export function createRestoreService(opts: RestoreServiceOptions) {
 
   async function startReview(body: unknown): Promise<StartReviewOutcome> {
     const bad = { ok: false, status: 400, code: "invalid" } as const;
-    if (!isRecord(body) || !sameKeys(body, ["project", "backupId"])) return bad;
-    const { project, backupId } = body;
+    if (!isRecord(body) || !sameKeys(body, ["project", "backupId", "folder"])) return bad;
+    const { project, backupId, folder } = body;
     if (typeof project !== "string" || !isProjectId(project)) return bad;
     if (typeof backupId !== "string" || !BACKUP_ID.test(backupId)) return bad;
+    if (folder !== "manual" && folder !== "auto") return bad;
     const locked = { ok: false, status: 409, code: "run-active" } as const;
     if (isActive() || opts.backupActive()) return locked;
     starting = true;
@@ -216,12 +219,11 @@ export function createRestoreService(opts: RestoreServiceOptions) {
         return { ok: false, status: 404, code: "not-found" };
       }
       const stored = await opts.settings.read();
-      if (stored.backupFolder !== null) {
-        const checked = await checkBackupFolder(
-          stored.backupFolder,
-          { registry: state, repoRoot: opts.repoRoot, otherFolders: [] },
-          { probeWrite: false },
-        );
+      const chosen = folder === "auto" ? stored.autoBackup.folder : stored.backupFolder;
+      if (chosen !== null) {
+        const checked = await checkBackupFolder(chosen, folderContext(folder, stored, state, opts.repoRoot), {
+          probeWrite: false,
+        });
         if (checked.ok && !(await backupDirExists(checked.real, project, backupId))) {
           return { ok: false, status: 404, code: "not-found" };
         }
@@ -232,6 +234,7 @@ export function createRestoreService(opts: RestoreServiceOptions) {
         id: crypto.randomUUID(),
         project,
         backupId,
+        folder,
         state: "reviewing",
         blocked: null,
         progress: null,
@@ -274,30 +277,44 @@ export function createRestoreService(opts: RestoreServiceOptions) {
   async function status(): Promise<RestoreStatus> {
     const stored = await opts.settings.read();
     const state = await opts.registry.reload();
-    let folder: RestoreStatus["folder"] = { set: false, problem: "not-set", path: null };
-    let root: string | null = null;
-    if (stored.backupFolder !== null) {
-      const checked = await checkBackupFolder(
-        stored.backupFolder,
-        { registry: state, repoRoot: opts.repoRoot, otherFolders: [] },
-        { probeWrite: false },
-      );
+    const roots: Record<"manual" | "auto", string | null> = { manual: null, auto: null };
+    const shown = {} as Record<"manual" | "auto", RestoreStatus["folder"]>;
+    for (const kind of ["manual", "auto"] as const) {
+      const chosen = kind === "auto" ? stored.autoBackup.folder : stored.backupFolder;
+      shown[kind] = { set: false, problem: "not-set", path: null };
+      if (chosen === null) continue;
+      const checked = await checkBackupFolder(chosen, folderContext(kind, stored, state, opts.repoRoot), {
+        probeWrite: false,
+      });
       if (checked.ok) {
-        root = checked.real;
-        folder = { set: true, problem: null, path: checked.real };
-      } else folder = { set: true, problem: "missing", path: null };
+        roots[kind] = checked.real;
+        shown[kind] = { set: true, problem: null, path: checked.real };
+      } else shown[kind] = { set: true, problem: "missing", path: null };
     }
     const projects: RestoreStatus["projects"] = [];
     if (state.ok) {
       for (const p of state.projects) {
-        projects.push({
-          id: p.id,
-          name: p.name,
-          backups: root === null ? [] : await listBackupEntries(root, p.id),
-        });
+        const all: RestoreStatus["projects"][number]["backups"] = [];
+        for (const kind of ["manual", "auto"] as const) {
+          const root = roots[kind];
+          if (root === null) continue;
+          for (const e of await listBackupEntries(root, p.id)) all.push({ ...e, folder: kind });
+        }
+        // Complete backups newest first across both folders, then the damaged ones.
+        const time = (b: (typeof all)[number]) =>
+          b.createdAt === null ? Number.NEGATIVE_INFINITY : Date.parse(b.createdAt);
+        all.sort(
+          (x, y) => Number(x.damaged) - Number(y.damaged) || time(y) - time(x) || (x.backupId < y.backupId ? 1 : -1),
+        );
+        projects.push({ id: p.id, name: p.name, backups: all });
       }
     }
-    return { folder, active: busy(current) ? (current?.id ?? null) : null, projects };
+    return {
+      folder: shown.manual,
+      autoFolder: shown.auto,
+      active: busy(current) ? (current?.id ?? null) : null,
+      projects,
+    };
   }
 
   /** Index lists of a request body; null when the shape is wrong. */
@@ -364,7 +381,7 @@ export function createRestoreService(opts: RestoreServiceOptions) {
     let realRoot: string;
     try {
       // Everything the review read is read again; a change since then ends the restore before any write.
-      const prepared = await prepareRestore(deps, r.project, r.backupId);
+      const prepared = await prepareRestore(deps, r.project, r.backupId, r.folder);
       if (
         !prepared.ok ||
         prepared.opened.manifestSha256 !== r.manifestSha256 ||

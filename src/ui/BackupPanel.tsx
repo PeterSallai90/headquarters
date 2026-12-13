@@ -16,6 +16,8 @@ const SKIP_TEXT: Record<string, string> = {
   changed: "kept changing while it was copied",
 };
 
+const STATUS_POLL_MS = 15_000;
+
 const post = (url: string, body: unknown) =>
   fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
@@ -188,6 +190,17 @@ export default function BackupPanel() {
     return () => controller.abort();
   }, [refresh]);
 
+  // A run of the scheduler can start while the page is open: look again now and then until a run is attached.
+  useEffect(() => {
+    if (runId !== null) return;
+    const timer = setInterval(() => {
+      void refresh().then((s) => {
+        if (s?.activeRun) setRunId(s.activeRun);
+      });
+    }, STATUS_POLL_MS);
+    return () => clearInterval(timer);
+  }, [runId, refresh]);
+
   useEffect(() => {
     if (runId === null) return;
     const controller = new AbortController();
@@ -203,6 +216,11 @@ export default function BackupPanel() {
         setRun(next);
         if (next.state === "done" || next.state === "cancelled") {
           await refresh(controller.signal);
+          // The result of an automatic run is not shown here: the home screen shows its date or its failure.
+          if (next.kind === "auto" && !controller.signal.aborted) {
+            setRun(null);
+            setRunId(null);
+          }
           return;
         }
       } catch {
@@ -229,8 +247,9 @@ export default function BackupPanel() {
       if (answer.ok) {
         setRun(null);
         setRunId(answer.runId);
-      } else if (answer.code === "invalid" || answer.code === "run-active") setError(answer.message);
-      else setFolderError(answer.message);
+      } else if (answer.code === "invalid" || answer.code === "run-active" || answer.code === "auto-active") {
+        setError(answer.message);
+      } else setFolderError(answer.message);
     } catch {
       setError("The backup could not be started. Check that Headquarters is still running.");
     } finally {
@@ -274,6 +293,7 @@ export default function BackupPanel() {
     starting ||
     running ||
     (status.activeRun !== null && run === null);
+  const autoRunning = running ? run?.kind === "auto" : status.activeKind === "auto";
   const toggle = (id: string) => setOpen((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   return (
     <section>
@@ -289,6 +309,17 @@ export default function BackupPanel() {
           <Link to="/settings">Open Settings</Link>
         </p>
       )}
+      {!status.auto.enabled && (
+        <p>
+          Automatic backup is off. <Link to="/settings">Settings</Link>
+        </p>
+      )}
+      {status.auto.enabled && status.auto.problem && (
+        <p>
+          Automatic backup cannot run: {status.auto.problem} <Link to="/settings">Open Settings</Link>
+        </p>
+      )}
+      {autoRunning && <p>Automatic backup running</p>}
       <ul>
         {status.projects.map((p) => {
           const progress = run?.projects.find((x) => x.id === p.id);
@@ -296,6 +327,7 @@ export default function BackupPanel() {
             <li key={p.id}>
               <strong>{p.name}</strong>{" "}
               <span>Last backup: {p.lastBackup ? formatLocalTime(p.lastBackup) : "never"}</span>{" "}
+              <span>Last automatic backup: {p.lastAutoBackup ? formatLocalTime(p.lastAutoBackup) : "never"}</span>{" "}
               <button
                 type="button"
                 aria-label={`Back up now, ${p.name}`}
@@ -308,6 +340,7 @@ export default function BackupPanel() {
                 What is backed up
               </button>
               {p.problem && <p>{p.problem}</p>}
+              {p.autoFailure && <p>Last automatic backup failed: {p.autoFailure}</p>}
               {open.includes(p.id) && <Preview id={p.id} />}
               {progress && <Progress p={progress} onPrune={prune} />}
             </li>

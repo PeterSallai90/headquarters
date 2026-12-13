@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
-import type { FolderDialogAnswer, SaveFolderAnswer, SettingsAnswer } from "../shared/api.ts";
-import FolderBrowser from "./FolderBrowser.tsx";
+import type { AutoBackupAnswer, SaveFolderAnswer, SettingsAnswer } from "../shared/api.ts";
+import { SETTINGS_FILE_NOTICE } from "../shared/backup-rules.ts";
+import AutoBackupSettings from "./AutoBackupSettings.tsx";
+import FolderPick from "./FolderPick.tsx";
 
 type Load = { state: "loading" } | { state: "failed" } | { state: "done"; settings: SettingsAnswer };
 
 export default function Settings() {
   const [load, setLoad] = useState<Load>({ state: "loading" });
   const [typed, setTyped] = useState("");
-  const [browsing, setBrowsing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
@@ -24,7 +25,8 @@ export default function Settings() {
     return () => controller.abort();
   }, []);
 
-  async function save(folder: string) {
+  /** True when the folder was saved. */
+  async function save(folder: string): Promise<boolean> {
     setSaving(true);
     setError(null);
     setSaved(false);
@@ -37,7 +39,6 @@ export default function Settings() {
       const answer = (await res.json()) as SaveFolderAnswer;
       if (answer.ok) {
         setSaved(true);
-        setBrowsing(false);
         setTyped("");
         setLoad((prev) =>
           prev.state === "done"
@@ -53,42 +54,25 @@ export default function Settings() {
               }
             : prev,
         );
-      } else {
-        setError(answer.message);
+        return true;
       }
+      setError(answer.message);
     } catch {
       setError("The folder could not be saved. Check that Headquarters is still running.");
     } finally {
       setSaving(false);
     }
+    return false;
   }
 
-  async function browse() {
-    setError(null);
-    setSaved(false);
-    setDialogOpen(true);
-    try {
-      const res = await fetch("/api/settings/folder-dialog", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: "{}",
-      });
-      const answer = (await res.json()) as FolderDialogAnswer;
-      if (!answer.ok) setError(answer.message);
-      else if (answer.folder !== null) {
-        setTyped(answer.folder);
-        await save(answer.folder);
-      }
-    } catch {
-      setError("The folder window could not be opened. Check that Headquarters is still running.");
-    } finally {
-      setDialogOpen(false);
-    }
-  }
+  const autoSaved = (autoBackup: AutoBackupAnswer) =>
+    setLoad((prev) => (prev.state === "done" ? { state: "done", settings: { ...prev.settings, autoBackup } } : prev));
 
   if (load.state === "failed") return <div>Could not load the settings.</div>;
   if (load.state === "loading") return null;
   const { settings } = load;
+  // The one notice field covers both sections; "Backup folder:" stays bare only when the manual part is the cause.
+  const manualNotice = settings.notice?.includes(SETTINGS_FILE_NOTICE) ?? false;
   return (
     <section>
       <h2>Settings</h2>
@@ -97,7 +81,7 @@ export default function Settings() {
           Backup folder: <strong>{settings.backupFolder}</strong>
         </p>
       ) : (
-        <p>{settings.notice ? "Backup folder:" : "Backup folder: not set"}</p>
+        <p>{manualNotice ? "Backup folder:" : "Backup folder: not set"}</p>
       )}
       {settings.notice && <p>{settings.notice}</p>}
       {settings.problem && <p>{settings.problem}</p>}
@@ -115,21 +99,26 @@ export default function Settings() {
       <button type="button" disabled={saving || dialogOpen || typed.trim() === ""} onClick={() => save(typed.trim())}>
         Save
       </button>{" "}
-      <button type="button" disabled={saving || dialogOpen} onClick={() => setBrowsing(true)}>
-        Choose folder
-      </button>
-      {settings.folderDialog && (
-        <>
-          {" "}
-          <button type="button" disabled={saving || dialogOpen} onClick={browse}>
-            Browse...
-          </button>
-        </>
-      )}
-      {dialogOpen && <p>A folder window opened on this PC. It may be behind your browser.</p>}
+      <FolderPick
+        folderDialog={settings.folderDialog}
+        busy={saving}
+        onStart={() => {
+          setError(null);
+          setSaved(false);
+        }}
+        onPick={async (folder, via) => {
+          if (via === "dialog") setTyped(folder);
+          return save(folder);
+        }}
+        onError={setError}
+        onDialogChange={setDialogOpen}
+      />
       {saved && <p>Saved</p>}
       {error && <p>{error}</p>}
-      {browsing && <FolderBrowser onUse={save} onClose={() => setBrowsing(false)} busy={saving} />}
+      {/* An answer without the section (a server of an older version) shows the manual folder only. */}
+      {settings.autoBackup && (
+        <AutoBackupSettings auto={settings.autoBackup} folderDialog={settings.folderDialog} onSaved={autoSaved} />
+      )}
     </section>
   );
 }

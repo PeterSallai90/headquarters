@@ -3,7 +3,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import type { BackupSource, RestoreBlockCode, RestoreMarker, RestoreRefusal } from "../../shared/api.ts";
-import { checkBackupFolder } from "../backup/folder-check.ts";
+import { checkBackupFolder, folderContext } from "../backup/folder-check.ts";
 import { checkClone } from "../backup/git-files.ts";
 import { resolveLinkFree } from "../backup/scan.ts";
 import { type OpenedBackup, openBackup } from "../backup/store.ts";
@@ -58,8 +58,16 @@ export type Prepared =
   | { ok: true; realRoot: string; backupRoot: string; opened: OpenedBackup }
   | { ok: false; blocked: Blocked };
 
-/** Steps 1 to 3 of the review: the real project folder, the clone check, the backup folder and the backup. */
-export async function prepareRestore(deps: ReviewDeps, projectId: string, backupId: string): Promise<Prepared> {
+/**
+ * Steps 1 to 3 of the review: the real project folder, the clone check, the backup folder (the manual or the
+ * automatic one, as the request named it) and the backup.
+ */
+export async function prepareRestore(
+  deps: ReviewDeps,
+  projectId: string,
+  backupId: string,
+  folder: "manual" | "auto",
+): Promise<Prepared> {
   const state = await deps.registry.reload();
   if (!state.ok) return blocked("failed");
   const project = state.projects.find((p) => p.id === projectId);
@@ -76,12 +84,11 @@ export async function prepareRestore(deps: ReviewDeps, projectId: string, backup
   if (clone !== "ok") return blocked(clone);
 
   const stored = await deps.settings.read();
-  if (stored.backupFolder === null) return blocked("folder-not-set");
-  const checked = await checkBackupFolder(
-    stored.backupFolder,
-    { registry: state, repoRoot: deps.repoRoot, otherFolders: [] },
-    { probeWrite: false },
-  );
+  const chosen = folder === "auto" ? stored.autoBackup.folder : stored.backupFolder;
+  if (chosen === null) return blocked("folder-not-set");
+  const checked = await checkBackupFolder(chosen, folderContext(folder, stored, state, deps.repoRoot), {
+    probeWrite: false,
+  });
   if (!checked.ok) return blocked("folder-missing");
   const opened = await openBackup(checked.real, projectId, backupId);
   if (!opened.ok) return blocked("damaged");

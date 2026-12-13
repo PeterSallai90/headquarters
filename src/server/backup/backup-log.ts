@@ -5,10 +5,12 @@ import { dirname } from "node:path";
 
 export interface BackupLogEntry {
   time: string;
+  /** Who made the line: the owner's manual run or the scheduler (ADR 0007 rule 23). */
+  kind: "manual" | "auto";
   action: "backup" | "prune";
   project: string;
   backupId: string | null;
-  /** done, done-with-skips, nothing, cancelled, failed:<code>, removed */
+  /** done, done-with-skips, nothing, cancelled, failed:<code>, removed, deferred, refused:auto-active, prune-failed */
   result: string;
   files: number | null;
   bytes: number | null;

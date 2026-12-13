@@ -1,4 +1,4 @@
-import type { BackupSource, IncludeCategory } from "./backup-rules.ts";
+import type { AutoFrequency, BackupSource, IncludeCategory } from "./backup-rules.ts";
 
 /** Answer of GET /api/registry. Shared by the server and the page (import type only). */
 export interface RegistryStatus {
@@ -258,7 +258,28 @@ export interface SettingsAnswer {
   notice: string | null;
   /** True on hosts where the native folder window is available (Windows). */
   folderDialog: boolean;
+  /** The automatic backup section (#68). */
+  autoBackup: AutoBackupAnswer;
 }
+/** The automatic backup settings as the page sees them (#68). The folder is the automatic backup folder (D11). */
+export interface AutoBackupAnswer {
+  enabled: boolean;
+  frequency: AutoFrequency;
+  folder: string | null;
+  keep: number;
+  problem: string | null;
+  warnings: string[];
+}
+/** Body of POST /api/settings/auto-backup (exactly these four keys). */
+export interface SaveAutoBackupRequest {
+  enabled: boolean;
+  frequency: AutoFrequency;
+  folder: string | null;
+  keep: number;
+}
+export type SaveAutoBackupAnswer =
+  | { ok: true; autoBackup: AutoBackupAnswer; warnings: string[] }
+  | { ok: false; code: string; message: string };
 /** Answer of POST /api/settings/folder-dialog. folder null = the owner cancelled. */
 export type FolderDialogAnswer =
   | { ok: true; folder: string | null }
@@ -310,7 +331,26 @@ export interface BackupStatus {
   folder: { set: boolean; problem: string | null };
   /** The id of the run that is going on, so a reloaded page can attach to it again. */
   activeRun: string | null;
-  projects: { id: string; name: string; lastBackup: string | null; backups: number; problem: string | null }[];
+  /** Who holds the lock of the run that is going on (#68). */
+  activeKind: "manual" | "auto" | null;
+  auto: {
+    enabled: boolean;
+    /** One sentence without a path, when the automatic backup folder cannot be used. */
+    problem: string | null;
+    /** When the next automatic backup is due (ISO time), or null when it is off or cannot run. */
+    nextCheck: string | null;
+  };
+  projects: {
+    id: string;
+    name: string;
+    lastBackup: string | null;
+    backups: number;
+    problem: string | null;
+    lastAutoBackup: string | null;
+    autoBackups: number;
+    /** The reason sentence only; the page adds "Last automatic backup failed: ". Never a path. */
+    autoFailure: string | null;
+  }[];
 }
 /** Answer of GET /api/backup/projects/:id/preview (200 either way). */
 export type BackupPreview =
@@ -362,6 +402,7 @@ export interface BackupProjectProgress {
 }
 export interface BackupRun {
   runId: string;
+  kind: "manual" | "auto";
   state: BackupRunState;
   /** Set while state is "confirm". */
   large: GroupTotal | null;
@@ -395,6 +436,8 @@ export type RestoreBlockCode =
 /** GET /api/restore */
 export interface RestoreStatus {
   folder: { set: boolean; problem: "not-set" | "missing" | null; path: string | null };
+  /** The automatic backup folder (#68), same shape as `folder`. */
+  autoFolder: { set: boolean; problem: "not-set" | "missing" | null; path: string | null };
   /** The id of the review that is being made or written, if any. */
   active: string | null;
   projects: {
@@ -409,6 +452,8 @@ export interface RestoreStatus {
       /** Files of the backup that Headquarters may write back (source "ignored"). */
       restorable: number;
       damaged: boolean;
+      /** Which backup folder holds it. */
+      folder: "manual" | "auto";
     }[];
   }[];
 }
@@ -418,6 +463,7 @@ export interface RestoreReview {
   reviewId: string;
   project: string;
   backupId: string;
+  folder: "manual" | "auto";
   state: "reviewing" | "ready" | "blocked" | "writing" | "done" | "expired";
   blocked: { code: RestoreBlockCode; message: string } | null;
   progress: { done: number; total: number; bytesDone: number; bytesTotal: number } | null;

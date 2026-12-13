@@ -17,6 +17,7 @@ export type FolderCheckCode =
   | "inside-headquarters"
   | "contains-headquarters"
   | "overlaps-backup-folder"
+  | "overlaps-auto-backup-folder"
   | "not-writable";
 
 export const FOLDER_MESSAGES: Record<FolderCheckCode, (name: string) => string> = {
@@ -29,13 +30,35 @@ export const FOLDER_MESSAGES: Record<FolderCheckCode, (name: string) => string> 
   "inside-headquarters": () => "That folder lies inside Headquarters itself.",
   "contains-headquarters": () => "That folder contains Headquarters itself.",
   "overlaps-backup-folder": () => "That folder overlaps the folder used for the manual backup.",
+  "overlaps-auto-backup-folder": () => "That folder overlaps the folder used for the automatic backup.",
   "not-writable": () => "Headquarters cannot write to that folder.",
 };
 
 export interface FolderCheckContext {
   registry: RegistryState;
   repoRoot: string;
-  otherFolders: string[];
+  /** Folders the checked one must not overlap, each with the refusal code to give. */
+  otherFolders: { folder: string; code: FolderCheckCode }[];
+}
+
+/**
+ * The context of a check of the manual or the automatic backup folder: the other backup folder goes in as the
+ * one to avoid (ADR 0007 rule 17). Every call site uses this, so none passes an empty list by mistake.
+ */
+export function folderContext(
+  kind: "manual" | "auto",
+  stored: { backupFolder: string | null; autoBackup: { folder: string | null } },
+  registry: RegistryState,
+  repoRoot: string,
+): FolderCheckContext {
+  const other: FolderCheckContext["otherFolders"] = [];
+  if (kind === "manual" && stored.autoBackup.folder !== null) {
+    other.push({ folder: stored.autoBackup.folder, code: "overlaps-auto-backup-folder" });
+  }
+  if (kind === "auto" && stored.backupFolder !== null) {
+    other.push({ folder: stored.backupFolder, code: "overlaps-backup-folder" });
+  }
+  return { registry, repoRoot, otherFolders: other };
 }
 export interface FolderCheckOptions {
   probeWrite: boolean;
@@ -109,8 +132,8 @@ export async function checkBackupFolder(
   if (isInside(hq, real)) return refuse("inside-headquarters");
   if (isInside(real, hq)) return refuse("contains-headquarters");
   for (const other of ctx.otherFolders) {
-    const o = await realOrResolved(other);
-    if (isInside(o, real) || isInside(real, o)) return refuse("overlaps-backup-folder");
+    const o = await realOrResolved(other.folder);
+    if (isInside(o, real) || isInside(real, o)) return refuse(other.code);
   }
   if (opts.probeWrite && !(await probeWrite(real))) return refuse("not-writable");
   return { ok: true, real, warnings: await sameDriveWarnings(projects, real, opts.stat) };
