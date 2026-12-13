@@ -63,7 +63,11 @@ describe("#68 AC5 dueProjects", () => {
   it("a createdAt in the future counts as now", () => {
     const future = input({ p: [{ id: "a", lastAuto: at(5 * DAY), lastAttempt: null }] });
     assert.deepEqual(dueProjects(future, NOW), []);
-    assert.deepEqual(dueProjects(future, at(DAY)), ["a"]);
+    // ADR 0007 rule 18: the future time is clamped to the evaluation time, so it holds back the next run until
+    // the clock has passed it and one more interval (a pure function cannot remember an earlier evaluation).
+    assert.deepEqual(dueProjects(future, at(DAY)), []);
+    assert.deepEqual(dueProjects(future, at(6 * DAY - 1000)), []);
+    assert.deepEqual(dueProjects(future, at(6 * DAY)), ["a"]);
   });
   it("after a failure the last attempt counts: tried again one interval later, not before", () => {
     const failed = input({ p: [{ id: "a", lastAuto: at(-10 * DAY), lastAttempt: at(-HOUR) }] });

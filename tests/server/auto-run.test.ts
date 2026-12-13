@@ -584,7 +584,7 @@ describe("#68 AC12 nothing is written to the project, and the UI stays free", ()
     assert.ok(answered > 0, "the page answered while the run was going");
     assert.ok(hist.percentile(99) / 1e6 < 300, `event loop p99 ${hist.percentile(99) / 1e6} ms`);
     const m = manifestOf(h, autoIds(h)[0] as string);
-    assert.equal(m.totals.files, 5001);
+    assert.equal(m.totals.files, 5002); // 5,000 ignored previews, CLAUDE.md and the always-included .gitignore
   });
 });
 

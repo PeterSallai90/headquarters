@@ -375,10 +375,7 @@ describe("#67 lock with the backup", () => {
     const run = await post(h, "/api/backup/runs", { projects: ["story"] });
     assert.equal(run.status, 409);
     assert.equal((await json(run)).code, "restore-active");
-    const prune = await post(h, "/api/backup/projects/story/prune", {
-      backupId: "2026-12-13_190405",
-      folder: "manual",
-    });
+    const prune = await post(h, "/api/backup/projects/story/prune", { backupId: "2026-12-13_190405" });
     assert.equal(prune.status, 409);
     await waitReview(h, id, ["done"]);
     assert.equal(h.restore.isActive(), false);

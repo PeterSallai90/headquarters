@@ -101,6 +101,7 @@ test("AC3 a stored automatic folder inside a project is not shown and no project
   const f = fixture();
   const inside = path.join(f.projectFolder, "bk");
   fs.mkdirSync(inside);
+  fs.mkdirSync(path.dirname(f.settingsFile), { recursive: true });
   fs.writeFileSync(
     f.settingsFile,
     JSON.stringify({ version: 1, autoBackup: { enabled: true, frequency: "daily", folder: inside, keep: 5 } }),
