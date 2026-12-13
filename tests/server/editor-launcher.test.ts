@@ -38,6 +38,7 @@ test("AC5 spawns exactly (editor, [file]) with the fixed options and a cleaned e
   process.env.npm_config_x = "y";
   process.env.Electron_Other = "z";
   process.env.KEEP_ME = "ok";
+  process.env.SystemRoot = "C:\\FixtureRoot";
   try {
     const l = create({ platform: "win32", spawnFn: f.spawnFn, timeoutMs: 500 });
     const p = l.start("C:\\Tools\\ed.exe", "C:\\p\\a & b.html");
@@ -57,7 +58,7 @@ test("AC5 spawns exactly (editor, [file]) with the fixed options and a cleaned e
   assert.equal(c?.options.stdio, "ignore");
   assert.equal(c?.options.windowsHide, false);
   assert.equal(c?.options.windowsVerbatimArguments, false);
-  assert.equal(c?.options.cwd, process.env.SystemRoot ?? process.env.SYSTEMROOT);
+  assert.equal(c?.options.cwd, "C:\\FixtureRoot");
   const env = c?.options.env as Record<string, string>;
   for (const k of Object.keys(env)) assert.doesNotMatch(k, /^(electron_|node_|npm_)/i, k);
   assert.equal(env.KEEP_ME, "ok");
