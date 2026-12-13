@@ -16,6 +16,7 @@ import type {
   RecentDecision,
   SaveFolderAnswer,
   SettingsAnswer,
+  StartRunAnswer,
   WaitingDecision,
 } from "../shared/api.ts";
 import {
@@ -24,6 +25,7 @@ import {
   parseBrowsePath,
   parseFolderInput,
 } from "./backup/folder-check.ts";
+import type { BackupService } from "./backup/service.ts";
 import { ROOT, SETTINGS_FILE } from "./config.ts";
 import { PRODUCTION_CSP } from "./csp.ts";
 import { createFolderDialog, type FolderDialog } from "./folder-dialog.ts";
@@ -68,7 +70,9 @@ export function createApp(opts: {
   folders?: { listDrives: typeof listDrives; listFolders: typeof listFolders };
   /** The native folder window; tests pass a fake. */
   folderDialog?: FolderDialog;
-  /** True while a backup runs (wired by the backup run, #63). */
+  /** The backup service (#63). Without it the backup routes answer 404. */
+  backup?: BackupService;
+  /** True while a backup runs; the default asks the backup service. */
   isRunActive?: () => boolean;
   /** The clock; tests only. */
   now?: () => Date;
@@ -82,7 +86,8 @@ export function createApp(opts: {
   const settings = opts.settings ?? createSettingsStore(SETTINGS_FILE);
   const folders = opts.folders ?? { listDrives, listFolders };
   const folderDialog = opts.folderDialog ?? createFolderDialog();
-  const isRunActive = opts.isRunActive ?? (() => false);
+  const backup = opts.backup;
+  const isRunActive = opts.isRunActive ?? (backup ? () => backup.isRunActive() : () => false);
   app.use("*", opts.csp ? secureHeaders({ contentSecurityPolicy: PRODUCTION_CSP }) : secureHeaders()); // first, so 403 and error responses carry the headers too
   app.use("*", hostOriginGuard(opts.port));
   // Reading the list again on each request is how a fixed file shows up on reload (no watcher).
@@ -486,7 +491,95 @@ export function createApp(opts: {
       truncated: r.truncated,
     });
   });
+  // #63: the backup. Reads of the project files go through the service; a website must not start them.
+  if (backup) {
+    app.get("/api/backup", sameSiteOnly, async (c) => {
+      c.header("Cache-Control", "no-store");
+      return c.json(await backup.status());
+    });
+    app.get("/api/backup/projects/:id/preview", sameSiteOnly, async (c) => {
+      c.header("Cache-Control", "no-store");
+      const id = c.req.param("id");
+      if (!isProjectId(id)) return c.text("Project not found", 404);
+      const answer = await backup.preview(id);
+      return answer ? c.json(answer) : c.text("Project not found", 404);
+    });
+    app.get("/api/backup/runs/:runId", sameSiteOnly, (c) => {
+      c.header("Cache-Control", "no-store");
+      const run = backup.getRun(c.req.param("runId"));
+      return run ? c.json(run) : c.text("Not found", 404);
+    });
+    app.post("/api/backup/runs", writeGuard[0], writeGuard[1], writeGuard[2], sameOriginOnly, async (c) => {
+      c.header("Cache-Control", "no-store");
+      const invalid = () =>
+        c.json<StartRunAnswer>({ ok: false, code: "invalid", message: "The request is not valid." }, 400);
+      let json: unknown;
+      try {
+        json = await c.req.json();
+      } catch {
+        return invalid();
+      }
+      const body = json as Record<string, unknown> | null;
+      const keys = typeof body === "object" && body !== null && !Array.isArray(body) ? Object.keys(body) : [];
+      const ids = body?.projects;
+      if (keys.length !== 1 || keys[0] !== "projects" || !Array.isArray(ids)) return invalid();
+      if (ids.length < 1 || ids.length > 50 || new Set(ids).size !== ids.length) return invalid();
+      if (ids.some((x) => typeof x !== "string" || !isProjectId(x))) return invalid();
+      const r = await backup.start({ projects: ids as string[] });
+      if (!r.ok) return c.json<StartRunAnswer>({ ok: false, code: r.code, message: r.message }, r.status);
+      return c.json<StartRunAnswer>({ ok: true, runId: r.runId }, 202);
+    });
+    app.post(
+      "/api/backup/runs/:runId/confirm",
+      writeGuard[0],
+      writeGuard[1],
+      writeGuard[2],
+      sameOriginOnly,
+      async (c) => {
+        c.header("Cache-Control", "no-store");
+        let json: unknown;
+        try {
+          json = await c.req.json();
+        } catch {
+          return c.text("The request is not valid.", 400);
+        }
+        const body = json as Record<string, unknown> | null;
+        const keys = typeof body === "object" && body !== null && !Array.isArray(body) ? Object.keys(body) : [];
+        if (keys.length !== 1 || keys[0] !== "proceed" || typeof body?.proceed !== "boolean") {
+          return c.text("The request is not valid.", 400);
+        }
+        const r = backup.confirm(c.req.param("runId"), body.proceed);
+        if (r.ok) return c.json(r.run);
+        return r.status === 404 ? c.text("Not found", 404) : c.text("The run is not waiting for an answer.", 409);
+      },
+    );
+    app.post(
+      "/api/backup/projects/:id/prune",
+      writeGuard[0],
+      writeGuard[1],
+      writeGuard[2],
+      sameOriginOnly,
+      async (c) => {
+        c.header("Cache-Control", "no-store");
+        const id = c.req.param("id");
+        if (!isProjectId(id)) return c.text("Project not found", 404);
+        let json: unknown;
+        try {
+          json = await c.req.json();
+        } catch {
+          return c.json({ ok: false, code: "invalid" }, 400);
+        }
+        const body = json as Record<string, unknown> | null;
+        const keys = typeof body === "object" && body !== null && !Array.isArray(body) ? Object.keys(body) : [];
+        if (keys.length !== 1 || keys[0] !== "backupId") return c.json({ ok: false, code: "invalid" }, 400);
+        const r = await backup.prune(id, body?.backupId);
+        return r.ok ? c.json({ ok: true }) : c.json({ ok: false, code: r.code }, r.status);
+      },
+    );
+  }
   // Reads only: any other method on these routes ends in the shared 404, not in the page.
+  app.all("/api/backup", notFoundHandler);
+  app.all("/api/backup/*", notFoundHandler);
   app.all("/api/decisions", notFoundHandler);
   app.all("/api/settings", notFoundHandler);
   app.all("/api/settings/*", notFoundHandler);

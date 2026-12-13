@@ -1,7 +1,9 @@
 import type http from "node:http";
 import type { MiddlewareHandler } from "hono";
 import { createApp } from "./app.ts";
-import { REGISTRY_FILE, readPort, SETTINGS_FILE, UI_DIST, WRITE_LOG_FILE } from "./config.ts";
+import { createBackupLog } from "./backup/backup-log.ts";
+import { createBackupService } from "./backup/service.ts";
+import { BACKUP_LOG_FILE, REGISTRY_FILE, ROOT, readPort, SETTINGS_FILE, UI_DIST, WRITE_LOG_FILE } from "./config.ts";
 import { StartupError } from "./errors.ts";
 import { createFolderDialog } from "./folder-dialog.ts";
 import { createGhRunner } from "./github/gh.ts";
@@ -22,13 +24,23 @@ async function start(): Promise<void> {
   const registry = createRegistry(REGISTRY_FILE);
   const status = toStatus(await registry.reload());
   const folderDialog = createFolderDialog();
+  const settings = createSettingsStore(SETTINGS_FILE);
+  const backup = createBackupService({
+    registry,
+    settings,
+    git: createGhRunner({ command: "git" }),
+    log: createBackupLog(BACKUP_LOG_FILE),
+    now: () => new Date(),
+    repoRoot: ROOT,
+  });
   const app = createApp({
     port: () => port,
     ui: (c, next) => ui(c, next),
     registry,
     gh: createGhRunner(),
     writeLog: createWriteLog(WRITE_LOG_FILE),
-    settings: createSettingsStore(SETTINGS_FILE),
+    settings,
+    backup,
     folderDialog,
     csp: !dev,
   });
