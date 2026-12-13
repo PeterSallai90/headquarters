@@ -49,7 +49,7 @@ describe("#67 AC 4: confirm and write", () => {
     assert.equal(review.summary.new, 2);
     const log = await indexOf(h, id, "overwrite", "debug.log");
     const skip = await indexOf(h, id, "new", "previews/skipme.png");
-    const done = await applyAndWait(h, id, { overwrite: [log], skipNew: [skip], expect: { new: 2, overwrite: 2 } });
+    const done = await applyAndWait(h, id, { overwrite: [log], skipNew: [skip], expect: { new: 1, overwrite: 1 } });
     assert.equal(done.result.written, 1);
     assert.equal(done.result.overwritten, 1);
     assert.equal(done.result.failed, 0);
@@ -99,6 +99,7 @@ describe("#67 AC 4: confirm and write", () => {
   it("never writes tracked or untracked entries, even when their paths exist in the project", async () => {
     const h = rharness();
     fs.writeFileSync(path.join(h.project, "CLAUDE.md"), "my newer work\n");
+    fs.writeFileSync(path.join(h.project, "docs", "draft.md"), "my draft work\n");
     const { id } = await ready(h, [
       { path: "CLAUDE.md", source: "tracked", content: "old\n" },
       { path: "docs/draft.md", source: "untracked", content: "draft\n" },
@@ -107,7 +108,7 @@ describe("#67 AC 4: confirm and write", () => {
     const done = await applyAndWait(h, id, { expect: { new: 1, overwrite: 0 } });
     assert.equal(done.result.written, 1);
     assert.equal(read(h.project, "CLAUDE.md"), "my newer work\n");
-    assert.equal(fs.existsSync(path.join(h.project, "docs", "draft.md")), false);
+    assert.equal(read(h.project, "docs", "draft.md"), "my draft work\n");
   });
 });
 
