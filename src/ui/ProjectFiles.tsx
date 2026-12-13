@@ -1,7 +1,8 @@
-import { Fragment, useEffect, useState } from "react";
-import type { FileNote, FilesAnswer } from "../shared/api.ts";
+import { Fragment, useEffect, useRef, useState } from "react";
+import type { FileNote, FileRow, FilesAnswer, OpenAnswer } from "../shared/api.ts";
 import { filesHref, showingText } from "../shared/files.ts";
 import { formatBytes, formatDateTime } from "../shared/format.ts";
+import { openableName } from "../shared/open-rules.ts";
 import { Link, navigate, useSearch } from "./router.tsx";
 
 type Load = { state: "loading" } | { state: "failed" } | { state: "missing" } | { state: "done"; answer: FilesAnswer };
@@ -11,15 +12,26 @@ const NOTE_TEXT: Record<FileNote, string> = {
   unreadable: "Cannot be read",
   "not-available": "Not available",
 };
+const NO_OPEN = "This type cannot be opened from here.";
+const OPEN_FAILED = "The item could not be opened.";
+/** Folders, links to folders and files of an allowed type, unless the row carries a note. */
+const canOpen = (r: FileRow): boolean => r.note === null && (r.type === "Folder" || r.opens || openableName(r.name));
+type OpenState = { pending: boolean; message: string | null; missing: boolean };
 const MISSING = "The folder of this project was not found. Check the project list.";
 
 export default function ProjectFiles({ id }: { id: string }) {
   const search = useSearch();
   const [load, setLoad] = useState<Load>({ state: "loading" });
+  const [reloads, setReloads] = useState(0);
+  const [opening, setOpening] = useState<Record<string, OpenState>>({});
+  const busy = useRef(new Set<string>());
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reloads re-runs the load after a missing file
   useEffect(() => {
     const controller = new AbortController();
     setLoad({ state: "loading" });
+    setOpening({});
+    busy.current.clear();
     // The query goes to the server unchanged; only the server checks it.
     const from = new URLSearchParams(search);
     const to = new URLSearchParams();
@@ -44,7 +56,35 @@ export default function ProjectFiles({ id }: { id: string }) {
         if (!controller.signal.aborted) setLoad({ state: "failed" });
       });
     return () => controller.abort();
-  }, [id, search]);
+  }, [id, search, reloads]);
+
+  function openItem(dir: string[], name: string) {
+    const key = name;
+    if (busy.current.has(key)) return; // a double click sends one request
+    busy.current.add(key);
+    const set = (o: OpenState) => setOpening((m) => ({ ...m, [key]: o }));
+    set({ pending: true, message: null, missing: false });
+    fetch(`/api/projects/${encodeURIComponent(id)}/open`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ path: [...dir, name].join("/") }),
+    })
+      .then(async (res) => {
+        const type = res.headers.get("content-type") ?? "";
+        if (!/json/i.test(type)) {
+          return set({
+            pending: false,
+            message: res.status === 404 ? "Project not found." : OPEN_FAILED,
+            missing: false,
+          });
+        }
+        const body = (await res.json()) as OpenAnswer;
+        if (body.ok === true) return set({ pending: false, message: `Opened ${body.name}.`, missing: false });
+        set({ pending: false, message: body.message, missing: body.code === "missing" });
+      })
+      .catch(() => set({ pending: false, message: OPEN_FAILED, missing: false }))
+      .finally(() => busy.current.delete(key));
+  }
 
   const home = <Link to={`/projects/${encodeURIComponent(id)}`}>Back to the project</Link>;
   const top = <Link to={filesHref(id, { path: [], page: 1, hidden: false })}>Back to the top folder</Link>;
@@ -124,6 +164,25 @@ export default function ProjectFiles({ id }: { id: string }) {
                 <td>
                   {r.opens ? <Link to={href([...a.path, r.name])}>{r.name}</Link> : r.name}
                   {r.note !== null && <span style={{ color: "#666" }}> {NOTE_TEXT[r.note]}</span>}
+                  {canOpen(r) ? (
+                    <input
+                      type="button"
+                      value="Open"
+                      disabled={opening[r.name]?.pending === true}
+                      onClick={() => openItem(a.path, r.name)}
+                    />
+                  ) : (
+                    r.note === null && <span style={{ color: "#666" }}>{NO_OPEN}</span>
+                  )}
+                  {opening[r.name]?.message != null && <span> {opening[r.name]?.message}</span>}
+                  {opening[r.name]?.missing === true && (
+                    <>
+                      {" "}
+                      <button type="button" onClick={() => setReloads((n) => n + 1)}>
+                        Reload the list
+                      </button>
+                    </>
+                  )}
                 </td>
                 <td>{r.type}</td>
                 <td>{r.size === null ? "-" : formatBytes(r.size)}</td>

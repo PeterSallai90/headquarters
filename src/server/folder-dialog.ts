@@ -1,5 +1,5 @@
-// The native Windows folder window (#73, ADR 0007 rule 6). One of the two places that start a process (the other
-// is github/gh.ts): one fixed PowerShell script, a fixed argument array, no request data on the command line.
+// The native Windows folder window (#73, ADR 0007 rule 6). One of the three places that start a process (the others
+// are github/gh.ts and open-launcher.ts): one fixed PowerShell script, a fixed argument array, no request data on the command line.
 import { type ChildProcess, execFile } from "node:child_process";
 import path from "node:path";
 

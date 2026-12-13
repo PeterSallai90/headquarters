@@ -23,7 +23,7 @@ function clamp(value: number | undefined, fallback: number, max: number): number
   return Math.min(value, max);
 }
 
-/** One of the two places that start a process (the other is ../folder-dialog.ts): execFile, argument array, no shell. Never rejects. */
+/** One of the three places that start a process (the others are ../folder-dialog.ts and ../open-launcher.ts): execFile, argument array, no shell. Never rejects. */
 export function createGhRunner(opts: { command?: string; prefixArgs?: readonly string[] } = {}): GhRunner {
   const command = opts.command ?? "gh";
   const prefix = opts.prefixArgs ?? [];

@@ -15,6 +15,8 @@ import type {
   IssueOptionsAnswer,
   IssuesAnswer,
   NewIssueAnswer,
+  OpenAnswer,
+  OpenCode,
   PullDetailAnswer,
   PullsAnswer,
   RecentDecision,
@@ -25,6 +27,7 @@ import type {
   WaitingDecision,
 } from "../shared/api.ts";
 import { isAutoFrequency, isAutoKeep } from "../shared/backup-rules.ts";
+import { MAX_OPEN_PATH } from "../shared/open-rules.ts";
 import { checkBackupFolder, folderContext, parseBrowsePath, parseFolderInput } from "./backup/folder-check.ts";
 import type { BackupService } from "./backup/service.ts";
 import { ROOT, SETTINGS_FILE } from "./config.ts";
@@ -42,6 +45,8 @@ import { readIssueOptions, toOptionsAnswer } from "./github/issue-options.ts";
 import { listOpenIssues } from "./github/issues.ts";
 import { listPulls, readPull } from "./github/pulls.ts";
 import { hostOriginGuard } from "./guard.ts";
+import { openProjectItem } from "./open-item.ts";
+import { createLauncher, type Launcher } from "./open-launcher.ts";
 import { listProjectFolder } from "./project-files.ts";
 import { isInside } from "./project-path.ts";
 import { toProjectAnswer, toProjectList } from "./projects.ts";
@@ -75,6 +80,8 @@ export function createApp(opts: {
   folders?: { listDrives: typeof listDrives; listFolders: typeof listFolders };
   /** The native folder window; tests pass a fake. */
   folderDialog?: FolderDialog;
+  /** Starts the default app for an item of a project (#46); tests pass a fake. */
+  launcher?: Launcher;
   /** The backup service (#63). Without it the backup routes answer 404. */
   backup?: BackupService;
   /** The restore service (#67). Without it the restore routes answer 404. */
@@ -97,6 +104,7 @@ export function createApp(opts: {
   const settings = opts.settings ?? createSettingsStore(SETTINGS_FILE);
   const folders = opts.folders ?? { listDrives, listFolders };
   const folderDialog = opts.folderDialog ?? createFolderDialog();
+  const launcher = opts.launcher ?? createLauncher();
   const backup = opts.backup;
   const restore = opts.restore;
   const isRunActive = opts.isRunActive ?? (() => (backup?.isRunActive() ?? false) || (restore?.isActive() ?? false));
@@ -602,6 +610,47 @@ export function createApp(opts: {
       // Never err.message: fs messages contain absolute paths.
       console.error(`Files listing failed (${(e as NodeJS.ErrnoException)?.code ?? "error"})`);
       return c.text("Internal error", 500);
+    }
+  });
+  // #46 (ADR 0009): open a file or folder of a project in the PC's default app. Same-origin JSON POST only.
+  app.post("/api/projects/:id/open", writeGuard[0], writeGuard[1], writeGuard[2], sameOriginOnly, async (c) => {
+    c.header("Cache-Control", "no-store");
+    const fail = (code: OpenCode, message: string, status: 400 | 404 | 409 | 500 | 501) =>
+      c.json<OpenAnswer>({ ok: false, code, message }, status);
+    let json: unknown;
+    try {
+      json = await c.req.json();
+    } catch {
+      return fail("invalid", "The request is not valid.", 400);
+    }
+    if (typeof json !== "object" || json === null || Array.isArray(json)) {
+      return fail("invalid", "The request is not valid.", 400);
+    }
+    const keys = Object.keys(json);
+    const rel = (json as Record<string, unknown>).path;
+    if (keys.length !== 1 || keys[0] !== "path" || typeof rel !== "string" || rel === "") {
+      return fail("invalid", "The request is not valid.", 400);
+    }
+    if (rel.length > MAX_OPEN_PATH) {
+      return fail("too-long", "That path is too long to open (over 4,096 characters).", 400);
+    }
+    try {
+      const r = await openProjectItem(opts.registry, launcher, c.req.param("id"), rel);
+      switch (r.kind) {
+        case "opened":
+          return c.json<OpenAnswer>({ ok: true, name: r.name });
+        case "registry":
+          return c.json<OpenAnswer>({ ok: false, code: "registry", message: toStatus(r.state).message });
+        case "project-missing":
+          return c.text("Project not found", 404);
+        case "not-supported":
+          return fail("not-supported", "Opening files is only available on Windows.", 501);
+        case "error":
+          return fail(r.code, r.message, r.status);
+      }
+    } catch {
+      console.error("Open failed");
+      return fail("failed", "The item could not be opened.", 500);
     }
   });
   // #71: names of drives and folders for the folder browser; never files.

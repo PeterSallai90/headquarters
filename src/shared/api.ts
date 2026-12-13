@@ -534,3 +534,23 @@ export type FilesAnswer =
     }
   | { ok: false; kind: "registry"; message: string; problems: string[] }
   | { ok: false; kind: "refused" | "not-found" | "unreadable"; message: string };
+
+// #46: open a file or folder of a project in the PC's default app (ADR 0009).
+export interface OpenRequest {
+  /** Relative to the project folder, "/"-separated, as in the files route. */
+  path: string;
+}
+export type OpenCode =
+  | "invalid"
+  | "too-long"
+  | "registry"
+  | "folder-missing"
+  | "refused"
+  | "type-refused"
+  | "missing"
+  | "busy"
+  | "no-app"
+  | "cancelled"
+  | "failed"
+  | "not-supported";
+export type OpenAnswer = { ok: true; name: string } | { ok: false; code: OpenCode; message: string };
