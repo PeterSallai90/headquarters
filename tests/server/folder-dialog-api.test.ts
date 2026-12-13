@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { type Fixture, fixture, get, H, json, ORIGIN } from "../helpers/settings-app.ts";
 
+const abs = (...parts: string[]) => (process.platform === "win32" ? `D:\\${parts.join("\\")}` : `/${parts.join("/")}`);
+
 type Outcome = { kind: string; path?: string };
 function fakeDialog(outcome: Outcome | (() => Promise<Outcome>), supported = true) {
   const state = { opens: 0, closes: 0 };
@@ -29,7 +31,7 @@ const post = (f: Fixture, body: unknown = {}, headers: Record<string, string> = 
   });
 
 test("AC3 a chosen folder is returned unchanged (accents, spaces, 300 characters)", async () => {
-  for (const p of ["D:\\Mentés\\Ünnep ő", "D:\\with some spaces\\x", `D:\\${"a".repeat(296)}`]) {
+  for (const p of [abs("Mentés", "Ünnep ő"), abs("with some spaces", "x"), abs("a".repeat(296))]) {
     const { dialog } = fakeDialog({ kind: "chosen", path: p });
     const res = await post(fixture({ folderDialog: dialog }));
     assert.equal(res.status, 200);
@@ -121,7 +123,7 @@ test("AC8 failed gives 500 and timeout 504, with plain messages that carry no de
 });
 
 test("AC9 a chosen path that Headquarters refuses is 400 path-refused", async () => {
-  for (const p of ["relative\\path", "\\\\?\\C:\\x", "D:\\bad\u0007name", `D:\\${"a".repeat(1030)}`]) {
+  for (const p of ["relative\\path", "\\\\?\\C:\\x", abs("bad\u0007name"), abs("a".repeat(1030))]) {
     const res = await post(fixture({ folderDialog: fakeDialog({ kind: "chosen", path: p }).dialog }));
     assert.equal(res.status, 400, p);
     const b = await json(res);
