@@ -45,7 +45,8 @@ function stub(listBody: unknown, projects: Summary[] = []) {
     const m = /\/api\/projects\/([^/?]+)$/.exec(url);
     const p = projects.find((x) => x.id === decodeURIComponent(m?.[1] ?? ""));
     if (!p) return new Response("Project not found", { status: 404, headers: { "content-type": "text/plain" } });
-    return json({ ok: true, project: p });
+    const run = p.runKind === "url" ? { kind: "url", url: "https://example.github.io/story/" } : { kind: p.runKind };
+    return json({ ok: true, project: p, run });
   });
   vi.stubGlobal("fetch", fn);
   return fn;
@@ -174,14 +175,16 @@ describe("project home", () => {
     expect(await screen.findByText(/not set up/)).toBeTruthy();
   });
 
-  it("AC6 Issues section lists issues, Files has a link (#45), Run stays a placeholder", async () => {
+  it("AC6 Issues section lists issues, Files has a link (#45), Run area replaces the placeholder (#47)", async () => {
     const { container } = await open(story);
     await screen.findByRole("heading", { level: 2, name: "Example Story" });
     for (const h of ["Issues and pull requests", "Files", "Run"]) {
       expect(screen.getByRole("heading", { level: 3, name: h })).toBeTruthy();
     }
     expect(container.querySelectorAll("section").length).toBe(3);
-    expect(screen.getAllByText(/Coming in a later step/).length).toBe(1);
+    expect(screen.queryByText(/Coming in a later step/)).toBeNull();
+    const run = screen.getByRole("heading", { level: 3, name: "Run" }).closest("section") as HTMLElement;
+    expect(within(run).getByRole("link", { name: "Open current version" })).toBeTruthy();
   });
 
   it("#45 AC1 the Files section has a Files link to the files page of the project", async () => {
