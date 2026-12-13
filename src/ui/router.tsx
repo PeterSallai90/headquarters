@@ -4,6 +4,7 @@ export type Route =
   | { page: "list" }
   | { page: "decisions" }
   | { page: "settings" }
+  | { page: "restore" }
   | { page: "project"; id: string }
   | { page: "pull"; id: string; number: number }
   | { page: "not-found" };
@@ -12,6 +13,7 @@ export function matchRoute(pathname: string): Route {
   if (pathname === "/") return { page: "list" };
   if (pathname === "/decisions") return { page: "decisions" };
   if (pathname === "/settings") return { page: "settings" };
+  if (pathname === "/restore") return { page: "restore" };
   const m = /^\/projects\/([^/]+)$/.exec(pathname);
   if (m?.[1]) {
     try {

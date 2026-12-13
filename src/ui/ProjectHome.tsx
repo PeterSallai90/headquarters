@@ -99,6 +99,9 @@ export default function ProjectHome({ id }: { id: string }) {
       </p>
       <p>Folder: {p.folderFound ? "folder found" : "folder not found"}</p>
       <p>How it runs: {RUN_TEXT[p.runKind]}</p>
+      <p>
+        <Link to={`/restore?project=${encodeURIComponent(p.id)}`}>Restore files from a backup</Link>
+      </p>
       <section>
         <h3>Issues and pull requests</h3>
         {waitingCount !== null && waitingCount > 0 && (
