@@ -69,3 +69,64 @@ browser, because a non-developer should not have to type a path.
   Node changes FFI, hidden entries show again until fixed (the Windows CI test reports it).
 - The dialog needs PowerShell and the .NET compiler of Windows; if blocked, the page says so and typing
   and the in-page browser remain.
+
+## Addendum for #63 (backup run)
+
+Added by the pull request of #63. Rules 8 to 15 continue the numbering of the decision above.
+
+8. **What is copied.** Per managed project: (a) every file git ignores, except the fixed exclusion list
+   (rebuildable folders, build and test output, logs, operating system clutter); (b) the files that match the
+   fixed always-included patterns (`CLAUDE.md` at any depth, `.claude/`, `docs/`, CI and tool settings),
+   whether committed (`tracked`) or new (`untracked`); the exclusion list wins. Nothing else: source code,
+   story, tests and assets stay with git and GitHub. Both lists are data in `src/shared/backup-rules.ts`,
+   shown in the "What is backed up" panel, so the panel and the matching cannot differ. Patterns are
+   case-insensitive, anchored at the project root unless they start with `**/`; `*` never crosses `/`; a
+   trailing `**` means the contents of a folder (one or more segments).
+9. **Git commands (read only).** Every call starts with `git --no-optional-locks -c core.fsmonitor=false
+   -C <real root>`: no refresh of `.git/index`, and the file system monitor program the project configured is switched off.
+   Other programs configured in the project's local `.git/config` (for example clean filters) can still
+   run, because git reads that file; the projects are the owner's own. Calls:
+   `rev-parse --show-toplevel` (must equal the project's real root, otherwise `not-a-repo`),
+   `status --porcelain=v1 -z --ignored=matching --untracked-files=all --no-renames --ignore-submodules=all`
+   (`!!` ignored entries, `??` untracked files) and `ls-files -z --cached` (tracked files). Rejected:
+   `ls-files --others --ignored --exclude-standard` without `--directory` (lists every file of
+   `node_modules`), with `--directory` (also lists a parent folder whose contents are all ignored), and our
+   own `.gitignore` parser (wrong in edge cases; git is the source of truth). The commands run through the
+   existing runner (`execFile`, argument array, no shell, timeout and output cap). No GitHub call is made.
+10. **Layout and manifest v1** (the contract for #67 restore and #68 automatic backup):
+    `<backup folder>/<project id>/<YYYY-MM-DD_HHMMSS>/files/<relative path>` and, beside `files/`,
+    `headquarters-backup.json` with `format`, `version` 1, `kind` (`manual` here, `auto` for #68), `project`,
+    `backupId`, `createdAt`, `rules`, `files` (`path`, `source` = `ignored` | `tracked` | `untracked`, `size`,
+    `mtime`, `sha256`), `excluded`, `skipped` and `totals` (with `bySource`). The folder name is local time;
+    sorting uses `createdAt`. The manifest is written last, so a backup is complete only with a valid
+    manifest whose `project` and `backupId` match its folders. Restore offers only `source: "ignored"`
+    entries; tracked and untracked entries are a reference copy.
+11. **Reading projects.** Never through a link. Folders are walked without entering links or junctions;
+    every other path must resolve (through the project's real root, ADR 0003) to itself. Excluded folders
+    are not entered. A file is copied by stream through SHA-256 and checked again afterwards: if its size or
+    time changed it is copied once more, and if it changes again it is skipped as `changed`, so the manifest
+    only holds sizes and hashes of complete copies. A file that cannot be read is skipped and listed.
+    Limits: 200,000 files per project, depth 64. Nothing is written, touched or locked in a project.
+12. **Writing the backup folder.** Only below the checked real backup folder: the project folder, a dated
+    folder created without `recursive` (an existing one gives `exists` and is never written into or
+    removed), `files/...` paths opened with `wx`, and the manifest. A failure on the backup side
+    (`ENOSPC` gives `disk-full`, a lost drive `backup-folder-unreachable`, anything else `write-failed`)
+    stops that project and removes the dated folder that this call made; earlier backups are never touched.
+13. **Deleting a backup.** Only `removeBackup` (besides the cleanup in rule 12), and only when: the id has
+    the shape `YYYY-MM-DD_HHMMSS`; it is a direct child folder of `<root>/<project id>`, not a link; its
+    manifest is valid for this project and id with `kind: "manual"`; it is the oldest of the complete
+    manual backups; more than 5 complete manual backups exist; no run is active. The owner answers a
+    question that names the backup ("Remove the backup of <date>?"); no answer keeps everything.
+14. **One run lock.** One backup run at a time per server (#68's scheduler will share it). A run that
+    waits for the owner's answer about a large backup (over 1 GB, decimal) does not block: a new run
+    replaces it, and after 15 minutes without an answer it is cancelled. Runs live in memory; a restart in
+    the middle of a copy leaves a dated folder without a manifest.
+15. **Local log.** `data/backups.jsonl` (gitignored): time, project, backup id, result, file count, size
+    and skipped count per project and run, plus one line per removed backup. Never file names, paths or
+    contents. If a line cannot be written the run summary says so.
+
+Consequences of the addendum: a crash in the middle of a copy leaves a dated folder without a manifest; it
+is never counted, listed or deleted automatically, and the owner can delete it by hand. Nested git
+repositories inside an ignored folder are copied whole. A file that changes all the time (for example
+`.claude/state` during an agent run) may end up listed as skipped `changed`. Backups hold secrets in plain
+files: the Settings page warns about it, and folder permissions are left to the owner.

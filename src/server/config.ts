@@ -31,3 +31,6 @@ export const SETTINGS_FILE = join(ROOT, "config", "local", "settings.json");
 
 /** Local log of GitHub writes (gitignored: data/ is ignored). The path never reaches the page or a message. */
 export const WRITE_LOG_FILE = join(ROOT, "data", "github-writes.jsonl");
+
+/** Local log of backup runs (gitignored: data/ is ignored). No file names, paths or contents. */
+export const BACKUP_LOG_FILE = join(ROOT, "data", "backups.jsonl");
