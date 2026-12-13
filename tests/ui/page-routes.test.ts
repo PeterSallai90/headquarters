@@ -23,6 +23,11 @@ const SAMPLES = [
   "/projects/a/pulls/abc",
   "/projects/a/pulls/123456789",
   "/projects/a/pulls/1234567890",
+  "/projects/a/files",
+  "/projects/a/files/",
+  "/projects/a/files/y",
+  "/projects/x.y/files",
+  "/projects//files",
   "/projects/a/pulls/1/x",
   "/nope",
 ];
