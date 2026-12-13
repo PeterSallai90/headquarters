@@ -44,6 +44,19 @@ browser, because a non-developer should not have to type a path.
    allowed.) `GET /api/folders` and `GET /api/settings` refuse `Sec-Fetch-Site: cross-site`.
    The browser also refuses a folder whose real path (junctions, short names) is a project folder,
    and the settings read never returns a stored folder that lies inside or contains a project.
+6. **Native folder dialog (#73).** On Windows the server may start Windows PowerShell to show the
+   Explorer-style folder window: one fixed script (sent with `-EncodedCommand`, compiled C# for the
+   Windows dialog, so the first window takes 1-2 seconds), an absolute path to `powershell.exe`, a
+   constant argument array, `shell: false`, nothing from a request on the command line.
+   `POST /api/settings/folder-dialog` takes only `{}` as a same-origin JSON request, one dialog at a
+   time, 5 minutes at most, killed when the server stops. The answer is untrusted text (ASCII
+   protocol, base64, length limits, then the normal folder check on save). A page that goes away
+   does not end the dialog; the button reports it as busy until it closes or the limit ends it.
+   `child_process` is imported only by `gh.ts` and `folder-dialog.ts`.
+7. **Hidden system entries (#73).** The folder browser leaves out entries with both the Hidden and
+   System attributes, read with the built-in `node:ffi` of Node (experimental; only in
+   `win-attributes.ts`; two read-only kernel32 calls; local drives only). If it cannot be loaded,
+   everything is listed as before.
 
 ## Consequences
 
@@ -52,3 +65,7 @@ browser, because a non-developer should not have to type a path.
   accepted.
 - A folder may change between the check and the use; accepted as in ADR 0003, and the check is
   repeated before every run.
+- Node prints one "experimental" line for FFI the first time a folder is listed on Windows; if a later
+  Node changes FFI, hidden entries show again until fixed (the Windows CI test reports it).
+- The dialog needs PowerShell and the .NET compiler of Windows; if blocked, the page says so and typing
+  and the in-page browser remain.
