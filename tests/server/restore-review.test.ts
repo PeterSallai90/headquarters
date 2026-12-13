@@ -250,7 +250,13 @@ describe("#67 AC 7: a fresh clone first", () => {
     assert.equal(fs.existsSync(h.project), false);
   });
   it("blocks when the folder is not a git repository", async () => {
-    const h = rharness({ projectOpts: { makeProject: (f: string) => { fs.mkdirSync(f, { recursive: true }); } } });
+    const h = rharness({
+      projectOpts: {
+        makeProject: (f: string) => {
+          fs.mkdirSync(f, { recursive: true });
+        },
+      },
+    });
     await setFolder(h);
     forgeBackup(h, [{ path: "previews/a.png" }]);
     const { review } = await startReview(h);
