@@ -141,3 +141,28 @@ Allowed by the decision row of #64; adds to the rules above and loosens none of 
   priority (`missing-scope`). Headquarters never changes the token.
 - **Reads before the start line.** The boards are read before the start log line (a read, so
   rule 6 is kept: no write precedes the line) because the start line records the planned Status.
+
+## Addendum for #66 (parent issue)
+
+Allowed by D14 ("link a parent issue (sub-issue), parents from open `type:epic` issues"); adds to
+the rules above and loosens none of them.
+
+- **One more mutation.** The allowlist gains `addSubIssue` with exactly the variables `issueId`
+  (the epic) and `subIssueId` (the new issue), two different non-empty node IDs. `replaceParent`,
+  `subIssueUrl` and every other sub-issue mutation (remove, reprioritize) stay out, so an issue that
+  already has a parent is never moved. One wrapper in `issue-steps.ts` is its only caller.
+- **The parent is checked when it is linked.** The browser sends only the parent's number. The
+  parent step reads, in one query, the new issue's node ID and current parent and the parent's node
+  ID, state, labels and sub-issue count. It links only when the parent is an open issue of the
+  registry repository with the label `type:epic`, the new issue has no parent yet and the parent is
+  below GitHub's sub-issue limit; otherwise the step fails without a write. The issue is never held
+  back because of the parent (#66 criterion 4).
+- **Check before link.** A new issue that already has this parent counts as linked (`already`);
+  one with another parent fails (`mismatch`). After a failed or unclear link the step reads once
+  more. Retry runs through the resume rules of the #64 addendum: a `done` step is never repeated
+  and a request carrying `issue` never creates an issue.
+- **Epic reads.** The new-issue options carry up to 100 open `type:epic` issues (number and title,
+  no ID); a read failure hides only the parent field. More epics are found through one read-only
+  route, `GET /api/projects/:id/epics?q=`, which searches only the registry repository and keeps
+  only open issues of that repository with the label `type:epic`, whatever the search returns.
+  Epic titles are shown as text and never logged; the log holds the parent number only.
