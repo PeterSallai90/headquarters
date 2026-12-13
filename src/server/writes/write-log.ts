@@ -14,10 +14,19 @@ export interface WriteLogEntry {
   /** null on the start line. */
   result: string | null;
   issue: number | null;
-  /** answer-decision only: which step ran, and how the comment and the label ended. */
-  step?: "answer" | "label";
+  /** create-issue: "create" or "resume" (only the missing steps). answer-decision: which step ran. */
+  step?: "create" | "resume" | "answer" | "label";
+  /** answer-decision only: how the comment and the label ended. */
   comment?: string | null;
   label?: string | null;
+  /** create-issue start line: the board number, the Priority name and the planned Status ("backlog"), or null. */
+  board?: number | null;
+  priority?: string | null;
+  status?: "backlog" | null;
+  /** create-issue end line: done, already, skipped, not-tried or failed:<code>. Never an id. */
+  boardStep?: string;
+  statusStep?: string;
+  priorityStep?: string;
 }
 export interface WriteLog {
   /** Never throws; false when the line could not be written. */

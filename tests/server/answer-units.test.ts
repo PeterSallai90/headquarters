@@ -57,8 +57,14 @@ test("AC6 the parse message never echoes input", () => {
   assert.doesNotMatch(JSON.stringify(r), /ECHO-SENTINEL/);
 });
 
-test("AC6 the allowlist has exactly three mutations; the new ones are addComment and removeLabelsFromLabelable", () => {
-  assert.deepEqual(Object.keys(MUTATIONS).sort(), ["ADD_COMMENT", "CREATE_ISSUE", "REMOVE_LABELS"]);
+test("AC6 the allowlist holds addComment and removeLabelsFromLabelable (#64 added two board writes, five in all)", () => {
+  assert.deepEqual(Object.keys(MUTATIONS).sort(), [
+    "ADD_COMMENT",
+    "ADD_PROJECT_ITEM",
+    "CREATE_ISSUE",
+    "REMOVE_LABELS",
+    "SET_FIELD_OPTION",
+  ]);
   assert.match(MUTATIONS.ADD_COMMENT, /^\s*mutation/);
   assert.match(MUTATIONS.ADD_COMMENT, /addComment/);
   assert.match(MUTATIONS.REMOVE_LABELS, /removeLabelsFromLabelable/);

@@ -12,7 +12,9 @@ export interface Entry<A> {
 export type Claim<A> =
   | { kind: "new" | "retry" | "lookup"; firstAttemptAt: Date }
   | { kind: "in-progress" | "mismatch" }
-  | { kind: "replay"; answer: A };
+  | { kind: "replay"; answer: A }
+  /** A done entry whose answer is resumable (a step failed): only the missing steps run again. */
+  | { kind: "resume"; answer: A };
 
 export const MAX_ENTRIES = 500;
 
@@ -22,7 +24,7 @@ export function fingerprintOf(parts: readonly unknown[]): string {
 
 export interface ConfirmationStore<A> {
   /** Synchronous on purpose: two requests cannot both pass it. */
-  claim(id: string, fingerprint: string, now: Date): Claim<A>;
+  claim(id: string, fingerprint: string, now: Date, resumable?: (answer: A) => boolean): Claim<A>;
   /** Records how an attempt ended. "done" keeps the answer for replays. */
   finish(id: string, state: Exclude<ConfirmState, "sending">, answer?: A): void;
 }
@@ -39,7 +41,7 @@ export function createConfirmationStore<A>(): ConfirmationStore<A> {
   }
 
   return {
-    claim(id, fingerprint, now) {
+    claim(id, fingerprint, now, resumable) {
       const e = entries.get(id);
       if (!e) {
         evict();
@@ -48,7 +50,13 @@ export function createConfirmationStore<A>(): ConfirmationStore<A> {
       }
       if (e.fingerprint !== fingerprint) return { kind: "mismatch" };
       if (e.state === "sending") return { kind: "in-progress" };
-      if (e.state === "done" && e.answer !== undefined) return { kind: "replay", answer: e.answer };
+      if (e.state === "done" && e.answer !== undefined) {
+        if (resumable?.(e.answer)) {
+          e.state = "sending";
+          return { kind: "resume", answer: e.answer };
+        }
+        return { kind: "replay", answer: e.answer };
+      }
       if (e.state === "unknown") {
         e.state = "sending";
         return { kind: "lookup", firstAttemptAt: e.firstAttemptAt };

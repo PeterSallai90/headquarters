@@ -34,6 +34,7 @@ export type GithubErrorCode =
   | "repo-not-found"
   | "rate-limited"
   | "bad-output"
+  | "missing-scope"
   | "failed";
 /** Body of a 502, 503 or 504 from a GitHub read. */
 export interface GithubError {
@@ -65,11 +66,23 @@ export interface IssueOptions {
   labels: string[];
   milestones: { number: number; title: string }[];
 }
+/** One linked board as the page may see it: no id, only what the owner chooses from (#64). */
+export interface BoardOption {
+  number: number;
+  title: string;
+  /** The options of the board's single-select "Priority" field; null = no usable Priority field. */
+  priority: { options: string[]; more: boolean } | null;
+  /** What happens to Status: set to Backlog by Headquarters, no Backlog option, or left to the board's own workflow. */
+  status: "backlog" | "no-backlog" | "board-sets-status";
+}
+export type BoardsPart =
+  | { state: "ok"; more: boolean; boards: BoardOption[] }
+  | { state: "unavailable"; code: GithubErrorCode; message: string };
 /** Answer of GET /api/projects/:id/issue-options (200). Failures are GithubError with 502, 503 or 504. */
-export type IssueOptionsOk = { ok: true; repo: string; issuesEnabled: boolean } & IssueOptions;
+export type IssueOptionsOk = { ok: true; repo: string; issuesEnabled: boolean; boards: BoardsPart } & IssueOptions;
 export type IssueOptionsAnswer = IssueOptionsOk | { ok: false; message: string; problems: string[] };
 
-/** Body of POST /api/projects/:id/issues (exactly these six keys). */
+/** Body of POST /api/projects/:id/issues (exactly these ten keys). */
 export interface NewIssueRequest {
   /** UUID v4 made by the page when the owner reaches the confirmation screen. */
   confirmationId: string;
@@ -82,6 +95,25 @@ export interface NewIssueRequest {
   labels: string[];
   /** Milestone number, or null for none. */
   milestone: number | null;
+  /** Number of a linked board, or null for no board step. */
+  board: number | null;
+  /** Name of an option of the board's Priority field, or null. Needs a board. */
+  priority: string | null;
+  /** null on the first send; the issue number when only the missing steps are retried. */
+  issue: number | null;
+}
+/** The result of one step after the issue exists. */
+export type StepResult =
+  | { state: "done" }
+  /** Board step only: the issue was already on the board (the board added it itself). */
+  | { state: "already" }
+  | { state: "skipped" }
+  | { state: "not-tried" }
+  | { state: "failed"; code: WriteErrorCode; message: string };
+export interface NewIssueSteps {
+  board: StepResult;
+  status: StepResult;
+  priority: StepResult;
 }
 export type WriteErrorCode =
   | GithubErrorCode
@@ -95,10 +127,11 @@ export type WriteErrorCode =
   | "unknown-outcome"
   | "log-failed"
   | "already-answered"
-  | "not-answered";
+  | "not-answered"
+  | "not-created";
 /** Answer of POST /api/projects/:id/issues. Failures carry an HTTP status of 400, 409, 500, 502, 503 or 504. */
 export type NewIssueAnswer =
-  | { ok: true; number: number; url: string; repeated: boolean; logged: boolean }
+  | { ok: true; number: number; url: string; repeated: boolean; logged: boolean; steps: NewIssueSteps }
   | { ok: false; code: WriteErrorCode; message: string; options?: IssueOptionsOk };
 
 /** Answer of GET /api/projects/:id/decisions/:n (the review read of #43). Failures are GithubError. */
