@@ -1,3 +1,5 @@
+import type { BackupSource, IncludeCategory } from "./backup-rules.ts";
+
 /** Answer of GET /api/registry. Shared by the server and the page (import type only). */
 export interface RegistryStatus {
   ok: boolean;
@@ -229,3 +231,84 @@ export type FoldersAnswer =
       truncated: boolean;
     }
   | { ok: false; message: string; path?: string; parent?: string | null };
+
+// ---- Backup (#63, ADR 0007) ----
+export type { BackupSource, IncludeCategory };
+
+export type SkipReason = "locked" | "no-permission" | "gone" | "link" | "name-not-allowed" | "special-file" | "changed";
+export type BackupErrorCode =
+  | "folder-not-found"
+  | "not-a-repo"
+  | "git-missing"
+  | "git-failed"
+  | "too-many-files"
+  | "backup-folder-unreachable"
+  | "backup-folder-not-allowed"
+  | "disk-full"
+  | "write-failed"
+  | "exists";
+export interface GroupTotal {
+  files: number;
+  bytes: number;
+}
+/** Answer of GET /api/backup. */
+export interface BackupStatus {
+  folder: { set: boolean; problem: string | null };
+  /** The id of the run that is going on, so a reloaded page can attach to it again. */
+  activeRun: string | null;
+  projects: { id: string; name: string; lastBackup: string | null; backups: number; problem: string | null }[];
+}
+/** Answer of GET /api/backup/projects/:id/preview (200 either way). */
+export type BackupPreview =
+  | {
+      ok: true;
+      ignored: { entries: { path: string; files: number; bytes: number }[] } & GroupTotal;
+      alwaysIncluded: {
+        categories: {
+          category: IncludeCategory;
+          label: string;
+          files: number;
+          bytes: number;
+          tracked: number;
+          untracked: number;
+        }[];
+        /** At most 500 file paths for an expandable list. */
+        paths: string[];
+      } & GroupTotal;
+      excluded: { path: string; rule: string; reason: string }[];
+      skipped: { path: string; reason: SkipReason }[];
+      totals: GroupTotal;
+    }
+  | { ok: false; code: BackupErrorCode; message: string };
+export type BackupRunState = "scanning" | "confirm" | "copying" | "done" | "cancelled";
+export interface BackupProjectProgress {
+  id: string;
+  name: string;
+  state: "waiting" | "scanning" | "copying" | "done" | "nothing" | "failed" | "cancelled";
+  filesTotal: number;
+  filesDone: number;
+  bytesTotal: number;
+  bytesDone: number;
+  result: {
+    backupId: string;
+    folder: string;
+    files: number;
+    bytes: number;
+    groups: { ignored: GroupTotal; alwaysIncluded: GroupTotal };
+    skipped: { path: string; reason: SkipReason }[];
+    skippedCount: number;
+  } | null;
+  error: { code: BackupErrorCode; message: string } | null;
+  /** The oldest backup, when more than 5 exist: the page asks whether to remove it. */
+  prune: { backupId: string; createdAt: string } | null;
+  notice: string | null;
+}
+export interface BackupRun {
+  runId: string;
+  state: BackupRunState;
+  /** Set while state is "confirm". */
+  large: GroupTotal | null;
+  projects: BackupProjectProgress[];
+}
+/** Answer of POST /api/backup/runs (202) and of the refusals (400, 409). */
+export type StartRunAnswer = { ok: true; runId: string } | { ok: false; code: string; message: string };
