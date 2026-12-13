@@ -16,3 +16,6 @@
 - **Branch (story):** a choice that leads to different points. Not the same as a git branch.
 - **Change PR:** the pull request Headquarters opens in a target project to deliver the owner's
   edits.
+- **Backup (Headquarters):** a dated copy, in the backup folder the owner chose, of a managed project's
+  gitignored files plus its AI-team files, docs and settings files. Nothing is written to the project.
+  Restore is a separate feature.
