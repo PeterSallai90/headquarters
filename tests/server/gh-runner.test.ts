@@ -46,11 +46,11 @@ function sources(dir: string): { file: string; text: string }[] {
 }
 const src = sources(path.resolve(import.meta.dirname, "..", "..", "src"));
 
-test("AC1 node:child_process is imported only in src/server/github/gh.ts", () => {
+test("AC1 node:child_process is imported only in gh.ts and folder-dialog.ts (#73 AC9)", () => {
   const users = src
     .filter((s) => /node:child_process|from "child_process"/.test(s.text))
     .map((s) => path.basename(s.file));
-  assert.deepEqual(users, ["gh.ts"]);
+  assert.deepEqual(users.sort(), ["folder-dialog.ts", "gh.ts"]);
   assert.ok(src.some((s) => s.file.replaceAll("\\", "/").endsWith("src/server/github/gh.ts")));
 });
 
