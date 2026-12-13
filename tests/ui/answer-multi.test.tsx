@@ -255,10 +255,25 @@ describe("AC8 large data", () => {
     ).join("\n");
     await open(q, { questionRest: "" });
     expect(screen.getAllByRole("button", { name: /^Question \d+, option / })).toHaveLength(1300);
-    const t0 = performance.now();
-    fireEvent.click(opt(50, "z"));
-    expect(performance.now() - t0).toBeLessThan(100);
-    expect(field().value).toBe("50. z");
+    // The criterion is the time of one button click. The button lookup (getByRole over 1300
+    // buttons) is kept out of the timing: it is test-library cost, not click cost. Both paths
+    // are timed: a first answer on several questions, and changed answers on one question.
+    const times: number[] = [];
+    const click = (n: number, l: string) => {
+      const button = opt(n, l);
+      const t0 = performance.now();
+      fireEvent.click(button);
+      times.push(performance.now() - t0);
+    };
+    for (const n of [1, 25, 50]) {
+      click(n, "z");
+      expect(field().value).toContain(`${n}. z`);
+    }
+    for (const l of ["y", "x", "w", "v", "u"]) {
+      click(50, l);
+      expect(field().value).toContain(`50. ${l}`);
+    }
+    expect(Math.max(...times)).toBeLessThan(100);
   });
   it("a 60,000-character box is edited by a click without loss", async () => {
     await open();
