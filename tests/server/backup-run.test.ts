@@ -170,7 +170,11 @@ describe("#63 AC 5: preview", () => {
     assert.equal(fs.existsSync(path.join(h.backupRoot, "story")), false);
   });
   it("answers a plain error for a project that is not a git repository", async () => {
-    const h = harness({ makeProject: (f) => fs.mkdirSync(f, { recursive: true }) });
+    const h = harness({
+      makeProject: (f) => {
+        fs.mkdirSync(f, { recursive: true });
+      },
+    });
     await setFolder(h);
     const p = await json(await get(h, "/api/backup/projects/story/preview"));
     assert.equal(p.ok, false);
@@ -419,7 +423,11 @@ describe("#63 AC 13: log", () => {
     }
   });
   it("logs a failed project", async () => {
-    const h = harness({ makeProject: (f) => fs.mkdirSync(f, { recursive: true }) });
+    const h = harness({
+      makeProject: (f) => {
+        fs.mkdirSync(f, { recursive: true });
+      },
+    });
     await done(h);
     assert.match(fs.readFileSync(h.logFile, "utf8"), /"result":"failed:not-a-repo"/);
   });
