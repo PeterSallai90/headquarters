@@ -252,11 +252,10 @@ test("#23 a 5,000-segment path is checked quickly", () => {
 });
 
 test("#88 a next segment that exists but cannot be resolved is refused", async () => {
-  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "hq-88-")));
+  const dir = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "hq-88-")));
   try {
     fs.mkdirSync(path.join(dir, "a", "b"), { recursive: true });
-    const realDir = dir;
-    const target = path.join(realDir, "a", "b");
+    const target = path.join(dir, "a", "b");
     const realpath = fs.promises.realpath as (...a: unknown[]) => Promise<string>;
     const lstat = fs.promises.lstat as (...a: unknown[]) => Promise<fs.Stats>;
     // realpath cannot resolve a/b, and the first lstat of it wrongly says "not there".
@@ -275,18 +274,17 @@ test("#88 a next segment that exists but cannot be resolved is refused", async (
       m1.mock.restore();
       m2.mock.restore();
     }
-    assert.equal(await resolveInRoot(dir, "missing/b"), path.join(realDir, "missing", "b"));
+    assert.equal(await resolveInRoot(dir, "missing/b"), path.join(dir, "missing", "b"));
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
 
 test("#88 a next segment whose name is too long counts as missing", async () => {
-  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "hq-88-long-")));
+  const dir = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "hq-88-long-")));
   try {
     fs.mkdirSync(path.join(dir, "a"), { recursive: true });
-    const realDir = dir;
-    const target = path.join(realDir, "a", "b");
+    const target = path.join(dir, "a", "b");
     const realpath = fs.promises.realpath as (...a: unknown[]) => Promise<string>;
     const lstat = fs.promises.lstat as (...a: unknown[]) => Promise<fs.Stats>;
     const tooLong = () => Object.assign(new Error("fake"), { code: "ENAMETOOLONG" });
