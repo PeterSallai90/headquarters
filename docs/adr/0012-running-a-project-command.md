@@ -1,4 +1,4 @@
-# ADR 0011: Running a project's command
+# ADR 0012: Running a project's command
 
 - Status: Proposed in the pull request of #48; accepted with it.
 - Date: 2026-12-13
