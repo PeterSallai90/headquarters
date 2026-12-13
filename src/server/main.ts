@@ -3,6 +3,7 @@ import type { MiddlewareHandler } from "hono";
 import { createApp } from "./app.ts";
 import { REGISTRY_FILE, readPort, SETTINGS_FILE, UI_DIST, WRITE_LOG_FILE } from "./config.ts";
 import { StartupError } from "./errors.ts";
+import { createFolderDialog } from "./folder-dialog.ts";
 import { createGhRunner } from "./github/gh.ts";
 import { listen } from "./listen.ts";
 import { createRegistry, toStatus } from "./registry.ts";
@@ -20,6 +21,7 @@ async function start(): Promise<void> {
   if (!dev) ui = productionUi(UI_DIST);
   const registry = createRegistry(REGISTRY_FILE);
   const status = toStatus(await registry.reload());
+  const folderDialog = createFolderDialog();
   const app = createApp({
     port: () => port,
     ui: (c, next) => ui(c, next),
@@ -27,6 +29,7 @@ async function start(): Promise<void> {
     gh: createGhRunner(),
     writeLog: createWriteLog(WRITE_LOG_FILE),
     settings: createSettingsStore(SETTINGS_FILE),
+    folderDialog,
     csp: !dev,
   });
   // Listen first, so a failed listen exits before Vite starts any watchers.
@@ -59,6 +62,7 @@ async function start(): Promise<void> {
   }
   console.log(`Headquarters is running at http://127.0.0.1:${port} (Ctrl+C to stop)`);
   const stop = () => {
+    folderDialog.close();
     closeUi()
       .catch(() => {})
       .finally(() => {

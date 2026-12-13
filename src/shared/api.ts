@@ -200,7 +200,17 @@ export interface SettingsAnswer {
   problem: string | null;
   warnings: string[];
   notice: string | null;
+  /** True on hosts where the native folder window is available (Windows). */
+  folderDialog: boolean;
 }
+/** Answer of POST /api/settings/folder-dialog. folder null = the owner cancelled. */
+export type FolderDialogAnswer =
+  | { ok: true; folder: string | null }
+  | {
+      ok: false;
+      code: "invalid" | "busy" | "not-supported" | "timeout" | "failed" | "path-refused";
+      message: string;
+    };
 /** Body of POST /api/settings/backup-folder (exactly this key). */
 export interface SaveFolderRequest {
   folder: string;
