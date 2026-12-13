@@ -1,4 +1,4 @@
-import type { ProjectAnswer, ProjectList, ProjectSummary, RunKind } from "../shared/api.ts";
+import type { ProjectAnswer, ProjectList, ProjectSummary, RunDetail, RunKind } from "../shared/api.ts";
 import type { RegisteredProject, RegistryState } from "./registry.ts";
 import { toStatus } from "./registry.ts";
 
@@ -18,6 +18,13 @@ export function toProjectList(s: RegistryState): ProjectList {
   return { ...toStatus(s), projects };
 }
 
+/** Built field by field: the address of a link, but never the words of a command. */
+export function toRunDetail(p: RegisteredProject): RunDetail {
+  if ("url" in p.run) return { kind: "url", url: p.run.url };
+  if ("command" in p.run) return { kind: "command" };
+  return { kind: "none" };
+}
+
 /** undefined = no such project. */
 export function toProjectAnswer(s: RegistryState, id: string): ProjectAnswer | undefined {
   if (!s.ok) {
@@ -25,5 +32,5 @@ export function toProjectAnswer(s: RegistryState, id: string): ProjectAnswer | u
     return { ok: false, message: st.message, problems: st.problems };
   }
   const p = s.projects.find((x) => x.id === id);
-  return p ? { ok: true, project: toProjectSummary(p) } : undefined;
+  return p ? { ok: true, project: toProjectSummary(p), run: toRunDetail(p) } : undefined;
 }

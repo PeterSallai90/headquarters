@@ -143,15 +143,15 @@ test("AC4 a project with a missing folder is listed as folderFound false and its
   assert.equal(a.project.folderFound, false);
 });
 
-test("AC5 /api/projects/:id returns the five keys for a known id", async () => {
+test("AC5 /api/projects/:id returns the five keys plus run (#47) for a known id", async () => {
   const file = registryFile("ac5", [entry("known")]);
   const res = await make(file).request("/api/projects/known", { headers: H });
   const text = await res.text();
-  const a = JSON.parse(text) as { ok: boolean; project: Summary };
-  assert.deepEqual(Object.keys(a).sort(), ["ok", "project"]);
+  const a = JSON.parse(text) as { ok: boolean; project: Summary; run: unknown };
+  assert.deepEqual(Object.keys(a).sort(), ["ok", "project", "run"]);
+  assert.deepEqual(a.run, { kind: "url", url: "https://secret-run.example/play/" });
   assert.deepEqual(Object.keys(a.project).sort(), ["folderFound", "id", "name", "repo", "runKind"]);
   assert.ok(!text.includes(base));
-  assert.ok(!text.includes("secret-run.example"));
 });
 
 for (const id of ["no-such", "Bad..Id", "UPPER", "a%2Fb", "x".repeat(70)]) {

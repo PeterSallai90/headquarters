@@ -17,6 +17,7 @@ import type {
   FoldersAnswer,
   IssueOptionsAnswer,
   IssuesAnswer,
+  LinkCheckAnswer,
   NewIssueAnswer,
   OpenAnswer,
   OpenCode,
@@ -59,6 +60,8 @@ import { isInside } from "./project-path.ts";
 import { toProjectAnswer, toProjectList } from "./projects.ts";
 import { isProjectId, type Registry, toStatus } from "./registry.ts";
 import { MARKERS, type RestoreService } from "./restore/service.ts";
+import { createLinkChecker, type LinkChecker } from "./run/link-cache.ts";
+import { checkLink } from "./run/link-check.ts";
 import { createSettingsStore, type Settings, type SettingsStore } from "./settings.ts";
 import { createConfirmationStore } from "./writes/confirmations.ts";
 import { parseAnswerRequest, parseNewIssueRequest, writeRoute } from "./writes/request.ts";
@@ -92,6 +95,8 @@ export function createApp(opts: {
   launcher?: Launcher;
   /** Starts the owner's editor with one file (#92); tests pass a fake. */
   editorLauncher?: EditorLauncher;
+  /** Checks the address of a project's Run link (#47, ADR 0011); tests pass a fake. */
+  linkChecker?: LinkChecker;
   /** The backup service (#63). Without it the backup routes answer 404. */
   backup?: BackupService;
   /** The restore service (#67). Without it the restore routes answer 404. */
@@ -116,6 +121,8 @@ export function createApp(opts: {
   const folderDialog = opts.folderDialog ?? createFolderDialog();
   const launcher = opts.launcher ?? createLauncher();
   const editorLauncher = opts.editorLauncher ?? createEditorLauncher();
+  const linkChecker =
+    opts.linkChecker ?? createLinkChecker({ check: (url) => checkLink(url), now: Date.now, log: console.warn });
   const backup = opts.backup;
   const restore = opts.restore;
   const isRunActive = opts.isRunActive ?? (() => (backup?.isRunActive() ?? false) || (restore?.isActive() ?? false));
@@ -696,6 +703,21 @@ export function createApp(opts: {
       console.error(`Files listing failed (${(e as NodeJS.ErrnoException)?.code ?? "error"})`);
       return c.text("Internal error", 500);
     }
+  });
+  // #47 (ADR 0011): the one read-only request to a project's registered address. GET, same-origin only, so
+  // another web page cannot make the server send requests. The address comes from the registry, not the request.
+  app.get("/api/projects/:id/run/link-check", sameOriginOnly, async (c) => {
+    c.header("Cache-Control", "no-store");
+    const id = c.req.param("id");
+    if (!isProjectId(id)) return c.text("Project not found", 404);
+    const state = await opts.registry.reload();
+    if (!state.ok) {
+      const st = toStatus(state);
+      return c.json<LinkCheckAnswer>({ ok: false, message: st.message, problems: st.problems });
+    }
+    const project = state.projects.find((x) => x.id === id);
+    if (!project || !("url" in project.run)) return c.text("Project not found", 404);
+    return c.json<LinkCheckAnswer>({ ok: true, check: await linkChecker.get(id, project.run.url) });
   });
   // #46 (ADR 0009): open a file or folder of a project in the PC's default app. Same-origin JSON POST only.
   app.post("/api/projects/:id/open", writeGuard[0], writeGuard[1], writeGuard[2], sameOriginOnly, async (c) => {

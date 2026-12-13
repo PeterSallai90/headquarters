@@ -3,6 +3,7 @@ import type { DecisionsAnswer, ProjectAnswer, RunKind } from "../shared/api.ts";
 import IssueList from "./IssueList.tsx";
 import NewIssue from "./NewIssue.tsx";
 import PullList from "./PullList.tsx";
+import RunArea from "./RunArea.tsx";
 import { Link } from "./router.tsx";
 
 type Load =
@@ -134,10 +135,7 @@ export default function ProjectHome({ id }: { id: string }) {
           <Link to={`/projects/${encodeURIComponent(p.id)}/files`}>Files</Link>
         </p>
       </section>
-      <section>
-        <h3>Run</h3>
-        <p>Coming in a later step</p>
-      </section>
+      <RunArea projectId={p.id} run={a.run} runKind={p.runKind} />
       {back}
     </div>
   );
