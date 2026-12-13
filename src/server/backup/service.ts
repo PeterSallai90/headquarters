@@ -506,7 +506,9 @@ export function createBackupService(opts: BackupServiceOptions) {
    */
   async function startAuto(projectIds: string[], o: { logDeferred?: boolean } = {}): Promise<StartAutoOutcome> {
     if (opts.otherActive?.() || starting || active) {
-      if (o.logDeferred) {
+      // An automatic run that is still going is not a deferral: the line would be false.
+      const autoHolds = active?.kind === "auto" || (starting && startingKind === "auto");
+      if (o.logDeferred && !autoHolds) {
         await opts.log.append({
           time: opts.now().toISOString(),
           kind: "auto",

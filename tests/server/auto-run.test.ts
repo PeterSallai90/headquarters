@@ -542,6 +542,22 @@ describe("#68 AC11 one lock for manual runs, automatic runs and restores", () =>
     assert.equal(autoIds(h).length, 1);
   });
 
+  it("a long automatic run that is still going when the next check comes writes no deferred line", async () => {
+    const gate = createGate();
+    const h = aharness({ fs: gate.fs });
+    await setFolder(h);
+    await enableAuto(h);
+    gate.hold(h.autoRoot);
+    await h.service.startAuto(["story"]);
+    await gate.reached;
+    await h.scheduler.tick();
+    h.clock.now = new Date(h.clock.now.getTime() + 60_000);
+    await h.scheduler.tick();
+    assert.equal(logLines(h).filter((l) => l.result === "deferred").length, 0);
+    gate.release();
+    await settle(h);
+  });
+
   it("two automatic starts at once: one runs, the other is refused", async () => {
     const h = aharness();
     await enableAuto(h);
