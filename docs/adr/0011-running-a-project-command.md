@@ -47,9 +47,10 @@ Ending the process tree on Windows:
    start. The browser sends the project id only. The registry is never written.
 2. **No shell.** `spawn(file, args, { shell: false, windowsVerbatimArguments: false })`; never a
    string command line, never `cmd.exe` or `sh -c`.
-3. **Program on Windows.** `npm` and `npx` (any case, with or without `.cmd`) are started as `node`
-   with `<npm folder>\node_modules\npm\bin\npm-cli.js` (or `npx-cli.js`) as the first argument; the
-   npm folder is the first `PATH` folder that holds `npm.cmd` and that file, else the folder of the
+3. **Program on Windows.** `npm` and `npx` (any case, with or without `.cmd`) are started the way
+   `npm.cmd` does it: the `node.exe` in the npm folder if there is one, else `node` from `PATH`, with
+   `<npm folder>\node_modules\npm\bin\npm-cli.js` (or `npx-cli.js`) as the first argument; the npm
+   folder is the first `PATH` folder that holds `npm.cmd` and that file, else the folder of the
    running Node. Any other program ending in `.cmd` or `.bat` is refused before start with a plain
    sentence. Everything else is passed to `spawn` unchanged.
 4. **Folder.** The working directory is the real path of the registered project folder, checked to
