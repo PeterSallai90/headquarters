@@ -1,5 +1,6 @@
 // One read-only git call for a restore: which of these paths does git ignore right now (ADR 0008)?
 // The paths go on stdin (NUL separated), never into the argument array.
+import { resolveLinkFree } from "../backup/scan.ts";
 import type { GhRunner } from "../github/gh.ts";
 
 export type IgnoredResult =
@@ -8,8 +9,25 @@ export type IgnoredResult =
 
 const BIG = 16 * 1024 * 1024;
 
-export async function checkIgnored(git: GhRunner, realRoot: string, paths: readonly string[]): Promise<IgnoredResult> {
+export async function checkIgnored(
+  git: GhRunner,
+  realRoot: string,
+  allPaths: readonly string[],
+): Promise<IgnoredResult> {
   const ignored = new Map<string, boolean>();
+  // git stops with a fatal error for a path beyond a symbolic link (Linux, macOS), which would fail the whole
+  // call. Such a path is not asked about; it is marked "ignored" here so the link refusal is made later.
+  const paths: string[] = [];
+  for (const p of allPaths) {
+    let linkFree: string | null;
+    try {
+      linkFree = await resolveLinkFree(realRoot, p.split("/"));
+    } catch {
+      linkFree = null;
+    }
+    if (linkFree === null) ignored.set(p, true);
+    else paths.push(p);
+  }
   if (paths.length === 0) return { ok: true, ignored };
   const out = await git(
     [
