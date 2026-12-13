@@ -33,7 +33,10 @@ export default function ProjectFiles({ id }: { id: string }) {
       cache: "no-store",
     })
       .then(async (res) => {
-        if (res.status === 404) return setLoad({ state: "missing" });
+        if (res.status === 404) {
+          if (!controller.signal.aborted) setLoad({ state: "missing" });
+          return;
+        }
         const body = (await res.json()) as FilesAnswer;
         if (!controller.signal.aborted) setLoad({ state: "done", answer: body });
       })
