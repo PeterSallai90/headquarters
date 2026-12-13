@@ -78,6 +78,7 @@ export function make(
     registry: opts.reg ?? registry(),
     gh,
     writeLog: log,
+    sleep: async () => {},
   } as never);
   return { app, log };
 }

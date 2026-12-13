@@ -6,10 +6,11 @@ import path from "node:path";
 import { test } from "node:test";
 import { setBoardOption } from "../../src/server/github/issue-steps.ts";
 import { ghMutate, MUTATIONS } from "../../src/server/github/write.ts";
+import { createRegistry } from "../../src/server/registry.ts";
 import { parseNewIssueRequest } from "../../src/server/writes/request.ts";
 import { boardHandler } from "../helpers/board.ts";
 import { done, fakeGh, scriptedGh } from "../helpers/gh.ts";
-import { bodyOf, make, post, registry, script, valid } from "../helpers/write-app.ts";
+import { bodyOf, make, post, registry, script, tmpBase, valid } from "../helpers/write-app.ts";
 
 const ok = JSON.stringify({ data: { updateProjectV2ItemFieldValue: { projectV2Item: { id: "PVTI_1" } } } });
 const addOk = JSON.stringify({ data: { addProjectV2ItemById: { item: { id: "PVTI_1" } } } });
@@ -61,12 +62,35 @@ test("AC10 AC8 over HTTP: an eleventh key is 400 and gh is never called", async 
   assert.equal(gh.log.length, 0);
 });
 
-test("AC8 project folder missing in the registry: the existing error and no write, with the new keys", async () => {
-  const gh = scriptedGh(boardHandler({ boards: [{ number: 4 }], items: [] }));
-  const res = await post(make(gh, { reg: registry(false) }).app, valid({ board: 4, priority: "High" }));
+const withBoard = () => scriptedGh(boardHandler({ boards: [{ number: 4 }], items: [] }));
+const boardBody = () => valid({ board: 4, priority: "High" });
+
+test("AC8 an unknown project is 404 and gh is never called, with the new keys", async () => {
+  const gh = withBoard();
+  const res = await post(make(gh).app, boardBody(), {}, "/api/projects/nope/issues");
+  assert.equal(res.status, 404);
+  assert.equal(gh.log.length, 0);
+});
+
+test("AC8 an invalid registry answers 200 with ok:false and problems, and gh is never called", async () => {
+  const file = path.join(tmpBase, "bad-reg-64.json");
+  fs.writeFileSync(file, "{ not json");
+  const gh = withBoard();
+  const res = await post(make(gh, { reg: createRegistry(file) }).app, boardBody());
+  assert.equal(res.status, 200);
   const j = await bodyOf(res);
-  assert.equal(gh.mutations.length, 0);
-  assert.equal(j.ok === true, false);
+  assert.equal(j.ok, false);
+  assert.ok(Array.isArray(j.problems));
+  assert.equal(gh.log.length, 0);
+});
+
+test("AC8 a project folder missing on disk does not block the write (#42 AC9): issue created, board steps run", async () => {
+  const gh = withBoard();
+  const res = await post(make(gh, { reg: registry(false) }).app, boardBody());
+  assert.equal(res.status, 200);
+  const j = await bodyOf(res);
+  assert.equal(j.ok, true);
+  assert.equal((j.steps as Record<string, { state: string }>).board?.state, "done");
 });
 
 // ---------- AC10: the allowlist ----------
