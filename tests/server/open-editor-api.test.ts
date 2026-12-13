@@ -266,8 +266,9 @@ test("AC17 no outcome changes the project (git status stays the same)", opts, as
   await openEditor(f, "sub"); // not-a-file
   await openEditor(f, "../x"); // refused
   await openEditor(f, "nope.txt"); // missing
-  assert.equal(git(), before);
+  // Snapshot first: the git status call itself creates and removes a lock file in .git.
   assert.deepEqual(snapshot(f.root), snap);
+  assert.equal(git(), before);
 });
 
 test("AC1 saving is only possible through the editor route and a bad path is refused", opts, async () => {
