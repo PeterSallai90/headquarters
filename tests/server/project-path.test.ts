@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { test } from "node:test";
-import { isInside, normalizeRelative } from "../../src/server/project-path.ts";
+import { mock, test } from "node:test";
+import { isInside, normalizeRelative, resolveInRoot } from "../../src/server/project-path.ts";
 import { createRegistry } from "../../src/server/registry.ts";
 
 function reason(fn: () => unknown): string | undefined {
@@ -249,4 +249,34 @@ test("#23 a 5,000-segment path is checked quickly", () => {
   const t = Date.now();
   assert.equal(normalizeRelative(p).length, 5000);
   assert.ok(Date.now() - t < 500);
+});
+
+test("#88 a next segment that exists but cannot be resolved is refused", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "hq-88-"));
+  try {
+    fs.mkdirSync(path.join(dir, "a", "b"), { recursive: true });
+    const realDir = fs.realpathSync(dir);
+    const target = path.join(realDir, "a", "b");
+    const realpath = fs.promises.realpath as (...a: unknown[]) => Promise<string>;
+    const lstat = fs.promises.lstat as (...a: unknown[]) => Promise<fs.Stats>;
+    // realpath cannot resolve a/b, and the first lstat of it wrongly says "not there".
+    let lstatCalls = 0;
+    const m1 = mock.method(fs.promises, "realpath", async (p: fs.PathLike, ...rest: unknown[]) => {
+      if (String(p) === target) throw Object.assign(new Error("fake"), { code: "ENOENT" });
+      return realpath(p, ...rest);
+    });
+    const m2 = mock.method(fs.promises, "lstat", async (p: fs.PathLike, ...rest: unknown[]) => {
+      if (String(p) === target && lstatCalls++ === 0) throw Object.assign(new Error("fake"), { code: "ENOENT" });
+      return lstat(p, ...rest);
+    });
+    try {
+      await assert.rejects(resolveInRoot(dir, "a/b"), { reason: "check-failed" });
+    } finally {
+      m1.mock.restore();
+      m2.mock.restore();
+    }
+    assert.equal(await resolveInRoot(dir, "missing/b"), path.join(realDir, "missing", "b"));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });

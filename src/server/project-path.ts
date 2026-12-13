@@ -108,6 +108,19 @@ export async function resolveInRoot(folder: string, rel: unknown): Promise<strin
     if (!isInside(realRoot, real)) {
       throw new PathRefusedError("through-link", "The path goes through a link out of the project.");
     }
+    if (i < segments.length) {
+      // "Missing" must really be missing: the first unresolved segment may not exist.
+      const next = path.join(real, segments[i] as string);
+      try {
+        await fs.promises.lstat(next);
+        throw new PathRefusedError("check-failed", "The path could not be checked.");
+      } catch (e) {
+        if (e instanceof PathRefusedError) throw e;
+        if (code(e) !== "ENOENT" && code(e) !== "ENOTDIR") {
+          throw new PathRefusedError("check-failed", "The path could not be checked.");
+        }
+      }
+    }
     return path.join(real, ...segments.slice(i));
   }
 }
