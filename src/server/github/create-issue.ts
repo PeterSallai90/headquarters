@@ -3,7 +3,14 @@
 // fresh repository read -> resolve names to ids -> look-up (only after an unclear earlier try) -> the issue ->
 // board, Status, Priority steps -> end log line.
 // Once the issue number is known the confirmation is only ever "sending" or "done", never "failed" or "unknown".
-import type { IssueOptionsOk, NewIssueAnswer, NewIssueRequest, NewIssueSteps, StepResult } from "../../shared/api.ts";
+import type {
+  EpicsPart,
+  IssueOptionsOk,
+  NewIssueAnswer,
+  NewIssueRequest,
+  NewIssueSteps,
+  StepResult,
+} from "../../shared/api.ts";
 import { type ConfirmationStore, fingerprintOf } from "../writes/confirmations.ts";
 import type { WriteLog, WriteLogEntry } from "../writes/write-log.ts";
 import {
@@ -14,11 +21,12 @@ import {
   readIssueItems,
   toBoardsPart,
 } from "./boards.ts";
+import { readEpics } from "./epics.ts";
 import { FAILURES, WRITE_FAILURES, type WriteFailure } from "./failures.ts";
 import type { GhRunner } from "./gh.ts";
 import { ghGraphql } from "./graphql.ts";
 import { type IssueOptionsData, readIssueOptions, toOptionsAnswer } from "./issue-options.ts";
-import { boardStep, priorityStep, type Sleep, statusStep, stepFailed } from "./issue-steps.ts";
+import { boardStep, parentStep, priorityStep, type Sleep, statusStep, stepFailed } from "./issue-steps.ts";
 import { createdIssueNumber, ghMutate, MUTATIONS } from "./write.ts";
 
 export interface Created {
@@ -34,7 +42,7 @@ export interface CreateDeps {
   sleep: Sleep;
 }
 
-const STEP_NAMES = ["board", "status", "priority"] as const;
+const STEP_NAMES = ["board", "status", "priority", "parent"] as const;
 /** True when a step of the stored answer did not end well, so a retry has something to repeat. */
 export const isResumable = (a: Created): boolean =>
   STEP_NAMES.some((n) => a.steps[n].state === "failed" || a.steps[n].state === "not-tried");
@@ -114,6 +122,7 @@ export async function createIssue(
       req.labels,
       req.board,
       req.priority,
+      req.parent,
     ]),
     now(),
     isResumable,
@@ -153,6 +162,7 @@ export async function createIssue(
         boardStep: stepText(steps.board),
         statusStep: stepText(steps.status),
         priorityStep: stepText(steps.priority),
+        parentStep: stepText(steps.parent),
       }),
     );
     return { status: 200, body: { ok: true, number, url: url(number), repeated, logged, steps } };
@@ -175,6 +185,7 @@ export async function createIssue(
         board: req.board,
         priority: req.priority,
         status: planned,
+        parent: req.parent,
       }),
     );
     if (!started) {
@@ -191,9 +202,17 @@ export async function createIssue(
     if (claim.kind === "replay") return await succeed(claim.answer.number, "replayed", true, claim.answer.steps);
 
     const boardsPart = async () => toBoardsPart(boardsRes ?? (await readBoards(run, repo)));
+    const epicsPart = async (): Promise<EpicsPart> => {
+      const r = await readEpics(run, repo);
+      return r.ok
+        ? { state: "ok", epics: r.epics, more: r.more }
+        : { state: "unavailable", code: r.failure.code, message: r.failure.message };
+    };
     const optionsAnswer = async (o?: IssueOptionsData): Promise<IssueOptionsOk | undefined> => {
       const data = o ? { ok: true as const, options: o } : await readIssueOptions(run, repo);
-      return data.ok ? toOptionsAnswer(repo, data.options, await boardsPart()) : undefined;
+      if (!data.ok) return undefined;
+      const [boards, epics] = await Promise.all([boardsPart(), epicsPart()]);
+      return toOptionsAnswer(repo, data.options, boards, epics);
     };
     const stop = async (f: WriteFailure, options?: IssueOptionsOk): Promise<Reply> => {
       store.finish(id, restore);
@@ -284,8 +303,16 @@ export async function createIssue(
     sent = false;
 
     const none: StepResult = { state: "skipped" };
-    let steps: NewIssueSteps = { board: none, status: none, priority: none };
-    if (chosen && req.board !== null) {
+    let steps: NewIssueSteps = { board: none, status: none, priority: none, parent: none };
+    const prev = stored?.steps;
+    // On a resume the board block runs only when one of its steps is still to do.
+    const boardTodo = !prev || todo(prev.board) || todo(prev.status) || todo(prev.priority);
+    if (prev && !boardTodo) {
+      steps = { ...steps, board: prev.board, status: prev.status, priority: prev.priority };
+      reached.board = prev.board;
+      reached.status = prev.status;
+      reached.priority = prev.priority;
+    } else if (chosen && req.board !== null) {
       let itemsFailure: WriteFailure | undefined;
       if (!itemsRead) {
         const r = await readIssueItems(run, repo, number);
@@ -293,7 +320,6 @@ export async function createIssue(
         else if (claim.kind === "resume") return await stop(r.failure);
         else itemsFailure = r.failure;
       }
-      const prev = stored?.steps;
       const onBoard = itemsRead?.items.find((i) => i.projectId === chosen.projectId);
       let boardRes: StepResult;
       let itemId: string | null;
@@ -314,8 +340,12 @@ export async function createIssue(
       const priorityRes =
         prev && !todo(prev.priority) ? prev.priority : await priorityStep(run, chosen, itemId, boardRes, req.priority);
       reached.priority = priorityRes;
-      steps = { board: boardRes, status: statusRes, priority: priorityRes };
+      steps = { ...steps, board: boardRes, status: statusRes, priority: priorityRes };
     }
+    // The parent does not depend on the board result.
+    const parentRes = prev && !todo(prev.parent) ? prev.parent : await parentStep(run, sleep, repo, number, req.parent);
+    reached.parent = parentRes;
+    steps = { ...steps, parent: parentRes };
     store.finish(id, "done", { number, steps });
     return await succeed(number, result, repeated, steps);
   } catch (err) {
@@ -332,6 +362,7 @@ export async function createIssue(
       board: reached.board ?? prev?.board ?? lost,
       status: reached.status ?? prev?.status ?? { state: "not-tried" },
       priority: reached.priority ?? prev?.priority ?? { state: "not-tried" },
+      parent: reached.parent ?? prev?.parent ?? { state: "not-tried" },
     };
     store.finish(id, "done", { number: known, steps });
     return await succeed(known, "crashed", false, steps);

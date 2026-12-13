@@ -179,6 +179,7 @@ test("AC2 no board chosen (none linked or could not load): only the issue is cre
     board: { state: "skipped" },
     status: { state: "skipped" },
     priority: { state: "skipped" },
+    parent: { state: "skipped" },
   });
 });
 

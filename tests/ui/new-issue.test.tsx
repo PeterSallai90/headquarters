@@ -237,7 +237,7 @@ describe("Confirmation screen", () => {
 });
 
 describe("Create issue", () => {
-  it("AC5 one JSON POST with the ten keys (#64 added board, priority and issue) and a UUID confirmation id", async () => {
+  it("AC5 one JSON POST with the eleven keys (#64 added board, priority and issue, #66 parent) and a UUID confirmation id", async () => {
     const { posts } = stub();
     await openForm();
     await fillAndReview();
@@ -256,6 +256,7 @@ describe("Create issue", () => {
       "labels",
       "lane",
       "milestone",
+      "parent",
       "priority",
       "title",
       "type",

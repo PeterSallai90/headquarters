@@ -17,14 +17,14 @@ const addOk = JSON.stringify({ data: { addProjectV2ItemById: { item: { id: "PVTI
 
 // ---------- AC10: request keys ----------
 
-test("AC10 the request has exactly ten keys: board, priority and issue are required", () => {
+test("AC10 the request has exactly eleven keys: board, priority, issue and parent are required", () => {
   assert.equal(parseNewIssueRequest(valid()).ok, true);
-  for (const key of ["board", "priority", "issue"]) {
+  for (const key of ["board", "priority", "issue", "parent"]) {
     const o = valid() as Record<string, unknown>;
     delete o[key];
     assert.equal(parseNewIssueRequest(o).ok, false, `missing ${key}`);
   }
-  assert.equal(parseNewIssueRequest({ ...valid(), extra: 1 }).ok, false, "an eleventh key");
+  assert.equal(parseNewIssueRequest({ ...valid(), extra: 1 }).ok, false, "a twelfth key");
   assert.equal(parseNewIssueRequest({ ...valid(), status: "Backlog" }).ok, false, "no Status key");
 });
 
@@ -55,9 +55,9 @@ test("AC10 board and issue must be positive integers or null; priority needs a b
   for (const over of good) assert.equal(parseNewIssueRequest(valid(over)).ok, true, JSON.stringify(over));
 });
 
-test("AC10 AC8 over HTTP: an eleventh key is 400 and gh is never called", async () => {
+test("AC10 AC8 over HTTP: a twelfth key is 400 and gh is never called", async () => {
   const gh = script();
-  const res = await post(make(gh).app, { ...valid(), parent: 3 });
+  const res = await post(make(gh).app, { ...valid(), extra: 3 });
   assert.equal(res.status, 400);
   assert.equal(gh.log.length, 0);
 });
@@ -95,10 +95,11 @@ test("AC8 a project folder missing on disk does not block the write (#42 AC9): i
 
 // ---------- AC10: the allowlist ----------
 
-test("AC10 the allowlist has exactly five mutations; the old SET_PRIORITY name is gone", () => {
+test("AC10 the allowlist has exactly six mutations; the old SET_PRIORITY name is gone", () => {
   assert.deepEqual(Object.keys(MUTATIONS).sort(), [
     "ADD_COMMENT",
     "ADD_PROJECT_ITEM",
+    "ADD_SUB_ISSUE",
     "CREATE_ISSUE",
     "REMOVE_LABELS",
     "SET_FIELD_OPTION",

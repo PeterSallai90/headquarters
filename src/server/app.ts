@@ -6,6 +6,8 @@ import type {
   DecisionIssueAnswer,
   DecisionProject,
   DecisionsAnswer,
+  EpicSearchAnswer,
+  EpicsPart,
   FolderDialogAnswer,
   FoldersAnswer,
   IssueOptionsAnswer,
@@ -34,6 +36,7 @@ import { type Answered, answerDecision, isAnswerable, readDecisionIssue } from "
 import { readBoards, toBoardsPart } from "./github/boards.ts";
 import { type Created, createIssue } from "./github/create-issue.ts";
 import { readDecisions } from "./github/decisions.ts";
+import { readEpics, searchEpics } from "./github/epics.ts";
 import { WRITE_FAILURES } from "./github/failures.ts";
 import type { GhRunner } from "./github/gh.ts";
 import { readIssueOptions, toOptionsAnswer } from "./github/issue-options.ts";
@@ -220,9 +223,10 @@ export function createApp(opts: {
     const project = state.projects.find((x) => x.id === id);
     if (!project) return c.text("Project not found", 404);
     // The boards are an extra: only the repository read decides the status of the answer.
-    const [result, boards] = await Promise.all([
+    const [result, boards, epics] = await Promise.all([
       readIssueOptions(opts.gh, project.repo),
       readBoards(opts.gh, project.repo),
+      readEpics(opts.gh, project.repo),
     ]);
     if (!result.ok) {
       const f = result.failure;
@@ -230,7 +234,35 @@ export function createApp(opts: {
       return c.json({ ok: false, code: f.code, message: f.message }, f.status);
     }
     if (!boards.ok) console.warn(`GitHub read failed: boards ${boards.failure.code}`);
-    return c.json<IssueOptionsAnswer>(toOptionsAnswer(project.repo, result.options, toBoardsPart(boards)));
+    if (!epics.ok) console.warn(`GitHub read failed: epics ${epics.failure.code}`);
+    const epicsPart: EpicsPart = epics.ok
+      ? { state: "ok", epics: epics.epics, more: epics.more }
+      : { state: "unavailable", code: epics.failure.code, message: epics.failure.message };
+    return c.json<IssueOptionsAnswer>(toOptionsAnswer(project.repo, result.options, toBoardsPart(boards), epicsPart));
+  });
+  // Read only (#66): open type:epic issues of the registered repository whose title matches the text.
+  app.get("/api/projects/:id/epics", async (c) => {
+    c.header("Cache-Control", "no-store");
+    const id = c.req.param("id");
+    if (!isProjectId(id)) return c.text("Project not found", 404);
+    const q = (c.req.query("q") ?? "").trim();
+    if (q.length < 1 || q.length > 100 || hasControl(q)) {
+      return c.json<EpicSearchAnswer>(
+        { ok: false, code: "invalid", message: "Type 1 to 100 characters, without control characters." },
+        400,
+      );
+    }
+    const state = await opts.registry.reload();
+    if (!state.ok) return c.text("Project not found", 404);
+    const project = state.projects.find((x) => x.id === id);
+    if (!project) return c.text("Project not found", 404);
+    const found = await searchEpics(opts.gh, project.repo, q);
+    if (!found.ok) {
+      const f = found.failure;
+      console.warn(`GitHub read failed: epic search ${f.code}`);
+      return c.json<EpicSearchAnswer>({ ok: false, code: f.code, message: f.message }, f.status);
+    }
+    return c.json<EpicSearchAnswer>({ ok: true, epics: found.epics, more: found.more });
   });
   // The one write route of #42 (ADR 0006): the Origin, JSON and size rules run before the handler.
   app.post("/api/projects/:id/issues", writeGuard[0], writeGuard[1], writeGuard[2], async (c) => {

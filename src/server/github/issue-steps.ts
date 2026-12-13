@@ -4,7 +4,8 @@
 import type { StepResult } from "../../shared/api.ts";
 import type { BoardIds, IssueItems } from "./boards.ts";
 import { readIssueItems } from "./boards.ts";
-import { stepFailure, WRITE_FAILED, type WriteFailure } from "./failures.ts";
+import { readParentLink } from "./epics.ts";
+import { type StepName, stepFailure, WRITE_FAILED, WRITE_FAILURES, type WriteFailure } from "./failures.ts";
 import type { GhRunner } from "./gh.ts";
 import { addedItemId, ghMutate, MUTATIONS, type WriteResult } from "./write.ts";
 
@@ -50,11 +51,11 @@ export async function setBoardOption(
   return refused;
 }
 
-export const stepFailed = (step: "board" | "status" | "priority", f: WriteFailure): StepResult => ({
+export const stepFailed = (step: StepName, f: WriteFailure): StepResult => ({
   state: "failed",
   ...stepFailure(step, f),
 });
-const unexpected = (step: "board" | "status" | "priority"): StepResult => stepFailed(step, WRITE_FAILED);
+const unexpected = (step: StepName): StepResult => stepFailed(step, WRITE_FAILED);
 
 export interface BoardOutcome {
   result: StepResult;
@@ -123,5 +124,53 @@ export async function priorityStep(
     return w.kind === "ok" ? { state: "done" } : stepFailed("priority", w.failure);
   } catch {
     return unexpected("priority");
+  }
+}
+
+/**
+ * Links the new issue under an epic. The only caller of ADD_SUB_ISSUE: the ids come from the step's own read,
+ * and empty or equal ids are refused without a gh call. Never replaces a parent.
+ */
+export async function linkParent(run: GhRunner, epicId: string, childId: string): Promise<WriteResult> {
+  if (typeof epicId !== "string" || typeof childId !== "string" || epicId === "" || childId === "") {
+    return { kind: "failed", failure: WRITE_FAILED };
+  }
+  if (epicId === childId) return { kind: "failed", failure: WRITE_FAILED };
+  return ghMutate(run, MUTATIONS.ADD_SUB_ISSUE, { issueId: epicId, subIssueId: childId });
+}
+
+const MAX_SUB_ISSUES = 100;
+
+/** Parent: check before linking, link once, re-check after an unclear answer. Never throws. */
+export async function parentStep(
+  run: GhRunner,
+  sleep: Sleep,
+  repo: string,
+  number: number,
+  parent: number | null,
+): Promise<StepResult> {
+  try {
+    if (parent === null) return { state: "skipped" };
+    const read = await readParentLink(run, repo, number, parent);
+    if (!read.ok) return stepFailed("parent", read.failure);
+    const { childId, childParent, epic } = read.link;
+    if (childParent === parent) return { state: "already" };
+    if (childParent !== null) return stepFailed("parent", WRITE_FAILURES.mismatch);
+    if (epic === null || !epic.open || !epic.isEpic) return stepFailed("parent", WRITE_FAILURES["choice-gone"]);
+    if (epic.subIssues >= MAX_SUB_ISSUES) {
+      return {
+        state: "failed",
+        code: "failed",
+        message: "The epic already has 100 sub-issues, the most GitHub allows.",
+      };
+    }
+    const w = await linkParent(run, epic.id, childId);
+    if (w.kind === "ok") return { state: "done" };
+    await sleep(RECHECK_MS);
+    const again = await readParentLink(run, repo, number, parent);
+    if (again.ok && again.link.childParent === parent) return { state: "done" };
+    return stepFailed("parent", w.failure);
+  } catch {
+    return unexpected("parent");
   }
 }

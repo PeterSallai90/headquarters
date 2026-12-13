@@ -40,10 +40,11 @@ test("AC5 forbidden labels are exactly needs:decision and owner-approved", () =>
   assert.deepEqual([...FORBIDDEN_LABELS].sort(), ["needs:decision", "owner-approved"]);
 });
 
-test("AC14 the allowlist has exactly five mutations (#43 added two, #64 two)", () => {
+test("AC14 the allowlist has exactly six mutations (#43 added two, #64 two, #66 one)", () => {
   assert.deepEqual(Object.keys(MUTATIONS).sort(), [
     "ADD_COMMENT",
     "ADD_PROJECT_ITEM",
+    "ADD_SUB_ISSUE",
     "CREATE_ISSUE",
     "REMOVE_LABELS",
     "SET_FIELD_OPTION",

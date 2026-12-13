@@ -23,10 +23,13 @@ export interface WriteLogEntry {
   board?: number | null;
   priority?: string | null;
   status?: "backlog" | null;
+  /** create-issue start line: the parent epic number, or null. Never its title. */
+  parent?: number | null;
   /** create-issue end line: done, already, skipped, not-tried or failed:<code>. Never an id. */
   boardStep?: string;
   statusStep?: string;
   priorityStep?: string;
+  parentStep?: string;
 }
 export interface WriteLog {
   /** Never throws; false when the line could not be written. */

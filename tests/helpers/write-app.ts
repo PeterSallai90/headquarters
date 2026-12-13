@@ -91,6 +91,10 @@ export function script(hooks: { options?: Hook; mutation?: Hook; lookup?: Hook }
     if (!isMutation(c) && c.args.join(" ").includes("projectsV2")) {
       return done(JSON.stringify({ data: { repository: { projectsV2: { totalCount: 0, nodes: [] } } } }));
     }
+    // #66: the epics read answers "no epics" unless a test uses the epics helpers
+    if (!isMutation(c) && c.args.join(" ").includes("labels: [$label]")) {
+      return done(JSON.stringify({ data: { repository: { label: null, issues: { totalCount: 0, nodes: [] } } } }));
+    }
     if (isMutation(c)) return (hooks.mutation ?? (() => done(createdJson(57))))(c);
     if (isLookup(c)) return (hooks.lookup ?? (() => done(lookupJson([]))))(c);
     return (hooks.options ?? (() => done(optionsJson())))(c);
@@ -109,6 +113,8 @@ export const valid = (over: Record<string, unknown> = {}) => ({
   board: null as number | null,
   priority: null as string | null,
   issue: null as number | null,
+  // #66: the parent epic number; null = no parent step
+  parent: null as number | null,
   ...over,
 });
 type App = ReturnType<typeof make>["app"];

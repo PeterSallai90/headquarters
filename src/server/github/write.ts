@@ -5,9 +5,10 @@ import type { GhRunner } from "./gh.ts";
 import { parseGraphqlOutcome } from "./graphql.ts";
 
 /**
- * The allowlist. Adding an entry needs a new decision row (D10 and the decision row of #64), not just code.
+ * The allowlist. Adding an entry needs a new decision row (D10, D14 and the decision row of #64), not just code.
  * ADD_PROJECT_ITEM and SET_FIELD_OPTION are called only by issue-steps.ts, the latter through one typed wrapper
  * that limits it to the board's Priority field and to Status = Backlog.
+ * ADD_SUB_ISSUE is called only by linkParent() in issue-steps.ts (never replaceParent, never a removal).
  */
 export const MUTATIONS = {
   CREATE_ISSUE:
@@ -20,6 +21,8 @@ export const MUTATIONS = {
     "mutation($projectId: ID!, $contentId: ID!) { addProjectV2ItemById(input: {projectId: $projectId, contentId: $contentId}) { item { id } } }",
   SET_FIELD_OPTION:
     "mutation($projectId: ID!, $itemId: ID!, $fieldId: ID!, $optionId: String!) { updateProjectV2ItemFieldValue(input: {projectId: $projectId, itemId: $itemId, fieldId: $fieldId, value: {singleSelectOptionId: $optionId}}) { projectV2Item { id } } }",
+  ADD_SUB_ISSUE:
+    "mutation($issueId: ID!, $subIssueId: ID!) { addSubIssue(input: {issueId: $issueId, subIssueId: $subIssueId}) { issue { number } subIssue { number } } }",
 } as const;
 export type MutationText = (typeof MUTATIONS)[keyof typeof MUTATIONS];
 
@@ -56,12 +59,18 @@ const fieldItemId = (data: unknown): string | undefined => {
   return typeof id === "string" && id !== "" ? id : undefined;
 };
 
+const subIssueNumber = (data: unknown): number | undefined => {
+  const n = rec(rec(rec(data)?.addSubIssue)?.subIssue)?.number;
+  return typeof n === "number" && Number.isInteger(n) && n > 0 ? n : undefined;
+};
+
 const SHAPE_OK: Record<MutationText, (data: unknown) => boolean> = {
   [MUTATIONS.CREATE_ISSUE]: (data) => createdIssueNumber(data) !== undefined,
   [MUTATIONS.ADD_COMMENT]: (data) => addedCommentUrl(data) !== undefined,
   [MUTATIONS.REMOVE_LABELS]: (data) => rec(rec(data)?.removeLabelsFromLabelable) !== undefined,
   [MUTATIONS.ADD_PROJECT_ITEM]: (data) => addedItemId(data) !== undefined,
   [MUTATIONS.SET_FIELD_OPTION]: (data) => fieldItemId(data) !== undefined,
+  [MUTATIONS.ADD_SUB_ISSUE]: (data) => subIssueNumber(data) !== undefined,
 };
 const allStrings = (v: Record<string, unknown>, keys: readonly string[]): boolean =>
   hasExactKeys(v, keys) && keys.every((k) => typeof v[k] === "string" && v[k] !== "");
@@ -86,6 +95,7 @@ const VARIABLES_OK: Partial<Record<MutationText, (v: Record<string, unknown>) =>
     typeof v.labelIds[0] === "string",
   [MUTATIONS.ADD_PROJECT_ITEM]: (v) => allStrings(v, ["contentId", "projectId"]),
   [MUTATIONS.SET_FIELD_OPTION]: (v) => allStrings(v, ["fieldId", "itemId", "optionId", "projectId"]),
+  [MUTATIONS.ADD_SUB_ISSUE]: (v) => allStrings(v, ["issueId", "subIssueId"]) && v.issueId !== v.subIssueId,
 };
 
 export async function ghMutate(

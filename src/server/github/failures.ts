@@ -196,14 +196,29 @@ export function classifyWriteFailure(outcome: GhOutcome, graphqlTypes: readonly 
   return unknown;
 }
 
-export type StepName = "board" | "status" | "priority";
+export type StepName = "board" | "status" | "priority" | "parent";
 const STEP_MESSAGES: Record<StepName, string> = {
   board: "GitHub did not add the issue to the board. Retry missing steps tries again.",
   status: "GitHub did not set the status. Retry missing steps tries again.",
   priority: "GitHub did not set the priority. Retry missing steps tries again.",
+  parent: "GitHub did not link the parent issue. Retry missing steps tries again.",
 };
 /** Wording for a step after the issue exists; codes stay the same as for the other writes. */
 export function stepFailure(step: StepName, f: WriteFailure): { code: WriteErrorCode; message: string } {
+  if (step === "parent") {
+    if (f.code === "forbidden") {
+      return { code: f.code, message: "This GitHub account may not change issues in this repository." };
+    }
+    if (f.code === "choice-gone") {
+      return {
+        code: f.code,
+        message: "The parent issue is closed, deleted or no longer an epic, so it was not linked.",
+      };
+    }
+    if (f.code === "mismatch") {
+      return { code: f.code, message: "The issue already has another parent; Headquarters does not change it." };
+    }
+  }
   if (f.code === "forbidden") return { code: f.code, message: "This GitHub account may not change this board." };
   if (f.code === "missing-scope") return { code: f.code, message: f.message };
   if (f.code === "choice-gone") {
