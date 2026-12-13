@@ -402,4 +402,18 @@ describe("messages (AC10)", () => {
     open();
     expect(await screen.findByText("Could not load the files.")).toBeTruthy();
   });
+
+  it("#87 a late 404 for a folder already left does not change the page", async () => {
+    let late: (r: Response) => void = () => {};
+    stub((params) => {
+      if (params.get("path") === "old") return new Promise<Response>((r) => (late = r));
+      return json(ok({ rows: [row("fresh.txt")] }));
+    });
+    open("?path=old");
+    await act(async () => navigate("/projects/alpha/files"));
+    expect(await screen.findByText("fresh.txt")).toBeTruthy();
+    await act(async () => late(plain404()));
+    expect(screen.getByText("fresh.txt")).toBeTruthy();
+    expect(screen.queryByText(/was not found/)).toBeNull();
+  });
 });
