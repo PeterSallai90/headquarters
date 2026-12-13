@@ -1,6 +1,7 @@
 // Folder browser (#71): drives and folder names only. Never file names, sizes or contents.
 import fs from "node:fs";
 import path from "node:path";
+import { type HiddenCheck, loadHiddenCheck } from "./win-attributes.ts";
 
 export interface DriveEntry {
   path: string;
@@ -59,7 +60,10 @@ export async function listDrives(
 
 const collator = new Intl.Collator(undefined, { sensitivity: "base" });
 
-export async function listFolders(abs: string): Promise<ListFoldersResult> {
+let defaultCheck: Promise<HiddenCheck | null> | undefined;
+
+/** opts.hidden replaces the Windows check (tests). Entries that are Hidden and System are left out. */
+export async function listFolders(abs: string, opts: { hidden?: HiddenCheck } = {}): Promise<ListFoldersResult> {
   const fail = { ok: false, message: "This folder cannot be read." } as const;
   try {
     // One 5-second limit covers the whole read, including following links (OneDrive placeholders are
@@ -68,10 +72,21 @@ export async function listFolders(abs: string): Promise<ListFoldersResult> {
       fs.promises.stat(abs).then(async (st) => {
         if (!st.isDirectory()) return null;
         const entries = await fs.promises.readdir(abs, { withFileTypes: true });
+        if (!opts.hidden) defaultCheck ??= loadHiddenCheck();
+        const hidden = opts.hidden ?? (await defaultCheck);
+        const isHidden = (name: string): boolean => {
+          try {
+            return hidden?.(path.join(abs, name)) === true;
+          } catch {
+            return false;
+          }
+        };
         const kept = await Promise.all(
           entries.map(async (d) => {
-            if (d.isDirectory()) return d.name;
+            // The check is a blocking call: ask it only for folders and links, never for plain files.
+            if (d.isDirectory()) return isHidden(d.name) ? null : d.name;
             if (!d.isSymbolicLink()) return null;
+            if (isHidden(d.name)) return null;
             try {
               return (await fs.promises.stat(path.join(abs, d.name))).isDirectory() ? d.name : null;
             } catch {

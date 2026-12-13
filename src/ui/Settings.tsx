@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { SaveFolderAnswer, SettingsAnswer } from "../shared/api.ts";
+import type { FolderDialogAnswer, SaveFolderAnswer, SettingsAnswer } from "../shared/api.ts";
 import FolderBrowser from "./FolderBrowser.tsx";
 
 type Load = { state: "loading" } | { state: "failed" } | { state: "done"; settings: SettingsAnswer };
@@ -11,6 +11,7 @@ export default function Settings() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [dialogOpen, setDialogOpen] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -62,6 +63,29 @@ export default function Settings() {
     }
   }
 
+  async function browse() {
+    setError(null);
+    setSaved(false);
+    setDialogOpen(true);
+    try {
+      const res = await fetch("/api/settings/folder-dialog", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: "{}",
+      });
+      const answer = (await res.json()) as FolderDialogAnswer;
+      if (!answer.ok) setError(answer.message);
+      else if (answer.folder !== null) {
+        setTyped(answer.folder);
+        await save(answer.folder);
+      }
+    } catch {
+      setError("The folder window could not be opened. Check that Headquarters is still running.");
+    } finally {
+      setDialogOpen(false);
+    }
+  }
+
   if (load.state === "failed") return <div>Could not load the settings.</div>;
   if (load.state === "loading") return null;
   const { settings } = load;
@@ -88,12 +112,21 @@ export default function Settings() {
       <label>
         Folder path <input type="text" value={typed} onChange={(e) => setTyped(e.target.value)} />
       </label>{" "}
-      <button type="button" disabled={saving || typed.trim() === ""} onClick={() => save(typed.trim())}>
+      <button type="button" disabled={saving || dialogOpen || typed.trim() === ""} onClick={() => save(typed.trim())}>
         Save
       </button>{" "}
-      <button type="button" disabled={saving} onClick={() => setBrowsing(true)}>
+      <button type="button" disabled={saving || dialogOpen} onClick={() => setBrowsing(true)}>
         Choose folder
       </button>
+      {settings.folderDialog && (
+        <>
+          {" "}
+          <button type="button" disabled={saving || dialogOpen} onClick={browse}>
+            Browse...
+          </button>
+        </>
+      )}
+      {dialogOpen && <p>A folder window opened on this PC. It may be behind your browser.</p>}
       {saved && <p>Saved</p>}
       {error && <p>{error}</p>}
       {browsing && <FolderBrowser onUse={save} onClose={() => setBrowsing(false)} busy={saving} />}

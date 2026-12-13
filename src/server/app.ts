@@ -6,6 +6,7 @@ import type {
   DecisionIssueAnswer,
   DecisionProject,
   DecisionsAnswer,
+  FolderDialogAnswer,
   FoldersAnswer,
   IssueOptionsAnswer,
   IssuesAnswer,
@@ -17,9 +18,15 @@ import type {
   SettingsAnswer,
   WaitingDecision,
 } from "../shared/api.ts";
-import { checkBackupFolder, type FolderCheckContext, parseBrowsePath } from "./backup/folder-check.ts";
+import {
+  checkBackupFolder,
+  type FolderCheckContext,
+  parseBrowsePath,
+  parseFolderInput,
+} from "./backup/folder-check.ts";
 import { ROOT, SETTINGS_FILE } from "./config.ts";
 import { PRODUCTION_CSP } from "./csp.ts";
+import { createFolderDialog, type FolderDialog } from "./folder-dialog.ts";
 import { listDrives, listFolders, parentOf } from "./folders.ts";
 import { type Answered, answerDecision, isAnswerable, readDecisionIssue } from "./github/answer-decision.ts";
 import { type Created, createIssue } from "./github/create-issue.ts";
@@ -59,6 +66,8 @@ export function createApp(opts: {
   settings?: SettingsStore;
   /** Folder browser reads; tests only. */
   folders?: { listDrives: typeof listDrives; listFolders: typeof listFolders };
+  /** The native folder window; tests pass a fake. */
+  folderDialog?: FolderDialog;
   /** True while a backup runs (wired by the backup run, #63). */
   isRunActive?: () => boolean;
   /** The clock; tests only. */
@@ -72,6 +81,7 @@ export function createApp(opts: {
   const writeGuard = writeRoute();
   const settings = opts.settings ?? createSettingsStore(SETTINGS_FILE);
   const folders = opts.folders ?? { listDrives, listFolders };
+  const folderDialog = opts.folderDialog ?? createFolderDialog();
   const isRunActive = opts.isRunActive ?? (() => false);
   app.use("*", opts.csp ? secureHeaders({ contentSecurityPolicy: PRODUCTION_CSP }) : secureHeaders()); // first, so 403 and error responses carry the headers too
   app.use("*", hostOriginGuard(opts.port));
@@ -337,7 +347,67 @@ export function createApp(opts: {
       else if (r.code === "not-found" || r.code === "not-a-folder") problem = "The backup folder cannot be reached.";
       else problem = r.message;
     }
-    return c.json<SettingsAnswer>({ backupFolder: shown, problem, warnings, notice });
+    return c.json<SettingsAnswer>({
+      backupFolder: shown,
+      problem,
+      warnings,
+      notice,
+      folderDialog: folderDialog.supported,
+    });
+  });
+  // #73: the native folder window. Same-origin JSON POST only; nothing from the request reaches the command.
+  const sameOriginOnly: MiddlewareHandler = async (c, next) => {
+    const site = c.req.header("sec-fetch-site");
+    if (site !== undefined && site.toLowerCase() !== "same-origin") return c.text("Forbidden", 403);
+    await next();
+  };
+  app.post("/api/settings/folder-dialog", writeGuard[0], writeGuard[1], writeGuard[2], sameOriginOnly, async (c) => {
+    c.header("Cache-Control", "no-store");
+    const fail = (
+      code: Exclude<FolderDialogAnswer, { ok: true }>["code"],
+      message: string,
+      status: 400 | 409 | 500 | 501 | 504,
+    ) => c.json<FolderDialogAnswer>({ ok: false, code, message }, status);
+    let json: unknown;
+    try {
+      json = await c.req.json();
+    } catch {
+      return fail("invalid", "The request is not valid.", 400);
+    }
+    if (typeof json !== "object" || json === null || Array.isArray(json) || Object.keys(json).length !== 0) {
+      return fail("invalid", "The request is not valid.", 400);
+    }
+    if (!folderDialog.supported) {
+      return fail("not-supported", "The Windows folder window is only available on Windows.", 501);
+    }
+    const outcome = await folderDialog.open();
+    console.log(`Folder window: ${outcome.kind}`);
+    switch (outcome.kind) {
+      case "cancelled":
+        return c.json<FolderDialogAnswer>({ ok: true, folder: null });
+      case "busy":
+        return fail(
+          "busy",
+          "A folder window is already open on this PC. Choose a folder there or close it first.",
+          409,
+        );
+      case "timeout":
+        return fail("timeout", "The folder window was closed after 5 minutes without a choice.", 504);
+      case "failed":
+        return fail(
+          "failed",
+          "The Windows folder window could not be opened. Type the path or use Choose folder.",
+          500,
+        );
+      case "chosen":
+        if (outcome.path.length > 1024) {
+          return fail("path-refused", "That folder path is too long for Headquarters (over 1,024 characters).", 400);
+        }
+        if (parseFolderInput(outcome.path) === null) {
+          return fail("path-refused", "That folder cannot be used. Type its path or use Choose folder.", 400);
+        }
+        return c.json<FolderDialogAnswer>({ ok: true, folder: outcome.path });
+    }
   });
   app.post("/api/settings/backup-folder", writeGuard[0], writeGuard[1], writeGuard[2], async (c) => {
     c.header("Cache-Control", "no-store");

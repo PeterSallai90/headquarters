@@ -36,6 +36,7 @@ export function fixture(
     settingsJson?: string;
     registryText?: string;
     folders?: unknown;
+    folderDialog?: unknown;
   } = {},
 ): Fixture {
   const work = dir("w-*");
@@ -68,6 +69,7 @@ export function fixture(
     gh: noGh,
     settings: createSettingsStore(settingsFile),
     ...(opts.folders ? { folders: opts.folders } : {}),
+    ...(opts.folderDialog ? { folderDialog: opts.folderDialog } : {}),
     ...(opts.isRunActive ? { isRunActive: opts.isRunActive } : {}),
   } as never);
   return { app, settingsFile, projectFolder: projectFolders[0] ?? "", projectFolders, registryFile };
