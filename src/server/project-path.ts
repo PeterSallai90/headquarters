@@ -89,6 +89,9 @@ export async function resolveInRoot(folder: string, rel: unknown): Promise<strin
     } catch (e) {
       if ((code(e) === "ENOENT" || code(e) === "ENOTDIR" || code(e) === "ENAMETOOLONG") && i > 0) {
         // A link whose target is missing also ends up here; it must not be written through.
+        // Walking up on ENAMETOOLONG is safe: a name over 255 characters cannot exist, so
+        // nothing below it exists either; and if the whole resolved path is over the limit,
+        // the OS refuses the returned path too.
         let dangling = false;
         try {
           await fs.promises.lstat(candidate);

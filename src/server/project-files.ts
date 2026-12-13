@@ -138,7 +138,9 @@ export async function listProjectFolder(
     const st = await fs.promises.stat(dir);
     if (!st.isDirectory()) return { kind: "not-found" };
   } catch (e) {
-    return code(e) === "ENOENT" || code(e) === "ENOTDIR" || code(e) === "ENAMETOOLONG" ? { kind: "not-found" } : { kind: "unreadable" };
+    return code(e) === "ENOENT" || code(e) === "ENOTDIR" || code(e) === "ENAMETOOLONG"
+      ? { kind: "not-found" }
+      : { kind: "unreadable" };
   }
   let dirents: fs.Dirent[];
   try {
