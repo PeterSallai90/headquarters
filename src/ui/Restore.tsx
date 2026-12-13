@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { RestoreStatus } from "../shared/api.ts";
 import { formatBytes, formatLocalTime } from "../shared/format.ts";
 import RestoreReviewScreen from "./RestoreReview.tsx";
-import { Link } from "./router.tsx";
+import { Link, useSearch } from "./router.tsx";
 
 type Load = { state: "loading" } | { state: "failed" } | { state: "done"; status: RestoreStatus };
 
@@ -11,10 +11,9 @@ const START_ERRORS: Record<string, string> = {
   "not-found": "That backup was not found.",
 };
 
-/** The project the page was opened for (?project=<id>); the server ignores it. */
-const wantedProject = () => new URLSearchParams(window.location.search).get("project");
-
 export default function Restore() {
+  // The project the page was opened for (?project=<id>); the server ignores it.
+  const wanted = new URLSearchParams(useSearch()).get("project");
   const [load, setLoad] = useState<Load>({ state: "loading" });
   const [reviewId, setReviewId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -74,7 +73,6 @@ export default function Restore() {
   if (load.state === "loading") return <p>Loading...</p>;
   if (load.state === "failed") return <p>The backups could not be loaded.</p>;
   const { folder } = load.status;
-  const wanted = wantedProject();
   const projects = load.status.projects.filter((p) => wanted === null || p.id === wanted);
   return (
     <section>

@@ -322,6 +322,7 @@ export function createRestoreService(opts: RestoreServiceOptions) {
     const parsed = parseApply(body);
     if (!parsed) return { ok: false, status: 400, code: "invalid" };
     if (r.state === "expired") return { ok: false, status: 409, code: "expired" };
+    if (r.state === "reviewing" || r.state === "blocked") return { ok: false, status: 409, code: "not-ready" };
     if (r.state !== "ready") return { ok: false, status: 409, code: "review-used" };
     if (starting || opts.backupActive()) return { ok: false, status: 409, code: "run-active" };
     // The indices must be entries the owner could tick: "overwrite" for overwrite, "new" for skipNew.

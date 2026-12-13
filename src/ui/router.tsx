@@ -48,6 +48,10 @@ export function usePath(): string {
   return useSyncExternalStore(subscribe, () => window.location.pathname);
 }
 
+export function useSearch(): string {
+  return useSyncExternalStore(subscribe, () => window.location.search);
+}
+
 export function navigate(to: string): void {
   history.pushState({}, "", to);
   window.dispatchEvent(new Event(NAVIGATE));

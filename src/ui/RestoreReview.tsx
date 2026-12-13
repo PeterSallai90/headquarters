@@ -49,6 +49,7 @@ const APPLY_ERRORS: Record<string, string> = {
   "review-changed": "The backup or the project changed since the review. Review again.",
   expired: "This review is out of date. Review again.",
   "review-used": "This review was already used.",
+  "not-ready": "This review is not ready to be restored. Review again.",
   "run-active": "A backup or a restore is running. Try again when it has finished.",
 };
 
@@ -113,7 +114,7 @@ function Group({
         {title} ({total})
       </h4>
       {hint && <p>{hint}</p>}
-      {(marker === "in-git" || marker === "not-in-git") && backupFilesFolder && marker === "not-in-git" && (
+      {marker === "not-in-git" && backupFilesFolder && (
         <p>
           The files of the backup are in <code>{backupFilesFolder}</code>
         </p>
@@ -216,6 +217,7 @@ export default function RestoreReviewScreen({ id, onClose }: { id: string; onClo
       <div>
         <p>Looking at the files{p ? `: ${p.done} of ${p.total}` : "..."}</p>
         {p && <progress max={Math.max(p.total, 1)} value={p.done} />}
+        {back}
       </div>
     );
   }
@@ -251,7 +253,7 @@ export default function RestoreReviewScreen({ id, onClose }: { id: string; onClo
         <h3>Restore finished</h3>
         <p>
           {plural(r.written, "new file", "new files")} written, {plural(r.overwritten, "file", "files")} overwritten,{" "}
-          {r.failed} failed.
+          {r.skipped} skipped, {r.failed} failed.
         </p>
         {r.failures.length > 0 && (
           <ul>
@@ -262,8 +264,14 @@ export default function RestoreReviewScreen({ id, onClose }: { id: string; onClo
             ))}
           </ul>
         )}
+        {r.failed > r.failures.length && (
+          <p>
+            {plural(r.failed - r.failures.length, "more failed file is", "more failed files are")} in the local restore
+            log.
+          </p>
+        )}
         {r.failed > 0 && <p>To try the failed files again, review the backup again.</p>}
-        {r.logNotice && <p>{r.logNotice}</p>}
+        <p>{r.logNotice ?? "This restore is recorded in the local restore log."}</p>
         {back}
       </div>
     );
@@ -303,7 +311,8 @@ export default function RestoreReviewScreen({ id, onClose }: { id: string; onClo
       <h3>Review before restoring</h3>
       <p>
         Nothing has been written yet. {plural(s.new, "new file", "new files")}, {plural(s.overwrite, "file", "files")}{" "}
-        that would be overwritten, {s.identical} identical, {s.refused + s.unreadable} that cannot be restored.
+        that would be overwritten, {s.identical} identical, {s.refused} refused, {s.unreadable} unreadable in the
+        backup.
       </p>
       {GROUPS.filter((g) => s[g.marker] > 0).map((g) => (
         <Group
