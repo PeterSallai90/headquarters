@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { AutoBackupAnswer, SaveFolderAnswer, SettingsAnswer } from "../shared/api.ts";
 import { SETTINGS_FILE_NOTICE } from "../shared/backup-rules.ts";
 import AutoBackupSettings from "./AutoBackupSettings.tsx";
+import EditorSettings from "./EditorSettings.tsx";
 import FolderPick from "./FolderPick.tsx";
 
 type Load = { state: "loading" } | { state: "failed" } | { state: "done"; settings: SettingsAnswer };
@@ -118,6 +119,14 @@ export default function Settings() {
       {/* An answer without the section (a server of an older version) shows the manual folder only. */}
       {settings.autoBackup && (
         <AutoBackupSettings auto={settings.autoBackup} folderDialog={settings.folderDialog} onSaved={autoSaved} />
+      )}
+      {/* An answer without the editor field (an older server) shows no editor section. */}
+      {settings.editor !== undefined && (
+        <EditorSettings
+          editor={settings.editor}
+          folderDialog={settings.folderDialog}
+          onSaved={(editor) => setLoad({ state: "done", settings: { ...settings, editor } })}
+        />
       )}
     </section>
   );

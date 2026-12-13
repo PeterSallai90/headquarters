@@ -260,6 +260,8 @@ export interface SettingsAnswer {
   folderDialog: boolean;
   /** The automatic backup section (#68). */
   autoBackup: AutoBackupAnswer;
+  /** The editor program path (#92, ADR 0010); shown on the Settings page only. */
+  editor: string | null;
 }
 /** The automatic backup settings as the page sees them (#68). The folder is the automatic backup folder (D11). */
 export interface AutoBackupAnswer {
@@ -552,5 +554,27 @@ export type OpenCode =
   | "no-app"
   | "cancelled"
   | "failed"
-  | "not-supported";
+  | "not-supported"
+  | "not-a-file"
+  | "no-editor"
+  | "editor-failed";
 export type OpenAnswer = { ok: true; name: string } | { ok: false; code: OpenCode; message: string };
+
+/** #92: saving the editor program. Body of POST /api/settings/editor is exactly { path }. */
+export type EditorCode =
+  | "invalid"
+  | "not-absolute"
+  | "not-found"
+  | "not-exe"
+  | "refused-program"
+  | "inside-folder"
+  | "failed";
+export type SaveEditorAnswer = { ok: true; editor: string } | { ok: false; code: EditorCode; message: string };
+/** POST /api/settings/editor-dialog (body {}): the path is untrusted text until it is saved. */
+export type EditorDialogAnswer =
+  | { ok: true; path: string | null }
+  | {
+      ok: false;
+      code: "invalid" | "busy" | "not-supported" | "timeout" | "failed" | "path-refused";
+      message: string;
+    };

@@ -1,8 +1,10 @@
-// The native Windows folder window (#73, ADR 0007 rule 6). One of the three places that start a process (the others
-// are github/gh.ts and open-launcher.ts): one fixed PowerShell script, a fixed argument array, no request data on the command line.
+// The native Windows file windows (#73, ADR 0007 rule 6; #92, ADR 0010 rule 9): a folder window and a program window.
+// One of the places that start a process: one fixed PowerShell script per mode, a fixed argument array, no request data
+// on the command line.
 import { type ChildProcess, execFile } from "node:child_process";
 import path from "node:path";
 
+export type DialogMode = "folder" | "program";
 export type DialogOutcome =
   | { kind: "chosen"; path: string } // still untrusted text
   | { kind: "cancelled" }
@@ -12,7 +14,7 @@ export type DialogOutcome =
 
 export interface FolderDialog {
   supported: boolean;
-  open(): Promise<DialogOutcome>;
+  open(mode?: DialogMode): Promise<DialogOutcome>;
   close(): void;
 }
 
@@ -67,12 +69,25 @@ public static class HqPicker {
   [DllImport("user32.dll")] static extern bool SetProcessDpiAwarenessContext(IntPtr value);
   public static void TryDpi() { try { SetProcessDpiAwarenessContext(new IntPtr(-4)); } catch (Exception) { } }
   // The folder, or null when the owner cancelled. Anything else throws.
-  public static string Pick(IntPtr owner, string title) {
+  // program: a program file (*.exe) instead of a folder.
+  public static string Pick(IntPtr owner, string title, bool program) {
     IFileOpenDialog dlg = (IFileOpenDialog)new FileOpenDialogCom();
     uint options;
     dlg.GetOptions(out options);
-    // FOS_PICKFOLDERS | FOS_FORCEFILESYSTEM | FOS_PATHMUSTEXIST | FOS_NOCHANGEDIR
-    dlg.SetOptions(options | 0x20 | 0x40 | 0x800 | 0x8);
+    IntPtr spec = IntPtr.Zero;
+    if (program) {
+      // FOS_FORCEFILESYSTEM | FOS_PATHMUSTEXIST | FOS_FILEMUSTEXIST | FOS_NOCHANGEDIR
+      dlg.SetOptions(options | 0x40 | 0x800 | 0x1000 | 0x8);
+      // One COMDLG_FILTERSPEC: two pointers to wide strings.
+      spec = Marshal.AllocCoTaskMem(2 * IntPtr.Size);
+      Marshal.WriteIntPtr(spec, 0, Marshal.StringToCoTaskMemUni("Programs (*.exe)"));
+      Marshal.WriteIntPtr(spec, IntPtr.Size, Marshal.StringToCoTaskMemUni("*.exe"));
+      dlg.SetFileTypes(1, spec);
+      dlg.SetFileTypeIndex(1);
+    } else {
+      // FOS_PICKFOLDERS | FOS_FORCEFILESYSTEM | FOS_PATHMUSTEXIST | FOS_NOCHANGEDIR
+      dlg.SetOptions(options | 0x20 | 0x40 | 0x800 | 0x8);
+    }
     dlg.SetTitle(title);
     int hr = dlg.Show(owner);
     if (hr == unchecked((int)0x800704C7)) return null;
@@ -86,13 +101,14 @@ public static class HqPicker {
 }
 `;
 
-const SCRIPT = `$ErrorActionPreference = 'Stop'
+const script = (title: string, program: boolean) =>
+  `$ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 try {
   Add-Type -AssemblyName System.Windows.Forms
   Add-Type -TypeDefinition @'${CSHARP}'@
   [HqPicker]::TryDpi()
-  $title = 'Headquarters: choose the backup folder'
+  $title = '${title}'
   $form = New-Object System.Windows.Forms.Form
   $form.Text = $title
   $form.TopMost = $true
@@ -102,7 +118,7 @@ try {
   $form.Location = New-Object System.Drawing.Point(-32000, -32000)
   $form.Size = New-Object System.Drawing.Size(1, 1)
   $form.Show()
-  try { $picked = [HqPicker]::Pick($form.Handle, $title) } finally { $form.Close() }
+  try { $picked = [HqPicker]::Pick($form.Handle, $title, ${program ? "$true" : "$false"}) } finally { $form.Close() }
   if ($null -eq $picked) { 'HQ-DIALOG CANCEL' }
   else { 'HQ-DIALOG OK ' + [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($picked)) }
 } catch {
@@ -118,14 +134,19 @@ export const POWERSHELL_PATH = path.win32.join(
   "v1.0",
   "powershell.exe",
 );
-export const DIALOG_ARGS: readonly string[] = Object.freeze([
-  "-NoLogo",
-  "-NoProfile",
-  "-NonInteractive",
-  "-Sta",
-  "-EncodedCommand",
-  Buffer.from(SCRIPT, "utf16le").toString("base64"),
-]);
+const SCRIPT = script("Headquarters: choose the backup folder", false);
+const PROGRAM_SCRIPT = script("Headquarters: choose the editor program", true);
+const argsFor = (text: string): readonly string[] =>
+  Object.freeze([
+    "-NoLogo",
+    "-NoProfile",
+    "-NonInteractive",
+    "-Sta",
+    "-EncodedCommand",
+    Buffer.from(text, "utf16le").toString("base64"),
+  ]);
+export const DIALOG_ARGS: readonly string[] = argsFor(SCRIPT);
+export const PROGRAM_DIALOG_ARGS: readonly string[] = argsFor(PROGRAM_SCRIPT);
 export const DIALOG_SCRIPT = SCRIPT;
 
 /** Reads the one marker line the script writes. Anything unexpected is failed. */
@@ -149,17 +170,25 @@ export function parseDialogOutput(stdout: string, exitCode: number): DialogOutco
 }
 
 export function createFolderDialog(
-  opts: { platform?: NodeJS.Platform; command?: string; args?: readonly string[]; timeoutMs?: number } = {},
+  opts: {
+    platform?: NodeJS.Platform;
+    command?: string;
+    args?: readonly string[];
+    programArgs?: readonly string[];
+    timeoutMs?: number;
+  } = {},
 ): FolderDialog {
   const supported = (opts.platform ?? process.platform) === "win32";
   const command = opts.command ?? POWERSHELL_PATH;
-  const args = opts.args ?? DIALOG_ARGS;
+  const folderArgs = opts.args ?? DIALOG_ARGS;
+  const programArgs = opts.programArgs ?? PROGRAM_DIALOG_ARGS;
   const timeoutMs = opts.timeoutMs ?? DIALOG_TIMEOUT_MS;
   let running = false;
   let child: ChildProcess | null = null;
   let closed = false;
 
-  function open(): Promise<DialogOutcome> {
+  function open(mode: DialogMode = "folder"): Promise<DialogOutcome> {
+    const args = mode === "program" ? programArgs : folderArgs;
     if (!supported) return Promise.resolve({ kind: "failed" });
     if (running) return Promise.resolve({ kind: "busy" });
     running = true;

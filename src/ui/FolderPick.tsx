@@ -63,7 +63,7 @@ export default function FolderPick({
       {folderDialog && (
         <>
           {" "}
-          <button type="button" disabled={busy || dialogOpen} onClick={browse}>
+          <button type="button" aria-label="Browse... for a folder" disabled={busy || dialogOpen} onClick={browse}>
             Browse...
           </button>
         </>

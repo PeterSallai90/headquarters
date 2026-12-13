@@ -12,15 +12,20 @@ export const MAX_OPEN_PATH = 4096;
 const EXTENSION = /^[A-Za-z0-9]{1,10}$/;
 
 /**
- * True when the last extension of the name is on the list. The extension must be 1 to 10 ASCII letters or
- * digits before lower-casing, so no extension, a trailing dot or space, "a.png.exe", "a.png:x" and Unicode
- * look-alikes are all refused.
+ * The lower-cased last extension of the name, or null. The extension must be 1 to 10 ASCII letters or digits
+ * before lower-casing, so no extension, a trailing dot or space, "a.png:x" and Unicode look-alikes give null.
  */
-export function openableName(name: string): boolean {
+export function lastExtension(name: string): string | null {
   const dot = name.lastIndexOf(".");
-  if (dot < 0) return false;
+  if (dot < 0) return null;
   const ext = name.slice(dot + 1);
-  return EXTENSION.test(ext) && OPEN_EXTENSIONS.has(ext.toLowerCase());
+  return EXTENSION.test(ext) ? ext.toLowerCase() : null;
+}
+
+/** True when the last extension of the name is on the list (see lastExtension for the shape rule). */
+export function openableName(name: string): boolean {
+  const ext = lastExtension(name);
+  return ext !== null && OPEN_EXTENSIONS.has(ext);
 }
 
 /** A shell namespace folder such as "x.{GUID}": Explorer would open something else than a folder. */
