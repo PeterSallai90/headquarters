@@ -1,6 +1,6 @@
 // #46 AC1, AC2, AC7, AC8: the Open button on the Files page. The API is a stub.
 // Run: npx vitest run tests/ui/project-files-open.test.tsx
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, getDefaultNormalizer, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as appModule from "../../src/ui/App.tsx";
 
@@ -69,7 +69,10 @@ const show = (search = "") => {
   return render(<App />);
 };
 const rowOf = (name: string) => {
-  const cell = screen.getByText(name, { selector: "td, td *" });
+  const cell = screen.getByText(name, {
+    selector: "td, td *",
+    normalizer: getDefaultNormalizer({ trim: false, collapseWhitespace: false }),
+  });
   return cell.closest("tr") as HTMLElement;
 };
 
@@ -145,6 +148,7 @@ describe("clicking Open (AC2, AC7, AC8)", () => {
   it("AC2 a folder row sends its own path", async () => {
     const fn = stub([folder("story")], () => json({ ok: true, name: "story" }));
     show();
+    await screen.findByText("story");
     fireEvent.click(within(rowOf("story")).getByRole("button", { name: "Open" }));
     expect(await screen.findByText("Opened story.")).toBeTruthy();
     expect(JSON.parse(String((openCalls(fn)[0] as [string, RequestInit])[1].body))).toEqual({ path: "story" });
