@@ -1,5 +1,6 @@
 // One read-only git call for a restore: which of these paths does git ignore right now (ADR 0008)?
 // The paths go on stdin (NUL separated), never into the argument array.
+import fs from "node:fs";
 import { resolveLinkFree } from "../backup/scan.ts";
 import type { GhRunner } from "../github/gh.ts";
 
@@ -18,9 +19,17 @@ export async function checkIgnored(
   // A path that cannot be resolved link-free is "linked": never sent to git (git stops with a fatal error for a
   // path beyond a symbolic link on Linux), never reported ignored, and refused by the caller as a link.
   const linked = new Set<string>();
+  // The root is resolved first: a root given in another form (8.3 short names, other case) must not make a
+  // normal folder look like a link.
+  let root = realRoot;
+  try {
+    root = await fs.promises.realpath(realRoot);
+  } catch {
+    // keep the given root; the per-path check below decides
+  }
   const isLinked = async (p: string): Promise<boolean> => {
     try {
-      return (await resolveLinkFree(realRoot, p.split("/"))) === null;
+      return (await resolveLinkFree(root, p.split("/"))) === null;
     } catch {
       return true;
     }
