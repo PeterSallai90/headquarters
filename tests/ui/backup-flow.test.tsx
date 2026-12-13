@@ -130,3 +130,58 @@ describe("#63 backup run on the home screen", () => {
     await waitFor(() => expect(screen.getByText(/The backup folder is full/)).toBeTruthy());
   });
 });
+
+describe("#63 backup folder problems and the prune question", () => {
+  it("says the folder cannot be used and links to Settings when the status reports a problem", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const u = new URL(String(input), "http://localhost");
+        if (u.pathname === "/api/projects") return json(projects);
+        if (u.pathname === "/api/backup")
+          return json({ ...status, folder: { set: true, problem: "That folder was not found." } });
+        return json({ ok: false }, 404);
+      }),
+    );
+    history.pushState({}, "", "/");
+    render(<App />);
+    await waitFor(() =>
+      expect(screen.getByText(/The backup folder cannot be used: That folder was not found\./)).toBeTruthy(),
+    );
+    const link = screen.getAllByRole("link", { name: /open settings/i })[0];
+    expect(link?.getAttribute("href")).toBe("/settings");
+  });
+
+  it("shows the refusal of a start when the saved folder fails the check", async () => {
+    const fn = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const u = new URL(String(input), "http://localhost");
+      if (u.pathname === "/api/projects") return json(projects);
+      if (u.pathname === "/api/backup") return json(status);
+      if (u.pathname === "/api/backup/runs" && init?.method === "POST")
+        return json({ ok: false, code: "not-writable", message: "Headquarters cannot write to that folder." }, 400);
+      return json({ ok: false }, 404);
+    });
+    vi.stubGlobal("fetch", fn);
+    history.pushState({}, "", "/");
+    render(<App />);
+    await waitFor(() => expect(screen.getAllByRole("button", { name: /back up now/i }).length).toBe(1));
+    fireEvent.click(screen.getByRole("button", { name: /back up now/i }));
+    await waitFor(() =>
+      expect(
+        screen.getByText(/The backup folder cannot be used: Headquarters cannot write to that folder\./),
+      ).toBeTruthy(),
+    );
+    expect(screen.getAllByRole("link", { name: /open settings/i }).length).toBeGreaterThan(0);
+  });
+
+  it("No, keep it hides the question", async () => {
+    stub([{ runId: "r1", state: "done", large: null, projects: [done] }]);
+    history.pushState({}, "", "/");
+    render(<App />);
+    await waitFor(() => expect(screen.getAllByRole("button", { name: /back up now/i }).length).toBe(1));
+    fireEvent.click(screen.getByRole("button", { name: /back up now/i }));
+    await waitFor(() => expect(screen.getByText(/Remove the backup of/)).toBeTruthy());
+    fireEvent.click(screen.getByRole("button", { name: /no, keep it/i }));
+    expect(screen.queryByText(/Remove the backup of/)).toBeNull();
+  });
+});

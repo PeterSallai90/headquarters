@@ -83,7 +83,9 @@ Added by the pull request of #63. Rules 8 to 15 continue the numbering of the de
    case-insensitive, anchored at the project root unless they start with `**/`; `*` never crosses `/`; a
    trailing `**` means the contents of a folder (one or more segments).
 9. **Git commands (read only).** Every call starts with `git --no-optional-locks -c core.fsmonitor=false
-   -C <real root>`: no refresh of `.git/index`, and no program the project configured. Calls:
+   -C <real root>`: no refresh of `.git/index`, and the file system monitor program the project configured is switched off.
+   Other programs configured in the project's local `.git/config` (for example clean filters) can still
+   run, because git reads that file; the projects are the owner's own. Calls:
    `rev-parse --show-toplevel` (must equal the project's real root, otherwise `not-a-repo`),
    `status --porcelain=v1 -z --ignored=matching --untracked-files=all --no-renames --ignore-submodules=all`
    (`!!` ignored entries, `??` untracked files) and `ls-files -z --cached` (tracked files). Rejected:

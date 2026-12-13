@@ -88,6 +88,7 @@ function Preview({ id }: { id: string }) {
           </li>
         ))}
       </ul>
+      {(p.excludedCount ?? 0) > p.excluded.length && <p>And {p.excludedCount - p.excluded.length} more.</p>}
       {p.skipped.length > 0 && (
         <>
           <h4>Cannot be backed up</h4>
@@ -106,6 +107,7 @@ function Preview({ id }: { id: string }) {
 
 function Progress({ p, onPrune }: { p: BackupProjectProgress; onPrune: (id: string, backupId: string) => void }) {
   const r = p.result;
+  const [keep, setKeep] = useState(false);
   return (
     <div>
       {(p.state === "scanning" || p.state === "waiting") && <p>Waiting...</p>}
@@ -139,13 +141,16 @@ function Progress({ p, onPrune }: { p: BackupProjectProgress; onPrune: (id: stri
           )}
         </div>
       )}
-      {p.prune && (
+      {p.prune && !keep && (
         <p>
           You now have more than 5 backups. Remove the backup of {formatLocalTime(p.prune.createdAt)}?{" "}
           <button type="button" onClick={() => p.prune && onPrune(p.id, p.prune.backupId)}>
             Yes, remove it
           </button>{" "}
-          <span>If you do nothing it is kept, and you will be asked again after the next backup.</span>
+          <button type="button" onClick={() => setKeep(true)}>
+            No, keep it
+          </button>{" "}
+          <span>You will be asked again after the next backup.</span>
         </p>
       )}
       {p.notice && <p>{p.notice}</p>}
@@ -160,6 +165,7 @@ export default function BackupPanel() {
   const [run, setRun] = useState<BackupRun | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
+  const [folderError, setFolderError] = useState<string | null>(null);
 
   const refresh = useCallback(async (signal?: AbortSignal) => {
     try {
@@ -216,13 +222,15 @@ export default function BackupPanel() {
   async function start(ids: string[]) {
     setStarting(true);
     setError(null);
+    setFolderError(null);
     try {
       const res = await post("/api/backup/runs", { projects: ids });
       const answer = (await res.json()) as StartRunAnswer;
       if (answer.ok) {
         setRun(null);
         setRunId(answer.runId);
-      } else setError(answer.message);
+      } else if (answer.code === "invalid" || answer.code === "run-active") setError(answer.message);
+      else setFolderError(answer.message);
     } catch {
       setError("The backup could not be started. Check that Headquarters is still running.");
     } finally {
@@ -275,7 +283,12 @@ export default function BackupPanel() {
           No backup folder is set. <Link to="/settings">Choose one in Settings</Link> first.
         </p>
       )}
-      {status.folder.problem && <p>{status.folder.problem}</p>}
+      {(status.folder.problem ?? folderError) !== null && (
+        <p>
+          The backup folder cannot be used: {status.folder.problem ?? folderError}{" "}
+          <Link to="/settings">Open Settings</Link>
+        </p>
+      )}
       <ul>
         {status.projects.map((p) => {
           const progress = run?.projects.find((x) => x.id === p.id);

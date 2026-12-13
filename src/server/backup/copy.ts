@@ -52,6 +52,8 @@ export interface CopyInput {
   /** Entries the scan already skipped; they are part of the manifest's skipped list. */
   skipped: { path: string; reason: SkipReason }[];
   progress: (filesDone: number, bytesDone: number) => void;
+  /** Called once the dated folder exists (created by this call), so a caller can clean up after a crash. */
+  onCreated?: (folder: string) => void;
 }
 export type CopyOutcome =
   | { ok: true; folder: string; manifest: Manifest }
@@ -209,6 +211,7 @@ export async function copyBackup(input: CopyInput, io: CopyFs = realCopyFs): Pro
   } catch (e) {
     return { ok: false, code: destinationCode(e), cleaned: true };
   }
+  input.onCreated?.(folder);
   const filesDir = path.join(folder, "files");
   try {
     await dest(() => io.mkdir(filesDir));

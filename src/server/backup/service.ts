@@ -101,6 +101,8 @@ export function createBackupService(opts: BackupServiceOptions) {
   const waitMs = opts.confirmTimeoutMs ?? CONFIRM_WAIT_MS;
   const runs = new Map<string, Run>();
   let active: Run | null = null;
+  /** True from the first line of start() until it has returned: the lock is taken before any await. */
+  let starting = false;
 
   const snapshot = (run: Run): BackupRun => ({
     runId: run.id,
@@ -148,6 +150,8 @@ export function createBackupService(opts: BackupServiceOptions) {
 
   async function execute(run: Run, entries: RegisteredProject[], backupRoot: string): Promise<void> {
     const scans = new Map<string, ScanResult>();
+    /** The dated folder this run created and has not finished yet; never a folder that already existed. */
+    let unfinished: string | null = null;
     try {
       run.state = "scanning";
       for (const entry of entries) {
@@ -218,6 +222,9 @@ export function createBackupService(opts: BackupServiceOptions) {
             backupId,
             manifest,
             skipped: scan.skipped,
+            onCreated: (folder) => {
+              unfinished = folder;
+            },
             progress: (filesDone, bytesDone) => {
               p.filesDone = filesDone;
               p.bytesDone = bytesDone;
@@ -225,6 +232,7 @@ export function createBackupService(opts: BackupServiceOptions) {
           },
           io,
         );
+        unfinished = null;
         if (!out.ok) {
           p.state = "failed";
           const tail = !COPY_FAILURES.has(out.code)
@@ -262,10 +270,14 @@ export function createBackupService(opts: BackupServiceOptions) {
       }
       run.state = "done";
     } catch {
+      if (unfinished !== null) {
+        await io.rm(unfinished, { recursive: true, force: true, maxRetries: 3 }).catch(() => {});
+      }
       for (const p of run.projects) {
         if (p.state === "waiting" || p.state === "scanning" || p.state === "copying") {
           p.state = "failed";
           p.error = { code: "write-failed", message: "The backup stopped unexpectedly." };
+          await logLine(p, "failed:write-failed").catch(() => {});
         }
       }
       run.state = "done";
@@ -286,6 +298,23 @@ export function createBackupService(opts: BackupServiceOptions) {
   }
 
   async function start(body: { projects: string[] }): Promise<StartOutcome> {
+    if (starting || (active && active.state !== "confirm")) {
+      return {
+        ok: false,
+        status: 409,
+        code: "run-active",
+        message: "A backup is already running. Try again when it has finished.",
+      };
+    }
+    starting = true;
+    try {
+      return await startChecked(body);
+    } finally {
+      starting = false;
+    }
+  }
+
+  async function startChecked(body: { projects: string[] }): Promise<StartOutcome> {
     const bad = (code: string, message: string, status: 400 | 409 = 400): StartOutcome => ({
       ok: false,
       status,
@@ -293,9 +322,6 @@ export function createBackupService(opts: BackupServiceOptions) {
       message,
     });
     const stored = await opts.settings.read();
-    if (active && active.state !== "confirm") {
-      return bad("run-active", "A backup is already running. Try again when it has finished.", 409);
-    }
     if (stored.backupFolder === null) {
       return bad("no-folder", "No backup folder is set. Choose one in Settings first.");
     }
@@ -314,6 +340,9 @@ export function createBackupService(opts: BackupServiceOptions) {
       entries.push(found);
     }
     // The pause for a large backup does not block the next run: a new run replaces the waiting one.
+    // A run that went on while we checked (it was answered meanwhile) keeps the lock.
+    if (active && active.state !== "confirm")
+      return bad("run-active", "A backup is already running. Try again when it has finished.", 409);
     if (active) {
       active.decide?.(false);
       active = null;
@@ -345,7 +374,7 @@ export function createBackupService(opts: BackupServiceOptions) {
   }
 
   return {
-    isRunActive: () => active !== null,
+    isRunActive: () => active !== null || starting,
 
     start,
 
@@ -424,8 +453,10 @@ export function createBackupService(opts: BackupServiceOptions) {
         ok: true,
         ignored: { ...sum(ignoredFiles), entries: [...entries].map(([p, t]) => ({ path: p, ...t })) },
         alwaysIncluded: { ...sum(others), categories, paths: others.slice(0, PATHS_SHOWN).map((f) => f.rel) },
-        excluded: scan.excluded,
+        excluded: scan.excluded.slice(0, SKIPPED_SHOWN),
+        excludedCount: scan.excluded.length,
         skipped: scan.skipped.slice(0, SKIPPED_SHOWN),
+        skippedCount: scan.skipped.length,
         totals: sum(scan.files),
       };
     },
@@ -443,7 +474,9 @@ export function createBackupService(opts: BackupServiceOptions) {
         { probeWrite: false },
       );
       if (!checked.ok) return { ok: false, status: 400, code: checked.code };
-      const r = await removeBackup(checked.real, projectId, backupId, { isRunActive: () => active !== null });
+      const r = await removeBackup(checked.real, projectId, backupId, {
+        isRunActive: () => active !== null || starting,
+      });
       if (r.ok) {
         await opts.log.append({
           time: opts.now().toISOString(),

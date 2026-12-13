@@ -275,8 +275,11 @@ export type BackupPreview =
         /** At most 500 file paths for an expandable list. */
         paths: string[];
       } & GroupTotal;
+      /** At most 200 entries each; the counts are the full numbers. */
       excluded: { path: string; rule: string; reason: string }[];
+      excludedCount: number;
       skipped: { path: string; reason: SkipReason }[];
+      skippedCount: number;
       totals: GroupTotal;
     }
   | { ok: false; code: BackupErrorCode; message: string };
