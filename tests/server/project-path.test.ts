@@ -252,10 +252,10 @@ test("#23 a 5,000-segment path is checked quickly", () => {
 });
 
 test("#88 a next segment that exists but cannot be resolved is refused", async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "hq-88-"));
+  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "hq-88-")));
   try {
     fs.mkdirSync(path.join(dir, "a", "b"), { recursive: true });
-    const realDir = fs.realpathSync(dir);
+    const realDir = dir;
     const target = path.join(realDir, "a", "b");
     const realpath = fs.promises.realpath as (...a: unknown[]) => Promise<string>;
     const lstat = fs.promises.lstat as (...a: unknown[]) => Promise<fs.Stats>;
@@ -282,10 +282,10 @@ test("#88 a next segment that exists but cannot be resolved is refused", async (
 });
 
 test("#88 a next segment whose name is too long counts as missing", async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "hq-88-long-"));
+  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "hq-88-long-")));
   try {
     fs.mkdirSync(path.join(dir, "a"), { recursive: true });
-    const realDir = fs.realpathSync(dir);
+    const realDir = dir;
     const target = path.join(realDir, "a", "b");
     const realpath = fs.promises.realpath as (...a: unknown[]) => Promise<string>;
     const lstat = fs.promises.lstat as (...a: unknown[]) => Promise<fs.Stats>;
