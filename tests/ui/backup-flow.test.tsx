@@ -19,6 +19,8 @@ const projects = {
 const status = {
   folder: { set: true, problem: null },
   activeRun: null,
+  activeKind: null,
+  auto: { enabled: true, problem: null, nextCheck: null },
   projects: [{ id: "story", name: "Story", lastBackup: null, backups: 0, problem: null }],
 };
 const project = (over: Record<string, unknown>) => ({

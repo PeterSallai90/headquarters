@@ -159,7 +159,7 @@ export async function startReview(
   backupId = STAMP,
   project = "story",
 ): Promise<{ id: string; review: Json }> {
-  const res = await post(h, "/api/restore/reviews", { project, backupId });
+  const res = await post(h, "/api/restore/reviews", { project, backupId, folder: "manual" });
   assert.equal(res.status, 202);
   const { reviewId } = await json(res);
   return { id: reviewId, review: await waitReview(h, reviewId, ["ready", "blocked"]) };

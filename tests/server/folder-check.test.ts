@@ -24,3 +24,38 @@ test("AC7 a project on another volume gives no warning, on the same volume a war
   assert.equal(same.ok && same.warnings.length, 1);
   assert.match(same.ok ? (same.warnings[0] ?? "") : "", /^Story is on the same drive\./);
 });
+
+// #68 AC3: otherFolders becomes a list of { folder, code }; the refusal code is the one of the other folder.
+test("#68 AC3 each other folder gives its own refusal code (equal, inside, containing)", async () => {
+  const registry = { ok: true, warnings: [], message: "", projects: [] } as unknown as RegistryState;
+  const root = dir("ov-*");
+  const manual = path.join(root, "manual");
+  const auto = path.join(root, "auto");
+  const { mkdirSync } = await import("node:fs");
+  mkdirSync(manual);
+  mkdirSync(auto);
+  const inside = path.join(auto, "deeper");
+  mkdirSync(inside);
+  const repoRoot = path.resolve(import.meta.dirname, "..", "..");
+  const against = (code: string, folder: string) => ({
+    registry,
+    repoRoot,
+    otherFolders: [{ folder, code }],
+  });
+  for (const target of [auto, inside, root]) {
+    const r = await checkBackupFolder(target, against("overlaps-auto-backup-folder", auto) as never, {
+      probeWrite: false,
+    });
+    assert.equal(r.ok, false, target);
+    assert.equal(r.ok === false && r.code, "overlaps-auto-backup-folder");
+    assert.equal(r.ok === false && r.message, "That folder overlaps the folder used for the automatic backup.");
+  }
+  const m = await checkBackupFolder(auto, against("overlaps-backup-folder", manual) as never, { probeWrite: false });
+  assert.equal(m.ok, true);
+  const both = await checkBackupFolder(
+    manual,
+    { registry, repoRoot, otherFolders: [{ folder: auto, code: "overlaps-auto-backup-folder" }] } as never,
+    { probeWrite: false },
+  );
+  assert.equal(both.ok, true);
+});

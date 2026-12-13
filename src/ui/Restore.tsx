@@ -40,14 +40,14 @@ export default function Restore() {
     return () => controller.abort();
   }, [refresh]);
 
-  const review = async (project: string, backupId: string) => {
+  const review = async (project: string, backupId: string, folder: "manual" | "auto") => {
     setError(null);
     setStarting(true);
     try {
       const res = await fetch("/api/restore/reviews", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ project, backupId }),
+        body: JSON.stringify({ project, backupId, folder }),
       });
       const body = (await res.json()) as { reviewId?: string; code?: string };
       if (res.status === 202 && typeof body.reviewId === "string") setReviewId(body.reviewId);
@@ -72,8 +72,14 @@ export default function Restore() {
   }
   if (load.state === "loading") return <p>Loading...</p>;
   if (load.state === "failed") return <p>The backups could not be loaded.</p>;
-  const { folder } = load.status;
+  const { folder, autoFolder } = load.status;
   const projects = load.status.projects.filter((p) => wanted === null || p.id === wanted);
+  const listed = folder.problem === null || autoFolder?.problem === null;
+  const sortedBackups = (backups: RestoreStatus["projects"][number]["backups"]) => {
+    const time = (b: { createdAt: string | null }) =>
+      b.createdAt === null ? Number.NEGATIVE_INFINITY : Date.parse(b.createdAt);
+    return [...backups].sort((a, b) => Number(a.damaged) - Number(b.damaged) || time(b) - time(a));
+  };
   return (
     <section>
       <h2>Restore files from a backup</h2>
@@ -81,31 +87,32 @@ export default function Restore() {
         A restore writes back only the files that git ignores (for example .env files or local settings). You see every
         file first and choose what is written. Files that are in git are never written by Headquarters.
       </p>
-      {folder.problem === "not-set" && (
+      {folder.problem === "not-set" && (autoFolder?.problem ?? "not-set") === "not-set" && (
         <p>
           No backup folder chosen. Choose one in <Link to="/settings">Settings</Link>.
         </p>
       )}
       {folder.problem === "missing" && <p>The backup folder cannot be found.</p>}
+      {autoFolder?.problem === "missing" && <p>The automatic backup folder cannot be found.</p>}
       {error && <p role="alert">{error}</p>}
-      {folder.problem === null &&
+      {listed &&
         projects.map((p) => (
           <div key={p.id}>
             <h3>{p.name}</h3>
             {p.backups.length === 0 && <p>No backups found for {p.name}.</p>}
             <ul>
-              {p.backups.map((b) => (
-                <li key={b.backupId}>
+              {sortedBackups(p.backups).map((b) => (
+                <li key={`${b.folder}-${b.backupId}`}>
                   {b.damaged ? (
                     <span>Backup {b.backupId}: damaged, it cannot be restored.</span>
                   ) : (
                     <>
                       <span>
                         {b.createdAt ? formatLocalTime(b.createdAt) : b.backupId}{" "}
-                        {b.kind === "auto" ? "(automatic)" : "(manual)"}: {b.files} files, {formatBytes(b.bytes)};{" "}
+                        {b.folder === "auto" ? "(automatic)" : "(manual)"}: {b.files} files, {formatBytes(b.bytes)};{" "}
                         {b.restorable} can be restored
                       </span>{" "}
-                      <button type="button" disabled={starting} onClick={() => void review(p.id, b.backupId)}>
+                      <button type="button" disabled={starting} onClick={() => void review(p.id, b.backupId, b.folder)}>
                         Review
                       </button>
                     </>

@@ -385,7 +385,11 @@ describe("#67 lock with the backup", () => {
     const { id } = await ready(h, [{ path: "previews/a.png" }]);
     const started = await post(h, "/api/backup/runs", { projects: ["story"] });
     assert.equal(started.status, 202);
-    const review = await post(h, "/api/restore/reviews", { project: "story", backupId: "2026-12-13_190405" });
+    const review = await post(h, "/api/restore/reviews", {
+      project: "story",
+      backupId: "2026-12-13_190405",
+      folder: "manual",
+    });
     const apply = await post(h, `/api/restore/reviews/${id}/apply`, {
       overwrite: [],
       skipNew: [],

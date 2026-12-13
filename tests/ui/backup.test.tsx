@@ -22,6 +22,8 @@ const projects = {
 const status = (folderSet: boolean, last: string | null = null) => ({
   folder: { set: folderSet, problem: null },
   activeRun: null,
+  activeKind: null,
+  auto: { enabled: true, problem: null, nextCheck: null },
   projects: [
     { id: "story", name: "Story", lastBackup: last, backups: last ? 1 : 0, problem: null },
     { id: "other", name: "Other", lastBackup: null, backups: 0, problem: null },

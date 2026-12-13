@@ -26,11 +26,13 @@ const backup = (over: Record<string, unknown> = {}) => ({
   files: 5,
   bytes: 5000,
   restorable: 3,
+  folder: "manual",
   damaged: false,
   ...over,
 });
 const status = (folder: Record<string, unknown>, backups: unknown[]) => ({
   folder: { set: true, problem: null, path: "D:\\Backups", ...folder },
+  autoFolder: { set: false, problem: "not-set", path: null },
   active: null,
   projects: [{ id: "story", name: "Story", backups }],
 });
@@ -328,5 +330,69 @@ describe("#67 AC 12: a large backup", () => {
     expect(screen.getAllByText(/^new\/f\d+\.png$/).length).toBe(500);
     fireEvent.click(screen.getByRole("button", { name: /show more/i }));
     await screen.findByText("new/f500.png");
+  });
+});
+
+// ---- #68 AC6: Restore lists the backups of both folders, marked manual or automatic ----
+describe("#68 AC6 both folders in the list", () => {
+  const withAuto = (backups: unknown[]) => ({
+    ...status({}, backups),
+    autoFolder: { set: true, problem: null, path: "E:\\HQ-Auto" },
+  });
+  const manualB = backup({ backupId: "2026-12-10_100000", createdAt: "2026-12-10T09:00:00.000Z", folder: "manual" });
+  const autoB = backup({
+    backupId: "2026-12-12_100000",
+    createdAt: "2026-12-12T09:00:00.000Z",
+    kind: "auto",
+    folder: "auto",
+  });
+
+  it("marks each backup 'manual' or 'automatic'", async () => {
+    stub(withAuto([manualB, autoB]));
+    open();
+    await screen.findAllByRole("button", { name: /review/i });
+    expect(screen.getAllByText(/\bmanual\b/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/\bautomatic\b/i).length).toBeGreaterThan(0);
+  });
+
+  it("newest first across both folders; the request names the folder of the chosen backup", async () => {
+    const fn = stub(withAuto([manualB, autoB]));
+    open();
+    const buttons = await screen.findAllByRole("button", { name: /review/i });
+    expect(buttons.length).toBe(2);
+    fireEvent.click(buttons[0] as HTMLElement); // the automatic one is newer
+    await waitFor(() => {
+      const post = fn.mock.calls.find((c) => (c[1] as RequestInit | undefined)?.method === "POST");
+      expect(post).toBeTruthy();
+      expect(JSON.parse(String(post?.[1]?.body))).toEqual({
+        project: "story",
+        backupId: "2026-12-12_100000",
+        folder: "auto",
+      });
+    });
+  });
+
+  it("a manual backup is requested with folder manual", async () => {
+    const fn = stub(withAuto([manualB]));
+    open();
+    fireEvent.click(await screen.findByRole("button", { name: /review/i }));
+    await waitFor(() => {
+      const post = fn.mock.calls.find((c) => (c[1] as RequestInit | undefined)?.method === "POST");
+      expect(JSON.parse(String(post?.[1]?.body))).toEqual({
+        project: "story",
+        backupId: "2026-12-10_100000",
+        folder: "manual",
+      });
+    });
+  });
+
+  it("with only the automatic folder set, its backups are listed", async () => {
+    stub({
+      ...status({ set: false, problem: "not-set", path: null }, []),
+      autoFolder: { set: true, problem: null, path: "E:\\HQ-Auto" },
+      projects: [{ id: "story", name: "Story", backups: [autoB] }],
+    });
+    open();
+    expect(await screen.findByRole("button", { name: /review/i })).toBeTruthy();
   });
 });

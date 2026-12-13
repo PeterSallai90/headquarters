@@ -96,3 +96,29 @@ export const KEEP_BACKUPS = 5;
 /** Limits of one project scan. */
 export const MAX_FILES = 200_000;
 export const MAX_DEPTH = 64;
+
+// ---- Automatic backup (#68, ADR 0007 rules 16 to 23) ----
+// One list for the server and the page, so the two cannot differ.
+export type AutoFrequency = "hourly" | "6-hours" | "daily" | "weekly";
+export const AUTO_FREQUENCIES: readonly { value: AutoFrequency; label: string; hours: number }[] = [
+  { value: "hourly", label: "Every hour", hours: 1 },
+  { value: "6-hours", label: "Every 6 hours", hours: 6 },
+  { value: "daily", label: "Daily", hours: 24 },
+  { value: "weekly", label: "Weekly", hours: 168 },
+];
+export const AUTO_KEEP_MIN = 1;
+export const AUTO_KEEP_MAX = 99;
+export const AUTO_KEEP_DEFAULT = 5;
+export const AUTO_FREQUENCY_DEFAULT: AutoFrequency = "daily";
+
+export function isAutoFrequency(value: unknown): value is AutoFrequency {
+  return typeof value === "string" && AUTO_FREQUENCIES.some((f) => f.value === value);
+}
+/** A whole number from AUTO_KEEP_MIN to AUTO_KEEP_MAX, and of type number. */
+export function isAutoKeep(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= AUTO_KEEP_MIN && value <= AUTO_KEEP_MAX;
+}
+
+/** Notices of the settings file; the page tells the two sections apart by these. */
+export const SETTINGS_FILE_NOTICE = "The settings file could not be read; the backup folder is not set.";
+export const AUTO_SETTINGS_NOTICE = "The automatic backup settings could not be read; automatic backup is off.";

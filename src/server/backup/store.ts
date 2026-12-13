@@ -184,3 +184,65 @@ export async function removeBackup(
     return { ok: false, status: 500, code: "remove-failed" };
   }
 }
+
+export interface PruneDeps {
+  rm?: (p: string, opts: { recursive: true; force: false; maxRetries: number }) => Promise<void>;
+}
+export interface PruneResult {
+  backupId: string;
+  removed: boolean;
+}
+
+/**
+ * The only automatic deletion (ADR 0007 rule 21). Called by an automatic run that holds the lock, for a project
+ * whose copy in this run ended done. Keeps the just-made backup and the newest `keep - 1` other automatic
+ * backups of the project and removes the rest, oldest first. A folder is removed only when it has the id shape,
+ * is a direct child of the project's folder and not a link, and its manifest is valid for this project and id
+ * with kind "auto"; it is checked again right before its removal. Anything else stays. Nothing is removed unless
+ * the just-made backup is itself listed as a complete automatic backup.
+ */
+export async function pruneAutoBackups(
+  root: string,
+  projectId: string,
+  keep: number,
+  justMade: string,
+  deps: PruneDeps = {},
+): Promise<PruneResult[]> {
+  if (!Number.isInteger(keep) || keep < 1 || !BACKUP_ID.test(justMade)) return [];
+  const all = await listBackups(root, projectId);
+  if (!all.some((b) => b.backupId === justMade && b.kind === "auto")) return [];
+  // Newest first; the oldest of the others are the ones beyond the newest keep - 1.
+  const others = all.filter((b) => b.kind === "auto" && b.backupId !== justMade);
+  const doomed = others.slice(keep - 1).reverse();
+  const out: PruneResult[] = [];
+  for (const target of doomed) {
+    out.push({
+      backupId: target.backupId,
+      removed: await removeAutoBackup(root, projectId, target.backupId, justMade, deps),
+    });
+  }
+  return out;
+}
+
+async function removeAutoBackup(
+  root: string,
+  projectId: string,
+  backupId: string,
+  justMade: string,
+  deps: PruneDeps,
+): Promise<boolean> {
+  if (!BACKUP_ID.test(backupId) || backupId === justMade) return false;
+  try {
+    const projectDir = await resolveInRoot(root, projectId);
+    const dir = path.join(projectDir, backupId);
+    if (path.dirname(dir) !== projectDir) return false;
+    const st = await fs.promises.lstat(dir);
+    if (st.isSymbolicLink() || !st.isDirectory()) return false;
+    const manifest = await readManifest(dir, projectId, backupId);
+    if (manifest?.kind !== "auto") return false;
+    await (deps.rm ?? fs.promises.rm)(dir, { recursive: true, force: false, maxRetries: 3 });
+    return true;
+  } catch {
+    return false;
+  }
+}

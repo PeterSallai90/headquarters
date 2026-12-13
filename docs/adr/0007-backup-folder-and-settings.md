@@ -130,3 +130,66 @@ is never counted, listed or deleted automatically, and the owner can delete it b
 repositories inside an ignored folder are copied whole. A file that changes all the time (for example
 `.claude/state` during an agent run) may end up listed as skipped `changed`. Backups hold secrets in plain
 files: the Settings page warns about it, and folder permissions are left to the owner.
+
+## Addendum for #68 (automatic backup)
+
+Added by the pull request of #68. Rules 16 to 23 continue the numbering above. The owner asked for automatic
+deletion without a question on #63; manual backups keep rule 13.
+
+16. **Settings section.** The settings file keeps `version` 1 and gains an optional section, for example
+    `{ "version": 1, "backup": { "folder": "D:\\HQ-Backups" }, "autoBackup": { "enabled": true,
+    "frequency": "daily", "folder": "E:\\HQ-Auto", "keep": 5 } }`. `frequency` is one of `hourly`, `6-hours`,
+    `daily`, `weekly` (1, 6, 24 and 168 hours after the last automatic backup, not a time of day); `keep` is a
+    whole number from 1 to 99; defaults: off, `daily`, no folder, 5. Each section is read on its own: a wrong
+    `autoBackup` section means "off" plus a notice and leaves the backup folder readable. Every write is a
+    read-modify-write of the whole file inside the one write chain of rule 1, so saving one section never
+    drops the other. An older Headquarters ignores the section and drops it on its next save.
+17. **Two backup folders, never overlapping.** The automatic backup folder follows rule 2 and must also not
+    be equal to, inside or containing the manual backup folder, and the other way round; both saves and
+    every run pass the other folder to `checkBackupFolder` (one helper builds the context, so no call site
+    passes an empty list by mistake). The automatic backup folder path may be shown in the UI like the
+    backup folder (D11, rule 3). Switching automatic backup off never needs the stored folder to be
+    reachable.
+18. **Scheduler.** One in-memory scheduler (`src/server/backup/scheduler.ts`) runs only while the server
+    runs. It checks once 10 seconds after the server listens, then every minute against the wall clock (so
+    sleep and clock changes cannot stretch a timer), and at once after the automatic backup settings are
+    saved. A project is due when `now >= max(last automatic backup, last attempt) + frequency`; "last
+    automatic backup" is the `createdAt` of the newest complete `kind: "auto"` backup of the project in the
+    current automatic backup folder (a time in the future counts as now), "last attempt" is kept in memory
+    for runs that failed or found nothing. So a start after a long pause makes exactly one catch-up run,
+    missed runs are never repeated, and a failed project is tried again one interval later. No cron
+    library, no Windows task, no service.
+19. **One lock for three actors.** Manual runs, automatic runs and restores share the lock of rule 14 and
+    ADR 0008 rule 6 (check and set in the same tick, before any `await`). A manual start while an automatic
+    run is active answers 409 (`auto-active`) and writes a log line. An automatic run that finds the lock
+    taken (a manual run, also one that waits for the large-backup answer, or a restore) is deferred: one
+    `deferred` log line per due cycle, tried again every minute. An automatic run never asks the owner
+    anything (no large-backup question) and never replaces a waiting manual run. Saving either backup
+    folder or the automatic backup settings answers 409 while any run or restore is active. A run works on
+    the settings it read at its start.
+20. **Automatic run.** Same scan, rules, copy, layout and manifest v1 as rules 8 to 12, with
+    `kind: "auto"`, into `<automatic backup folder>/<project id>/<YYYY-MM-DD_HHMMSS>/`. Restore lists both
+    folders and names the folder in its request.
+21. **Automatic deletion.** Only `pruneAutoBackups`, only inside an automatic run that holds the lock, only
+    for a project whose copy in this run ended `done` or `done-with-skips`, only in the checked real
+    automatic backup folder, and only a folder that: has the id shape; is a direct child of
+    `<root>/<project id>` and not a link or junction; has a valid manifest for this project and id with
+    `kind: "auto"`; is not the backup this run just made. The just-made backup must itself be listed as
+    complete, otherwise nothing is deleted. All such backups beyond the newest `keep - 1` others are
+    removed, oldest first, each re-checked right before its `rm` (no `force`). Manual backups, damaged or
+    unfinished folders (no valid manifest), other projects' folders and any other file are never deleted.
+    A failed or empty run deletes nothing. Each removal is a `prune` log line with `kind: "auto"`.
+22. **Failures without pop-ups.** A failure is kept per project in memory and shown on the home screen as
+    one sentence without paths ("Last automatic backup failed: <reason>"); it is cleared by the next
+    successful automatic backup of that project. After a restart the failure shows again at the catch-up run,
+    because a failed project has no newer automatic backup.
+23. **Log.** Every line of `data/backups.jsonl` gains `kind` (`manual` or `auto`; a line without it is
+    manual). New results: `deferred`, `refused:auto-active`, `prune-failed`. Still never file names, paths
+    or contents.
+
+Consequences of this addendum: automatic runs can fill a disk (frequency times versions times size); the
+Settings page says how many versions are kept, and a full disk stops automatic backups until the owner
+frees space, because a failed run deletes nothing. A run cut off by shutdown leaves a folder without a
+manifest in the automatic backup folder; it is never deleted automatically and shows as damaged in
+Restore. Two Headquarters servers running at once each have their own lock; a clash on a dated folder ends
+as `exists` and is retried at the next interval.

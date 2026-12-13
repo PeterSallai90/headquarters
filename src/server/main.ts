@@ -2,6 +2,7 @@ import type http from "node:http";
 import type { MiddlewareHandler } from "hono";
 import { createApp } from "./app.ts";
 import { createBackupLog } from "./backup/backup-log.ts";
+import { createAutoBackupScheduler } from "./backup/scheduler.ts";
 import { createBackupService } from "./backup/service.ts";
 import {
   BACKUP_LOG_FILE,
@@ -57,6 +58,8 @@ async function start(): Promise<void> {
     repoRoot: ROOT,
     backupActive: () => backup.isRunActive(),
   });
+  // The scheduler starts after the server listens and runs only while it runs (ADR 0007 rule 18).
+  const scheduler = createAutoBackupScheduler({ service: backup, settings, registry, now: () => new Date() });
   const app = createApp({
     port: () => port,
     ui: (c, next) => ui(c, next),
@@ -66,6 +69,7 @@ async function start(): Promise<void> {
     settings,
     backup,
     restore,
+    scheduler,
     folderDialog,
     csp: !dev,
   });
@@ -98,7 +102,9 @@ async function start(): Promise<void> {
     for (const p of status.problems) console.warn(p);
   }
   console.log(`Headquarters is running at http://127.0.0.1:${port} (Ctrl+C to stop)`);
+  scheduler.start();
   const stop = () => {
+    scheduler.stop();
     folderDialog.close();
     closeUi()
       .catch(() => {})

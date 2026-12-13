@@ -3,6 +3,7 @@ import { type ErrorHandler, Hono, type MiddlewareHandler, type NotFoundHandler }
 import { secureHeaders } from "hono/secure-headers";
 import type {
   AnswerAnswer,
+  AutoBackupAnswer,
   DecisionIssueAnswer,
   DecisionProject,
   DecisionsAnswer,
@@ -16,17 +17,14 @@ import type {
   PullDetailAnswer,
   PullsAnswer,
   RecentDecision,
+  SaveAutoBackupAnswer,
   SaveFolderAnswer,
   SettingsAnswer,
   StartRunAnswer,
   WaitingDecision,
 } from "../shared/api.ts";
-import {
-  checkBackupFolder,
-  type FolderCheckContext,
-  parseBrowsePath,
-  parseFolderInput,
-} from "./backup/folder-check.ts";
+import { isAutoFrequency, isAutoKeep } from "../shared/backup-rules.ts";
+import { checkBackupFolder, folderContext, parseBrowsePath, parseFolderInput } from "./backup/folder-check.ts";
 import type { BackupService } from "./backup/service.ts";
 import { ROOT, SETTINGS_FILE } from "./config.ts";
 import { PRODUCTION_CSP } from "./csp.ts";
@@ -47,7 +45,7 @@ import { isInside } from "./project-path.ts";
 import { toProjectAnswer, toProjectList } from "./projects.ts";
 import { isProjectId, type Registry, toStatus } from "./registry.ts";
 import { MARKERS, type RestoreService } from "./restore/service.ts";
-import { createSettingsStore, type SettingsStore } from "./settings.ts";
+import { createSettingsStore, type Settings, type SettingsStore } from "./settings.ts";
 import { createConfirmationStore } from "./writes/confirmations.ts";
 import { parseAnswerRequest, parseNewIssueRequest, writeRoute } from "./writes/request.ts";
 import type { WriteLog } from "./writes/write-log.ts";
@@ -79,6 +77,8 @@ export function createApp(opts: {
   backup?: BackupService;
   /** The restore service (#67). Without it the restore routes answer 404. */
   restore?: RestoreService;
+  /** The automatic backup scheduler (#68): poked after the automatic backup settings were saved. */
+  scheduler?: { poke(): unknown };
   /** True while a backup or a restore runs; the default asks the two services. */
   isRunActive?: () => boolean;
   /** The clock; tests only. */
@@ -383,6 +383,32 @@ export function createApp(opts: {
     if (c.req.header("sec-fetch-site")?.toLowerCase() === "cross-site") return c.text("Forbidden", 403);
     await next();
   };
+  /** The automatic backup part of GET /api/settings and of the save answer; the folder rules are the manual folder's. */
+  async function autoBackupAnswer(
+    stored: Settings,
+    state: Awaited<ReturnType<Registry["reload"]>>,
+  ): Promise<{ answer: AutoBackupAnswer; notice: string | null }> {
+    const a = stored.autoBackup;
+    let problem: string | null = null;
+    let warnings: string[] = [];
+    let notice: string | null = null;
+    let shown = a.folder;
+    if (a.folder !== null) {
+      const r = await checkBackupFolder(a.folder, folderContext("auto", stored, state, ROOT), { probeWrite: false });
+      if (r.ok) warnings = r.warnings;
+      else if (r.code === "inside-project" || r.code === "contains-project") {
+        problem = r.message;
+        shown = null;
+      } else if (r.code === "registry-invalid") notice = r.message;
+      else if (r.code === "not-found" || r.code === "not-a-folder")
+        problem = "The automatic backup folder cannot be reached.";
+      else problem = r.message;
+    }
+    return {
+      answer: { enabled: a.enabled, frequency: a.frequency, folder: shown, keep: a.keep, problem, warnings },
+      notice,
+    };
+  }
   app.get("/api/settings", sameSiteOnly, async (c) => {
     c.header("Cache-Control", "no-store");
     const stored = await settings.read();
@@ -392,8 +418,9 @@ export function createApp(opts: {
     let notice = stored.notice;
     let shown = stored.backupFolder;
     if (stored.backupFolder !== null) {
-      const ctx: FolderCheckContext = { registry: state, repoRoot: ROOT, otherFolders: [] };
-      const r = await checkBackupFolder(stored.backupFolder, ctx, { probeWrite: false });
+      const r = await checkBackupFolder(stored.backupFolder, folderContext("manual", stored, state, ROOT), {
+        probeWrite: false,
+      });
       if (r.ok) warnings = r.warnings;
       else if (r.code === "inside-project" || r.code === "contains-project") {
         problem = r.message;
@@ -402,12 +429,15 @@ export function createApp(opts: {
       else if (r.code === "not-found" || r.code === "not-a-folder") problem = "The backup folder cannot be reached.";
       else problem = r.message;
     }
+    const auto = await autoBackupAnswer(stored, state);
+    notice ??= auto.notice;
     return c.json<SettingsAnswer>({
       backupFolder: shown,
       problem,
       warnings,
       notice,
       folderDialog: folderDialog.supported,
+      autoBackup: auto.answer,
     });
   });
   // #73: the native folder window. Same-origin JSON POST only; nothing from the request reaches the command.
@@ -481,11 +511,9 @@ export function createApp(opts: {
     }
     if (isRunActive()) return refuse("run-active", "A backup is running. Try again when it has finished.", 409);
     const state = await opts.registry.reload();
-    const r = await checkBackupFolder(
-      folder,
-      { registry: state, repoRoot: ROOT, otherFolders: [] },
-      { probeWrite: true },
-    );
+    const r = await checkBackupFolder(folder, folderContext("manual", await settings.read(), state, ROOT), {
+      probeWrite: true,
+    });
     if (!r.ok) return refuse(r.code, r.message, 400);
     try {
       await settings.setBackupFolder(r.real);
@@ -494,6 +522,55 @@ export function createApp(opts: {
       return refuse("save-failed", "The setting could not be saved. The old setting is kept.", 500);
     }
     return c.json<SaveFolderAnswer>({ ok: true, backupFolder: r.real, warnings: r.warnings });
+  });
+  // #68: the automatic backup settings (ADR 0007 rule 16 and 17). Same write rules as the manual folder.
+  app.post("/api/settings/auto-backup", writeGuard[0], writeGuard[1], writeGuard[2], sameOriginOnly, async (c) => {
+    c.header("Cache-Control", "no-store");
+    const refuse = (code: string, message: string, status: 400 | 409 | 500) =>
+      c.json<SaveAutoBackupAnswer>({ ok: false, code, message }, status);
+    let json: unknown;
+    try {
+      json = await c.req.json();
+    } catch {
+      return refuse("invalid", "The request is not valid.", 400);
+    }
+    const body =
+      typeof json === "object" && json !== null && !Array.isArray(json) ? (json as Record<string, unknown>) : null;
+    const keys = body ? Object.keys(body).sort() : [];
+    if (
+      !body ||
+      keys.join() !== ["enabled", "folder", "frequency", "keep"].join() ||
+      typeof body.enabled !== "boolean" ||
+      (body.folder !== null && typeof body.folder !== "string")
+    ) {
+      return refuse("invalid", "The request is not valid.", 400);
+    }
+    const { enabled, frequency, keep } = body;
+    const folder = body.folder as string | null;
+    if (!isAutoFrequency(frequency)) return refuse("frequency", "Choose one of the listed frequencies.", 400);
+    if (!isAutoKeep(keep)) return refuse("keep-range", "Enter a whole number from 1 to 99.", 400);
+    if (enabled && folder === null) {
+      return refuse("no-folder", "Choose a folder for the automatic backup first.", 400);
+    }
+    if (isRunActive()) return refuse("run-active", "A backup is running. Try again when it has finished.", 409);
+    const stored = await settings.read();
+    let real = folder;
+    if (folder !== null && !(!enabled && folder === stored.autoBackup.folder)) {
+      // Switching off with the stored folder as it is needs no check, so it works with the drive unplugged.
+      const state = await opts.registry.reload();
+      const r = await checkBackupFolder(folder, folderContext("auto", stored, state, ROOT), { probeWrite: true });
+      if (!r.ok) return refuse(r.code, r.message, 400);
+      real = r.real;
+    }
+    try {
+      await settings.setAutoBackup({ enabled, frequency, folder: real, keep });
+    } catch {
+      console.error("Saving the settings failed");
+      return refuse("save-failed", "The setting could not be saved. The old setting is kept.", 500);
+    }
+    const saved = await autoBackupAnswer(await settings.read(), await opts.registry.reload());
+    void Promise.resolve(opts.scheduler?.poke()).catch(() => {});
+    return c.json<SaveAutoBackupAnswer>({ ok: true, autoBackup: saved.answer, warnings: saved.answer.warnings });
   });
   // #71: names of drives and folders for the folder browser; never files.
   app.get("/api/folders", sameSiteOnly, async (c) => {
