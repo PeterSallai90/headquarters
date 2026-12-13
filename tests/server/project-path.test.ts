@@ -280,3 +280,31 @@ test("#88 a next segment that exists but cannot be resolved is refused", async (
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("#88 a next segment whose name is too long counts as missing", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "hq-88-long-"));
+  try {
+    fs.mkdirSync(path.join(dir, "a"), { recursive: true });
+    const realDir = fs.realpathSync(dir);
+    const target = path.join(realDir, "a", "b");
+    const realpath = fs.promises.realpath as (...a: unknown[]) => Promise<string>;
+    const lstat = fs.promises.lstat as (...a: unknown[]) => Promise<fs.Stats>;
+    const tooLong = () => Object.assign(new Error("fake"), { code: "ENAMETOOLONG" });
+    const m1 = mock.method(fs.promises, "realpath", async (p: fs.PathLike, ...rest: unknown[]) => {
+      if (String(p) === target) throw tooLong();
+      return realpath(p, ...rest);
+    });
+    const m2 = mock.method(fs.promises, "lstat", async (p: fs.PathLike, ...rest: unknown[]) => {
+      if (String(p) === target) throw tooLong();
+      return lstat(p, ...rest);
+    });
+    try {
+      assert.equal(await resolveInRoot(dir, "a/b"), target);
+    } finally {
+      m1.mock.restore();
+      m2.mock.restore();
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

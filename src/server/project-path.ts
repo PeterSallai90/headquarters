@@ -116,7 +116,7 @@ export async function resolveInRoot(folder: string, rel: unknown): Promise<strin
         throw new PathRefusedError("check-failed", "The path could not be checked.");
       } catch (e) {
         if (e instanceof PathRefusedError) throw e;
-        if (code(e) !== "ENOENT" && code(e) !== "ENOTDIR") {
+        if (code(e) !== "ENOENT" && code(e) !== "ENOTDIR" && code(e) !== "ENAMETOOLONG") {
           throw new PathRefusedError("check-failed", "The path could not be checked.");
         }
       }
