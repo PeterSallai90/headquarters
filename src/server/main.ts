@@ -3,12 +3,23 @@ import type { MiddlewareHandler } from "hono";
 import { createApp } from "./app.ts";
 import { createBackupLog } from "./backup/backup-log.ts";
 import { createBackupService } from "./backup/service.ts";
-import { BACKUP_LOG_FILE, REGISTRY_FILE, ROOT, readPort, SETTINGS_FILE, UI_DIST, WRITE_LOG_FILE } from "./config.ts";
+import {
+  BACKUP_LOG_FILE,
+  REGISTRY_FILE,
+  RESTORE_LOG_FILE,
+  ROOT,
+  readPort,
+  SETTINGS_FILE,
+  UI_DIST,
+  WRITE_LOG_FILE,
+} from "./config.ts";
 import { StartupError } from "./errors.ts";
 import { createFolderDialog } from "./folder-dialog.ts";
 import { createGhRunner } from "./github/gh.ts";
 import { listen } from "./listen.ts";
 import { createRegistry, toStatus } from "./registry.ts";
+import { createRestoreLog } from "./restore/restore-log.ts";
+import { createRestoreService } from "./restore/service.ts";
 import { createSettingsStore } from "./settings.ts";
 import { assertBuilt, productionUi } from "./static.ts";
 import { createWriteLog } from "./writes/write-log.ts";
@@ -25,13 +36,26 @@ async function start(): Promise<void> {
   const status = toStatus(await registry.reload());
   const folderDialog = createFolderDialog();
   const settings = createSettingsStore(SETTINGS_FILE);
+  const git = createGhRunner({ command: "git" });
+  // The backup and the restore share one lock: each asks the other whether it is running.
+  let restore: ReturnType<typeof createRestoreService> | undefined;
   const backup = createBackupService({
     registry,
     settings,
-    git: createGhRunner({ command: "git" }),
+    git,
     log: createBackupLog(BACKUP_LOG_FILE),
     now: () => new Date(),
     repoRoot: ROOT,
+    otherActive: () => restore?.isActive() ?? false,
+  });
+  restore = createRestoreService({
+    registry,
+    settings,
+    git,
+    log: createRestoreLog(RESTORE_LOG_FILE),
+    now: () => new Date(),
+    repoRoot: ROOT,
+    backupActive: () => backup.isRunActive(),
   });
   const app = createApp({
     port: () => port,
@@ -41,6 +65,7 @@ async function start(): Promise<void> {
     writeLog: createWriteLog(WRITE_LOG_FILE),
     settings,
     backup,
+    restore,
     folderDialog,
     csp: !dev,
   });

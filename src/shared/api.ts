@@ -369,3 +369,91 @@ export interface BackupRun {
 }
 /** Answer of POST /api/backup/runs (202) and of the refusals (400, 409). */
 export type StartRunAnswer = { ok: true; runId: string } | { ok: false; code: string; message: string };
+
+// ---- Restore (#67, ADR 0008) ----
+export type RestoreMarker = "new" | "overwrite" | "identical" | "refused" | "unreadable" | "in-git" | "not-in-git";
+export type RestoreRefusal = "bad-path" | "duplicate" | "not-ignored" | "link" | "not-a-file" | "unreadable-in-project";
+export type RestoreFailure =
+  | "changed-since-review"
+  | "now-exists"
+  | "not-ignored"
+  | "link"
+  | "backup-file-changed"
+  | "no-permission"
+  | "disk-full"
+  | "locked"
+  | "write-failed";
+export type RestoreBlockCode =
+  | "clone-first"
+  | "damaged"
+  | "folder-not-set"
+  | "folder-missing"
+  | "git-missing"
+  | "git-failed"
+  | "failed";
+
+/** GET /api/restore */
+export interface RestoreStatus {
+  folder: { set: boolean; problem: "not-set" | "missing" | null; path: string | null };
+  /** The id of the review that is being made or written, if any. */
+  active: string | null;
+  projects: {
+    id: string;
+    name: string;
+    backups: {
+      backupId: string;
+      createdAt: string | null;
+      kind: "manual" | "auto" | null;
+      files: number;
+      bytes: number;
+      /** Files of the backup that Headquarters may write back (source "ignored"). */
+      restorable: number;
+      damaged: boolean;
+    }[];
+  }[];
+}
+
+/** GET /api/restore/reviews/:id */
+export interface RestoreReview {
+  reviewId: string;
+  project: string;
+  backupId: string;
+  state: "reviewing" | "ready" | "blocked" | "writing" | "done" | "expired";
+  blocked: { code: RestoreBlockCode; message: string } | null;
+  progress: { done: number; total: number; bytesDone: number; bytesTotal: number } | null;
+  summary: Record<RestoreMarker, number> & { newBytes: number; overwriteBytes: number };
+  /** The "files" folder of the backup, for the in-git and not-in-git groups (D11 allows showing it). */
+  backupFilesFolder: string | null;
+  result: {
+    written: number;
+    overwritten: number;
+    skipped: number;
+    failed: number;
+    failures: { path: string; reason: RestoreFailure }[];
+    logNotice: string | null;
+  } | null;
+}
+
+/** GET /api/restore/reviews/:id/files?group=&offset=&limit= */
+export interface RestoreFileRow {
+  /** Index of the entry in the manifest; fixed for the whole review. */
+  i: number;
+  path: string;
+  size: number;
+  marker: RestoreMarker;
+  reason: string | null;
+}
+export interface RestoreFilesAnswer {
+  rows: RestoreFileRow[];
+  total: number;
+}
+
+/** POST /api/restore/reviews answers 202 with { reviewId }, or { ok: false, code } with 400, 404 or 409. */
+export interface RestoreApplyBody {
+  /** Entries (indices) with marker "overwrite" that the owner ticked. */
+  overwrite: number[];
+  /** Entries with marker "new" that the owner unticked. */
+  skipNew: number[];
+  /** The counts the button text shows: new files and overwritten files that will be written. */
+  expect: { new: number; overwrite: number };
+}

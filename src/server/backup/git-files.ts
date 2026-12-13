@@ -18,20 +18,30 @@ const BIG = 16 * 1024 * 1024;
 const win = process.platform === "win32";
 const same = (a: string, b: string) => (win ? a.toLowerCase() === b.toLowerCase() : a === b);
 
-export async function readGitFiles(git: GhRunner, realRoot: string): Promise<GitFilesResult> {
+/** Is realRoot the top of a git clone? (`rev-parse --show-toplevel` must name the folder itself.) */
+export async function checkClone(
+  git: GhRunner,
+  realRoot: string,
+): Promise<"ok" | "not-a-repo" | "git-missing" | "git-failed"> {
   const prefix = ["--no-optional-locks", "-c", "core.fsmonitor=false", "-C", realRoot];
   const top = await git([...prefix, "rev-parse", "--show-toplevel"], { timeoutMs: 15_000 });
-  if (top.kind === "missing") return { ok: false, code: "git-missing" };
-  if (top.kind !== "done") return { ok: false, code: "git-failed" };
-  if (top.exitCode === 128) return { ok: false, code: "not-a-repo" };
-  if (top.exitCode !== 0) return { ok: false, code: "git-failed" };
+  if (top.kind === "missing") return "git-missing";
+  if (top.kind !== "done") return "git-failed";
+  if (top.exitCode === 128) return "not-a-repo";
+  if (top.exitCode !== 0) return "git-failed";
   let toplevel: string;
   try {
     toplevel = await fs.promises.realpath(path.resolve(top.stdout.trim()));
   } catch {
-    return { ok: false, code: "not-a-repo" };
+    return "not-a-repo";
   }
-  if (!same(toplevel, realRoot)) return { ok: false, code: "not-a-repo" };
+  return same(toplevel, realRoot) ? "ok" : "not-a-repo";
+}
+
+export async function readGitFiles(git: GhRunner, realRoot: string): Promise<GitFilesResult> {
+  const prefix = ["--no-optional-locks", "-c", "core.fsmonitor=false", "-C", realRoot];
+  const clone = await checkClone(git, realRoot);
+  if (clone !== "ok") return { ok: false, code: clone };
 
   const status = await git(
     [
