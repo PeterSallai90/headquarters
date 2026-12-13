@@ -145,16 +145,28 @@ describe("#67 AC 2/3: the review", () => {
     forgeBackup(h, [{ path: "previews/a.png" }]);
     assert.equal((await post(h, "/api/restore/reviews", { project: "story" })).status, 400);
     assert.equal(
-      (await post(h, "/api/restore/reviews", { project: "story", backupId: "2026-12-13_190405", x: 1 })).status,
+      (
+        await post(h, "/api/restore/reviews", {
+          project: "story",
+          backupId: "2026-12-13_190405",
+          folder: "manual",
+          x: 1,
+        })
+      ).status,
       400,
     );
-    assert.equal((await post(h, "/api/restore/reviews", { project: "story", backupId: "../x" })).status, 400);
     assert.equal(
-      (await post(h, "/api/restore/reviews", { project: "nope", backupId: "2026-12-13_190405" })).status,
+      (await post(h, "/api/restore/reviews", { project: "story", backupId: "../x", folder: "manual" })).status,
+      400,
+    );
+    assert.equal(
+      (await post(h, "/api/restore/reviews", { project: "nope", backupId: "2026-12-13_190405", folder: "manual" }))
+        .status,
       404,
     );
     assert.equal(
-      (await post(h, "/api/restore/reviews", { project: "story", backupId: "2020-01-01_000000" })).status,
+      (await post(h, "/api/restore/reviews", { project: "story", backupId: "2020-01-01_000000", folder: "manual" }))
+        .status,
       404,
     );
   });
@@ -282,7 +294,11 @@ describe("#67 AC 7: a fresh clone first", () => {
   });
   it("blocks when the backup folder is not set", async () => {
     const h = rharness();
-    const res = await post(h, "/api/restore/reviews", { project: "story", backupId: "2026-12-13_190405" });
+    const res = await post(h, "/api/restore/reviews", {
+      project: "story",
+      backupId: "2026-12-13_190405",
+      folder: "manual",
+    });
     assert.ok(res.status === 202 || res.status === 400 || res.status === 404);
     if (res.status === 202) {
       const r = await waitReview(h, (await json(res)).reviewId, ["blocked"]);
@@ -322,7 +338,11 @@ describe("#67 AC 8: a damaged backup", () => {
     await setFolder(h);
     const dir = forgeBackup(h, [{ path: "previews/a.png" }]);
     fs.writeFileSync(path.join(dir, "headquarters-backup.json"), "{not json");
-    const res = await post(h, "/api/restore/reviews", { project: "story", backupId: "2026-12-13_190405" });
+    const res = await post(h, "/api/restore/reviews", {
+      project: "story",
+      backupId: "2026-12-13_190405",
+      folder: "manual",
+    });
     if (res.status === 202) {
       const r = await waitReview(h, (await json(res)).reviewId, ["blocked"]);
       assert.equal(r.blocked.code, "damaged");

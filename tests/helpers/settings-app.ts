@@ -37,6 +37,8 @@ export function fixture(
     registryText?: string;
     folders?: unknown;
     folderDialog?: unknown;
+    /** #68: the scheduler the route pokes after a save. */
+    scheduler?: unknown;
   } = {},
 ): Fixture {
   const work = dir("w-*");
@@ -71,6 +73,7 @@ export function fixture(
     ...(opts.folders ? { folders: opts.folders } : {}),
     ...(opts.folderDialog ? { folderDialog: opts.folderDialog } : {}),
     ...(opts.isRunActive ? { isRunActive: opts.isRunActive } : {}),
+    ...(opts.scheduler ? { scheduler: opts.scheduler } : {}),
   } as never);
   return { app, settingsFile, projectFolder: projectFolders[0] ?? "", projectFolders, registryFile };
 }
@@ -85,3 +88,18 @@ export const save = (f: Fixture, body: unknown, headers: Record<string, string> 
   });
 export const saveFolder = (f: Fixture, folder: unknown) => save(f, { folder });
 export const json = async (res: Response) => (await res.json()) as Record<string, unknown>;
+
+/** #68: POST /api/settings/auto-backup. */
+export const saveAuto = (f: Fixture, body: unknown, headers: Record<string, string> = {}) =>
+  f.app.request("/api/settings/auto-backup", {
+    method: "POST",
+    headers: { ...H, Origin: ORIGIN, "Content-Type": "application/json", ...headers },
+    body: typeof body === "string" ? body : JSON.stringify(body),
+  });
+export const autoBody = (folder: string | null, over: Record<string, unknown> = {}) => ({
+  enabled: true,
+  frequency: "6-hours",
+  folder,
+  keep: 5,
+  ...over,
+});
