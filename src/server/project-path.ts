@@ -87,8 +87,11 @@ export async function resolveInRoot(folder: string, rel: unknown): Promise<strin
     try {
       real = await fs.promises.realpath(candidate);
     } catch (e) {
-      if ((code(e) === "ENOENT" || code(e) === "ENOTDIR") && i > 0) {
+      if ((code(e) === "ENOENT" || code(e) === "ENOTDIR" || code(e) === "ENAMETOOLONG") && i > 0) {
         // A link whose target is missing also ends up here; it must not be written through.
+        // Walking up on ENAMETOOLONG is safe: a name over 255 characters cannot exist, so
+        // nothing below it exists either; and if the whole resolved path is over the limit,
+        // the OS refuses the returned path too.
         let dangling = false;
         try {
           await fs.promises.lstat(candidate);
@@ -106,5 +109,15 @@ export async function resolveInRoot(folder: string, rel: unknown): Promise<strin
       throw new PathRefusedError("through-link", "The path goes through a link out of the project.");
     }
     return path.join(real, ...segments.slice(i));
+  }
+}
+
+/** The name itself when it is one clean path segment, otherwise null. Never throws. */
+export function cleanSegment(name: string): string | null {
+  try {
+    const s = normalizeRelative(name);
+    return s.length === 1 && s[0] === name ? name : null;
+  } catch {
+    return null;
   }
 }

@@ -1,4 +1,5 @@
 import Decisions from "./Decisions.tsx";
+import ProjectFiles from "./ProjectFiles.tsx";
 import ProjectHome from "./ProjectHome.tsx";
 import ProjectList from "./ProjectList.tsx";
 import PullDetail from "./PullDetail.tsx";
@@ -20,6 +21,7 @@ export default function App() {
       {route.page === "restore" && <Restore />}
       {route.page === "list" && <ProjectList />}
       {route.page === "project" && <ProjectHome id={route.id} />}
+      {route.page === "files" && <ProjectFiles id={route.id} />}
       {route.page === "pull" && <PullDetail projectId={route.id} number={route.number} />}
       {route.page === "not-found" && (
         <div>

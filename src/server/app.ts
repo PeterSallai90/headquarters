@@ -9,6 +9,7 @@ import type {
   DecisionsAnswer,
   EpicSearchAnswer,
   EpicsPart,
+  FilesAnswer,
   FolderDialogAnswer,
   FoldersAnswer,
   IssueOptionsAnswer,
@@ -41,6 +42,7 @@ import { readIssueOptions, toOptionsAnswer } from "./github/issue-options.ts";
 import { listOpenIssues } from "./github/issues.ts";
 import { listPulls, readPull } from "./github/pulls.ts";
 import { hostOriginGuard } from "./guard.ts";
+import { listProjectFolder } from "./project-files.ts";
 import { isInside } from "./project-path.ts";
 import { toProjectAnswer, toProjectList } from "./projects.ts";
 import { isProjectId, type Registry, toStatus } from "./registry.ts";
@@ -571,6 +573,36 @@ export function createApp(opts: {
     const saved = await autoBackupAnswer(await settings.read(), await opts.registry.reload());
     void Promise.resolve(opts.scheduler?.poke()).catch(() => {});
     return c.json<SaveAutoBackupAnswer>({ ok: true, autoBackup: saved.answer, warnings: saved.answer.warnings });
+  });
+  // #45: read-only listing of one folder of a project. Names, sizes and dates only, never contents.
+  app.get("/api/projects/:id/files", sameSiteOnly, async (c) => {
+    c.header("Cache-Control", "no-store");
+    try {
+      const r = await listProjectFolder(opts.registry, c.req.param("id"), c.req.query("path") ?? "", {
+        page: c.req.query("page"),
+        hidden: c.req.query("hidden") === "1",
+      });
+      switch (r.kind) {
+        case "ok":
+          return c.json<FilesAnswer>(r.answer);
+        case "registry": {
+          const st = toStatus(r.state);
+          return c.json<FilesAnswer>({ ok: false, kind: "registry", message: st.message, problems: st.problems });
+        }
+        case "project-missing":
+          return c.text("Project not found", 404);
+        case "refused":
+          return c.json<FilesAnswer>({ ok: false, kind: "refused", message: r.message }, 400);
+        case "not-found":
+          return c.json<FilesAnswer>({ ok: false, kind: "not-found", message: "This folder was not found." });
+        case "unreadable":
+          return c.json<FilesAnswer>({ ok: false, kind: "unreadable", message: "This folder cannot be read." });
+      }
+    } catch (e) {
+      // Never err.message: fs messages contain absolute paths.
+      console.error(`Files listing failed (${(e as NodeJS.ErrnoException)?.code ?? "error"})`);
+      return c.text("Internal error", 500);
+    }
   });
   // #71: names of drives and folders for the folder browser; never files.
   app.get("/api/folders", sameSiteOnly, async (c) => {

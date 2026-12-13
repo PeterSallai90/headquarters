@@ -174,14 +174,21 @@ describe("project home", () => {
     expect(await screen.findByText(/not set up/)).toBeTruthy();
   });
 
-  it("AC6 Issues section lists issues, Files and Run stay placeholders", async () => {
+  it("AC6 Issues section lists issues, Files has a link (#45), Run stays a placeholder", async () => {
     const { container } = await open(story);
     await screen.findByRole("heading", { level: 2, name: "Example Story" });
     for (const h of ["Issues and pull requests", "Files", "Run"]) {
       expect(screen.getByRole("heading", { level: 3, name: h })).toBeTruthy();
     }
     expect(container.querySelectorAll("section").length).toBe(3);
-    expect(screen.getAllByText(/Coming in a later step/).length).toBe(2);
+    expect(screen.getAllByText(/Coming in a later step/).length).toBe(1);
+  });
+
+  it("#45 AC1 the Files section has a Files link to the files page of the project", async () => {
+    await open(story);
+    await screen.findByRole("heading", { level: 2, name: "Example Story" });
+    const link = screen.getByRole("link", { name: "Files" });
+    expect(link.getAttribute("href")).toBe("/projects/example-story/files");
   });
 
   it("AC6 has a Back to all projects link to /", async () => {

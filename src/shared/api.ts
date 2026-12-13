@@ -503,3 +503,34 @@ export interface RestoreApplyBody {
   /** The counts the button text shows: new files and overwritten files that will be written. */
   expect: { new: number; overwrite: number };
 }
+
+// #45: the Files page (library browser), read-only.
+export type FileTypeWord = "Folder" | "Image" | "Text" | "Other" | "Link";
+export type FileNote = "refused-link" | "unreadable" | "not-available";
+export interface FileRow {
+  /** The entry name as read; shown as text only. */
+  name: string;
+  type: FileTypeWord;
+  note: FileNote | null;
+  /** True when the name is a link that opens this folder. */
+  opens: boolean;
+  /** Bytes; null for folders, links to folders and rows that were not read. */
+  size: number | null;
+  /** ISO 8601 (UTC); null when not read. */
+  modified: string | null;
+}
+export type FilesAnswer =
+  | {
+      ok: true;
+      project: { id: string; name: string };
+      /** Clean segments below the project folder; [] is the top folder. */
+      path: string[];
+      hidden: boolean;
+      total: number;
+      page: number;
+      pageCount: number;
+      pageSize: number;
+      rows: FileRow[];
+    }
+  | { ok: false; kind: "registry"; message: string; problems: string[] }
+  | { ok: false; kind: "refused" | "not-found" | "unreadable"; message: string };

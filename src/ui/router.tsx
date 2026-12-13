@@ -6,6 +6,7 @@ export type Route =
   | { page: "settings" }
   | { page: "restore" }
   | { page: "project"; id: string }
+  | { page: "files"; id: string }
   | { page: "pull"; id: string; number: number }
   | { page: "not-found" };
 
@@ -18,6 +19,14 @@ export function matchRoute(pathname: string): Route {
   if (m?.[1]) {
     try {
       return { page: "project", id: decodeURIComponent(m[1]) };
+    } catch {
+      return { page: "not-found" };
+    }
+  }
+  const fm = /^\/projects\/([A-Za-z0-9_-]{1,100})\/files$/.exec(pathname);
+  if (fm?.[1]) {
+    try {
+      return { page: "files", id: decodeURIComponent(fm[1]) };
     } catch {
       return { page: "not-found" };
     }

@@ -90,3 +90,34 @@ rules hold:
   (junctions, drive letters, case) is covered by platform-independent tests with `path.win32` plus
   Windows-only tests that run in that job and on the owner's PC.
 - The drift check compares the registry and path modules in `src/server/` with this ADR.
+
+## Addendum for #45 (listing a project folder, read-only)
+
+- Status: Proposed in the pull request of #45; accepted with it.
+- It changes no rule above; it fixes how a folder listing (the Files page, and #46 after it) applies
+  them, so every listing reads the same things in the same way.
+
+1. **The folder.** The requested folder is resolved with `resolveInProject` and read with one
+   `readdir` (with file types). No other `fs` call receives text from the request.
+2. **The entries.** An entry is reached only as `path.join(<resolved folder>, <name>)`, where the
+   name comes from that `readdir` and passes the lexical rules as exactly one segment
+   (`cleanSegment(name)` in `src/server/project-path.ts`). A name that fails is listed by name only
+   and is never passed to `fs`: Windows would strip a trailing dot or space and reach another entry.
+3. **Only metadata, only what is shown.** Entries are read with `lstat` (never `stat`, `open` or a
+   read), and only the entries of the requested page; sorting uses the `readdir` types. No file
+   content is read.
+4. **Links (symlinks and junctions).** A link is checked before anything of its target is used:
+   first lexically from `readlink` (a target that is a UNC or device path, on another drive or
+   outside the real project root is refused without the target being touched), then with
+   `resolveInProject` on the link's relative path. Only the real path that call returns is passed
+   to `stat`. A refused or unresolvable link shows no size, date or type of its target.
+5. **Relative only.** Answers, messages and logs carry entry names and relative segments only.
+   `fs` errors are mapped to their `code`; their messages, which contain absolute paths, are never
+   sent or logged.
+6. No Hidden/System attribute filtering here; that rule (D12) belongs to the settings folder browser.
+
+Consequences of the addendum: resolving a link whose target looks inside still lets the operating
+system open the target to find its final path (no content, size or date is read); the lexical
+pre-check may refuse a link that is really inside when its target is written with an 8.3 short name
+or another case (refusing is the safe side); a link to a folder sorts with the files, because types
+come from `readdir` and targets are resolved only for the rows of the page.
