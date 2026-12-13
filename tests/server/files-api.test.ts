@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { before, test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { isPagePath } from "../../src/server/pages.ts";
 import {
   assertNoLocalPath,
@@ -369,10 +370,22 @@ test("AC11 a file name is data only: the listing does not read file contents", a
     (n) => typeof (fs.promises as Record<string, unknown>)[n] === "function",
   );
   const calls: string[] = [];
+  const inside = (p: unknown): boolean => {
+    if (typeof p !== "string" && !(p instanceof URL) && !Buffer.isBuffer(p)) return false;
+    const abs = path.resolve(p instanceof URL ? fileURLToPath(p) : String(p));
+    const rel = path.relative(path.resolve(f.root), abs);
+    return rel === "" || (!rel.startsWith("..") && !path.isAbsolute(rel));
+  };
+  const target = fs.promises as unknown as Record<string, (...a: unknown[]) => unknown>;
   for (const n of spies) {
-    t.mock.method(fs.promises as unknown as Record<string, (...a: unknown[]) => unknown>, n, () => {
-      calls.push(n);
-      throw new Error("must not be called");
+    const original = target[n]!;
+    // Only reads inside the project folder count; others (the registry file) pass through.
+    t.mock.method(target, n, function (this: unknown, ...a: unknown[]) {
+      if (inside(a[0])) {
+        calls.push(n);
+        throw new Error("must not be called");
+      }
+      return original.apply(this, a);
     });
   }
   const l = await listing(f);
