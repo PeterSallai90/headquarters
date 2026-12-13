@@ -34,3 +34,6 @@ export const WRITE_LOG_FILE = join(ROOT, "data", "github-writes.jsonl");
 
 /** Local log of backup runs (gitignored: data/ is ignored). No file names, paths or contents. */
 export const BACKUP_LOG_FILE = join(ROOT, "data", "backups.jsonl");
+
+/** Local log of restores (gitignored: data/ is ignored). Relative paths from the manifest only; no contents. */
+export const RESTORE_LOG_FILE = join(ROOT, "data", "restores.jsonl");

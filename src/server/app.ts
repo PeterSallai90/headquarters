@@ -46,6 +46,7 @@ import { hostOriginGuard } from "./guard.ts";
 import { isInside } from "./project-path.ts";
 import { toProjectAnswer, toProjectList } from "./projects.ts";
 import { isProjectId, type Registry, toStatus } from "./registry.ts";
+import { MARKERS, type RestoreService } from "./restore/service.ts";
 import { createSettingsStore, type SettingsStore } from "./settings.ts";
 import { createConfirmationStore } from "./writes/confirmations.ts";
 import { parseAnswerRequest, parseNewIssueRequest, writeRoute } from "./writes/request.ts";
@@ -76,7 +77,9 @@ export function createApp(opts: {
   folderDialog?: FolderDialog;
   /** The backup service (#63). Without it the backup routes answer 404. */
   backup?: BackupService;
-  /** True while a backup runs; the default asks the backup service. */
+  /** The restore service (#67). Without it the restore routes answer 404. */
+  restore?: RestoreService;
+  /** True while a backup or a restore runs; the default asks the two services. */
   isRunActive?: () => boolean;
   /** The clock; tests only. */
   now?: () => Date;
@@ -93,7 +96,8 @@ export function createApp(opts: {
   const folders = opts.folders ?? { listDrives, listFolders };
   const folderDialog = opts.folderDialog ?? createFolderDialog();
   const backup = opts.backup;
-  const isRunActive = opts.isRunActive ?? (backup ? () => backup.isRunActive() : () => false);
+  const restore = opts.restore;
+  const isRunActive = opts.isRunActive ?? (() => (backup?.isRunActive() ?? false) || (restore?.isActive() ?? false));
   app.use("*", opts.csp ? secureHeaders({ contentSecurityPolicy: PRODUCTION_CSP }) : secureHeaders()); // first, so 403 and error responses carry the headers too
   app.use("*", hostOriginGuard(opts.port));
   // Reading the list again on each request is how a fixed file shows up on reload (no watcher).
@@ -623,7 +627,68 @@ export function createApp(opts: {
       },
     );
   }
+  // #67: restore of the gitignored files from a backup (ADR 0008). Reading starts nothing and writes nothing;
+  // the one write route is the apply of a reviewed restore.
+  if (restore) {
+    const NO_STORE = "no-store";
+    const REVIEW_ID = /^[0-9a-f-]{8,64}$/;
+    const readBody = async (c: Parameters<MiddlewareHandler>[0]): Promise<unknown> => {
+      try {
+        return await c.req.json();
+      } catch {
+        return null;
+      }
+    };
+    app.get("/api/restore", sameSiteOnly, async (c) => {
+      c.header("Cache-Control", NO_STORE);
+      return c.json(await restore.status());
+    });
+    app.post("/api/restore/reviews", writeGuard[0], writeGuard[1], writeGuard[2], sameOriginOnly, async (c) => {
+      c.header("Cache-Control", NO_STORE);
+      const r = await restore.startReview(await readBody(c));
+      if (!r.ok) return c.json({ ok: false, code: r.code }, r.status);
+      return c.json({ reviewId: r.reviewId }, 202);
+    });
+    app.get("/api/restore/reviews/:id", sameSiteOnly, (c) => {
+      c.header("Cache-Control", NO_STORE);
+      const id = c.req.param("id");
+      const review = REVIEW_ID.test(id) ? restore.getReview(id) : null;
+      return review ? c.json(review) : c.text("Not found", 404);
+    });
+    app.get("/api/restore/reviews/:id/files", sameSiteOnly, (c) => {
+      c.header("Cache-Control", NO_STORE);
+      const id = c.req.param("id");
+      const group = c.req.query("group") ?? "";
+      const offsetText = c.req.query("offset") ?? "0";
+      const limitText = c.req.query("limit") ?? "500";
+      const marker = MARKERS.find((m) => m === group);
+      if (!marker || !/^\d{1,9}$/.test(offsetText) || !/^\d{1,4}$/.test(limitText)) {
+        return c.text("The request is not valid.", 400);
+      }
+      const limit = Number(limitText);
+      if (limit < 1 || limit > 500) return c.text("The request is not valid.", 400);
+      const answer = REVIEW_ID.test(id) ? restore.files(id, marker, Number(offsetText), limit) : null;
+      return answer ? c.json(answer) : c.text("Not found", 404);
+    });
+    app.post(
+      "/api/restore/reviews/:id/apply",
+      writeGuard[0],
+      writeGuard[1],
+      writeGuard[2],
+      sameOriginOnly,
+      async (c) => {
+        c.header("Cache-Control", NO_STORE);
+        const id = c.req.param("id");
+        if (!REVIEW_ID.test(id)) return c.text("Not found", 404);
+        const r = await restore.apply(id, await readBody(c));
+        if (!r.ok) return c.json({ ok: false, code: r.code }, r.status);
+        return c.json({ ok: true }, 202);
+      },
+    );
+  }
   // Reads only: any other method on these routes ends in the shared 404, not in the page.
+  app.all("/api/restore", notFoundHandler);
+  app.all("/api/restore/*", notFoundHandler);
   app.all("/api/backup", notFoundHandler);
   app.all("/api/backup/*", notFoundHandler);
   app.all("/api/decisions", notFoundHandler);

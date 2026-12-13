@@ -7,6 +7,7 @@ export function isPagePath(path: string): boolean {
     path === "/" ||
     path === "/decisions" ||
     path === "/settings" ||
+    path === "/restore" ||
     PROJECT_PAGE_RE.test(path) ||
     PULL_PAGE_RE.test(path)
   );

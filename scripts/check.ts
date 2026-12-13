@@ -25,4 +25,5 @@ for (const r of results.filter((x) => !x.ok)) {
   console.log(r.output.trimEnd());
 }
 for (const r of results) console.log(`${r.ok ? "ok  " : "FAIL"} ${r.part}`);
-process.exit(results.every((r) => r.ok) ? 0 : 1);
+// Set exitCode instead of calling process.exit: on Linux a piped stdout may still hold unwritten output.
+process.exitCode = results.every((r) => r.ok) ? 0 : 1;

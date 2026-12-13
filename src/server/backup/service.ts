@@ -44,6 +44,8 @@ export interface BackupServiceOptions {
   confirmTimeoutMs?: number;
   /** Tests: the file system calls of the copy (default: the real ones). */
   fs?: CopyFs;
+  /** True while another feature holds the lock (a restore, #67): a run or a prune then answers 409. */
+  otherActive?: () => boolean;
 }
 
 export const ERROR_MESSAGES: Record<BackupErrorCode, string> = {
@@ -298,6 +300,15 @@ export function createBackupService(opts: BackupServiceOptions) {
   }
 
   async function start(body: { projects: string[] }): Promise<StartOutcome> {
+    // Checked before any await, like `starting`, so a restore that begins at the same moment cannot slip in.
+    if (opts.otherActive?.()) {
+      return {
+        ok: false,
+        status: 409,
+        code: "restore-active",
+        message: "A restore is running. Try again when it has finished.",
+      };
+    }
     if (starting || (active && active.state !== "confirm")) {
       return {
         ok: false,
@@ -463,6 +474,7 @@ export function createBackupService(opts: BackupServiceOptions) {
 
     /** The owner said yes to "Remove the backup of <date>?". */
     async prune(projectId: string, backupId: unknown): Promise<RemoveOutcome> {
+      if (opts.otherActive?.()) return { ok: false, status: 409, code: "restore-active" };
       const stored = await opts.settings.read();
       if (stored.backupFolder === null) return { ok: false, status: 400, code: "no-folder" };
       const state = await opts.registry.reload();
@@ -475,7 +487,7 @@ export function createBackupService(opts: BackupServiceOptions) {
       );
       if (!checked.ok) return { ok: false, status: 400, code: checked.code };
       const r = await removeBackup(checked.real, projectId, backupId, {
-        isRunActive: () => active !== null || starting,
+        isRunActive: () => active !== null || starting || (opts.otherActive?.() ?? false),
       });
       if (r.ok) {
         await opts.log.append({
