@@ -359,6 +359,7 @@ export function createRestoreService(opts: RestoreServiceOptions) {
     };
     const restoreId = crypto.randomUUID();
     let notIgnored: Set<string>;
+    let linked: Set<string>;
     let filesDir: string;
     let realRoot: string;
     try {
@@ -380,7 +381,10 @@ export function createRestoreService(opts: RestoreServiceOptions) {
         selected.map((e) => e.path),
       );
       if (!ign.ok) return changed();
-      notIgnored = new Set(selected.filter((e) => ign.ignored.get(e.path) !== true).map((e) => e.path));
+      linked = ign.linked;
+      notIgnored = new Set(
+        selected.filter((e) => !ign.linked.has(e.path) && ign.ignored.get(e.path) !== true).map((e) => e.path),
+      );
       const logged = await opts.log.append({
         time: opts.now().toISOString(),
         phase: "start",
@@ -405,7 +409,7 @@ export function createRestoreService(opts: RestoreServiceOptions) {
     } catch {
       return changed();
     }
-    void write(r, restoreId, selected, { notIgnored, filesDir, realRoot }).catch(() => {
+    void write(r, restoreId, selected, { notIgnored, linked, filesDir, realRoot }).catch(() => {
       r.progress = null;
       r.state = "done";
     });
@@ -416,7 +420,7 @@ export function createRestoreService(opts: RestoreServiceOptions) {
     r: Review,
     restoreId: string,
     selected: ReviewEntry[],
-    ctx: { notIgnored: Set<string>; filesDir: string; realRoot: string },
+    ctx: { notIgnored: Set<string>; linked: Set<string>; filesDir: string; realRoot: string },
   ): Promise<void> {
     let outcomes = new Map<number, FileOutcome>();
     try {
@@ -437,6 +441,7 @@ export function createRestoreService(opts: RestoreServiceOptions) {
           filesDir: ctx.filesDir,
           entries,
           notIgnored: ctx.notIgnored,
+          linked: ctx.linked,
           progress: (done, bytesDone) => {
             r.progress = { done, total: entries.length, bytesDone, bytesTotal: r.progress?.bytesTotal ?? 0 };
           },

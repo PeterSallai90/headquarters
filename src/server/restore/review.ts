@@ -216,7 +216,8 @@ export async function reviewEntries(
   if (!ign.ok) return blocked(ign.code);
   const toCheck: ReviewEntry[] = [];
   for (const e of pending) {
-    if (ign.ignored.get(e.path) === true) toCheck.push(e);
+    if (ign.linked.has(e.path)) refuse(e, "link");
+    else if (ign.ignored.get(e.path) === true) toCheck.push(e);
     else refuse(e, "not-ignored");
   }
 
