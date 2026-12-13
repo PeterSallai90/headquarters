@@ -7,7 +7,19 @@ import { answerProblem, bodyProblem, isNeverSet, isOtherLabel, titleProblem } fr
 export const MAX_BODY_BYTES = 512 * 1024;
 const JSON_TYPE = /^application\/json\s*(;.*)?$/i;
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
-const KEYS = ["board", "body", "confirmationId", "issue", "labels", "lane", "milestone", "priority", "title", "type"];
+const KEYS = [
+  "board",
+  "body",
+  "confirmationId",
+  "issue",
+  "labels",
+  "lane",
+  "milestone",
+  "parent",
+  "priority",
+  "title",
+  "type",
+];
 const MAX_LABELS = 100;
 // biome-ignore lint/suspicious/noControlCharactersInRegex: control characters are exactly what is refused
 const CONTROL = /[\u0000-\u001f\u007f]/;
@@ -38,7 +50,7 @@ export function parseNewIssueRequest(json: unknown): ParsedRequest {
   const o = json as Record<string, unknown>;
   const keys = Object.keys(o).sort();
   if (keys.length !== KEYS.length || keys.some((k, i) => k !== KEYS[i])) return invalid("The request is not valid.");
-  const { confirmationId, title, body, type, lane, milestone, labels, board, priority, issue } = o;
+  const { confirmationId, title, body, type, lane, milestone, labels, board, priority, parent, issue } = o;
   if (typeof confirmationId !== "string" || !UUID_V4.test(confirmationId)) return invalid("The request is not valid.");
   if (typeof title !== "string") return invalid("The request is not valid.");
   const tp = titleProblem(title);
@@ -63,6 +75,8 @@ export function parseNewIssueRequest(json: unknown): ParsedRequest {
   }
   const isNumber = (v: unknown): boolean => typeof v === "number" && Number.isInteger(v) && v >= 1;
   if (board !== null && !isNumber(board)) return invalid("The request is not valid.");
+  if (parent !== null && !isNumber(parent)) return invalid("The request is not valid.");
+  if (parent !== null && parent === issue) return invalid("The request is not valid.");
   if (issue !== null && !isNumber(issue)) return invalid("The request is not valid.");
   if (priority !== null) {
     // A Priority needs a board; the name is compared with the fresh read and never sent to GitHub as such.
@@ -85,6 +99,7 @@ export function parseNewIssueRequest(json: unknown): ParsedRequest {
       milestone,
       board: board as number | null,
       priority: priority as string | null,
+      parent: parent as number | null,
       issue: issue as number | null,
     },
   };

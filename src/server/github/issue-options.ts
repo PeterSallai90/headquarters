@@ -1,6 +1,6 @@
 // Reads what the new-issue form may offer: the repository's type:* and lane:* labels and open milestones,
 // with their GitHub ids. The ids stay on the server; toOptionsAnswer() drops them (ADR 0006 rule 3).
-import type { BoardsPart, IssueOptionsOk } from "../../shared/api.ts";
+import type { BoardsPart, EpicsPart, IssueOptionsOk } from "../../shared/api.ts";
 import { isNeverSet, isOtherLabel } from "../../shared/issue-rules.ts";
 import { FAILURES, type GithubFailure } from "./failures.ts";
 import type { GhRunner } from "./gh.ts";
@@ -81,7 +81,12 @@ export async function readIssueOptions(run: GhRunner, repo: string): Promise<Opt
 }
 
 /** The part that may go to the browser: names and numbers only, never an id. */
-export function toOptionsAnswer(repo: string, o: IssueOptionsData, boards: BoardsPart): IssueOptionsOk {
+export function toOptionsAnswer(
+  repo: string,
+  o: IssueOptionsData,
+  boards: BoardsPart,
+  epics: EpicsPart,
+): IssueOptionsOk {
   return {
     ok: true,
     repo,
@@ -91,5 +96,6 @@ export function toOptionsAnswer(repo: string, o: IssueOptionsData, boards: Board
     labels: o.labels.map((l) => l.name),
     milestones: o.milestones.map((m) => ({ number: m.number, title: m.title })),
     boards,
+    epics,
   };
 }

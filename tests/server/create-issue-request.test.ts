@@ -97,8 +97,8 @@ test("AC2 options: a label name over 50 characters or with a control character i
 test("AC2 the options read is a query, sent with -f variables, never a mutation", async () => {
   const gh = script();
   await make(gh).app.request("/api/projects/story/issue-options", { headers: H });
-  // #64: the boards are read next to the labels, both reads, no write
-  assert.equal(gh.log.length, 2);
+  // #64, #66: the boards and the epics are read next to the labels, all reads, no write
+  assert.equal(gh.log.length, 3);
   assert.ok(gh.log.every((c) => c.input === undefined));
   const a = gh.log[0]?.args ?? [];
   assert.equal(a[0], "api");
@@ -272,7 +272,12 @@ test("AC5 one valid POST sends one mutation with ids from the fresh read and ans
     repeated: false,
     logged: true,
     // #64: no board chosen, so every follow-up step is skipped
-    steps: { board: { state: "skipped" }, status: { state: "skipped" }, priority: { state: "skipped" } },
+    steps: {
+      board: { state: "skipped" },
+      status: { state: "skipped" },
+      priority: { state: "skipped" },
+      parent: { state: "skipped" },
+    },
   });
   assert.equal(gh.mutations.length, 1);
   const m = gh.mutations[0] as GhCall;

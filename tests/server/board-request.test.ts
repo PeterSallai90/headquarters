@@ -55,9 +55,9 @@ test("AC10 board and issue must be positive integers or null; priority needs a b
   for (const over of good) assert.equal(parseNewIssueRequest(valid(over)).ok, true, JSON.stringify(over));
 });
 
-test("AC10 AC8 over HTTP: an eleventh key is 400 and gh is never called", async () => {
+test("AC10 AC8 over HTTP: a twelfth key is 400 and gh is never called", async () => {
   const gh = script();
-  const res = await post(make(gh).app, { ...valid(), parent: 3 });
+  const res = await post(make(gh).app, { ...valid(), extra: 3 });
   assert.equal(res.status, 400);
   assert.equal(gh.log.length, 0);
 });

@@ -10,6 +10,7 @@ import { bodyProblem, isOtherLabel, titleProblem } from "../shared/issue-rules.t
 import BoardFields, { chosenBoard, clampBoardFields, plannedLines } from "./BoardFields.tsx";
 import { newId } from "./confirmation-id.ts";
 import { safeGithubUrl } from "./github-url.ts";
+import ParentField, { clampParent, parentLine, parentNumber } from "./ParentField.tsx";
 import StepLines, { needsRetry } from "./StepLines.tsx";
 
 type Phase = "form" | "review" | "sending" | "done" | "error";
@@ -27,6 +28,10 @@ interface Fields {
   board: string;
   /** Name of the chosen Priority option; "" is none. */
   priority: string;
+  /** Number of the chosen parent epic as text; "" is none. */
+  parent: string;
+  /** Its title, kept for the confirmation line while the list is filtered. */
+  parentTitle: string;
 }
 interface Done {
   number: number;
@@ -37,7 +42,18 @@ interface Done {
   request: NewIssueRequest;
 }
 
-const EMPTY: Fields = { title: "", body: "", type: "", lane: "", labels: [], milestone: "", board: "", priority: "" };
+const EMPTY: Fields = {
+  title: "",
+  body: "",
+  type: "",
+  lane: "",
+  labels: [],
+  milestone: "",
+  board: "",
+  priority: "",
+  parent: "",
+  parentTitle: "",
+};
 const RETRY_ERROR = "The missing steps could not be repeated. Try again in a moment.";
 const OPTIONS_ERROR = "Could not load the labels and milestones from GitHub.";
 const NETWORK_ERROR =
@@ -94,8 +110,10 @@ export default function NewIssue({
     return () => loadCtl.current?.abort();
   }, [loadOptions]);
 
-  const set = (k: Exclude<keyof Fields, "labels" | "board" | "priority">) => (e: { target: { value: string } }) =>
-    setF((old) => ({ ...old, [k]: e.target.value }));
+  const set =
+    (k: Exclude<keyof Fields, "labels" | "board" | "priority" | "parent" | "parentTitle">) =>
+    (e: { target: { value: string } }) =>
+      setF((old) => ({ ...old, [k]: e.target.value }));
   const closeBtn = (
     <button type="button" onClick={onClose}>
       Close
@@ -136,6 +154,7 @@ export default function NewIssue({
   const milestoneNumber = f.milestone === "" ? null : Number(f.milestone);
   const board = chosenBoard(lists.boards, f.board);
   const priority = board?.priority?.options.includes(f.priority) ? f.priority : "";
+  const parentNo = parentNumber(lists.epics, f.parent);
   const milestoneTitle =
     milestoneNumber === null ? "none" : (lists.milestones.find((m) => m.number === milestoneNumber)?.title ?? "none");
 
@@ -155,6 +174,7 @@ export default function NewIssue({
       f.milestone,
       board?.number ?? null,
       priority,
+      parentNo,
     ]);
     if (confirmation.current?.key !== key) confirmation.current = { id: newId(), key };
     setPhase("review");
@@ -174,6 +194,7 @@ export default function NewIssue({
       milestone: milestoneNumber,
       board: board?.number ?? null,
       priority: board && priority !== "" ? priority : null,
+      parent: parentNo,
       issue: null,
     };
     const fail = (message: string, retry: boolean) => {
@@ -217,6 +238,7 @@ export default function NewIssue({
             labels: old.labels.filter((l) => fresh.labels.includes(l)),
             milestone: fresh.milestones.some((m) => String(m.number) === old.milestone) ? old.milestone : "",
             ...clampBoardFields(fresh.boards, old.board, old.priority),
+            parent: clampParent(fresh.epics, old.parent),
           }));
         }
         fail(answer.message, !NO_RETRY.has(code));
@@ -346,6 +368,7 @@ export default function NewIssue({
               {plannedLines(lists.boards, f.board, priority).map((line) => (
                 <li key={line}>{line}</li>
               ))}
+              <li>{parentLine(lists.epics, f.parent, f.parentTitle)}</li>
             </ul>
           </dd>
         </dl>
@@ -435,6 +458,14 @@ export default function NewIssue({
         priority={priority}
         onBoard={(value) => setF((old) => ({ ...old, board: value, priority: "" }))}
         onPriority={(value) => setF((old) => ({ ...old, priority: value }))}
+      />
+      <ParentField
+        uid={uid}
+        projectId={projectId}
+        epics={lists.epics}
+        parent={f.parent}
+        parentTitle={f.parentTitle}
+        onParent={(value, title) => setF((old) => ({ ...old, parent: value, parentTitle: title }))}
       />
       {problems.length > 0 && (
         <ul role="alert">

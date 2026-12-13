@@ -78,11 +78,29 @@ export interface BoardOption {
 export type BoardsPart =
   | { state: "ok"; more: boolean; boards: BoardOption[] }
   | { state: "unavailable"; code: GithubErrorCode; message: string };
+export interface EpicOption {
+  number: number;
+  title: string;
+}
+export type EpicsPart =
+  | { state: "ok"; epics: EpicOption[]; more: boolean }
+  | { state: "unavailable"; code: GithubErrorCode; message: string };
+/** Answer of GET /api/projects/:id/epics?q= */
+export type EpicSearchAnswer =
+  | { ok: true; epics: EpicOption[]; more: boolean }
+  | GithubError
+  | { ok: false; code: "invalid"; message: string };
 /** Answer of GET /api/projects/:id/issue-options (200). Failures are GithubError with 502, 503 or 504. */
-export type IssueOptionsOk = { ok: true; repo: string; issuesEnabled: boolean; boards: BoardsPart } & IssueOptions;
+export type IssueOptionsOk = {
+  ok: true;
+  repo: string;
+  issuesEnabled: boolean;
+  boards: BoardsPart;
+  epics: EpicsPart;
+} & IssueOptions;
 export type IssueOptionsAnswer = IssueOptionsOk | { ok: false; message: string; problems: string[] };
 
-/** Body of POST /api/projects/:id/issues (exactly these ten keys). */
+/** Body of POST /api/projects/:id/issues (exactly these eleven keys). */
 export interface NewIssueRequest {
   /** UUID v4 made by the page when the owner reaches the confirmation screen. */
   confirmationId: string;
@@ -99,6 +117,8 @@ export interface NewIssueRequest {
   board: number | null;
   /** Name of an option of the board's Priority field, or null. Needs a board. */
   priority: string | null;
+  /** Number of an open type:epic issue to link the new issue under, or null. */
+  parent: number | null;
   /** null on the first send; the issue number when only the missing steps are retried. */
   issue: number | null;
 }
@@ -114,6 +134,7 @@ export interface NewIssueSteps {
   board: StepResult;
   status: StepResult;
   priority: StepResult;
+  parent: StepResult;
 }
 export type WriteErrorCode =
   | GithubErrorCode

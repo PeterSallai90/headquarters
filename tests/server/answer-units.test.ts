@@ -57,10 +57,11 @@ test("AC6 the parse message never echoes input", () => {
   assert.doesNotMatch(JSON.stringify(r), /ECHO-SENTINEL/);
 });
 
-test("AC6 the allowlist holds addComment and removeLabelsFromLabelable (#64 added two board writes, five in all)", () => {
+test("AC6 the allowlist holds addComment and removeLabelsFromLabelable (#64 added two board writes, #66 the sub-issue link, six in all)", () => {
   assert.deepEqual(Object.keys(MUTATIONS).sort(), [
     "ADD_COMMENT",
     "ADD_PROJECT_ITEM",
+    "ADD_SUB_ISSUE",
     "CREATE_ISSUE",
     "REMOVE_LABELS",
     "SET_FIELD_OPTION",
