@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ProjectList as ProjectListAnswer } from "../shared/api.ts";
+import BackupPanel from "./BackupPanel.tsx";
 import { Link } from "./router.tsx";
 
 type Load = { state: "loading" } | { state: "failed" } | { state: "done"; list: ProjectListAnswer };
@@ -50,6 +51,7 @@ export default function ProjectList() {
           ))}
         </ul>
       )}
+      {list.ok && list.projects.length > 0 && <BackupPanel />}
     </>
   );
 }
