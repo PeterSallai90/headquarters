@@ -2,6 +2,7 @@
 // github/gh.ts and folder-dialog.ts): one fixed PowerShell script, a fixed argument array; the path goes in on
 // standard input as one base64 line, never on the command line.
 import { execFile } from "node:child_process";
+import { tmpdir } from "node:os";
 import { POWERSHELL_PATH } from "./folder-dialog.ts";
 
 export type LaunchOutcome =
@@ -95,7 +96,7 @@ export function createLauncher(
             shell: false,
             windowsHide: true,
             // Never a project folder: the viewer inherits it.
-            cwd: process.env.SystemRoot ?? "C:\\Windows",
+            cwd: process.platform === "win32" ? (process.env.SystemRoot ?? "C:\\Windows") : tmpdir(),
             timeout: timeoutMs,
             maxBuffer: MAX_STDOUT_BYTES,
             encoding: "utf8",
