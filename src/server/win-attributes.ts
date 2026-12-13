@@ -30,11 +30,19 @@ export async function loadHiddenCheck(platform: NodeJS.Platform = process.platfo
     });
     const attributes = functions.GetFileAttributesW as Fn;
     const driveType = functions.GetDriveTypeW as Fn;
+    // The drive type is asked once per root and kept for 2 seconds (one listing), not once per entry.
+    const local = new Map<string, { local: boolean; at: number }>();
+    const isLocal = (root: string): boolean => {
+      const known = local.get(root);
+      if (known && Date.now() - known.at < 2000) return known.local;
+      const value = LOCAL_DRIVE_TYPES.has(driveType(wide(root)));
+      local.set(root, { local: value, at: Date.now() });
+      return value;
+    };
     return (absPath: string): boolean => {
       try {
         // Network and optical drives are not asked: the calls are synchronous and a slow share would stall the server.
-        const root = path.win32.parse(absPath).root;
-        if (!LOCAL_DRIVE_TYPES.has(driveType(wide(root)))) return false;
+        if (!isLocal(path.win32.parse(absPath).root)) return false;
         return isHiddenSystemAttr(attributes(wide(path.win32.toNamespacedPath(absPath))));
       } catch {
         return false;

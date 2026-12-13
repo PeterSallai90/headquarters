@@ -72,7 +72,7 @@ export async function listFolders(abs: string, opts: { hidden?: HiddenCheck } = 
       fs.promises.stat(abs).then(async (st) => {
         if (!st.isDirectory()) return null;
         const entries = await fs.promises.readdir(abs, { withFileTypes: true });
-        defaultCheck ??= loadHiddenCheck();
+        if (!opts.hidden) defaultCheck ??= loadHiddenCheck();
         const hidden = opts.hidden ?? (await defaultCheck);
         const isHidden = (name: string): boolean => {
           try {
@@ -83,9 +83,10 @@ export async function listFolders(abs: string, opts: { hidden?: HiddenCheck } = 
         };
         const kept = await Promise.all(
           entries.map(async (d) => {
-            if (isHidden(d.name)) return null;
-            if (d.isDirectory()) return d.name;
+            // The check is a blocking call: ask it only for folders and links, never for plain files.
+            if (d.isDirectory()) return isHidden(d.name) ? null : d.name;
             if (!d.isSymbolicLink()) return null;
+            if (isHidden(d.name)) return null;
             try {
               return (await fs.promises.stat(path.join(abs, d.name))).isDirectory() ? d.name : null;
             } catch {
