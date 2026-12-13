@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { promisify } from "node:util";
 import { type ErrorHandler, Hono, type MiddlewareHandler, type NotFoundHandler } from "hono";
 import { secureHeaders } from "hono/secure-headers";
 import type {
@@ -7,6 +8,8 @@ import type {
   DecisionIssueAnswer,
   DecisionProject,
   DecisionsAnswer,
+  EditorCode,
+  EditorDialogAnswer,
   EpicSearchAnswer,
   EpicsPart,
   FilesAnswer,
@@ -21,6 +24,7 @@ import type {
   PullsAnswer,
   RecentDecision,
   SaveAutoBackupAnswer,
+  SaveEditorAnswer,
   SaveFolderAnswer,
   SettingsAnswer,
   StartRunAnswer,
@@ -32,6 +36,8 @@ import { checkBackupFolder, folderContext, parseBrowsePath, parseFolderInput } f
 import type { BackupService } from "./backup/service.ts";
 import { ROOT, SETTINGS_FILE } from "./config.ts";
 import { PRODUCTION_CSP } from "./csp.ts";
+import { createEditorLauncher, type EditorLauncher } from "./editor-launcher.ts";
+import { checkEditorProgram, type EditorContext } from "./editor-program.ts";
 import { createFolderDialog, type FolderDialog } from "./folder-dialog.ts";
 import { listDrives, listFolders, parentOf } from "./folders.ts";
 import { type Answered, answerDecision, isAnswerable, readDecisionIssue } from "./github/answer-decision.ts";
@@ -45,6 +51,7 @@ import { readIssueOptions, toOptionsAnswer } from "./github/issue-options.ts";
 import { listOpenIssues } from "./github/issues.ts";
 import { listPulls, readPull } from "./github/pulls.ts";
 import { hostOriginGuard } from "./guard.ts";
+import { openInEditor } from "./open-editor.ts";
 import { openProjectItem } from "./open-item.ts";
 import { createLauncher, type Launcher } from "./open-launcher.ts";
 import { listProjectFolder } from "./project-files.ts";
@@ -64,6 +71,7 @@ export const errorHandler: ErrorHandler = (err, c) => {
   return c.text("Internal error", 500);
 };
 
+const realpath = promisify(fs.realpath.native);
 const ISSUE_NUMBER = /^[1-9][0-9]{0,8}$/;
 const hasControl = (s: string): boolean => [...s].some((ch) => ch.charCodeAt(0) < 32 || ch.charCodeAt(0) === 127);
 
@@ -82,6 +90,8 @@ export function createApp(opts: {
   folderDialog?: FolderDialog;
   /** Starts the default app for an item of a project (#46); tests pass a fake. */
   launcher?: Launcher;
+  /** Starts the owner's editor with one file (#92); tests pass a fake. */
+  editorLauncher?: EditorLauncher;
   /** The backup service (#63). Without it the backup routes answer 404. */
   backup?: BackupService;
   /** The restore service (#67). Without it the restore routes answer 404. */
@@ -105,6 +115,7 @@ export function createApp(opts: {
   const folders = opts.folders ?? { listDrives, listFolders };
   const folderDialog = opts.folderDialog ?? createFolderDialog();
   const launcher = opts.launcher ?? createLauncher();
+  const editorLauncher = opts.editorLauncher ?? createEditorLauncher();
   const backup = opts.backup;
   const restore = opts.restore;
   const isRunActive = opts.isRunActive ?? (() => (backup?.isRunActive() ?? false) || (restore?.isActive() ?? false));
@@ -448,6 +459,7 @@ export function createApp(opts: {
       notice,
       folderDialog: folderDialog.supported,
       autoBackup: auto.answer,
+      editor: stored.editor,
     });
   });
   // #73: the native folder window. Same-origin JSON POST only; nothing from the request reaches the command.
@@ -502,6 +514,79 @@ export function createApp(opts: {
           return fail("path-refused", "That folder cannot be used. Type its path or use Choose folder.", 400);
         }
         return c.json<FolderDialogAnswer>({ ok: true, folder: outcome.path });
+    }
+  });
+  // #92 (ADR 0010 rule 2): the folders an editor program must not be in, as typed and as resolved.
+  async function editorContext(): Promise<EditorContext> {
+    const stored = await settings.read();
+    const state = await opts.registry.reload();
+    const folders = [ROOT, stored.backupFolder, stored.autoBackup.folder].filter((f): f is string => f !== null);
+    if (state.ok) for (const p of state.projects) folders.push(p.folder);
+    const real = await Promise.all(folders.map((f) => realpath(f).catch(() => null)));
+    return { forbiddenFolders: [...folders, ...real.filter((f): f is string => f !== null)] };
+  }
+  const exactBody = (json: unknown, key: string): unknown => {
+    if (typeof json !== "object" || json === null || Array.isArray(json)) return undefined;
+    const keys = Object.keys(json);
+    return keys.length === 1 && keys[0] === key ? (json as Record<string, unknown>)[key] : undefined;
+  };
+  app.post("/api/settings/editor", writeGuard[0], writeGuard[1], writeGuard[2], sameOriginOnly, async (c) => {
+    c.header("Cache-Control", "no-store");
+    const refuse = (code: EditorCode, message: string, status: 400 | 500) =>
+      c.json<SaveEditorAnswer>({ ok: false, code, message }, status);
+    let json: unknown;
+    try {
+      json = await c.req.json();
+    } catch {
+      return refuse("invalid", "The request is not valid.", 400);
+    }
+    const text = exactBody(json, "path");
+    if (typeof text !== "string") return refuse("invalid", "The request is not valid.", 400);
+    const r = await checkEditorProgram(text, await editorContext());
+    if (!r.ok) return refuse(r.code, r.message, r.code === "failed" ? 500 : 400);
+    try {
+      await settings.setEditor(r.real);
+    } catch {
+      console.error("Saving the settings failed");
+      return refuse("failed", "The editor could not be saved.", 500);
+    }
+    return c.json<SaveEditorAnswer>({ ok: true, editor: r.real });
+  });
+  app.post("/api/settings/editor-dialog", writeGuard[0], writeGuard[1], writeGuard[2], sameOriginOnly, async (c) => {
+    c.header("Cache-Control", "no-store");
+    const fail = (
+      code: Exclude<EditorDialogAnswer, { ok: true }>["code"],
+      message: string,
+      status: 400 | 409 | 500 | 501 | 504,
+    ) => c.json<EditorDialogAnswer>({ ok: false, code, message }, status);
+    let json: unknown;
+    try {
+      json = await c.req.json();
+    } catch {
+      return fail("invalid", "The request is not valid.", 400);
+    }
+    if (typeof json !== "object" || json === null || Array.isArray(json) || Object.keys(json).length !== 0) {
+      return fail("invalid", "The request is not valid.", 400);
+    }
+    if (!folderDialog.supported) {
+      return fail("not-supported", "The Windows file window is only available on Windows.", 501);
+    }
+    const outcome = await folderDialog.open("program");
+    console.log(`Editor window: ${outcome.kind}`);
+    switch (outcome.kind) {
+      case "cancelled":
+        return c.json<EditorDialogAnswer>({ ok: true, path: null });
+      case "busy":
+        return fail("busy", "A file window is already open on this PC. Choose a file there or close it first.", 409);
+      case "timeout":
+        return fail("timeout", "The file window was closed after 5 minutes without a choice.", 504);
+      case "failed":
+        return fail("failed", "The Windows file window could not be opened. Type the path instead.", 500);
+      case "chosen":
+        if (outcome.path.length > 1024) {
+          return fail("path-refused", "That path is too long for Headquarters (over 1,024 characters).", 400);
+        }
+        return c.json<EditorDialogAnswer>({ ok: true, path: outcome.path });
     }
   });
   app.post("/api/settings/backup-folder", writeGuard[0], writeGuard[1], writeGuard[2], async (c) => {
@@ -650,6 +735,41 @@ export function createApp(opts: {
       }
     } catch {
       console.error("Open failed");
+      return fail("failed", "The item could not be opened.", 500);
+    }
+  });
+  // #92 (ADR 0010): open a file of a project in the owner's editor. Same-origin JSON POST only.
+  app.post("/api/projects/:id/open-editor", writeGuard[0], writeGuard[1], writeGuard[2], sameOriginOnly, async (c) => {
+    c.header("Cache-Control", "no-store");
+    const fail = (code: OpenCode, message: string, status: 400 | 404 | 409 | 500 | 501) =>
+      c.json<OpenAnswer>({ ok: false, code, message }, status);
+    let json: unknown;
+    try {
+      json = await c.req.json();
+    } catch {
+      return fail("invalid", "The request is not valid.", 400);
+    }
+    const rel = exactBody(json, "path");
+    if (typeof rel !== "string" || rel === "") return fail("invalid", "The request is not valid.", 400);
+    if (rel.length > MAX_OPEN_PATH) {
+      return fail("too-long", "That path is too long to open (over 4,096 characters).", 400);
+    }
+    try {
+      const r = await openInEditor(opts.registry, settings, editorContext, editorLauncher, c.req.param("id"), rel);
+      switch (r.kind) {
+        case "opened":
+          return c.json<OpenAnswer>({ ok: true, name: r.name });
+        case "registry":
+          return c.json<OpenAnswer>({ ok: false, code: "registry", message: toStatus(r.state).message });
+        case "project-missing":
+          return c.text("Project not found", 404);
+        case "not-supported":
+          return fail("not-supported", "Opening files in the editor is only available on Windows.", 501);
+        case "error":
+          return fail(r.code, r.message, r.status);
+      }
+    } catch {
+      console.error("Open in editor failed");
       return fail("failed", "The item could not be opened.", 500);
     }
   });

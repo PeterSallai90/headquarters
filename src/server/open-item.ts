@@ -15,7 +15,7 @@ export type OpenOutcome =
   | { kind: "not-supported" }
   | { kind: "error"; status: 400 | 404 | 409 | 500; code: OpenCode; message: string };
 
-const err = (status: 400 | 404 | 409 | 500, code: OpenCode, message: string): OpenOutcome => ({
+export const err = (status: 400 | 404 | 409 | 500, code: OpenCode, message: string): OpenOutcome => ({
   kind: "error",
   status,
   code,
@@ -26,12 +26,19 @@ const MISSING = err(404, "missing", "That file no longer exists.");
 const FAILED = err(500, "failed", "The item could not be opened.");
 const GONE = new Set(["ENOENT", "ENOTDIR", "ENAMETOOLONG"]);
 
-export async function openProjectItem(
+export interface CheckedItem {
+  last: string;
+  real: string;
+  realRoot: string;
+  stat: fs.Stats;
+}
+
+/** Registry, project, path containment and lstat: the checks every open action shares (#46, #92). */
+export async function checkProjectItem(
   registry: Registry,
-  launcher: Launcher,
   projectId: string,
   rel: string,
-): Promise<OpenOutcome> {
+): Promise<CheckedItem | OpenOutcome> {
   const state = await registry.reload();
   if (!state.ok) return { kind: "registry", state };
   if (!isProjectId(projectId)) return { kind: "project-missing" };
@@ -78,6 +85,19 @@ export async function openProjectItem(
     const code = (e as NodeJS.ErrnoException | undefined)?.code;
     return code !== undefined && GONE.has(code) ? MISSING : FAILED;
   }
+
+  return { last, real, realRoot, stat: st };
+}
+
+export async function openProjectItem(
+  registry: Registry,
+  launcher: Launcher,
+  projectId: string,
+  rel: string,
+): Promise<OpenOutcome> {
+  const checked = await checkProjectItem(registry, projectId, rel);
+  if ("kind" in checked) return checked;
+  const { last, real, realRoot, stat: st } = checked;
 
   // A shell namespace folder (x.{GUID}) would open something other than a folder.
   const below = path.relative(realRoot, real).split(path.sep).filter(Boolean);

@@ -17,6 +17,7 @@ import {
 
 export const SETTINGS_NOTICE = SETTINGS_FILE_NOTICE;
 export const AUTO_NOTICE = AUTO_SETTINGS_NOTICE;
+export const EDITOR_NOTICE = "The editor setting could not be read; no editor is set.";
 
 export interface AutoBackupSettings {
   enabled: boolean;
@@ -27,6 +28,8 @@ export interface AutoBackupSettings {
 export interface Settings {
   backupFolder: string | null;
   autoBackup: AutoBackupSettings;
+  /** The editor program (#92, ADR 0010); null when not set or the section is wrong. */
+  editor: string | null;
   notice: string | null;
 }
 export interface SettingsStore {
@@ -34,6 +37,7 @@ export interface SettingsStore {
   read(): Promise<Settings>;
   setBackupFolder(real: string): Promise<void>;
   setAutoBackup(auto: AutoBackupSettings): Promise<void>;
+  setEditor(real: string): Promise<void>;
 }
 
 export const autoDefaults = (): AutoBackupSettings => ({
@@ -54,11 +58,28 @@ interface Parsed {
   /** undefined: the section is missing or wrong. */
   auto: AutoBackupSettings | undefined;
   autoBad: boolean;
+  editor: string | null;
+  editorBad: boolean;
   /** The file as a whole is not readable. */
   fileBad: boolean;
 }
 
-const BAD_FILE: Parsed = { backupFolder: null, backupBad: true, auto: undefined, autoBad: false, fileBad: true };
+const BAD_FILE: Parsed = {
+  backupFolder: null,
+  backupBad: true,
+  auto: undefined,
+  autoBad: false,
+  editor: null,
+  editorBad: false,
+  fileBad: true,
+};
+
+function parseEditor(section: unknown): { path: string | null; bad: boolean } {
+  if (section === undefined) return { path: null, bad: false };
+  if (!isRecord(section)) return { path: null, bad: true };
+  const p = section.path;
+  return typeof p === "string" && p !== "" ? { path: p, bad: false } : { path: null, bad: true };
+}
 
 function parseBackup(section: unknown): { folder: string | null; bad: boolean } {
   if (section === undefined) return { folder: null, bad: false };
@@ -92,7 +113,16 @@ function parse(text: string): Parsed {
     auto = parseAuto(json.autoBackup) ?? undefined;
     autoBad = auto === undefined;
   }
-  return { backupFolder: backup.folder, backupBad: backup.bad, auto, autoBad, fileBad: false };
+  const editor = parseEditor(json.editor);
+  return {
+    backupFolder: backup.folder,
+    backupBad: backup.bad,
+    auto,
+    autoBad,
+    editor: editor.path,
+    editorBad: editor.bad,
+    fileBad: false,
+  };
 }
 
 async function load(file: string): Promise<Parsed> {
@@ -101,7 +131,15 @@ async function load(file: string): Promise<Parsed> {
     text = await fs.promises.readFile(file, "utf8");
   } catch (e) {
     if ((e as NodeJS.ErrnoException).code === "ENOENT") {
-      return { backupFolder: null, backupBad: false, auto: undefined, autoBad: false, fileBad: false };
+      return {
+        backupFolder: null,
+        backupBad: false,
+        auto: undefined,
+        autoBad: false,
+        editor: null,
+        editorBad: false,
+        fileBad: false,
+      };
     }
     return BAD_FILE;
   }
@@ -116,20 +154,27 @@ export function createSettingsStore(file: string): SettingsStore {
     const notices: string[] = [];
     if (p.backupBad || p.fileBad) notices.push(SETTINGS_NOTICE);
     if (p.autoBad) notices.push(AUTO_NOTICE);
+    if (p.editorBad) notices.push(EDITOR_NOTICE);
     return {
       backupFolder: p.backupBad || p.fileBad ? null : p.backupFolder,
       autoBackup: p.auto ?? autoDefaults(),
+      editor: p.fileBad ? null : p.editor,
       notice: notices.length > 0 ? notices.join(" ") : null,
     };
   }
 
   async function write(
-    change: (current: Parsed) => { backupFolder: string | null; auto: AutoBackupSettings | undefined },
+    change: (current: Parsed) => {
+      backupFolder: string | null;
+      auto: AutoBackupSettings | undefined;
+      editor: string | null;
+    },
   ) {
     const next = change(await load(file));
     const body: Record<string, unknown> = { version: 1 };
     if (next.backupFolder !== null) body.backup = { folder: next.backupFolder };
     if (next.auto !== undefined) body.autoBackup = next.auto;
+    if (next.editor !== null) body.editor = { path: next.editor };
     await fs.promises.mkdir(path.dirname(file), { recursive: true });
     const tmp = `${file}.tmp-${crypto.randomUUID()}`;
     try {
@@ -165,11 +210,22 @@ export function createSettingsStore(file: string): SettingsStore {
   return {
     read,
     setBackupFolder: (real) =>
-      enqueue((current) => ({ backupFolder: real, auto: current.fileBad ? undefined : current.auto })),
+      enqueue((current) => ({
+        backupFolder: real,
+        auto: current.fileBad ? undefined : current.auto,
+        editor: current.fileBad ? null : current.editor,
+      })),
     setAutoBackup: (auto) =>
       enqueue((current) => ({
         backupFolder: current.fileBad || current.backupBad ? null : current.backupFolder,
         auto,
+        editor: current.fileBad ? null : current.editor,
+      })),
+    setEditor: (real) =>
+      enqueue((current) => ({
+        backupFolder: current.fileBad || current.backupBad ? null : current.backupFolder,
+        auto: current.fileBad ? undefined : current.auto,
+        editor: real,
       })),
   };
 }
