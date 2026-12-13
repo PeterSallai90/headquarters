@@ -61,6 +61,8 @@ export interface ApplyInput {
   entries: ApplyEntry[];
   /** Files that git no longer ignores: they fail with "not-ignored" and are not touched. */
   notIgnored: ReadonlySet<string>;
+  /** Paths that were behind a link at the git check: they fail with "link" whatever they look like now. */
+  linked: ReadonlySet<string>;
   progress: (filesDone: number, bytesDone: number) => void;
 }
 
@@ -202,7 +204,9 @@ export async function applyRestore(
   let done = 0;
   let bytes = 0;
   for (const e of input.entries) {
-    if (input.notIgnored.has(e.path)) {
+    if (input.linked.has(e.path)) {
+      outcomes.set(e.i, { result: "failed", reason: "link" });
+    } else if (input.notIgnored.has(e.path)) {
       outcomes.set(e.i, { result: "failed", reason: "not-ignored" });
     } else {
       try {
