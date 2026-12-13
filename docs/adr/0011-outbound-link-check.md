@@ -65,8 +65,9 @@ Redirect targets (owner question Q1 on #47; the owner chose b):
       public: an IP literal is checked before the request; a host name is checked in the `lookup`
       hook, where every resolved address must pass (so a name cannot be re-pointed between check
       and connect). Not public: IPv4 `0/8`, `10/8`, `100.64/10`, `127/8`, `169.254/16`,
-      `172.16/12`, `192.0.0/24`, `192.168/16`, `198.18/15`, `224/3` (224.0.0.0 and above); IPv6 `::`, `::1`,
-      `fc00::/7`, `fe80::/10`, `ff00::/8` and IPv4-mapped forms of the IPv4 list. One
+      `172.16/12`, `192.0.0/24`, `192.168/16`, `198.18/15`, `224/3` (224.0.0.0 and above); IPv6 `::/96` (`::`, `::1` and
+      IPv4-compatible forms), `fc00::/7`, `fe80::/10`, `ff00::/8`, and the IPv4-mapped
+      (`::ffff:0:0/96`) and NAT64 (`64:ff9b::/96`) forms of the IPv4 list. One
       `net.BlockList` holds the list. Gives `redirect-local`.
    The registered address itself is not limited (the owner wrote it; a local dev address is fine).
    A `lookup` function given to `checkLink` (tests) applies to every hop, the first one included;
@@ -97,6 +98,8 @@ Redirect targets (owner question Q1 on #47; the owner chose b):
   site sees more when the owner clicks the link.
 - A site behind a login answers 401 or 403 and is shown as "did not answer (error 403)"; the link
   still works in the browser, which the sentence says.
+- Rule 5c covers only redirects that leave the registered site; a registered domain that points
+  its own name at a local address is still checked.
 - A network that needs an HTTP proxy shows "did not answer"; accepted (advisory only).
 - Option b keeps a blind GET to a public address possible through a hijacked site; that is what
   the owner's browser does on a click as well.
