@@ -31,6 +31,7 @@ import { PRODUCTION_CSP } from "./csp.ts";
 import { createFolderDialog, type FolderDialog } from "./folder-dialog.ts";
 import { listDrives, listFolders, parentOf } from "./folders.ts";
 import { type Answered, answerDecision, isAnswerable, readDecisionIssue } from "./github/answer-decision.ts";
+import { readBoards, toBoardsPart } from "./github/boards.ts";
 import { type Created, createIssue } from "./github/create-issue.ts";
 import { readDecisions } from "./github/decisions.ts";
 import { WRITE_FAILURES } from "./github/failures.ts";
@@ -76,6 +77,8 @@ export function createApp(opts: {
   isRunActive?: () => boolean;
   /** The clock; tests only. */
   now?: () => Date;
+  /** The wait before the board is checked again after an unclear add (#64); tests only. */
+  sleep?: (ms: number) => Promise<void>;
   csp?: boolean;
 }): Hono {
   const app = new Hono();
@@ -216,13 +219,18 @@ export function createApp(opts: {
     }
     const project = state.projects.find((x) => x.id === id);
     if (!project) return c.text("Project not found", 404);
-    const result = await readIssueOptions(opts.gh, project.repo);
+    // The boards are an extra: only the repository read decides the status of the answer.
+    const [result, boards] = await Promise.all([
+      readIssueOptions(opts.gh, project.repo),
+      readBoards(opts.gh, project.repo),
+    ]);
     if (!result.ok) {
       const f = result.failure;
       console.warn(`GitHub read failed: ${f.code}`);
       return c.json({ ok: false, code: f.code, message: f.message }, f.status);
     }
-    return c.json<IssueOptionsAnswer>(toOptionsAnswer(project.repo, result.options));
+    if (!boards.ok) console.warn(`GitHub read failed: boards ${boards.failure.code}`);
+    return c.json<IssueOptionsAnswer>(toOptionsAnswer(project.repo, result.options, toBoardsPart(boards)));
   });
   // The one write route of #42 (ADR 0006): the Origin, JSON and size rules run before the handler.
   app.post("/api/projects/:id/issues", writeGuard[0], writeGuard[1], writeGuard[2], async (c) => {
@@ -252,7 +260,13 @@ export function createApp(opts: {
       );
     }
     const reply = await createIssue(
-      { run: opts.gh, log: opts.writeLog, store: confirmations, now: opts.now ?? (() => new Date()) },
+      {
+        run: opts.gh,
+        log: opts.writeLog,
+        store: confirmations,
+        now: opts.now ?? (() => new Date()),
+        sleep: opts.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms))),
+      },
       { id: project.id, repo: project.repo },
       parsed.value,
     );

@@ -23,6 +23,7 @@ const options = (over: Record<string, unknown> = {}) => ({
   lanes: ["lane:fast", "lane:full"],
   milestones: [{ number: 2, title: "M1 Cockpit" }],
   labels: ["area:server", "area:ui", "bug"],
+  boards: { state: "ok", more: false, boards: [] },
   ...over,
 });
 
@@ -236,7 +237,7 @@ describe("Confirmation screen", () => {
 });
 
 describe("Create issue", () => {
-  it("AC5 one JSON POST with the six keys and a UUID confirmation id", async () => {
+  it("AC5 one JSON POST with the ten keys (#64 added board, priority and issue) and a UUID confirmation id", async () => {
     const { posts } = stub();
     await openForm();
     await fillAndReview();
@@ -248,14 +249,18 @@ describe("Create issue", () => {
     expect(headers.get("content-type")).toMatch(/application\/json/i);
     const body = JSON.parse(String(posts[0]?.init.body));
     expect(Object.keys(body).sort()).toEqual([
+      "board",
       "body",
       "confirmationId",
+      "issue",
       "labels",
       "lane",
       "milestone",
+      "priority",
       "title",
       "type",
     ]);
+    expect([body.board, body.priority, body.issue]).toEqual([null, null, null]);
     expect(body.confirmationId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
     expect(body.milestone).toBe(2);
     expect(body.type).toBe("type:bug");

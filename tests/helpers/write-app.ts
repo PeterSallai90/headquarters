@@ -78,6 +78,7 @@ export function make(
     registry: opts.reg ?? registry(),
     gh,
     writeLog: log,
+    sleep: async () => {},
   } as never);
   return { app, log };
 }
@@ -86,6 +87,10 @@ type Hook = (c: GhCall) => GhOutcome | Promise<GhOutcome>;
 /** Standard script: options read, look-up and mutation each answer from the given hooks. */
 export function script(hooks: { options?: Hook; mutation?: Hook; lookup?: Hook } = {}) {
   return scriptedGh((c) => {
+    // #64: the boards read answers "no linked board" unless a test uses the board helpers
+    if (!isMutation(c) && c.args.join(" ").includes("projectsV2")) {
+      return done(JSON.stringify({ data: { repository: { projectsV2: { totalCount: 0, nodes: [] } } } }));
+    }
     if (isMutation(c)) return (hooks.mutation ?? (() => done(createdJson(57))))(c);
     if (isLookup(c)) return (hooks.lookup ?? (() => done(lookupJson([]))))(c);
     return (hooks.options ?? (() => done(optionsJson())))(c);
@@ -100,6 +105,10 @@ export const valid = (over: Record<string, unknown> = {}) => ({
   lane: "lane:fast",
   milestone: 2,
   labels: [] as string[],
+  // #64: three more keys; null = no board step, no priority, a first send (not a retry of a known issue)
+  board: null as number | null,
+  priority: null as string | null,
+  issue: null as number | null,
   ...over,
 });
 type App = ReturnType<typeof make>["app"];

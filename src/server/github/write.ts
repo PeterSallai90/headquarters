@@ -4,7 +4,11 @@ import { classifyWriteFailure, WRITE_FAILED, WRITE_FAILURES, type WriteFailure }
 import type { GhRunner } from "./gh.ts";
 import { parseGraphqlOutcome } from "./graphql.ts";
 
-/** The allowlist. Adding an entry needs a new decision row (D10), not just code. */
+/**
+ * The allowlist. Adding an entry needs a new decision row (D10 and the decision row of #64), not just code.
+ * ADD_PROJECT_ITEM and SET_FIELD_OPTION are called only by issue-steps.ts, the latter through one typed wrapper
+ * that limits it to the board's Priority field and to Status = Backlog.
+ */
 export const MUTATIONS = {
   CREATE_ISSUE:
     "mutation($repositoryId: ID!, $title: String!, $body: String!, $labelIds: [ID!], $milestoneId: ID) { createIssue(input: {repositoryId: $repositoryId, title: $title, body: $body, labelIds: $labelIds, milestoneId: $milestoneId}) { issue { number } } }",
@@ -12,6 +16,10 @@ export const MUTATIONS = {
     "mutation($subjectId: ID!, $body: String!) { addComment(input: {subjectId: $subjectId, body: $body}) { commentEdge { node { url } } } }",
   REMOVE_LABELS:
     "mutation($labelableId: ID!, $labelIds: [ID!]!) { removeLabelsFromLabelable(input: {labelableId: $labelableId, labelIds: $labelIds}) { clientMutationId } }",
+  ADD_PROJECT_ITEM:
+    "mutation($projectId: ID!, $contentId: ID!) { addProjectV2ItemById(input: {projectId: $projectId, contentId: $contentId}) { item { id } } }",
+  SET_FIELD_OPTION:
+    "mutation($projectId: ID!, $itemId: ID!, $fieldId: ID!, $optionId: String!) { updateProjectV2ItemFieldValue(input: {projectId: $projectId, itemId: $itemId, fieldId: $fieldId, value: {singleSelectOptionId: $optionId}}) { projectV2Item { id } } }",
 } as const;
 export type MutationText = (typeof MUTATIONS)[keyof typeof MUTATIONS];
 
@@ -38,11 +46,25 @@ export function addedCommentUrl(data: unknown): string | undefined {
   return typeof url === "string" && url !== "" ? url : undefined;
 }
 
+/** The item id of an addProjectV2ItemById answer, or undefined when the answer is not what GitHub promises. */
+export function addedItemId(data: unknown): string | undefined {
+  const id = rec(rec(rec(data)?.addProjectV2ItemById)?.item)?.id;
+  return typeof id === "string" && id !== "" ? id : undefined;
+}
+const fieldItemId = (data: unknown): string | undefined => {
+  const id = rec(rec(rec(data)?.updateProjectV2ItemFieldValue)?.projectV2Item)?.id;
+  return typeof id === "string" && id !== "" ? id : undefined;
+};
+
 const SHAPE_OK: Record<MutationText, (data: unknown) => boolean> = {
   [MUTATIONS.CREATE_ISSUE]: (data) => createdIssueNumber(data) !== undefined,
   [MUTATIONS.ADD_COMMENT]: (data) => addedCommentUrl(data) !== undefined,
   [MUTATIONS.REMOVE_LABELS]: (data) => rec(rec(data)?.removeLabelsFromLabelable) !== undefined,
+  [MUTATIONS.ADD_PROJECT_ITEM]: (data) => addedItemId(data) !== undefined,
+  [MUTATIONS.SET_FIELD_OPTION]: (data) => fieldItemId(data) !== undefined,
 };
+const allStrings = (v: Record<string, unknown>, keys: readonly string[]): boolean =>
+  hasExactKeys(v, keys) && keys.every((k) => typeof v[k] === "string" && v[k] !== "");
 
 const hasExactKeys = (v: Record<string, unknown>, keys: readonly string[]): boolean => {
   const own = Object.keys(v).sort();
@@ -62,6 +84,8 @@ const VARIABLES_OK: Partial<Record<MutationText, (v: Record<string, unknown>) =>
     Array.isArray(v.labelIds) &&
     v.labelIds.length === 1 &&
     typeof v.labelIds[0] === "string",
+  [MUTATIONS.ADD_PROJECT_ITEM]: (v) => allStrings(v, ["contentId", "projectId"]),
+  [MUTATIONS.SET_FIELD_OPTION]: (v) => allStrings(v, ["fieldId", "itemId", "optionId", "projectId"]),
 };
 
 export async function ghMutate(

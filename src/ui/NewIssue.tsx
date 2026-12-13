@@ -1,8 +1,16 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import type { IssueOptionsAnswer, IssueOptionsOk, NewIssueAnswer, NewIssueRequest } from "../shared/api.ts";
+import type {
+  IssueOptionsAnswer,
+  IssueOptionsOk,
+  NewIssueAnswer,
+  NewIssueRequest,
+  NewIssueSteps,
+} from "../shared/api.ts";
 import { bodyProblem, isOtherLabel, titleProblem } from "../shared/issue-rules.ts";
+import BoardFields, { chosenBoard, clampBoardFields, plannedLines } from "./BoardFields.tsx";
 import { newId } from "./confirmation-id.ts";
 import { safeGithubUrl } from "./github-url.ts";
+import StepLines, { needsRetry } from "./StepLines.tsx";
 
 type Phase = "form" | "review" | "sending" | "done" | "error";
 type Options = { state: "loading" } | { state: "error"; message: string } | { state: "ready"; data: IssueOptionsOk };
@@ -15,14 +23,22 @@ interface Fields {
   lane: string;
   /** Milestone number as text; "" is none. */
   milestone: string;
+  /** Board number as text; "" means the first linked board. */
+  board: string;
+  /** Name of the chosen Priority option; "" is none. */
+  priority: string;
 }
 interface Done {
   number: number;
   repeated: boolean;
   logged: boolean;
+  steps: NewIssueSteps | undefined;
+  /** What was sent, so "Retry missing steps" sends the same content again. */
+  request: NewIssueRequest;
 }
 
-const EMPTY: Fields = { title: "", body: "", type: "", lane: "", labels: [], milestone: "" };
+const EMPTY: Fields = { title: "", body: "", type: "", lane: "", labels: [], milestone: "", board: "", priority: "" };
+const RETRY_ERROR = "The missing steps could not be repeated. Try again in a moment.";
 const OPTIONS_ERROR = "Could not load the labels and milestones from GitHub.";
 const NETWORK_ERROR =
   "Headquarters did not answer. The issue may have been created; Try again checks GitHub first and never creates it twice.";
@@ -48,6 +64,8 @@ export default function NewIssue({
   const [problems, setProblems] = useState<string[]>([]);
   const [error, setError] = useState<{ message: string; retry: boolean }>({ message: "", retry: false });
   const [done, setDone] = useState<Done | null>(null);
+  const [retrying, setRetrying] = useState(false);
+  const [retryError, setRetryError] = useState("");
   // One confirmation id per content: the same text keeps its id, so Try again can never make a second issue.
   const confirmation = useRef<{ id: string; key: string } | null>(null);
   const sending = useRef(false);
@@ -76,7 +94,7 @@ export default function NewIssue({
     return () => loadCtl.current?.abort();
   }, [loadOptions]);
 
-  const set = (k: Exclude<keyof Fields, "labels">) => (e: { target: { value: string } }) =>
+  const set = (k: Exclude<keyof Fields, "labels" | "board" | "priority">) => (e: { target: { value: string } }) =>
     setF((old) => ({ ...old, [k]: e.target.value }));
   const closeBtn = (
     <button type="button" onClick={onClose}>
@@ -116,6 +134,8 @@ export default function NewIssue({
 
   const offered = lists.labels.filter(isOtherLabel);
   const milestoneNumber = f.milestone === "" ? null : Number(f.milestone);
+  const board = chosenBoard(lists.boards, f.board);
+  const priority = board?.priority?.options.includes(f.priority) ? f.priority : "";
   const milestoneTitle =
     milestoneNumber === null ? "none" : (lists.milestones.find((m) => m.number === milestoneNumber)?.title ?? "none");
 
@@ -126,7 +146,16 @@ export default function NewIssue({
     );
     setProblems(found);
     if (found.length > 0) return;
-    const key = JSON.stringify([f.title, f.body, f.type, f.lane, [...f.labels].sort(), f.milestone]);
+    const key = JSON.stringify([
+      f.title,
+      f.body,
+      f.type,
+      f.lane,
+      [...f.labels].sort(),
+      f.milestone,
+      board?.number ?? null,
+      priority,
+    ]);
     if (confirmation.current?.key !== key) confirmation.current = { id: newId(), key };
     setPhase("review");
   }
@@ -143,6 +172,9 @@ export default function NewIssue({
       lane: f.lane,
       labels: f.labels,
       milestone: milestoneNumber,
+      board: board?.number ?? null,
+      priority: board && priority !== "" ? priority : null,
+      issue: null,
     };
     const fail = (message: string, retry: boolean) => {
       setError({ message, retry });
@@ -161,7 +193,14 @@ export default function NewIssue({
         answer = undefined;
       }
       if (answer?.ok === true && Number.isInteger(answer.number)) {
-        setDone({ number: answer.number, repeated: answer.repeated === true, logged: answer.logged !== false });
+        setDone({
+          number: answer.number,
+          repeated: answer.repeated === true,
+          logged: answer.logged !== false,
+          steps: answer.steps,
+          request,
+        });
+        setRetryError("");
         setF(EMPTY);
         confirmation.current = null;
         setPhase("done");
@@ -177,6 +216,7 @@ export default function NewIssue({
             lane: fresh.lanes.includes(old.lane) ? old.lane : "",
             labels: old.labels.filter((l) => fresh.labels.includes(l)),
             milestone: fresh.milestones.some((m) => String(m.number) === old.milestone) ? old.milestone : "",
+            ...clampBoardFields(fresh.boards, old.board, old.priority),
           }));
         }
         fail(answer.message, !NO_RETRY.has(code));
@@ -191,10 +231,40 @@ export default function NewIssue({
     }
   }
 
+  /** Sends the same confirmation again with the issue number: only the missing steps run, no second issue. */
+  async function retrySteps() {
+    if (sending.current || !done) return;
+    sending.current = true;
+    setRetrying(true);
+    setRetryError("");
+    try {
+      const res = await fetch(`/api/projects/${encodeURIComponent(projectId)}/issues`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...done.request, issue: done.number }),
+      });
+      const answer = (await res.json().catch(() => undefined)) as NewIssueAnswer | undefined;
+      if (answer?.ok === true && answer.number === done.number && answer.steps) {
+        const steps = answer.steps;
+        setDone((old) => (old ? { ...old, steps, logged: answer.logged !== false } : old));
+      } else {
+        setRetryError(
+          answer && answer.ok === false && typeof answer.message === "string" ? answer.message : RETRY_ERROR,
+        );
+      }
+    } catch {
+      setRetryError(RETRY_ERROR);
+    } finally {
+      sending.current = false;
+      setRetrying(false);
+    }
+  }
+
   function again() {
     setF(EMPTY);
     setProblems([]);
     setDone(null);
+    setRetryError("");
     setPhase("form");
     loadOptions();
   }
@@ -210,6 +280,15 @@ export default function NewIssue({
             <a href={href} target="_blank" rel="noopener noreferrer">
               Open on GitHub
             </a>
+          </p>
+        )}
+        {done.steps && <StepLines steps={done.steps} />}
+        {retryError && <p role="alert">{retryError}</p>}
+        {needsRetry(done.steps) && (
+          <p>
+            <button type="button" disabled={retrying} onClick={() => void retrySteps()}>
+              {retrying ? "Retrying..." : "Retry missing steps"}
+            </button>
           </p>
         )}
         {!done.logged && <p>The issue was created, but the local log of writes could not be updated.</p>}
@@ -261,6 +340,14 @@ export default function NewIssue({
           <dd>{[f.type, ...(f.lane === "" ? [] : [f.lane]), ...f.labels].join(", ")}</dd>
           <dt>Milestone</dt>
           <dd>{milestoneTitle}</dd>
+          <dt>Board and steps</dt>
+          <dd>
+            <ul>
+              {plannedLines(lists.boards, f.board, priority).map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          </dd>
         </dl>
         <button type="button" disabled={busy} onClick={() => setPhase("form")}>
           Back
@@ -341,6 +428,14 @@ export default function NewIssue({
           ))}
         </select>
       </p>
+      <BoardFields
+        uid={uid}
+        boards={lists.boards}
+        board={f.board}
+        priority={priority}
+        onBoard={(value) => setF((old) => ({ ...old, board: value, priority: "" }))}
+        onPriority={(value) => setF((old) => ({ ...old, priority: value }))}
+      />
       {problems.length > 0 && (
         <ul role="alert">
           {problems.map((p) => (

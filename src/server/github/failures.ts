@@ -39,12 +39,19 @@ export const FAILURES: Record<GithubErrorCode, GithubFailure> = {
     status: 502,
     message: "GitHub's answer could not be read (unexpected or too large).",
   },
+  "missing-scope": {
+    code: "missing-scope",
+    status: 503,
+    message:
+      "The GitHub CLI has no access to project boards. Run gh auth refresh -s project in a terminal, then try again.",
+  },
   failed: { code: "failed", status: 502, message: "GitHub could not be read. Try again later." },
 };
 
 const LOGIN = /gh auth login|HTTP 401|Bad credentials|not logged in/i;
 const RATE = /rate limit/i;
 const NOT_FOUND = /Could not resolve to a Repository|HTTP 404|SAML/i;
+const SCOPE = /INSUFFICIENT_SCOPES|not been granted the required scopes/i;
 const OFFLINE =
   /error connecting to|dial tcp|no such host|could not resolve host|connection (refused|reset)|i\/o timeout|TLS handshake|network is unreachable/i;
 
@@ -57,6 +64,7 @@ export function classifyFailure(outcome: GhOutcome, graphqlTypes: readonly strin
   const err = outcome.stderr;
   if (outcome.exitCode === 4 || LOGIN.test(err)) return FAILURES["not-logged-in"];
   if (graphqlTypes.includes("RATE_LIMITED") || RATE.test(err)) return FAILURES["rate-limited"];
+  if (graphqlTypes.includes("INSUFFICIENT_SCOPES") || SCOPE.test(err)) return FAILURES["missing-scope"];
   if (graphqlTypes.includes("NOT_FOUND") || NOT_FOUND.test(err)) return FAILURES["repo-not-found"];
   if (OFFLINE.test(err)) return FAILURES.offline;
   return FAILURES.failed;
@@ -74,7 +82,8 @@ export type WriteOnlyCode =
   | "unknown-outcome"
   | "log-failed"
   | "already-answered"
-  | "not-answered";
+  | "not-answered"
+  | "not-created";
 export interface WriteFailure {
   code: WriteErrorCode;
   status: 400 | 409 | 500 | 502 | 503 | 504;
@@ -125,6 +134,11 @@ export const WRITE_FAILURES: Record<WriteOnlyCode, WriteFailure> = {
     status: 409,
     message: "The answer was not found on GitHub, so the label was not removed.",
   },
+  "not-created": {
+    code: "not-created",
+    status: 409,
+    message: "The issue of this confirmation was not found on GitHub, so nothing was sent.",
+  },
 };
 
 /** Wording for answering a decision; codes and statuses stay the same as for the other write. */
@@ -170,6 +184,7 @@ export function classifyWriteFailure(outcome: GhOutcome, graphqlTypes: readonly 
   const types = graphqlTypes ?? [];
   if (outcome.exitCode === 4 || LOGIN.test(err)) return failed(FAILURES["not-logged-in"]);
   if (types.includes("RATE_LIMITED") || RATE.test(err)) return failed(FAILURES["rate-limited"]);
+  if (types.includes("INSUFFICIENT_SCOPES") || SCOPE.test(err)) return failed(FAILURES["missing-scope"]);
   if (types.includes("FORBIDDEN") || FORBIDDEN.test(err)) return failed(WRITE_FAILURES.forbidden);
   if (types.includes("NOT_FOUND") || NOT_FOUND_WRITE.test(err)) return failed(WRITE_FAILURES["choice-gone"]);
   // Errors without a type, or with a type we do not know (for example INTERNAL), may still have written the issue.
@@ -179,4 +194,21 @@ export function classifyWriteFailure(outcome: GhOutcome, graphqlTypes: readonly 
   if (graphqlTypes !== null) return unknown;
   if (BEFORE_CONNECT.test(err)) return failed(FAILURES.offline);
   return unknown;
+}
+
+export type StepName = "board" | "status" | "priority";
+const STEP_MESSAGES: Record<StepName, string> = {
+  board: "GitHub did not add the issue to the board. Retry missing steps tries again.",
+  status: "GitHub did not set the status. Retry missing steps tries again.",
+  priority: "GitHub did not set the priority. Retry missing steps tries again.",
+};
+/** Wording for a step after the issue exists; codes stay the same as for the other writes. */
+export function stepFailure(step: StepName, f: WriteFailure): { code: WriteErrorCode; message: string } {
+  if (f.code === "forbidden") return { code: f.code, message: "This GitHub account may not change this board." };
+  if (f.code === "missing-scope") return { code: f.code, message: f.message };
+  if (f.code === "choice-gone") {
+    return { code: f.code, message: "The board or its field no longer exists on GitHub. Reload the page and check." };
+  }
+  if (f.code === "failed" || f.code === "unknown-outcome") return { code: f.code, message: STEP_MESSAGES[step] };
+  return { code: f.code, message: f.message };
 }

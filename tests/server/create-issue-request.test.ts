@@ -54,6 +54,7 @@ test("AC2 options come from the repo: a different set shows that set, with no id
       { number: 4, title: "Beta" },
       { number: 5, title: "GA" },
     ],
+    boards: { state: "ok", more: false, boards: [] },
   });
   assert.doesNotMatch(JSON.stringify(j), /LA_|MI_|R_repo1/);
   assert.equal(gh.mutations.length, 0);
@@ -95,7 +96,9 @@ test("AC2 options: a label name over 50 characters or with a control character i
 test("AC2 the options read is a query, sent with -f variables, never a mutation", async () => {
   const gh = script();
   await make(gh).app.request("/api/projects/story/issue-options", { headers: H });
-  assert.equal(gh.log.length, 1);
+  // #64: the boards are read next to the labels, both reads, no write
+  assert.equal(gh.log.length, 2);
+  assert.ok(gh.log.every((c) => c.input === undefined));
   const a = gh.log[0]?.args ?? [];
   assert.equal(a[0], "api");
   assert.ok(a.some((x) => x.startsWith("query=query")));
@@ -267,6 +270,8 @@ test("AC5 one valid POST sends one mutation with ids from the fresh read and ans
     url: `https://github.com/${REPO}/issues/57`,
     repeated: false,
     logged: true,
+    // #64: no board chosen, so every follow-up step is skipped
+    steps: { board: { state: "skipped" }, status: { state: "skipped" }, priority: { state: "skipped" } },
   });
   assert.equal(gh.mutations.length, 1);
   const m = gh.mutations[0] as GhCall;

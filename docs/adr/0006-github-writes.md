@@ -116,3 +116,28 @@ Fixed in the technical plan of #43; it adds to the rules above and loosens none 
   no title, never the answer text.
 - **Wording.** Failure messages name the action (`create-issue` or `answer-decision`); codes and
   statuses stay as in rule 7, plus `already-answered` (400) and `not-answered` (409).
+
+## Addendum for #64 (board, Status and Priority)
+
+Allowed by the decision row of #64; adds to the rules above and loosens none of them.
+
+- **Follow-up steps.** After the issue exists, the create-issue route may run steps of its own
+  allowlist: `addProjectV2ItemById` (the chosen board, which must be an open board linked to the
+  registry repository in a read of the same request) and `updateProjectV2ItemFieldValue` through
+  one wrapper. That wrapper sets only the board's single-select "Priority" field to one of its
+  options, or its "Status" field to the option "Backlog". Status is set only when Headquarters
+  added the item itself and the board's "Item added to project" workflow is off. Boards, fields and
+  options are read at run time; no board number, id or title is stored.
+- **Check before add.** The board step reads the issue's board items first and adds only when the
+  board is missing; after a failed or unclear add it reads once more. No wait on the auto-add
+  workflow (its filter is not readable, so "enabled" proves nothing).
+- **Partial success.** A request whose issue exists answers `ok: true` with one result per step,
+  in the order board, Status, Priority. The confirmation id then stays `sending` or `done`, never
+  `failed` or `unknown`; a `done` entry with a failed step is claimed as `resume`, which repeats
+  only the failed steps. A step that ended `done` is never repeated. A request carrying `issue`
+  never creates an issue; when the store does not know the id it first proves on GitHub that issue
+  `n` is the viewer's with the same title and body (`not-created` otherwise).
+- **Scope.** Projects need the `project` token scope; without it the form works without board and
+  priority (`missing-scope`). Headquarters never changes the token.
+- **Reads before the start line.** The boards are read before the start log line (a read, so
+  rule 6 is kept: no write precedes the line) because the start line records the planned Status.

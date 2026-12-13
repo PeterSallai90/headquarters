@@ -67,7 +67,8 @@ export function scriptedGh(handler: (call: GhCall) => GhOutcome | Promise<GhOutc
   return run;
 }
 export const isMutation = (c: GhCall) => c.input !== undefined;
-export const isLookup = (c: GhCall) => c.input === undefined && c.args.join(" ").includes("viewer");
+export const isLookup = (c: GhCall) =>
+  c.input === undefined && c.args.join(" ").includes("viewer") && !c.args.join(" ").includes("projectItems");
 
 export function optionsJson(
   over: {
