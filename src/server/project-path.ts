@@ -87,7 +87,7 @@ export async function resolveInRoot(folder: string, rel: unknown): Promise<strin
     try {
       real = await fs.promises.realpath(candidate);
     } catch (e) {
-      if ((code(e) === "ENOENT" || code(e) === "ENOTDIR") && i > 0) {
+      if ((code(e) === "ENOENT" || code(e) === "ENOTDIR" || code(e) === "ENAMETOOLONG") && i > 0) {
         // A link whose target is missing also ends up here; it must not be written through.
         let dangling = false;
         try {
