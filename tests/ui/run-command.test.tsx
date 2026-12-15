@@ -158,6 +158,37 @@ describe("Run controls, command kind", () => {
     expect(calls(fn, "/api/projects/story/run").length).toBeGreaterThanOrEqual(2);
   });
 
+  it("AC3/AC7 after a run ends the page polls about 3 s more, then stops", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    let ended = false;
+    const { fn } = open({
+      get: () =>
+        ended
+          ? status({ state: "stopped", runId: "r", leftover: true, lines: [line(1, "last words")] })
+          : status({ state: "running", runId: "r", lines: [line(1, "first")] }),
+    });
+    const sec = await section();
+    expect(await within(sec).findByText(/first/)).toBeTruthy();
+    ended = true;
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1500);
+    });
+    await waitFor(() => expect(within(sec).getByText("Stopped")).toBeTruthy());
+    const afterEnd = calls(fn, "/api/projects/story/run").length;
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2000);
+    });
+    expect(calls(fn, "/api/projects/story/run").length).toBeGreaterThan(afterEnd);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3000);
+    });
+    const settled = calls(fn, "/api/projects/story/run").length;
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(4000);
+    });
+    expect(calls(fn, "/api/projects/story/run").length).toBe(settled);
+  });
+
   it("AC3 a stopped project is not polled", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const { fn } = open();

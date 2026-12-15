@@ -255,8 +255,8 @@ export function createRunManager(deps: RunManagerDeps = {}): RunManager {
     run.exit = { code, signal, byStop: run.byStop, forced: run.forced };
     if (!wasFailed) run.state = "stopped";
     logState(run, ` (exit code ${code ?? "none"}${signal ? `, signal ${signal}` : ""})`);
-    // POSIX: a command that ended on its own may have left children behind; they share its process group.
-    if (platform !== "win32" && !run.byStop && run.pid !== null) {
+    // POSIX: after every exit (on its own or after a stop) children may be left behind; they share the process group.
+    if (platform !== "win32" && run.pid !== null) {
       const pid = run.pid;
       void safely(() => killer.force(pid));
     }

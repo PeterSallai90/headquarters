@@ -50,7 +50,13 @@ test("AC1 node:child_process is imported only in gh.ts, folder-dialog.ts, open-l
   const users = src
     .filter((s) => /node:child_process|from "child_process"/.test(s.text))
     .map((s) => path.basename(s.file));
-  assert.deepEqual(users.sort(), ["editor-launcher.ts", "folder-dialog.ts", "gh.ts", "open-launcher.ts", "process-tree.ts"]);
+  assert.deepEqual(users.sort(), [
+    "editor-launcher.ts",
+    "folder-dialog.ts",
+    "gh.ts",
+    "open-launcher.ts",
+    "process-tree.ts",
+  ]);
   assert.ok(src.some((s) => s.file.replaceAll("\\", "/").endsWith("src/server/github/gh.ts")));
   assert.ok(src.some((s) => s.file.replaceAll("\\", "/").endsWith("src/server/run/process-tree.ts")));
 });

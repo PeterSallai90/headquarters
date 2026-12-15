@@ -357,6 +357,25 @@ test("AC10 after exit the pid is never passed to the tree killer again (pid reus
   assert.deepEqual(calls, []);
 });
 
+test("AC4 on POSIX the process group is force-ended after every exit, also after a requested stop", async () => {
+  const { spawnFn, children } = fakeSpawn();
+  const forced: number[] = [];
+  const m = make({
+    spawnFn,
+    platform: "linux",
+    treeKiller: {
+      stop: async () => void queueMicrotask(() => children[0].emit("exit", null, "SIGTERM")),
+      force: async (pid: number) => void forced.push(pid),
+      forceSync: () => {},
+    },
+  });
+  const p = m.start("p", spec("quiet"));
+  children[0].emit("spawn");
+  await p;
+  await m.stop("p");
+  assert.ok(forced.includes(9000));
+});
+
 test("AC12 two projects run at once with their own output; stopping one leaves the other", async () => {
   const m = make();
   await m.start("a", spec("print", "3"));

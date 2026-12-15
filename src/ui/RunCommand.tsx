@@ -4,6 +4,8 @@ import { commandText, localAddress, stateText } from "../shared/run-text.ts";
 
 const POLL_MS = 1000;
 const ACTIVE = ["starting", "running", "stopping"];
+/** After a run ends the page keeps polling this long, to pick up the last output and a leftover notice. */
+const GRACE_POLL_MS = 3000;
 
 async function readAnswer(res: Response): Promise<RunAnswer | null> {
   try {
@@ -16,7 +18,7 @@ async function readAnswer(res: Response): Promise<RunAnswer | null> {
 
 /** The output as text, one line after the other. It is redrawn only when a new line arrived. */
 const Output = memo(
-  function Output({ lines }: { lines: RunLine[] }) {
+  function Output({ lines }: { lines: RunLine[]; runId: string | null }) {
     return (
       <pre>
         {lines.map((l) => (
@@ -25,7 +27,7 @@ const Output = memo(
       </pre>
     );
   },
-  (a, b) => a.lines.at(-1)?.seq === b.lines.at(-1)?.seq && a.lines.length === b.lines.length,
+  (a, b) => a.runId === b.runId && a.lines.at(-1)?.seq === b.lines.at(-1)?.seq && a.lines.length === b.lines.length,
 );
 
 /** Start, stop, state, last output lines and the "Open" link of a command project (#48, ADR 0012). */
@@ -54,8 +56,24 @@ export default function RunCommand({ projectId }: { projectId: string }) {
   }, [base]);
 
   const active = status !== null && ACTIVE.includes(status.state);
+  // Becomes true when the page sees a run go from active to ended; it stays unpolled if it opened already ended.
+  const [lingering, setLingering] = useState(false);
+  const wasActive = useRef(false);
   useEffect(() => {
-    if (!active) return;
+    if (active) {
+      wasActive.current = true;
+      setLingering(false);
+      return;
+    }
+    if (!wasActive.current) return;
+    wasActive.current = false;
+    setLingering(true);
+    const timer = setTimeout(() => setLingering(false), GRACE_POLL_MS);
+    return () => clearTimeout(timer);
+  }, [active]);
+  const polling = active || lingering;
+  useEffect(() => {
+    if (!polling) return;
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;
     const tick = async () => {
@@ -74,7 +92,7 @@ export default function RunCommand({ projectId }: { projectId: string }) {
       controller.abort();
       clearTimeout(timer);
     };
-  }, [active, base]);
+  }, [polling, base]);
 
   const send = useCallback(
     async (action: "start" | "stop") => {
@@ -140,7 +158,7 @@ export default function RunCommand({ projectId }: { projectId: string }) {
         </p>
       )}
       {status.addressNote === "none-yet" && <p>No local address found yet; see the output</p>}
-      <Output lines={status.lines} />
+      <Output lines={status.lines} runId={status.runId} />
     </div>
   );
 }
