@@ -17,8 +17,12 @@ after(async () => {
 });
 
 const spec = (...args: string[]) => ({ command: [process.execPath, FAKE, ...args], cwd: tmp });
+// A fake child has an invented pid (9000, 9001, ...). The real tree killer must never get it: on Windows
+// taskkill would end whatever real process owns that pid, together with everything it started.
+const harmlessKiller = { stop: async () => {}, force: async () => {}, forceSync: () => {} };
 function make(over: Record<string, unknown> = {}) {
   const m = createRunManager({
+    ...(over.spawnFn && !over.treeKiller ? { treeKiller: harmlessKiller } : {}),
     graceMs: 300,
     spawnTimeoutMs: 3000,
     addressNoteMs: 400,
