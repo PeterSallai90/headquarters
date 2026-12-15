@@ -423,3 +423,30 @@ test("AC10 stopAll leaves no pending timer: stopped runs have no live handles", 
   await until(() => m.status("p").state === "stopped");
   await until(() => live.size === 0, 3000);
 });
+
+test("AC3 the page stays responsive while 100,000 lines arrive: the event loop is never blocked long and status is fast", async () => {
+  const m = make();
+  await m.start("busy", spec("print", "100000"));
+  let worstGap = 0;
+  let worstStatusMs = 0;
+  let last = performance.now();
+  const timer = setInterval(() => {
+    const now = performance.now();
+    worstGap = Math.max(worstGap, now - last);
+    last = now;
+    const t0 = performance.now();
+    const s = m.status("busy");
+    worstStatusMs = Math.max(worstStatusMs, performance.now() - t0);
+    assert.ok(s.lines.length <= 200);
+  }, 20);
+  try {
+    await until(() => m.status("busy").lines.some((l) => l.text === "done"), 30000);
+  } finally {
+    clearInterval(timer);
+  }
+  assert.ok(worstGap < 1000, `the event loop was blocked for ${Math.round(worstGap)} ms`);
+  assert.ok(worstStatusMs < 100, `status took ${Math.round(worstStatusMs)} ms`);
+  const s = m.status("busy");
+  assert.ok(JSON.stringify(s).length < 1_000_000);
+  assert.ok(s.droppedLines >= 99_000);
+});

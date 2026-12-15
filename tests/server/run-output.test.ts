@@ -112,3 +112,18 @@ test("AC9 findLocalAddress refuses other hosts, schemes and bad ports", () => {
 test("AC9 the first match in a line wins", () => {
   assert.equal(findLocalAddress("http://evil.test:1/ http://localhost:2/ http://localhost:3/"), "http://localhost:2/");
 });
+
+test("AC3 pushing 100,000 lines in 1,000-line chunks is fast and keeps only the last 200", async () => {
+  const b = createOutputBuffer({ maxLines: 200, maxLineChars: 2000 });
+  const t0 = performance.now();
+  for (let i = 0; i < 100; i++) {
+    let chunk = "";
+    for (let k = 1; k <= 1000; k++) chunk += `line ${i * 1000 + k}\n`;
+    b.push("out", Buffer.from(chunk));
+  }
+  const ms = performance.now() - t0;
+  assert.ok(ms < 3000, `took ${Math.round(ms)} ms`);
+  assert.equal(b.lines().length, 200);
+  assert.equal(b.lines().at(-1)?.text, "line 100000");
+  assert.equal(b.dropped(), 99_800);
+});
