@@ -600,3 +600,42 @@ export type EditorDialogAnswer =
       code: "invalid" | "busy" | "not-supported" | "timeout" | "failed" | "path-refused";
       message: string;
     };
+
+/** #48 (ADR 0012): starting and stopping a project's command. */
+export type RunState = "stopped" | "starting" | "running" | "stopping" | "failed";
+export type RunFailCode =
+  | "registry"
+  | "not-command"
+  | "folder-missing"
+  | "not-found"
+  | "no-permission"
+  | "batch-file"
+  | "npm-missing"
+  | "start-timeout"
+  | "busy"
+  | "invalid"
+  | "failed";
+export interface RunLine {
+  seq: number;
+  stream: "out" | "err";
+  text: string;
+  cut: boolean;
+}
+export interface RunStatus {
+  ok: true;
+  /** The words of the command, for "Runs: ...". */
+  command: string[];
+  state: RunState;
+  runId: string | null;
+  failure: { code: RunFailCode; message: string } | null;
+  exit: { code: number | null; signal: string | null; byStop: boolean; forced: boolean } | null;
+  leftover: boolean;
+  /** At most 200 lines. */
+  lines: RunLine[];
+  droppedLines: number;
+  /** Always http://localhost or http://127.0.0.1 with a port. */
+  address: { url: string; answers: boolean } | null;
+  /** Set 60 seconds after the start when the output named no local address. */
+  addressNote: "none-yet" | null;
+}
+export type RunAnswer = RunStatus | { ok: false; code: RunFailCode; message: string; problems?: string[] };

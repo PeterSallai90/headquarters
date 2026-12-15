@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import { promisify } from "node:util";
-import { type ErrorHandler, Hono, type MiddlewareHandler, type NotFoundHandler } from "hono";
+import { type Context, type ErrorHandler, Hono, type MiddlewareHandler, type NotFoundHandler } from "hono";
 import { secureHeaders } from "hono/secure-headers";
 import type {
   AnswerAnswer,
@@ -24,6 +24,7 @@ import type {
   PullDetailAnswer,
   PullsAnswer,
   RecentDecision,
+  RunAnswer,
   SaveAutoBackupAnswer,
   SaveEditorAnswer,
   SaveFolderAnswer,
@@ -62,6 +63,8 @@ import { isProjectId, type Registry, toStatus } from "./registry.ts";
 import { MARKERS, type RestoreService } from "./restore/service.ts";
 import { createLinkChecker, type LinkChecker } from "./run/link-cache.ts";
 import { checkLink } from "./run/link-check.ts";
+import { createRunManager, type RunManager } from "./run/manager.ts";
+import { projectRunStatus, startProjectRun, stopProjectRun } from "./run/project-run.ts";
 import { createSettingsStore, type Settings, type SettingsStore } from "./settings.ts";
 import { createConfirmationStore } from "./writes/confirmations.ts";
 import { parseAnswerRequest, parseNewIssueRequest, writeRoute } from "./writes/request.ts";
@@ -97,6 +100,8 @@ export function createApp(opts: {
   editorLauncher?: EditorLauncher;
   /** Checks the address of a project's Run link (#47, ADR 0011); tests pass a fake. */
   linkChecker?: LinkChecker;
+  /** Starts and stops the commands of command projects (#48, ADR 0012); tests pass one with fake processes. */
+  runs?: RunManager;
   /** The backup service (#63). Without it the backup routes answer 404. */
   backup?: BackupService;
   /** The restore service (#67). Without it the restore routes answer 404. */
@@ -123,6 +128,7 @@ export function createApp(opts: {
   const editorLauncher = opts.editorLauncher ?? createEditorLauncher();
   const linkChecker =
     opts.linkChecker ?? createLinkChecker({ check: (url) => checkLink(url), now: Date.now, log: console.warn });
+  const runs = opts.runs ?? createRunManager();
   const backup = opts.backup;
   const restore = opts.restore;
   const isRunActive = opts.isRunActive ?? (() => (backup?.isRunActive() ?? false) || (restore?.isActive() ?? false));
@@ -719,6 +725,38 @@ export function createApp(opts: {
     if (!project || !("url" in project.run)) return c.text("Project not found", 404);
     return c.json<LinkCheckAnswer>({ ok: true, check: await linkChecker.get(id, project.run.url) });
   });
+  // #48 (ADR 0012): start and stop a project's registered command. A GET never changes anything; the POSTs take
+  // the body {} only, so the command, its arguments and its folder can never come from the page.
+  const runReply = (c: Context, r: Awaited<ReturnType<typeof startProjectRun>>) =>
+    r.kind === "not-found" ? c.text("Project not found", 404) : c.json<RunAnswer>(r.body, r.status);
+  app.get("/api/projects/:id/run", sameSiteOnly, async (c) => {
+    c.header("Cache-Control", "no-store");
+    return runReply(c, await projectRunStatus(opts.registry, runs, c.req.param("id")));
+  });
+  for (const action of ["start", "stop"] as const) {
+    app.post(
+      `/api/projects/:id/run/${action}`,
+      writeGuard[0],
+      writeGuard[1],
+      writeGuard[2],
+      sameOriginOnly,
+      async (c) => {
+        c.header("Cache-Control", "no-store");
+        let json: unknown;
+        try {
+          json = await c.req.json();
+        } catch {
+          json = undefined;
+        }
+        const empty =
+          typeof json === "object" && json !== null && !Array.isArray(json) && Object.keys(json).length === 0;
+        if (!empty) return c.json<RunAnswer>({ ok: false, code: "invalid", message: "The request is not valid." }, 400);
+        const id = c.req.param("id");
+        const result = action === "start" ? startProjectRun : stopProjectRun;
+        return runReply(c, await result(opts.registry, runs, id));
+      },
+    );
+  }
   // #46 (ADR 0009): open a file or folder of a project in the PC's default app. Same-origin JSON POST only.
   app.post("/api/projects/:id/open", writeGuard[0], writeGuard[1], writeGuard[2], sameOriginOnly, async (c) => {
     c.header("Cache-Control", "no-store");
