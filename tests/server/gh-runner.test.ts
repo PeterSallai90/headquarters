@@ -46,12 +46,13 @@ function sources(dir: string): { file: string; text: string }[] {
 }
 const src = sources(path.resolve(import.meta.dirname, "..", "..", "src"));
 
-test("AC1 node:child_process is imported only in gh.ts, folder-dialog.ts, open-launcher.ts and editor-launcher.ts (#73 AC9, #46, #92)", () => {
+test("AC1 node:child_process is imported only in gh.ts, folder-dialog.ts, open-launcher.ts, editor-launcher.ts and process-tree.ts (#73 AC9, #46, #92, #48)", () => {
   const users = src
     .filter((s) => /node:child_process|from "child_process"/.test(s.text))
     .map((s) => path.basename(s.file));
-  assert.deepEqual(users.sort(), ["editor-launcher.ts", "folder-dialog.ts", "gh.ts", "open-launcher.ts"]);
+  assert.deepEqual(users.sort(), ["editor-launcher.ts", "folder-dialog.ts", "gh.ts", "open-launcher.ts", "process-tree.ts"]);
   assert.ok(src.some((s) => s.file.replaceAll("\\", "/").endsWith("src/server/github/gh.ts")));
+  assert.ok(src.some((s) => s.file.replaceAll("\\", "/").endsWith("src/server/run/process-tree.ts")));
 });
 
 test("AC1 src has no shell use, no token handling; #42 mutation only in write.ts", () => {

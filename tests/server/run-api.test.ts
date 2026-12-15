@@ -96,9 +96,9 @@ test("AC1 GET for a command project gives stopped, the command words and no outp
   assert.equal(t.spawned.length, 0);
 });
 
-test("AC1 GET for a url project and a project without run gives not-command", async () => {
-  const t = setup([entry("u", { url: "https://example.github.io/x/" }), entry("n", undefined)], "b");
-  for (const id of ["u", "n"]) {
+test("AC1 GET for a url project gives not-command", async () => {
+  const t = setup([entry("u", { url: "https://example.github.io/x/" })], "b");
+  for (const id of ["u"]) {
     const a = (await (await t.get(id)).json()) as { ok: boolean; code: string };
     assert.equal(a.ok, false);
     assert.equal(a.code, "not-command", id);

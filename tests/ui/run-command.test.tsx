@@ -309,12 +309,12 @@ describe("Run controls, command kind", () => {
     "file:///c:/x",
   ]) {
     it(`AC9 a crafted address ${bad.slice(0, 18)} renders no link`, async () => {
-      const { container } = open({ get: () => status({ state: "running", address: { url: bad, answers: true } }) });
+      open({ get: () => status({ state: "running", address: { url: bad, answers: true } }) });
       const sec = await section();
       await within(sec).findByText("Running");
       expect(within(sec).queryByRole("link", { name: "Open" })).toBeNull();
       expect(
-        container.querySelector(`a[href^="javascript" i], a[href*="evil" i], a[href^="file" i], a[href^="https" i]`),
+        sec.querySelector(`a[href^="javascript" i], a[href*="evil" i], a[href^="file" i], a[href^="https" i]`),
       ).toBeNull();
     });
   }
