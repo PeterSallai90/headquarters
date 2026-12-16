@@ -38,14 +38,36 @@ function VersionFooter() {
       live = false;
     };
   }, []);
-  return <footer>Version {version}</footer>;
+  return (
+    <footer
+      style={{
+        position: "fixed",
+        right: "0.5rem",
+        bottom: "0.5rem",
+        zIndex: 1000,
+        maxWidth: "calc(100vw - 1rem)",
+        boxSizing: "border-box",
+        padding: "0.2rem 0.6rem",
+        fontSize: "0.8rem",
+        background: "rgba(255, 255, 255, 0.92)",
+        color: "#444",
+        border: "1px solid #ccc",
+        borderRadius: "0.5rem",
+        overflow: "hidden",
+        whiteSpace: "nowrap",
+        textOverflow: "ellipsis",
+      }}
+    >
+      Version {version}
+    </footer>
+  );
 }
 
 export default function App() {
   const path = usePath();
   const route = matchRoute(path);
   return (
-    <main>
+    <main style={{ paddingBottom: "3rem" }}>
       <h1>Headquarters</h1>
       <p>Your place to manage your AI-team projects.</p>
       <nav>
