@@ -35,7 +35,12 @@ test("AC2 version-check.yml compares with tags only for pull requests into main"
   const ci = code(read(CHECK));
   assert.match(ci, /--against-tags/);
   assert.match(ci, /github\.base_ref\s*==\s*'main'/);
-  assert.match(ci, /fetch-tags:\s*true|git fetch[^\n]*--tags/);
+  // fetch-tags alone is not enough: with the default fetch-depth 1 older tags are not fetched
+  assert.match(
+    ci,
+    /fetch-depth:\s*0\b|git fetch[^\n]*(--tags|\+refs\/tags\/\*:refs\/tags\/\*)/,
+    "checkout must fetch full history (fetch-depth: 0) or run an explicit git fetch --tags",
+  );
 });
 
 test("AC3 the tag workflow runs on a push to main only", () => {
