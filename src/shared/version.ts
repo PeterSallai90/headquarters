@@ -116,7 +116,9 @@ export function versionLines(a: VersionAnswer): VersionLines {
     return lines;
   }
   const { version, branch } = a.local;
-  lines.local = `On this PC: ${version} (${branch === null ? "no branch" : `branch ${branch}`})`;
+  const branchText = branch !== null ? `branch ${branch}` : a.local.problem ? "unknown branch" : "no branch";
+  lines.local = `On this PC: ${version} (${branchText})`;
+  if (a.local.problem) lines.problems.push(a.local.problem);
   if (branch !== "develop" && branch !== "main") lines.notes.push("not on develop");
   const useDev = devVersion !== null && (releasedVersion === null || compareVersions(devVersion, releasedVersion) > 0);
   if (useDev) {

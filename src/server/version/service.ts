@@ -41,6 +41,9 @@ export function createVersionService(opts: {
       entry.ttl = ttl;
       return value;
     });
+    entry.value.catch(() => {
+      if (map.get(key) === entry) map.delete(key);
+    });
     map.set(key, entry);
     return entry.value;
   }

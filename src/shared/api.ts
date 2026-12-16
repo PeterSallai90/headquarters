@@ -648,7 +648,9 @@ export interface VersionAnswer {
   /** unknown = GitHub not reachable */
   released: { state: "tag"; tag: string } | { state: "none" } | { state: "unknown" };
   development: { state: "version"; version: string } | { state: "absent"; problem?: string };
-  local: { state: "version"; version: string; branch: string | null } | { state: "unknown"; problem: string };
+  local:
+    | { state: "version"; version: string; branch: string | null; problem?: string }
+    | { state: "unknown"; problem: string };
 }
 export type ProjectVersionAnswer =
   | { ok: true; version: VersionAnswer }

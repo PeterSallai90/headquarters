@@ -22,6 +22,7 @@ function developmentOf(
   blob: Record<string, unknown> | undefined,
   parse: (text: string) => { ok: true; version: string } | { ok: false; message: string },
   name: string,
+  branch: string,
 ): VersionAnswer["development"] {
   const text = blob?.text;
   if (
@@ -31,9 +32,11 @@ function developmentOf(
     blob.byteSize > MAX_FILE_BYTES ||
     typeof text !== "string"
   )
-    return { state: "absent", problem: `${name} on the develop branch cannot be read.` };
+    return { state: "absent", problem: `On the ${branch} branch: ${name} cannot be read.` };
   const r = parse(text);
-  return r.ok ? { state: "version", version: r.version } : { state: "absent", problem: r.message };
+  return r.ok
+    ? { state: "version", version: r.version }
+    : { state: "absent", problem: `On the ${branch} branch: ${r.message}` };
 }
 
 export async function readRemoteVersion(gh: GhRunner, repo: string, branch: string): Promise<RemoteVersion> {
@@ -65,9 +68,9 @@ export async function readRemoteVersion(gh: GhRunner, repo: string, branch: stri
   const godot = rec(repository.godot);
   const pkg = rec(repository.pkg);
   const development: VersionAnswer["development"] = godot
-    ? developmentOf(godot, parseGodotVersion, "game/project.godot")
+    ? developmentOf(godot, parseGodotVersion, "game/project.godot", branch)
     : pkg
-      ? developmentOf(pkg, parsePackageVersion, "package.json")
+      ? developmentOf(pkg, parsePackageVersion, "package.json", branch)
       : { state: "absent" };
   return { ok: true, released, development };
 }

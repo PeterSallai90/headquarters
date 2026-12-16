@@ -38,7 +38,7 @@ export default function VersionBlock({
       {lines.notes.map((n) => (
         <div key={n}>{n}</div>
       ))}
-      {showProblems && lines.problems.map((p) => <div key={p}>{p}</div>)}
+      {showProblems && [...new Set(lines.problems)].map((p) => <div key={p}>{p}</div>)}
     </div>
   );
 }
