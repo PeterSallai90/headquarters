@@ -20,7 +20,10 @@ browser, because a non-developer should not have to type a path.
    temp file, `sync` and `rename` (retried on `EPERM`, `EBUSY` and `EACCES`), one write at a time.
    The old file stays intact when a write fails. Reading never throws: a missing file means "not
    set"; an unreadable file or a wrong shape means "not set" plus a notice. Unknown keys are
-   dropped. The project registry stays read-only (ADR 0003 rule 4).
+   dropped. The settings file and the project registry are written by two separate writers with
+   their own chains; the registry is written only by the registry writer of ADR 0003 (rule 4 and
+   its addendum for #96), never by the settings code. (Amended for #96; before it the registry was
+   read-only.)
 2. **Backup folder rule.** The folder is never equal to, inside, or containing a managed project,
    Headquarters itself, or another backup folder. Overlap uses `isInside` (ADR 0003), never a
    string prefix, on real paths. It is checked on save and again before every backup run, by the
@@ -193,3 +196,23 @@ frees space, because a failed run deletes nothing. A run cut off by shutdown lea
 manifest in the automatic backup folder; it is never deleted automatically and shows as damaged in
 Restore. Two Headquarters servers running at once each have their own lock; a clash on a dated folder ends
 as `exists` and is retried at the next interval.
+
+## Addendum for #96 (projects folder setting)
+
+Added by the pull request of #96. Rules 24 to 27 continue the numbering above. The scan itself is ADR 0013.
+
+24. **Settings section.** The settings file keeps `version` 1 and gains an optional section
+    `{ "projects": { "folder": "D:\\Projects" } }` (example value only). It is read on its own like rule 16: a
+    wrong section means "not set" (the default applies) plus a notice, and the other sections stay readable.
+    Saving it is a read-modify-write inside the chain of rule 1, so no other section is dropped. Clearing it
+    (`null`) removes the section and the default applies again.
+25. **Default.** When the section is absent the projects folder is the parent folder of Headquarters' own
+    folder (`path.dirname(ROOT)`), worked out at run time; nothing in the repository holds a local path. A
+    setting or default that is not an existing folder means "Projects folder not found"; nothing is scanned.
+26. **What may be saved.** A full drive-letter path on Windows (an absolute path elsewhere) of an existing
+    folder; UNC and device paths are refused, so a scan never contacts a network share; a whole drive is
+    allowed. The folder is saved as its real path. No overlap rule (rule 2 is for backup folders); the scan
+    only reads.
+27. **Shown on Settings only.** The projects folder path (saved or default) may be shown on the Settings page,
+    like the backup folder (rule 3, D11). It never appears on any other screen, in a message or in a log;
+    project folder paths still never reach the page. `GET /api/settings` keeps its `Sec-Fetch-Site` rule (rule 5).
