@@ -1,7 +1,7 @@
 // #48, ADR 0012 rules 1 and 4: checks the registry, the project and its folder, then hands a ready
 // command to the manager. The command comes only from the registry; nothing here comes from the request.
 import fs from "node:fs";
-import type { RunAnswer, RunStatus } from "../../shared/api.ts";
+import type { RunAnswer, RunOpens, RunStatus } from "../../shared/api.ts";
 import { isProjectId, type RegisteredProject, type Registry, toStatus } from "../registry.ts";
 import type { RunManager } from "./manager.ts";
 import { type ProgramContext, realProgramContext, resolveProgram } from "./program.ts";
@@ -15,7 +15,7 @@ const ACTIVE = ["starting", "running", "stopping"];
 
 type Loaded =
   | { kind: "result"; result: ProjectRunResult }
-  | { kind: "project"; project: RegisteredProject & { run: { command: string[] } } };
+  | { kind: "project"; project: RegisteredProject & { run: { command: string[]; opens: RunOpens } } };
 
 async function loadProject(registry: Registry, id: string): Promise<Loaded> {
   const state = await registry.reload();
@@ -29,7 +29,7 @@ async function loadProject(registry: Registry, id: string): Promise<Loaded> {
   const project = state.projects.find((p) => p.id === id);
   if (!project) return { kind: "result", result: { kind: "not-found" } };
   if (!("command" in project.run)) return { kind: "result", result: answer(NOT_COMMAND) };
-  return { kind: "project", project: project as RegisteredProject & { run: { command: string[] } } };
+  return { kind: "project", project: project as RegisteredProject & { run: { command: string[]; opens: RunOpens } } };
 }
 
 /** The status of a project's run. A run that exists answers even if the registry changed meanwhile. */
@@ -39,7 +39,7 @@ export async function projectRunStatus(registry: Registry, manager: RunManager, 
   if (live.runId !== null) return answer(live);
   const loaded = await loadProject(registry, id);
   if (loaded.kind === "result") return loaded.result;
-  return answer({ ...live, command: [...loaded.project.run.command] });
+  return answer({ ...live, command: [...loaded.project.run.command], opens: loaded.project.run.opens });
 }
 
 async function realFolder(registry: Registry, id: string): Promise<string | null> {
@@ -77,7 +77,12 @@ export async function startProjectRun(
   const program = resolveProgram(words, context);
   if (!program.ok) return answer({ ok: false, code: program.code, message: program.message }, 409);
   // The slot is claimed inside the manager before its first await.
-  const status: RunStatus = await manager.start(id, { command: [program.file, ...program.args], cwd, display: words });
+  const status: RunStatus = await manager.start(id, {
+    command: [program.file, ...program.args],
+    cwd,
+    display: words,
+    opens: loaded.project.run.opens,
+  });
   return answer(status);
 }
 

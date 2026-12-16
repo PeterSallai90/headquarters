@@ -416,7 +416,7 @@ test("#24 a 5000-line broken file gives one short message", () => {
 
 // Addendum 1 of #48, AC-W1: run.opens.
 function runOf(r: ReturnType<typeof parse>): Record<string, unknown> {
-  return (r.projects?.[0] as { run: Record<string, unknown> }).run;
+  return ((r.projects ?? [])[0] as { run: Record<string, unknown> }).run;
 }
 test("AC-W1 opens window and opens web are accepted with a command", () => {
   for (const opens of ["window", "web"]) {

@@ -3,7 +3,7 @@
 // The manager knows nothing about the registry: it gets a ready command and folder from project-run.ts.
 // Output is held in memory only; the log gets the project id, the state and the exit code, nothing else.
 import { randomUUID } from "node:crypto";
-import type { RunFailCode, RunState, RunStatus } from "../../shared/api.ts";
+import type { RunFailCode, RunOpens, RunState, RunStatus } from "../../shared/api.ts";
 import { findLocalAddress } from "./address.ts";
 import { createOutputBuffer, type OutputBuffer } from "./output.ts";
 import { probeLocal } from "./probe.ts";
@@ -16,6 +16,8 @@ export interface StartSpec {
   cwd: string;
   /** The words shown to the owner ("Runs: ..."); the command itself when absent. */
   display?: string[];
+  /** "window": the program opens its own window; no local address is looked for. */
+  opens: RunOpens;
 }
 
 export interface RunManager {
@@ -60,6 +62,7 @@ interface Run {
   id: string;
   runId: string;
   command: string[];
+  opens: RunOpens;
   state: RunState;
   child: RunChild | null;
   pid: number | null;
@@ -85,6 +88,7 @@ interface Run {
 const EMPTY: RunStatus = {
   ok: true,
   command: [],
+  opens: "web",
   state: "stopped",
   runId: null,
   failure: null,
@@ -138,6 +142,7 @@ export function createRunManager(deps: RunManagerDeps = {}): RunManager {
     return {
       ok: true,
       command: [...run.command],
+      opens: run.opens,
       state: run.state,
       runId: run.runId,
       failure: run.failure,
@@ -213,6 +218,7 @@ export function createRunManager(deps: RunManagerDeps = {}): RunManager {
   }
 
   function checkAddress(run: Run, text: string): void {
+    if (run.opens === "window") return;
     if (run.address !== null) return;
     const url = findLocalAddress(text);
     if (url === null) return;
@@ -240,9 +246,11 @@ export function createRunManager(deps: RunManagerDeps = {}): RunManager {
     logState(run);
     for (const t of run.timers) clearTimer(t);
     run.timers.clear();
-    after(run, addressNoteMs, () => {
-      if (run.address === null) run.addressNote = "none-yet";
-    });
+    if (run.opens !== "window") {
+      after(run, addressNoteMs, () => {
+        if (run.address === null) run.addressNote = "none-yet";
+      });
+    }
     if (run.stopRequested) void beginStop(run);
     resolveWaiters(run);
   }
@@ -300,6 +308,7 @@ export function createRunManager(deps: RunManagerDeps = {}): RunManager {
       id,
       runId: randomUUID(),
       command: [...(spec.display ?? spec.command)],
+      opens: spec.opens,
       state: "starting",
       child: null,
       pid: null,
@@ -335,7 +344,7 @@ export function createRunManager(deps: RunManagerDeps = {}): RunManager {
         env: runEnv(env),
         shell: false,
         windowsVerbatimArguments: false,
-        windowsHide: true,
+        windowsHide: spec.opens !== "window",
         detached: platform !== "win32",
         stdio: ["ignore", "pipe", "pipe"],
       });

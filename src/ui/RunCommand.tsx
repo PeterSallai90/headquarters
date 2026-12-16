@@ -141,7 +141,7 @@ export default function RunCommand({ projectId }: { projectId: string }) {
           </button>
         )}
       </p>
-      {ACTIVE.includes(status.state) && (
+      {ACTIVE.includes(status.state) && status.opens !== "window" && (
         <p>
           {address !== null ? (
             <a href={address} target="_blank" rel="noopener noreferrer">
@@ -157,7 +157,9 @@ export default function RunCommand({ projectId }: { projectId: string }) {
           )}
         </p>
       )}
-      {status.addressNote === "none-yet" && <p>No local address found yet; see the output</p>}
+      {status.opens !== "window" && status.addressNote === "none-yet" && (
+        <p>No local address found yet; see the output</p>
+      )}
       <Output lines={status.lines} runId={status.runId} />
     </div>
   );

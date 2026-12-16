@@ -625,6 +625,8 @@ export interface RunStatus {
   ok: true;
   /** The words of the command, for "Runs: ...". */
   command: string[];
+  /** "window": the program opens its own window, so the page shows no Open link. */
+  opens: RunOpens;
   state: RunState;
   runId: string | null;
   failure: { code: RunFailCode; message: string } | null;
@@ -638,4 +640,5 @@ export interface RunStatus {
   /** Set 60 seconds after the start when the output named no local address. */
   addressNote: "none-yet" | null;
 }
+export type RunOpens = "web" | "window";
 export type RunAnswer = RunStatus | { ok: false; code: RunFailCode; message: string; problems?: string[] };

@@ -2,13 +2,13 @@
 // Plain JSON plus a hand-written validator; no dependency. The file is only ever read.
 import fs from "node:fs";
 import path from "node:path";
-import type { RegistryStatus } from "../shared/api.ts";
+import type { RegistryStatus, RunOpens } from "../shared/api.ts";
 import { EXAMPLE_LABEL, REGISTRY_LABEL } from "./config.ts";
 import { isInside, PathRefusedError, resolveInRoot } from "./project-path.ts";
 
 export const TRANSLATION_FORMATS = ["json-ink", "po", "none"] as const;
 export type TranslationFormat = (typeof TRANSLATION_FORMATS)[number];
-export type RunSpec = { url: string } | { command: string[] };
+export type RunSpec = { url: string } | { command: string[]; opens: RunOpens };
 export interface Project {
   id: string;
   name: string;
@@ -105,6 +105,7 @@ function validateRun(value: unknown): { run: RunSpec } | { error: string } {
   const hasCommand = Object.hasOwn(value, "command");
   if (hasUrl === hasCommand) return { error: 'needs exactly one of "url" or "command".' };
   if (hasUrl) {
+    if (Object.hasOwn(value, "opens")) return { error: '"opens" only goes with "command".' };
     const url = value.url;
     if (typeof url !== "string") return { error: '"url" must be text.' };
     try {
@@ -124,7 +125,12 @@ function validateRun(value: unknown): { run: RunSpec } | { error: string } {
   ) {
     return { error: '"command" must be a non-empty list of words, for example ["npm", "run", "dev"].' };
   }
-  return { run: { command: [...(command as string[])] } };
+  let opens: RunOpens = "web";
+  if (Object.hasOwn(value, "opens")) {
+    if (value.opens !== "web" && value.opens !== "window") return { error: '"opens" must be "web" or "window".' };
+    opens = value.opens;
+  }
+  return { run: { command: [...(command as string[])], opens } };
 }
 
 function validBranch(b: string): boolean {

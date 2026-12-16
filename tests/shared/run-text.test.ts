@@ -7,6 +7,7 @@ import { commandText, stateText } from "../../src/shared/run-text.ts";
 const status = (over: Partial<RunStatus> = {}): RunStatus => ({
   ok: true,
   command: ["npm", "run", "dev"],
+  opens: "web",
   state: "stopped",
   runId: null,
   failure: null,

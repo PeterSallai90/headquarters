@@ -26,6 +26,14 @@ const runs = createRunManager({
 installShutdown({ runs, close: async () => {} });
 await runs.start("p", { command: [process.execPath, FAKE, mode, pidfile], cwd: path.dirname(pidfile), opens: "web" });
 const wait = async () => {
+  if (mode === "ignore-term") {
+    // The command must have installed its SIGTERM handler before the test signals; "spawn" comes earlier than that.
+    for (let i = 0; i < 400; i++) {
+      if (runs.status("p").lines.some((l) => l.text === "ignoring-term")) break;
+      await new Promise((r) => setTimeout(r, 25));
+    }
+    return 0;
+  }
   if (mode !== "tree") return 0;
   for (let i = 0; i < 400; i++) {
     const t = fs.existsSync(pidfile) ? fs.readFileSync(pidfile, "utf8") : "";
