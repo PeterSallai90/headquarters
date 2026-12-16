@@ -66,7 +66,7 @@ describe("version footer", () => {
   });
 
   it("AC8 shows the version only: no path, no branch", async () => {
-    stub(() => json({ version: "0.1.0", path: "C:\\Dev\\headquarters", branch: "develop" }));
+    stub(() => json({ version: "0.1.0", path: "/fake/project", branch: "develop" }));
     render(<App />);
     await waitFor(() => expect(footerText()).toContain("Version 0.1.0"));
     expect(footerText().trim()).toBe("Version 0.1.0");

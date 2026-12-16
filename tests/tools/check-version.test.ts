@@ -16,11 +16,10 @@ function fixture(pkg: string | null, tags: string[] = []): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "hq-version-"));
   if (pkg !== null) fs.writeFileSync(path.join(dir, "package.json"), pkg);
   const git = (...a: string[]) => {
-    const r = spawnSync(
-      "git",
-      ["-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false", ...a],
-      { cwd: dir, encoding: "utf8" },
-    );
+    const r = spawnSync("git", ["-c", "user.name=t", "-c", "user.email=noreply", "-c", "commit.gpgsign=false", ...a], {
+      cwd: dir,
+      encoding: "utf8",
+    });
     assert.equal(r.status, 0, r.stderr);
   };
   git("init", "-q");
