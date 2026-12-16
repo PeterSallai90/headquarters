@@ -22,11 +22,11 @@ export default function ProjectList() {
   if (load.state === "failed") return <div>Could not load the project list.</div>;
   if (load.state === "loading") return null;
   const { list } = load;
-  const lines = list.notices;
+  const lines = list.notices ?? [];
   return (
     <>
       <div>{list.message}</div>
-      {list.problems.map((line, i) => (
+      {(list.problems ?? []).map((line, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: a static list of text lines
         <p key={i}>{line}</p>
       ))}

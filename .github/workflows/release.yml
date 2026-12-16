@@ -1,0 +1,35 @@
+name: Release
+# After the owner merges the release pull request into main: tag vX.Y.Z from package.json and
+# create a GitHub Release with the pull request text. Creates only a tag and a release.
+on:
+  push:
+    branches: [main]
+permissions: {}
+jobs:
+  tag:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - name: Create tag and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          VERSION="$(node tools/release/check-version.ts . >/dev/null && node -p "require('./package.json').version")"
+          TAG="v${VERSION}"
+          if gh api "repos/${REPO}/git/ref/tags/${TAG}" >/dev/null 2>&1; then
+            echo "version not raised: tag ${TAG} already exists" >&2
+            exit 1
+          fi
+          gh api "repos/${REPO}/commits/${SHA}/pulls" --jq '.[0].body // ""' > body.txt
+          gh release create "${TAG}" --repo "${REPO}" --target "${SHA}" --title "${TAG}" --notes-file body.txt
