@@ -84,3 +84,21 @@ widens it in its own technical plan, one source at a time.
   page; a build test checks the output for them.
 - The drift check compares `src/server/github/`, the GitHub routes in `src/server/app.ts` and the
   CSP constant with this ADR.
+
+## Addendum for #99 (version read)
+
+1. One constant GraphQL query per project reads the newest 100 tags whose name contains "v"
+   (`refs(refPrefix: $tagPrefix, query: $tagQuery, first: 100, orderBy: {field: TAG_COMMIT_DATE,
+   direction: DESC})`) and the two version files on the registry's `defaultBranch` (`object(expression:)`,
+   `... on Blob`). Timeout 5 seconds, output at most 2 MiB. The repo and branch come from the registry.
+2. The released version is the highest strict `vX.Y.Z` among those tags, compared numerically. A
+   release tag older than the 100 newest tags is not seen; accepted (release tags are rare in these
+   projects, and the newest release is almost always among the newest tags).
+3. Blob text is untrusted: only the version field is extracted; binary, truncated or over 1 MiB is
+   "cannot be read". Nothing of the file is shown or logged.
+4. Exception to rule 5: this read is cached in memory per project, repo and branch, for 5 minutes after
+   success and 30 seconds after a failure; concurrent requests share one call. No background polling.
+5. A failure of this read never fails the page: the released version shows "unknown (GitHub not
+   reachable)"; the server log gets the failure code only.
+6. The local "On this PC" read is not part of this layer; it uses ADR 0003 (`resolveInProject`) and ADR
+   0007 rule 9 (read-only git) unchanged.
