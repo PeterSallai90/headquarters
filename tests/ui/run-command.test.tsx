@@ -11,6 +11,7 @@ const json = (body: unknown, status = 200) =>
 const status = (over: Record<string, unknown> = {}) => ({
   ok: true,
   command: ["npm", "run", "dev"],
+  opens: "web",
   state: "stopped",
   runId: null,
   failure: null,
@@ -357,5 +358,57 @@ describe("Run controls, command kind", () => {
     const n = calls(fn, "/api/projects/story/run").length;
     await new Promise((r) => setTimeout(r, 1300));
     expect(calls(fn, "/api/projects/story/run").length).toBe(n);
+  });
+});
+
+describe("Run controls, programs with their own window (addendum 1, AC-W5)", () => {
+  for (const state of ["starting", "running", "stopping"]) {
+    it(`AC-W5 opens window in ${state}: no Open link or button, no waiting text, no note, even with addressNote forced`, async () => {
+      open({
+        get: () =>
+          status({
+            command: ["godot", "--path", "game"],
+            opens: "window",
+            state,
+            runId: "r1",
+            addressNote: "none-yet",
+            address: state === "running" ? { url: "http://localhost:5173/", answers: true } : null,
+          }),
+      });
+      const sec = await section();
+      expect(await within(sec).findByText("Runs: godot --path game")).toBeTruthy();
+      expect(within(sec).queryByText("Open")).toBeNull();
+      expect(within(sec).queryByRole("link")).toBeNull();
+      expect(within(sec).queryByRole("button", { name: "Open" })).toBeNull();
+      expect(within(sec).queryByText("Waiting for the address")).toBeNull();
+      expect(within(sec).queryByText(/No local address found yet/)).toBeNull();
+    });
+  }
+
+  for (const state of ["stopped", "failed"]) {
+    it(`AC-W5 opens window in ${state}: still no Open or note, Start stays`, async () => {
+      open({ get: () => status({ opens: "window", state, addressNote: "none-yet" }) });
+      const sec = await section();
+      expect(await within(sec).findByRole("button", { name: "Start" })).toBeTruthy();
+      expect(within(sec).queryByText("Open")).toBeNull();
+      expect(within(sec).queryByText(/No local address found yet/)).toBeNull();
+      expect(within(sec).queryByText("Waiting for the address")).toBeNull();
+    });
+  }
+
+  it("AC-W5 opens window running still shows state, Stop and the output", async () => {
+    open({
+      get: () => status({ opens: "window", state: "running", runId: "r1", lines: [line(1, "hello from godot")] }),
+    });
+    const sec = await section();
+    expect(await within(sec).findByText("Running")).toBeTruthy();
+    expect(within(sec).getByRole("button", { name: "Stop" })).toBeTruthy();
+    expect(sec.querySelector("pre")?.textContent).toContain("hello from godot");
+  });
+
+  it("AC-W5 opens web keeps the Open area", async () => {
+    open({ get: () => status({ opens: "web", state: "running", runId: "r1" }) });
+    const sec = await section();
+    expect(await within(sec).findByText("Waiting for the address")).toBeTruthy();
   });
 });

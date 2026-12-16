@@ -24,7 +24,7 @@ const runs = createRunManager({
   }) as never,
 } as never);
 installShutdown({ runs, close: async () => {} });
-await runs.start("p", { command: [process.execPath, FAKE, mode, pidfile], cwd: path.dirname(pidfile) });
+await runs.start("p", { command: [process.execPath, FAKE, mode, pidfile], cwd: path.dirname(pidfile), opens: "web" });
 const wait = async () => {
   if (mode !== "tree") return 0;
   for (let i = 0; i < 400; i++) {

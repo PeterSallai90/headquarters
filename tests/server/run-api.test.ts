@@ -244,3 +244,49 @@ test("AC13 a cross-site GET of the status is refused", async () => {
   });
   assert.equal(res.status, 403);
 });
+
+// Addendum 1 (programs that open their own window): AC-W2, AC-W4 through the registry.
+const WIN = ["godot", "--path", "game"];
+test("AC-W4 GET without a run answers opens from the registry (web by default)", async () => {
+  const t = setup(
+    [
+      entry("w", { command: WIN, opens: "window" }),
+      entry("d", { command: CMD }),
+      entry("e", { command: CMD, opens: "web" }),
+    ],
+    "w1",
+  );
+  const get = async (id: string) => (await (await t.get(id)).json()) as { opens?: string };
+  assert.equal((await get("w")).opens, "window");
+  assert.equal((await get("d")).opens, "web");
+  assert.equal((await get("e")).opens, "web");
+  assert.equal(t.spawned.length, 0);
+});
+
+test("AC-W2 start passes opens from the registry: window shows the window, absent hides it", async () => {
+  const t = setup([entry("w", { command: WIN, opens: "window" }), entry("d", { command: CMD })], "w2");
+  const a = (await (await t.post("w", "start")).json()) as { opens?: string };
+  assert.equal(a.opens, "window");
+  assert.equal(t.spawned[0].options.windowsHide, false);
+  const b = (await (await t.post("d", "start")).json()) as { opens?: string };
+  assert.equal(b.opens, "web");
+  assert.equal(t.spawned[1].options.windowsHide, true);
+});
+
+test("AC-W4 a registry change while running does not change the running status's opens", async () => {
+  const t = setup([entry("w", { command: WIN, opens: "window" })], "w3");
+  await t.post("w", "start");
+  fs.writeFileSync(t.file, JSON.stringify([entry("w", { command: WIN })]));
+  assert.equal(((await (await t.get("w")).json()) as { opens?: string }).opens, "window");
+  fs.writeFileSync(t.file, "[]");
+  assert.equal(((await (await t.get("w")).json()) as { opens?: string }).opens, "window");
+});
+
+test("AC-W4 after the run ends the finished status keeps its opens until the registry is read again", async () => {
+  const t = setup([entry("w", { command: WIN, opens: "window" })], "w4");
+  await t.post("w", "start");
+  await t.post("w", "stop");
+  await new Promise((r) => setTimeout(r, 100));
+  const g = (await (await t.get("w")).json()) as { opens?: string; state: string };
+  assert.equal(g.opens, "window");
+});

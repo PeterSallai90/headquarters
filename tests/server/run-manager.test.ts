@@ -16,7 +16,7 @@ after(async () => {
   for (const m of managers) await m.stopAll({ force: true });
 });
 
-const spec = (...args: string[]) => ({ command: [process.execPath, FAKE, ...args], cwd: tmp });
+const spec = (...args: string[]) => ({ command: [process.execPath, FAKE, ...args], cwd: tmp, opens: "web" as const });
 // A fake child has an invented pid (9000, 9001, ...). The real tree killer must never get it: on Windows
 // taskkill would end whatever real process owns that pid, together with everything it started.
 const harmlessKiller = { stop: async () => {}, force: async () => {}, forceSync: () => {} };
@@ -92,7 +92,7 @@ test("AC1/AC5 a never-started project is stopped with empty output; stop while s
 test("AC2 start spawns exactly the argument array with shell false and the given folder", async () => {
   const { spawnFn, children } = fakeSpawn();
   const m = make({ spawnFn, platform: "linux" });
-  const p = m.start("p", { command: ["npm", "run", "dev"], cwd: tmp });
+  const p = m.start("p", { command: ["npm", "run", "dev"], cwd: tmp, opens: "web" as const });
   children[0].emit("spawn");
   const s = await p;
   assert.equal(s.state, "running");
@@ -146,7 +146,7 @@ test("AC6 a missing program gives failed/not-found and Running never appears", a
   const states: string[] = [];
   const m = make();
   const watch = setInterval(() => states.push(m.status("p").state), 1);
-  const r = await m.start("p", { command: ["hq-no-such-program-48"], cwd: tmp });
+  const r = await m.start("p", { command: ["hq-no-such-program-48"], cwd: tmp, opens: "web" as const });
   clearInterval(watch);
   assert.equal(r.state, "failed");
   assert.equal(r.failure?.code, "not-found");
@@ -472,4 +472,98 @@ test("AC3 the page stays responsive while 100,000 lines arrive: the event loop i
   const s = m.status("busy");
   assert.ok(JSON.stringify(s).length < 1_000_000);
   assert.ok(s.droppedLines >= 99_000);
+});
+
+// Addendum 1 (programs that open their own window): AC-W2, AC-W3, AC-W4.
+async function startFake(
+  over: Record<string, unknown>,
+  opens: "web" | "window" | undefined,
+  platform: NodeJS.Platform,
+) {
+  const { spawnFn, children } = fakeSpawn();
+  const m = make({ spawnFn, platform, ...over });
+  const spec = { command: ["godot", "--path", "game"], cwd: tmp, ...(opens ? { opens } : {}) };
+  const p = m.start("p", spec as never);
+  children[0].emit("spawn");
+  const s = await p;
+  return { m, s, child: children[0] as (typeof children)[0] & { stdout: PassThrough } };
+}
+
+for (const platform of ["win32", "linux", "darwin"] as const) {
+  test(`AC-W2 ${platform}: window starts with windowsHide false, web with true, all other options equal`, async () => {
+    const w = await startFake({}, "window", platform);
+    const b = await startFake({}, "web", platform);
+    const ow = w.child.options;
+    const ob = b.child.options;
+    assert.equal(ow.windowsHide, false);
+    assert.equal(ob.windowsHide, true);
+    assert.deepEqual({ ...ow, windowsHide: true }, ob);
+    assert.equal(ow.shell, false);
+    assert.equal(ow.windowsVerbatimArguments, false);
+    assert.equal(ow.detached, platform !== "win32");
+    assert.equal(ob.detached, platform !== "win32");
+  });
+}
+
+test("AC-W2 without opens (old callers) the child is hidden like web", async () => {
+  const a = await startFake({}, undefined, "win32");
+  assert.equal(a.child.options.windowsHide, true);
+});
+
+test("AC-W3 window: no address search, no probe, no address note, even with http://localhost:5173 in the output", async () => {
+  let probes = 0;
+  const w = await startFake(
+    {
+      addressNoteMs: 100,
+      probeEveryMs: 20,
+      probe: async () => {
+        probes++;
+        return true;
+      },
+    },
+    "window",
+    "win32",
+  );
+  w.child.stdout.write("Local: http://localhost:5173/\n");
+  await until(() => w.m.status("p").lines.some((l) => l.text.includes("5173")));
+  await new Promise((r) => setTimeout(r, 400));
+  const s = w.m.status("p");
+  assert.equal(probes, 0);
+  assert.equal(s.address, null);
+  assert.equal(s.addressNote, null);
+  assert.equal(s.state, "running");
+  assert.ok(s.lines.some((l) => l.text.includes("http://localhost:5173/")));
+});
+
+test("AC-W3 control: web with the same output does find the address", async () => {
+  const w = await startFake({ addressNoteMs: 100, probeEveryMs: 20 }, "web", "win32");
+  w.child.stdout.write("Local: http://localhost:5173/\n");
+  const s = await until(() => w.m.status("p").address);
+  assert.equal(s.url, "http://localhost:5173/");
+});
+
+test("AC-W3 window: the note timer is never set (no timer of addressNoteMs length)", async () => {
+  const delays: number[] = [];
+  await startFake(
+    {
+      addressNoteMs: 60000,
+      setTimer: (fn: () => void, ms: number) => {
+        delays.push(ms);
+        return setTimeout(fn, ms);
+      },
+    },
+    "window",
+    "win32",
+  );
+  assert.ok(!delays.includes(60000), JSON.stringify(delays));
+});
+
+test("AC-W4 the snapshot carries opens: empty is web, a run keeps its own value", async () => {
+  const m = make();
+  assert.equal((m.status("none") as { opens?: string }).opens, "web");
+  const w = await startFake({}, "window", "win32");
+  assert.equal((w.s as { opens?: string }).opens, "window");
+  assert.equal((w.m.status("p") as { opens?: string }).opens, "window");
+  const b = await startFake({}, "web", "win32");
+  assert.equal((b.m.status("p") as { opens?: string }).opens, "web");
 });
