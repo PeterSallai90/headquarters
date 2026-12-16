@@ -71,4 +71,27 @@ describe("version footer", () => {
     await waitFor(() => expect(footerText()).toContain("Version 0.1.0"));
     expect(footerText().trim()).toBe("Version 0.1.0");
   });
+
+  for (const path of ["/", "/settings"]) {
+    it(`AC8a footer is fixed to the bottom-right corner above content on ${path}`, async () => {
+      stub(() => json({ version: "0.1.0" }));
+      window.history.pushState({}, "", path);
+      render(<App />);
+      await waitFor(() => expect(footerText()).toContain("Version 0.1.0"));
+      const footer = document.querySelector("footer") as HTMLElement;
+      const cs = window.getComputedStyle(footer);
+      const has = (prop: string, inline: string) => (cs.getPropertyValue(prop) || inline).trim();
+      expect(has("position", footer.style.position)).toBe("fixed");
+      for (const [prop, inline] of [
+        ["right", footer.style.right],
+        ["bottom", footer.style.bottom],
+        ["z-index", footer.style.zIndex],
+      ]) {
+        const v = has(prop, inline);
+        expect(v, prop).not.toBe("");
+        expect(v, prop).not.toBe("auto");
+      }
+      expect(Number(has("z-index", footer.style.zIndex))).toBeGreaterThan(0);
+    });
+  }
 });
