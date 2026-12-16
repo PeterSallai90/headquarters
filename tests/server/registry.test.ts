@@ -96,6 +96,12 @@ const bad: [string, Record<string, unknown>, string, string][] = [
   ["run with neither key", proj({ run: {} }), "alpha", "run"],
   ["run file: url", proj({ run: { url: "file:///x" } }), "alpha", "run"],
   ["run empty command", proj({ run: { command: [] } }), "alpha", "run"],
+  ["opens Window", proj({ run: { command: ["x"], opens: "Window" } }), "alpha", "run"],
+  ["opens empty", proj({ run: { command: ["x"], opens: "" } }), "alpha", "run"],
+  ["opens number", proj({ run: { command: ["x"], opens: 1 } }), "alpha", "run"],
+  ["opens null", proj({ run: { command: ["x"], opens: null } }), "alpha", "run"],
+  ["opens with url", proj({ run: { url: "https://a.b/", opens: "web" } }), "alpha", "run"],
+  ["opens window with url", proj({ run: { url: "https://a.b/", opens: "window" } }), "alpha", "run"],
   [
     "run missing",
     (() => {
@@ -406,4 +412,34 @@ test("#24 a 5000-line broken file gives one short message", () => {
   const r = parse(`[\n${'{"a": 1},\n'.repeat(5000)}MARKER-XYZ`);
   assert.equal(r.reason, "invalid-json");
   assert.ok(r.message.length < 300 && !r.message.includes("MARKER") && !r.message.includes("\n"));
+});
+
+// Addendum 1 of #48, AC-W1: run.opens.
+function runOf(r: ReturnType<typeof parse>): Record<string, unknown> {
+  return ((r.projects ?? [])[0] as { run: Record<string, unknown> }).run;
+}
+test("AC-W1 opens window and opens web are accepted with a command", () => {
+  for (const opens of ["window", "web"]) {
+    const r = parse([proj({ run: { command: ["godot", "--path", "game"], opens } })]);
+    assert.equal(r.ok, true, JSON.stringify(r));
+    assert.deepEqual(runOf(r), { command: ["godot", "--path", "game"], opens });
+  }
+});
+test("AC-W1 absent opens becomes web in the parsed project; url projects get no opens", () => {
+  const r = parse([proj({ run: { command: ["npm", "run", "dev"] } })]);
+  assert.equal(r.ok, true);
+  assert.deepEqual(runOf(r), { command: ["npm", "run", "dev"], opens: "web" });
+  const u = parse([proj()]);
+  assert.deepEqual(runOf(u), { url: "https://example.com/" });
+});
+test("AC-W1 the error sentences are exact", () => {
+  const only = parse([proj({ run: { url: "https://a.b/", opens: "window" } })]);
+  assert.ok(only.issues?.some((i) => i.field === "run" && i.message.includes('"opens" only goes with "command".')));
+  for (const opens of ["Window", "", 1, null]) {
+    const r = parse([proj({ run: { command: ["x"], opens } })]);
+    assert.ok(
+      r.issues?.some((i) => i.field === "run" && i.message.includes('"opens" must be "web" or "window".')),
+      JSON.stringify([opens, r.issues]),
+    );
+  }
 });

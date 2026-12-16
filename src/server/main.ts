@@ -21,6 +21,8 @@ import { listen } from "./listen.ts";
 import { createRegistry, toStatus } from "./registry.ts";
 import { createRestoreLog } from "./restore/restore-log.ts";
 import { createRestoreService } from "./restore/service.ts";
+import { createRunManager } from "./run/manager.ts";
+import { installShutdown } from "./run/shutdown.ts";
 import { createSettingsStore } from "./settings.ts";
 import { assertBuilt, productionUi } from "./static.ts";
 import { createWriteLog } from "./writes/write-log.ts";
@@ -60,6 +62,7 @@ async function start(): Promise<void> {
   });
   // The scheduler starts after the server listens and runs only while it runs (ADR 0007 rule 18).
   const scheduler = createAutoBackupScheduler({ service: backup, settings, registry, now: () => new Date() });
+  const runs = createRunManager();
   const app = createApp({
     port: () => port,
     ui: (c, next) => ui(c, next),
@@ -71,6 +74,7 @@ async function start(): Promise<void> {
     restore,
     scheduler,
     folderDialog,
+    runs,
     csp: !dev,
   });
   // Listen first, so a failed listen exits before Vite starts any watchers.
@@ -103,18 +107,19 @@ async function start(): Promise<void> {
   }
   console.log(`Headquarters is running at http://127.0.0.1:${port} (Ctrl+C to stop)`);
   scheduler.start();
-  const stop = () => {
-    scheduler.stop();
-    folderDialog.close();
-    closeUi()
-      .catch(() => {})
-      .finally(() => {
-        server.close(() => process.exit(0));
+  // ADR 0012 rule 9: closing Headquarters stops every command it started, then the server.
+  installShutdown({
+    runs,
+    close: async () => {
+      scheduler.stop();
+      folderDialog.close();
+      await closeUi().catch(() => {});
+      await new Promise<void>((resolve) => {
+        server.close(() => resolve());
         server.closeAllConnections();
       });
-  };
-  process.once("SIGINT", stop);
-  process.once("SIGTERM", stop);
+    },
+  });
 }
 
 start().catch((err: unknown) => {

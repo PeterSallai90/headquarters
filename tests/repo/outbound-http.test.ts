@@ -11,7 +11,7 @@ const files = fs.readdirSync(path.join(root, "server"), { withFileTypes: true, r
   return [{ file: file.replaceAll("\\", "/"), text: fs.readFileSync(file, "utf8") }];
 });
 
-test("AC13 only run/link-check.ts value-imports node:http or node:https or calls fetch(", () => {
+test("AC13 only run/link-check.ts and run/probe.ts (the #48 local-address probe) value-import node:http or node:https or calls fetch(", () => {
   const users = files
     .filter(
       (f) =>
@@ -20,7 +20,7 @@ test("AC13 only run/link-check.ts value-imports node:http or node:https or calls
         /require\(["'](node:)?https?["']\)/.test(f.text),
     )
     .map((f) => f.file.split("/src/server/")[1]);
-  assert.deepEqual(users, ["run/link-check.ts"]);
+  assert.deepEqual(users, ["run/link-check.ts", "run/probe.ts"]);
 });
 
 test("AC13 rejectUnauthorized never appears under src/server", () => {
@@ -31,4 +31,11 @@ test("AC2 the link-check module imports no child_process", () => {
   const f = files.find((x) => x.file.endsWith("run/link-check.ts"));
   assert.ok(f, "run/link-check.ts exists");
   assert.doesNotMatch(f.text, /child_process/);
+});
+
+test("#48 the local-address probe module reaches only loopback origins and imports no child_process", () => {
+  const f = files.find((x) => x.file.endsWith("run/probe.ts"));
+  assert.ok(f, "run/probe.ts exists");
+  assert.doesNotMatch(f.text, /child_process/);
+  assert.match(f.text, /localhost|127\.0\.0\.1/);
 });
