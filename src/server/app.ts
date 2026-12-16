@@ -66,6 +66,7 @@ import { checkLink } from "./run/link-check.ts";
 import { createRunManager, type RunManager } from "./run/manager.ts";
 import { projectRunStatus, startProjectRun, stopProjectRun } from "./run/project-run.ts";
 import { createSettingsStore, type Settings, type SettingsStore } from "./settings.ts";
+import { readVersion } from "./version.ts";
 import { createConfirmationStore } from "./writes/confirmations.ts";
 import { parseAnswerRequest, parseNewIssueRequest, writeRoute } from "./writes/request.ts";
 import type { WriteLog } from "./writes/write-log.ts";
@@ -114,6 +115,8 @@ export function createApp(opts: {
   now?: () => Date;
   /** The wait before the board is checked again after an unclear add (#64); tests only. */
   sleep?: (ms: number) => Promise<void>;
+  /** The version shown in the footer (#98); the default is read from package.json once at start. */
+  version?: string;
   csp?: boolean;
 }): Hono {
   const app = new Hono();
@@ -135,6 +138,8 @@ export function createApp(opts: {
   app.use("*", opts.csp ? secureHeaders({ contentSecurityPolicy: PRODUCTION_CSP }) : secureHeaders()); // first, so 403 and error responses carry the headers too
   app.use("*", hostOriginGuard(opts.port));
   // Reading the list again on each request is how a fixed file shows up on reload (no watcher).
+  const version = opts.version ?? readVersion(ROOT);
+  app.get("/api/version", (c) => c.json({ version }));
   app.get("/api/registry", async (c) => {
     c.header("Cache-Control", "no-store");
     return c.json(toStatus(await opts.registry.reload()));
