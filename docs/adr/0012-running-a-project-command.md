@@ -1,11 +1,12 @@
 # ADR 0012: Running a project's command
 
 - Status: Proposed in the pull request of #48; accepted with it.
-- Date: 2026-12-13
+- Date: 2026-12-13; amended 2026-12-16 (rule 13, programs with their own window; owner decision
+  after the hand test of #48)
 - Issue: #48
 - Elaborates: ADR 0001 (child processes: argument arrays, no shell), ADR 0002 (request guard),
-  ADR 0003 (registry `run.command`, read only), ADR 0004 rule 8 (which fields reach the page). It
-  changes no rule in them.
+  ADR 0003 (registry `run.command` and `run.opens`, read only), ADR 0004 rule 8 (which fields
+  reach the page). It changes no rule in them.
 
 ## Context
 
@@ -61,8 +62,9 @@ Ending the process tree on Windows:
 6. **Process tree.** On Linux and macOS the child starts with `detached: true` (own process group);
    stop sends `SIGTERM` to the group and `SIGKILL` 5 seconds later if the first process has not
    exited; after the first process exits on its own the group gets one `SIGKILL` so no child of the
-   run remains. On Windows the child starts with `detached: false` and `windowsHide: true` (it shares
-   Headquarters' console, so Ctrl+C and closing the console reach it too); stop runs
+   run remains. On Windows the child starts with `detached: false` and `windowsHide: true` (`false`
+   for `opens: "window"`, rule 13; it shares Headquarters' console, so Ctrl+C and closing the
+   console reach it too); stop runs
    `%SystemRoot%\System32\taskkill.exe /PID <pid> /T /F` at once, because a console program cannot
    receive a polite stop from outside. A pid is only used while the child's `exit` event has not
    come (the operating system keeps the pid reserved until then).
@@ -80,11 +82,19 @@ Ending the process tree on Windows:
 11. **Local address.** The first `http://localhost:<port>` or `http://127.0.0.1:<port>` in the output
     (after escape sequences are removed) becomes `http://<host>:<port>/`; no other host, scheme or
     path is used. The server checks it with a GET to that origin only (2 seconds, no redirects
-    followed, body discarded), once per second until it answers or the run ends.
+    followed, body discarded), once per second until it answers or the run ends. Only for
+    `opens: "web"`; rule 13 for `opens: "window"`.
 12. **Requests.** `GET /api/projects/:id/run` reads; `POST .../run/start` and `POST .../run/stop`
     take the body `{}` only, through the write guard (Origin required, JSON, size limit) and the
     same-origin `Sec-Fetch-Site` check. The command words and the local address reach the page
     (ADR 0004 rule 8 allows it for this screen); the folder path and the environment never do.
+13. **Programs with their own window.** With `"opens": "window"` in the registry (ADR 0003) the
+    program is a desktop program, not a web server. It starts with `windowsHide: false` so Windows
+    shows its window (with `true` Windows passes SW_HIDE and programs such as Godot honour it); the
+    other spawn options and the stop rules (6, 7, 9) stay the same. Rule 11 is skipped: no address
+    is looked for or checked and no "no address yet" note is set. The run status carries
+    `opens`, so the page shows no Open link and no waiting text. The value is read with the
+    command on every start; a running program keeps the value it was started with.
 
 ## Consequences
 
@@ -96,5 +106,11 @@ Ending the process tree on Windows:
   running, and children whose parent exited on its own are not found by `taskkill /T`. A job object
   (option B) is the follow-up if this shows up in practice; it needs no change to these rules.
 - On Linux and macOS a child that leaves its process group on purpose (`setsid`) is not ended.
+- `windowsHide: false` lets a console program that runs while Headquarters has no console of its
+  own open a console window; `opens: "window"` is meant for desktop programs, where that is the
+  point. On Linux and macOS the flag changes nothing at spawn time (the window appears through the
+  inherited `DISPLAY` or `WAYLAND_DISPLAY`); only the address handling differs.
+- Stopping a desktop program on Windows is a forced end (rule 6), like any other run: it gets no
+  chance to ask about unsaved work. Closing its window by hand ends the run normally.
 - The drift check compares `src/server/run/` and the shutdown code in `src/server/main.ts` with
   this ADR.

@@ -3,6 +3,7 @@
 - Status: Accepted (owner approved PR #21, 2026-12-10)
 - Date: 2026-12-10
 - Issue: #4
+- Amended: 2026-12-16, #48 (owner decision): registry rule 2, the optional `run.opens` field.
 - Elaborates: ADR 0001, section "Security" ("Every file access is resolved (real path) and checked
   to lie inside a registered project root"). It changes nothing in it; it fixes the exact rules so
   every later feature uses the same check.
@@ -39,7 +40,11 @@ runtime dependency, escalation trigger).
    `config/projects.example.json` (committed) shows the format with made-up values only.
 2. Fields: `id`, `name`, `folder`, `repo`, `defaultBranch`, `run`, `translations` (issue #4).
    `run` is either `{ "url": "http(s)://..." }` or `{ "command": ["program", "arg", ...] }`; a
-   command is always an argument array, never a shell string (ADR 0001).
+   command is always an argument array, never a shell string (ADR 0001). A command may add
+   `"opens": "web"` (the default when absent: the program serves a local web address) or
+   `"opens": "window"` (the program opens its own window, for example a game engine); any other
+   value, or `opens` next to `url`, is an error of the `run` field. How each value is run is in
+   ADR 0012.
 3. The whole file is valid or none of it is used (all-or-nothing). A missing project folder marks
    only that project. Unknown fields give a warning, not an error.
 4. The file is read at startup and on every request for the registry status; the latest read
