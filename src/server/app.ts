@@ -743,7 +743,10 @@ export function createApp(opts: {
       return c.json<LinkCheckAnswer>({ ok: false, message: st.message, problems: st.problems });
     }
     const project = state.projects.find((x) => x.id === id);
-    if (!project || !("url" in project.run)) return c.text("Project not found", 404);
+    if (project && !project.run) {
+      return c.json<LinkCheckAnswer>({ ok: false, code: "no-run", message: "No way to run set", problems: [] });
+    }
+    if (!project?.run || !("url" in project.run)) return c.text("Project not found", 404);
     return c.json<LinkCheckAnswer>({ ok: true, check: await linkChecker.get(id, project.run.url) });
   });
   // #48 (ADR 0012): start and stop a project's registered command. A GET never changes anything; the POSTs take

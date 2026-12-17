@@ -1,5 +1,6 @@
 // Project registry (ADR 0003): which projects Headquarters manages, read from one local file.
-// Plain JSON plus a hand-written validator; no dependency. The file is only ever read.
+// Plain JSON plus a hand-written validator; no dependency. This file only reads the registry; the one writer
+// (appending projects the owner confirmed, ADR 0003 addendum for #96) is registry-writer.ts.
 import fs from "node:fs";
 import path from "node:path";
 import type { RegistryStatus, RunOpens } from "../shared/api.ts";
@@ -15,7 +16,8 @@ export interface Project {
   folder: string;
   repo: string;
   defaultBranch: string;
-  run: RunSpec;
+  /** Optional (#96): a project without it shows "No way to run set" and nothing is ever started for it. */
+  run?: RunSpec;
   translations: TranslationFormat;
 }
 export type FolderState = { found: true } | { found: false; message: string };
@@ -66,6 +68,11 @@ const KNOWN = new Set(["id", "name", "folder", "repo", "defaultBranch", "run", "
 /** True for an id the registry could hold (shape and length). */
 export function isProjectId(s: string): boolean {
   return s.length <= 64 && ID_RE.test(s);
+}
+
+/** True for an owner/name repo the registry accepts. */
+export function isRepo(s: string): boolean {
+  return REPO_RE.test(s) && !s.endsWith("/.") && !s.endsWith("/..");
 }
 
 function countMessage(n: number): string {
@@ -133,7 +140,8 @@ function validateRun(value: unknown): { run: RunSpec } | { error: string } {
   return { run: { command: [...(command as string[])], opens } };
 }
 
-function validBranch(b: string): boolean {
+/** True for a branch name the registry accepts. */
+export function isBranch(b: string): boolean {
   return (
     BRANCH_RE.test(b) &&
     !b.includes("..") &&
@@ -211,28 +219,25 @@ export function parseRegistry(text: string, opts: RegistryOptions = {}): ParseRe
     else folder = raw.folder as string;
 
     let repo = "";
-    if (
-      typeof raw.repo !== "string" ||
-      !REPO_RE.test(raw.repo) ||
-      raw.repo.endsWith("/.") ||
-      raw.repo.endsWith("/..")
-    ) {
+    if (typeof raw.repo !== "string" || !isRepo(raw.repo)) {
       bad("repo", "must look like owner/name.");
     } else {
       repo = raw.repo;
     }
 
     let defaultBranch = "";
-    if (typeof raw.defaultBranch !== "string" || !validBranch(raw.defaultBranch)) {
+    if (typeof raw.defaultBranch !== "string" || !isBranch(raw.defaultBranch)) {
       bad("defaultBranch", "must be a branch name such as main or develop.");
     } else {
       defaultBranch = raw.defaultBranch;
     }
 
-    let run: RunSpec = { url: "" };
-    const r = validateRun(raw.run);
-    if ("error" in r) bad("run", r.error);
-    else run = r.run;
+    let run: RunSpec | undefined;
+    if (Object.hasOwn(raw, "run")) {
+      const r = validateRun(raw.run);
+      if ("error" in r) bad("run", r.error);
+      else run = r.run;
+    }
 
     let translations: TranslationFormat = "none";
     if (
@@ -254,7 +259,7 @@ export function parseRegistry(text: string, opts: RegistryOptions = {}): ParseRe
       }
     }
     if (issues.length === before) {
-      projects.push({ id, name, folder, repo, defaultBranch, run, translations });
+      projects.push(run === undefined ? { id, name, folder, repo, defaultBranch, translations } : { id, name, folder, repo, defaultBranch, run, translations });
     }
   });
 
@@ -390,8 +395,11 @@ function issueLine(i: RegistryIssue): string {
 
 /** The answer of GET /api/registry: plain text only, no local paths. */
 export function toStatus(s: RegistryState): RegistryStatus {
-  if (!s.ok) return { ok: false, message: s.message, problems: s.issues.map(issueLine), notices: [], projectCount: 0 };
+  if (!s.ok) {
+    const canAdd = s.reason === "missing";
+    return { ok: false, message: s.message, problems: s.issues.map(issueLine), notices: [], projectCount: 0, canAdd };
+  }
   const notices = s.warnings.map((w) => w.message);
   for (const p of s.projects) if (!p.folderState.found) notices.push(p.folderState.message);
-  return { ok: true, message: s.message, problems: [], notices, projectCount: s.projects.length };
+  return { ok: true, message: s.message, problems: [], notices, projectCount: s.projects.length, canAdd: true };
 }
