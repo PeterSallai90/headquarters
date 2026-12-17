@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { ProjectList as ProjectListAnswer } from "../shared/api.ts";
 import BackupPanel from "./BackupPanel.tsx";
 import { Link } from "./router.tsx";
+import VersionBlock from "./VersionBlock.tsx";
 
 type Load = { state: "loading" } | { state: "failed" } | { state: "done"; list: ProjectListAnswer };
 
@@ -47,6 +48,7 @@ export default function ProjectList() {
             <li key={p.id}>
               <Link to={`/projects/${encodeURIComponent(p.id)}`}>{p.name}</Link> <span>{p.repo}</span>{" "}
               <span>{p.folderFound ? "folder found" : "folder not found"}</span>
+              <VersionBlock projectId={p.id} />
             </li>
           ))}
         </ul>

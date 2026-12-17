@@ -5,6 +5,7 @@ import NewIssue from "./NewIssue.tsx";
 import PullList from "./PullList.tsx";
 import RunArea from "./RunArea.tsx";
 import { Link } from "./router.tsx";
+import VersionBlock from "./VersionBlock.tsx";
 
 type Load =
   | { state: "loading" }
@@ -91,6 +92,7 @@ export default function ProjectHome({ id }: { id: string }) {
   return (
     <div>
       <h2>{p.name}</h2>
+      <VersionBlock projectId={p.id} showProblems />
       <p>
         Repository:{" "}
         <a href={`https://github.com/${p.repo}`} target="_blank" rel="noopener noreferrer">

@@ -1,10 +1,11 @@
 // The three read-only git calls of a backup scan (ADR 0007 addendum). Every call starts with the same
 // prefix: --no-optional-locks keeps `git status` from refreshing .git/index, and core.fsmonitor=false
 // keeps git from running a monitor program the project configured. No call writes and none needs GitHub.
-import fs from "node:fs";
-import path from "node:path";
 import type { BackupErrorCode } from "../../shared/api.ts";
+import { checkClone, gitReadArgs } from "../git-read.ts";
 import type { GhRunner } from "../github/gh.ts";
+
+export { checkClone };
 
 export interface GitFiles {
   /** Entries git reports as ignored; a path ending in "/" is a folder an ignore pattern matches as a whole. */
@@ -15,31 +16,9 @@ export interface GitFiles {
 export type GitFilesResult = ({ ok: true } & GitFiles) | { ok: false; code: BackupErrorCode };
 
 const BIG = 16 * 1024 * 1024;
-const win = process.platform === "win32";
-const same = (a: string, b: string) => (win ? a.toLowerCase() === b.toLowerCase() : a === b);
-
-/** Is realRoot the top of a git clone? (`rev-parse --show-toplevel` must name the folder itself.) */
-export async function checkClone(
-  git: GhRunner,
-  realRoot: string,
-): Promise<"ok" | "not-a-repo" | "git-missing" | "git-failed"> {
-  const prefix = ["--no-optional-locks", "-c", "core.fsmonitor=false", "-C", realRoot];
-  const top = await git([...prefix, "rev-parse", "--show-toplevel"], { timeoutMs: 15_000 });
-  if (top.kind === "missing") return "git-missing";
-  if (top.kind !== "done") return "git-failed";
-  if (top.exitCode === 128) return "not-a-repo";
-  if (top.exitCode !== 0) return "git-failed";
-  let toplevel: string;
-  try {
-    toplevel = await fs.promises.realpath(path.resolve(top.stdout.trim()));
-  } catch {
-    return "not-a-repo";
-  }
-  return same(toplevel, realRoot) ? "ok" : "not-a-repo";
-}
 
 export async function readGitFiles(git: GhRunner, realRoot: string): Promise<GitFilesResult> {
-  const prefix = ["--no-optional-locks", "-c", "core.fsmonitor=false", "-C", realRoot];
+  const prefix = gitReadArgs(realRoot);
   const clone = await checkClone(git, realRoot);
   if (clone !== "ok") return { ok: false, code: clone };
 

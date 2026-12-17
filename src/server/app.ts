@@ -21,6 +21,7 @@ import type {
   NewIssueAnswer,
   OpenAnswer,
   OpenCode,
+  ProjectVersionAnswer,
   PullDetailAnswer,
   PullsAnswer,
   RecentDecision,
@@ -66,6 +67,7 @@ import { checkLink } from "./run/link-check.ts";
 import { createRunManager, type RunManager } from "./run/manager.ts";
 import { projectRunStatus, startProjectRun, stopProjectRun } from "./run/project-run.ts";
 import { createSettingsStore, type Settings, type SettingsStore } from "./settings.ts";
+import { createVersionService } from "./version/service.ts";
 import { readVersion } from "./version.ts";
 import { createConfirmationStore } from "./writes/confirmations.ts";
 import { parseAnswerRequest, parseNewIssueRequest, writeRoute } from "./writes/request.ts";
@@ -684,6 +686,20 @@ export function createApp(opts: {
     const saved = await autoBackupAnswer(await settings.read(), await opts.registry.reload());
     void Promise.resolve(opts.scheduler?.poke()).catch(() => {});
     return c.json<SaveAutoBackupAnswer>({ ok: true, autoBackup: saved.answer, warnings: saved.answer.warnings });
+  });
+  // #99: released, in development and on this PC. Read only; GitHub results are cached by the service.
+  const versions = createVersionService({ registry: opts.registry, gh: opts.gh });
+  app.get("/api/projects/:id/version", sameSiteOnly, async (c) => {
+    c.header("Cache-Control", "no-store");
+    const id = c.req.param("id");
+    if (!isProjectId(id)) return c.text("Project not found", 404);
+    const state = await opts.registry.reload();
+    if (!state.ok) {
+      const st = toStatus(state);
+      return c.json<ProjectVersionAnswer>({ ok: false, message: st.message, problems: st.problems });
+    }
+    const answer = await versions.read(id);
+    return answer ? c.json<ProjectVersionAnswer>({ ok: true, version: answer }) : c.text("Project not found", 404);
   });
   // #45: read-only listing of one folder of a project. Names, sizes and dates only, never contents.
   app.get("/api/projects/:id/files", sameSiteOnly, async (c) => {
