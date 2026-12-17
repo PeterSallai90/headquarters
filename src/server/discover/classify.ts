@@ -73,7 +73,9 @@ export function classify(recognitions: Recognition[], registryEntries: RegistryE
       };
     }
     const repoKey = rec.repo.toLowerCase();
-    const known = registryEntries.find((e) => sameFolder(e.realFolder, rec.realFolder) || e.repo.toLowerCase() === repoKey);
+    const known = registryEntries.find(
+      (e) => sameFolder(e.realFolder, rec.realFolder) || e.repo.toLowerCase() === repoKey,
+    );
     if (known) {
       return {
         rowId,
@@ -87,16 +89,15 @@ export function classify(recognitions: Recognition[], registryEntries: RegistryE
     }
     const id = freeProjectId(rec.id, takenIds);
     takenIds.add(id);
-    const notes: string[] = [];
+    // One note per row: a repeated repo is the more important one.
     const first = firstOfRepo.get(repoKey);
     if (first === undefined) firstOfRepo.set(repoKey, rec.name);
-    else notes.push(`same repo as ${first}`);
-    if (rec.run === null) notes.push(NO_RUN_NOTE);
+    const note = first !== undefined ? `same repo as ${first}` : rec.run === null ? NO_RUN_NOTE : undefined;
     return {
       rowId,
       folderName: shown(rec.folderName),
       group: "addable",
-      ...(notes.length > 0 ? { note: notes.join("; ") } : {}),
+      ...(note !== undefined ? { note } : {}),
       ticked: first === undefined,
       name: rec.name,
       id,

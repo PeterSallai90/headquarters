@@ -1,8 +1,10 @@
 import fs from "node:fs";
+import path from "node:path";
 import { promisify } from "node:util";
 import { type Context, type ErrorHandler, Hono, type MiddlewareHandler, type NotFoundHandler } from "hono";
 import { secureHeaders } from "hono/secure-headers";
 import type {
+  AddAnswer,
   AnswerAnswer,
   AutoBackupAnswer,
   DecisionIssueAnswer,
@@ -21,6 +23,7 @@ import type {
   NewIssueAnswer,
   OpenAnswer,
   OpenCode,
+  ProjectsFolderAnswer,
   ProjectVersionAnswer,
   PullDetailAnswer,
   PullsAnswer,
@@ -29,6 +32,8 @@ import type {
   SaveAutoBackupAnswer,
   SaveEditorAnswer,
   SaveFolderAnswer,
+  SaveProjectsFolderAnswer,
+  ScanAnswer,
   SettingsAnswer,
   StartRunAnswer,
   WaitingDecision,
@@ -39,6 +44,8 @@ import { checkBackupFolder, folderContext, parseBrowsePath, parseFolderInput } f
 import type { BackupService } from "./backup/service.ts";
 import { ROOT, SETTINGS_FILE } from "./config.ts";
 import { PRODUCTION_CSP } from "./csp.ts";
+import { checkProjectsFolder, resolveProjectsFolder } from "./discover/projects-folder.ts";
+import type { DiscoverService } from "./discover/service.ts";
 import { createEditorLauncher, type EditorLauncher } from "./editor-launcher.ts";
 import { checkEditorProgram, type EditorContext } from "./editor-program.ts";
 import { createFolderDialog, type FolderDialog } from "./folder-dialog.ts";
@@ -109,6 +116,8 @@ export function createApp(opts: {
   backup?: BackupService;
   /** The restore service (#67). Without it the restore routes answer 404. */
   restore?: RestoreService;
+  /** The project scan (#96, ADR 0013). Without it the discover routes answer 404. */
+  discover?: DiscoverService;
   /** The automatic backup scheduler (#68): poked after the automatic backup settings were saved. */
   scheduler?: { poke(): unknown };
   /** True while a backup or a restore runs; the default asks the two services. */
@@ -450,6 +459,12 @@ export function createApp(opts: {
       notice,
     };
   }
+  /** The projects folder as Settings shows it; the default is the folder that holds Headquarters' own folder. */
+  async function projectsFolderAnswer(): Promise<ProjectsFolderAnswer> {
+    if (opts.discover) return opts.discover.projectsFolder();
+    const f = await resolveProjectsFolder(settings, path.dirname(ROOT));
+    return { path: f.path, isDefault: f.isDefault, found: f.found };
+  }
   app.get("/api/settings", sameSiteOnly, async (c) => {
     c.header("Cache-Control", "no-store");
     const stored = await settings.read();
@@ -473,6 +488,7 @@ export function createApp(opts: {
     const auto = await autoBackupAnswer(stored, state);
     notice ??= auto.notice;
     return c.json<SettingsAnswer>({
+      projectsFolder: await projectsFolderAnswer(),
       backupFolder: shown,
       problem,
       warnings,
@@ -638,6 +654,34 @@ export function createApp(opts: {
     }
     return c.json<SaveFolderAnswer>({ ok: true, backupFolder: r.real, warnings: r.warnings });
   });
+  // #96 (ADR 0007 rules 24 to 27): the projects folder. A full local path of an existing folder, saved as its real
+  // path; null returns to the default. The answer never repeats what was typed.
+  app.post("/api/settings/projects-folder", writeGuard[0], writeGuard[1], writeGuard[2], sameOriginOnly, async (c) => {
+    c.header("Cache-Control", "no-store");
+    const refuse = (code: string, message: string, status: 400 | 500) =>
+      c.json<SaveProjectsFolderAnswer>({ ok: false, code, message }, status);
+    let json: unknown;
+    try {
+      json = await c.req.json();
+    } catch {
+      return refuse("invalid", "The request is not valid.", 400);
+    }
+    const text = exactBody(json, "path");
+    if (text !== null && typeof text !== "string") return refuse("invalid", "The request is not valid.", 400);
+    let real: string | null = null;
+    if (text !== null) {
+      const r = await checkProjectsFolder(text);
+      if (!r.ok) return refuse(r.code, r.message, 400);
+      real = r.real;
+    }
+    try {
+      await settings.setProjectsFolder(real);
+    } catch {
+      console.error("Saving the settings failed");
+      return refuse("save-failed", "The setting could not be saved. The old setting is kept.", 500);
+    }
+    return c.json<SaveProjectsFolderAnswer>({ ok: true, projectsFolder: await projectsFolderAnswer() });
+  });
   // #68: the automatic backup settings (ADR 0007 rule 16 and 17). Same write rules as the manual folder.
   app.post("/api/settings/auto-backup", writeGuard[0], writeGuard[1], writeGuard[2], sameOriginOnly, async (c) => {
     c.header("Cache-Control", "no-store");
@@ -780,6 +824,48 @@ export function createApp(opts: {
         return runReply(c, await result(opts.registry, runs, id));
       },
     );
+  }
+  // #96 (ADR 0013): "Find projects" and "Add selected". Same-origin JSON POSTs only, because they start processes and
+  // write the project list. The page sends ids; no path, command or folder name ever comes from the request.
+  const discover = opts.discover;
+  if (discover) {
+    const ROW_ID = /^r[1-9][0-9]{0,2}$/;
+    app.post("/api/discover/scan", writeGuard[0], writeGuard[1], writeGuard[2], sameOriginOnly, async (c) => {
+      c.header("Cache-Control", "no-store");
+      let json: unknown;
+      try {
+        json = await c.req.json();
+      } catch {
+        json = undefined;
+      }
+      const empty = typeof json === "object" && json !== null && !Array.isArray(json) && Object.keys(json).length === 0;
+      if (!empty) {
+        return c.json<ScanAnswer>({ ok: false, code: "bad-path", message: "The request is not valid." }, 400);
+      }
+      return c.json<ScanAnswer>(await discover.scan());
+    });
+    app.post("/api/discover/add", writeGuard[0], writeGuard[1], writeGuard[2], sameOriginOnly, async (c) => {
+      c.header("Cache-Control", "no-store");
+      const invalid = () =>
+        c.json<AddAnswer>({ ok: false, code: "internal", message: "The request is not valid." }, 400);
+      let json: unknown;
+      try {
+        json = await c.req.json();
+      } catch {
+        return invalid();
+      }
+      if (typeof json !== "object" || json === null || Array.isArray(json)) return invalid();
+      const body = json as Record<string, unknown>;
+      const keys = Object.keys(body).sort();
+      const { reviewId, rowIds } = body;
+      if (keys.length !== 2 || keys[0] !== "reviewId" || keys[1] !== "rowIds") return invalid();
+      if (typeof reviewId !== "string" || reviewId.length === 0 || reviewId.length > 64) return invalid();
+      if (!Array.isArray(rowIds) || rowIds.length < 1 || rowIds.length > 200) return invalid();
+      if (!rowIds.every((r) => typeof r === "string" && ROW_ID.test(r)) || new Set(rowIds).size !== rowIds.length) {
+        return invalid();
+      }
+      return c.json<AddAnswer>(await discover.add(reviewId, rowIds as string[]));
+    });
   }
   // #46 (ADR 0009): open a file or folder of a project in the PC's default app. Same-origin JSON POST only.
   app.post("/api/projects/:id/open", writeGuard[0], writeGuard[1], writeGuard[2], sameOriginOnly, async (c) => {
@@ -1054,6 +1140,8 @@ export function createApp(opts: {
   app.all("/api/backup", notFoundHandler);
   app.all("/api/backup/*", notFoundHandler);
   app.all("/api/decisions", notFoundHandler);
+  app.all("/api/discover", notFoundHandler);
+  app.all("/api/discover/*", notFoundHandler);
   app.all("/api/settings", notFoundHandler);
   app.all("/api/settings/*", notFoundHandler);
   app.all("/api/folders", notFoundHandler);

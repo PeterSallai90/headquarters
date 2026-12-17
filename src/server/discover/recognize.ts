@@ -3,8 +3,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { ProjectStack } from "../../shared/api.ts";
-import type { GhOutcome, GhRunner } from "../github/gh.ts";
 import { gitReadArgs } from "../git-read.ts";
+import type { GhOutcome, GhRunner } from "../github/gh.ts";
 import { resolveInRoot } from "../project-path.ts";
 import { isBranch } from "../registry.ts";
 import type { Recognition } from "./classify.ts";

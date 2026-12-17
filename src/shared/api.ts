@@ -289,6 +289,8 @@ export interface SettingsAnswer {
   autoBackup: AutoBackupAnswer;
   /** The editor program path (#92, ADR 0010); shown on the Settings page only. */
   editor: string | null;
+  /** Where "Find projects" looks (#96, ADR 0007 rules 24 to 27); shown on the Settings page only. */
+  projectsFolder: ProjectsFolderAnswer;
 }
 /** The projects folder: the saved one or the default (the folder that holds Headquarters' own folder). */
 export interface ProjectsFolderAnswer {

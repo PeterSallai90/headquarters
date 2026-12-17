@@ -118,7 +118,7 @@ export function createRegistryWriter(
     if (added.length === 0) return { ok: true, added, skipped };
 
     // 3. The new text: the old text up to the end of its last entry (or the opening bracket), unchanged.
-    const nl = text !== null && text.includes("\r\n") ? "\r\n" : "\n";
+    const nl = text?.includes("\r\n") ? "\r\n" : "\n";
     const objects = added.map((p) => format(p, nl)).join(`,${nl}`);
     let next: string;
     let keep = "";
@@ -158,11 +158,13 @@ export function createRegistryWriter(
     append(entries) {
       const result = chain.then(() => run(entries));
       chain = result.catch(() => {});
-      return result.catch((): AppendResult => ({
-        ok: false,
-        code: "internal",
-        message: "The project list could not be updated safely. Nothing was changed.",
-      }));
+      return result.catch(
+        (): AppendResult => ({
+          ok: false,
+          code: "internal",
+          message: "The project list could not be updated safely. Nothing was changed.",
+        }),
+      );
     },
   };
 }

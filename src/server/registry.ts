@@ -269,7 +269,11 @@ export function parseRegistry(text: string, opts: RegistryOptions = {}): ParseRe
       }
     }
     if (issues.length === before) {
-      projects.push(run === undefined ? { id, name, folder, repo, defaultBranch, translations } : { id, name, folder, repo, defaultBranch, run, translations });
+      projects.push(
+        run === undefined
+          ? { id, name, folder, repo, defaultBranch, translations }
+          : { id, name, folder, repo, defaultBranch, run, translations },
+      );
     }
   });
 

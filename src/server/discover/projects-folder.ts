@@ -58,7 +58,8 @@ export async function checkProjectsFolder(
     return refuse("invalid", "Enter the full path of a folder.");
   }
   const fullPath = platform === "win32" ? /^[A-Za-z]:[\\/]/.test(text) : path.posix.isAbsolute(text);
-  if (!fullPath) return refuse("path-refused", "Enter the full path of a folder, for example one that starts with a drive letter.");
+  if (!fullPath)
+    return refuse("path-refused", "Enter the full path of a folder, for example one that starts with a drive letter.");
   let real: string;
   try {
     real = await realpath(text);

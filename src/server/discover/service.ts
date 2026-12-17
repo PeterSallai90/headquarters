@@ -28,7 +28,9 @@ export interface DiscoverDeps {
   registry: Registry;
   settings: SettingsStore;
   git: GhRunner;
+  /** The Hidden/System check; null means "none". When omitted, `loadHidden` is asked once, at the first scan. */
   hidden?: HiddenCheck | null;
+  loadHidden?: () => Promise<HiddenCheck | null>;
   writer: RegistryWriter;
   now: () => Date;
   /** The folder that holds Headquarters' own folder (production: path.dirname(ROOT)). */
@@ -44,6 +46,13 @@ const FIX = `Fix ${REGISTRY_LABEL} first`;
 export function createDiscoverService(deps: DiscoverDeps): DiscoverService {
   const reviews = createReviewStore(deps.now);
   let inflight: Promise<ScanAnswer> | undefined;
+  let loaded: Promise<HiddenCheck | null> | undefined;
+  const hiddenCheck = (): Promise<HiddenCheck | null> | HiddenCheck | null => {
+    if (deps.hidden !== undefined) return deps.hidden;
+    if (!deps.loadHidden) return null;
+    loaded ??= deps.loadHidden();
+    return loaded;
+  };
 
   async function doScan(): Promise<ScanAnswer> {
     const folder = await resolveProjectsFolder(deps.settings, deps.defaultFolder);
@@ -71,11 +80,9 @@ export function createDiscoverService(deps: DiscoverDeps): DiscoverService {
     }
     let found: Awaited<ReturnType<typeof scanProjectsFolder>>;
     try {
-      found = await scanProjectsFolder(
-        { git: deps.git, hidden: deps.hidden ?? null },
-        folder.real,
-        { deadlineMs: deps.scanDeadlineMs ?? DEADLINE_MS },
-      );
+      found = await scanProjectsFolder({ git: deps.git, hidden: await hiddenCheck() }, folder.real, {
+        deadlineMs: deps.scanDeadlineMs ?? DEADLINE_MS,
+      });
     } catch (e) {
       console.error(`Project scan failed (${(e as NodeJS.ErrnoException)?.code ?? "error"})`);
       return { ok: false, code: "unreadable", message: "The projects folder could not be read" };
