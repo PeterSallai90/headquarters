@@ -7,10 +7,10 @@ export const MAX_NAME = 80;
 const MAX_REMOTE = 2048;
 // Control characters and the bidirectional formatting characters that can reorder text on screen.
 // biome-ignore lint/suspicious/noControlCharactersInRegex: control characters are exactly what is removed
-const UNWANTED = /[\u0000-\u001f\u007f-\u009f؜‎‏  ‪-‮⁦-⁩﻿]/g;
+const UNWANTED = /[\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u2028\u2029\u202a-\u202e\u2066-\u2069\ufeff]/g;
 const HEADING = /^ {0,3}#{1,6}(?:[ \t]+(.*))?$/;
 const FENCE = /^ {0,3}(`{3,}|~{3,})/;
-const SEPARATOR = / [-–—] |: /;
+const SEPARATOR = / [-\u2013\u2014] |: /;
 
 /** At most `max` UTF-16 units, never cutting a character in two. */
 function cut(text: string, max: number): string {

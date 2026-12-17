@@ -75,6 +75,16 @@ export function isRepo(s: string): boolean {
   return REPO_RE.test(s) && !s.endsWith("/.") && !s.endsWith("/..");
 }
 
+/** The first id of the form base, base-2, base-3 ... that is not in `taken` (at most 64 characters). */
+export function freeProjectId(base: string, taken: Set<string>): string {
+  if (!taken.has(base)) return base;
+  for (let n = 2; ; n++) {
+    const suffix = `-${n}`;
+    const id = `${base.slice(0, 64 - suffix.length).replace(/-+$/, "")}${suffix}`;
+    if (!taken.has(id)) return id;
+  }
+}
+
 function countMessage(n: number): string {
   if (n === 0) return "No projects registered yet.";
   return n === 1 ? "1 project registered." : `${n} projects registered.`;

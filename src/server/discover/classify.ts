@@ -2,6 +2,7 @@
 // No file system access; the caller computes the real folders.
 import type { ProjectStack, ScanRefusal, ScanRow } from "../../shared/api.ts";
 import { isInside } from "../project-path.ts";
+import { freeProjectId } from "../registry.ts";
 
 export type Recognition =
   | {
@@ -43,17 +44,17 @@ export const REFUSAL_TEXT: Record<ScanRefusal, string> = {
 export const TOO_LONG_TEXT = "Took too long to read";
 export const NO_RUN_NOTE = "no way to run set";
 
-const sameFolder = (a: string, b: string): boolean => isInside(a, b) && isInside(b, a);
-
-/** The first id of the form base, base-2, base-3 ... that is not taken (at most 64 characters). */
-function freeId(base: string, taken: Set<string>): string {
-  if (!taken.has(base)) return base;
-  for (let n = 2; ; n++) {
-    const suffix = `-${n}`;
-    const id = `${base.slice(0, 64 - suffix.length).replace(/-+$/, "")}${suffix}`;
-    if (!taken.has(id)) return id;
+/** The folder name as the page sees it: one segment, at most 80 characters. */
+function shown(name: string): string {
+  let out = "";
+  for (const ch of name) {
+    if (out.length + ch.length > 80) break;
+    out += ch;
   }
+  return out;
 }
+
+const sameFolder = (a: string, b: string): boolean => isInside(a, b) && isInside(b, a);
 
 /** Rows in the order of the input; row ids are r1..rN by position. */
 export function classify(recognitions: Recognition[], registryEntries: RegistryEntryInfo[]): ScanRow[] {
@@ -64,7 +65,7 @@ export function classify(recognitions: Recognition[], registryEntries: RegistryE
     if (!rec.ok) {
       return {
         rowId,
-        folderName: rec.folderName,
+        folderName: shown(rec.folderName),
         group: "refused",
         reason: rec.reason,
         reasonText: rec.timedOut ? TOO_LONG_TEXT : REFUSAL_TEXT[rec.reason],
@@ -76,7 +77,7 @@ export function classify(recognitions: Recognition[], registryEntries: RegistryE
     if (known) {
       return {
         rowId,
-        folderName: rec.folderName,
+        folderName: shown(rec.folderName),
         group: "registered",
         note: `registered as ${known.name}`,
         ticked: false,
@@ -84,7 +85,7 @@ export function classify(recognitions: Recognition[], registryEntries: RegistryE
         repo: rec.repo,
       };
     }
-    const id = freeId(rec.id, takenIds);
+    const id = freeProjectId(rec.id, takenIds);
     takenIds.add(id);
     const notes: string[] = [];
     const first = firstOfRepo.get(repoKey);
@@ -93,7 +94,7 @@ export function classify(recognitions: Recognition[], registryEntries: RegistryE
     if (rec.run === null) notes.push(NO_RUN_NOTE);
     return {
       rowId,
-      folderName: rec.folderName,
+      folderName: shown(rec.folderName),
       group: "addable",
       ...(notes.length > 0 ? { note: notes.join("; ") } : {}),
       ticked: first === undefined,
