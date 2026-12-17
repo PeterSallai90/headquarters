@@ -58,7 +58,7 @@ export interface Registry {
 const MAX_BYTES = 1024 * 1024;
 const ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const REPO_RE = /^[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9._-]{1,100}$/;
-const BRANCH_RE = /^[A-Za-z0-9][A-Za-z0-9._/-]*$/;
+export const BRANCH_RE = /^[A-Za-z0-9][A-Za-z0-9._/-]*$/;
 // biome-ignore lint/suspicious/noControlCharactersInRegex: control characters are exactly what is refused
 const CONTROL_RE = /[\u0000-\u001f\u007f]/;
 const KNOWN = new Set(["id", "name", "folder", "repo", "defaultBranch", "run", "translations"]);

@@ -642,3 +642,16 @@ export interface RunStatus {
 }
 export type RunOpens = "web" | "window";
 export type RunAnswer = RunStatus | { ok: false; code: RunFailCode; message: string; problems?: string[] };
+
+/** #99: what the owner sees per project: released, in development (GitHub develop) and on this PC (local checkout). */
+export interface VersionAnswer {
+  /** unknown = GitHub not reachable */
+  released: { state: "tag"; tag: string } | { state: "none" } | { state: "unknown" };
+  development: { state: "version"; version: string } | { state: "absent"; problem?: string };
+  local:
+    | { state: "version"; version: string; branch: string | null; problem?: string }
+    | { state: "unknown"; problem: string };
+}
+export type ProjectVersionAnswer =
+  | { ok: true; version: VersionAnswer }
+  | { ok: false; message: string; problems: string[] };
