@@ -13,11 +13,20 @@ const LOCAL_DRIVE_TYPES = new Set([2, 3, 6]); // removable, fixed, RAM disk
 export const isHiddenSystemAttr = (a: number): boolean =>
   a !== INVALID && (a & (HIDDEN | SYSTEM)) === (HIDDEN | SYSTEM);
 
+/** Either Hidden or System: the project scan does not enter such folders (ADR 0013 rule 2). */
+export const isHiddenOrSystemAttr = (a: number): boolean => a !== INVALID && (a & (HIDDEN | SYSTEM)) !== 0;
+
 type Fn = (buf: Buffer) => number;
 const wide = (s: string): Buffer => Buffer.from(`${s}\0`, "utf16le");
 
-/** Windows only. null when node:ffi cannot be loaded (the browser then lists everything). */
-export async function loadHiddenCheck(platform: NodeJS.Platform = process.platform): Promise<HiddenCheck | null> {
+/**
+ * Windows only. null when node:ffi cannot be loaded (the browser then lists everything).
+ * mode "both" (the folder browser): Hidden and System. mode "any" (the project scan): Hidden or System.
+ */
+export async function loadHiddenCheck(
+  platform: NodeJS.Platform = process.platform,
+  mode: "both" | "any" = "both",
+): Promise<HiddenCheck | null> {
   if (platform !== "win32") return null;
   try {
     const specifier = "node:ffi";
@@ -43,7 +52,8 @@ export async function loadHiddenCheck(platform: NodeJS.Platform = process.platfo
       try {
         // Network and optical drives are not asked: the calls are synchronous and a slow share would stall the server.
         if (!isLocal(path.win32.parse(absPath).root)) return false;
-        return isHiddenSystemAttr(attributes(wide(path.win32.toNamespacedPath(absPath))));
+        const attr = attributes(wide(path.win32.toNamespacedPath(absPath)));
+        return mode === "any" ? isHiddenOrSystemAttr(attr) : isHiddenSystemAttr(attr);
       } catch {
         return false;
       }
