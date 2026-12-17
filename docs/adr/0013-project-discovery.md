@@ -65,10 +65,11 @@ written (owner, #96 Q2 a). Folder contents (CLAUDE.md, package.json, git config)
    - Id: the folder name, Unicode-decomposed with combining marks removed, lower case, every run of
      characters outside `a-z0-9` replaced by `-`, hyphens trimmed, cut at 64 and trimmed again; it
      must pass `isProjectId`, otherwise "folder name cannot become an id".
-   - Repo: from the `origin` URL in the forms `https://github.com/<o>/<n>[.git]`,
-     `ssh://git@github.com/<o>/<n>[.git]` and `git@github.com:<o>/<n>[.git]`, host compared without
-     case, user info ignored; the result must pass the registry repo rule. Anything else: "no GitHub
-     remote". The URL itself is never shown, stored or logged (it may hold a token).
+   - Repo: from the `origin` URL in three forms: `https://github.com/<o>/<n>[.git]`, the `ssh://` form
+     (user name, host `github.com`, path `/<o>/<n>[.git]`) and the short SSH form (user name, host
+     `github.com`, a colon, then `<o>/<n>[.git]`). The host is compared without case, user info is
+     ignored; the result must pass the registry repo rule. Anything else: "no GitHub remote". The URL
+     itself is never shown, stored or logged (it may hold a token).
    - Default branch: `develop` if a local or `origin` branch of that name exists, else `main`, else
      the current branch, else `main`; it must pass the registry branch rule.
    - Stack: `project.godot` or `game/project.godot` = Godot; else `package.json` = Node; else
