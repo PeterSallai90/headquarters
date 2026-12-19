@@ -131,9 +131,16 @@ test("AC15 appending an entry whose folder or repo is already in the file adds n
 });
 test("AC8 an id already taken in the file gets the next free suffix", async () => {
   const t = mk(JSON.stringify([entry("app", folder("app"))]));
-  await t.writer.append([fresh1("app")]);
+  await t.writer.append([fresh1("app", { repo: "example-owner/other-repo" })]);
   const parsed = parseRegistry(fs.readFileSync(t.file, "utf8"));
   assert.deepEqual(parsed.ok && parsed.projects.map((p) => p.id), ["app", "app-2"]);
+});
+test("AC8/AC15 an entry with the same id and the same repo adds nothing", async () => {
+  const t = mk(JSON.stringify([entry("app", folder("app"))]));
+  const before = fs.readFileSync(t.file, "utf8");
+  const same = fresh1("app", { repo: (entry("app", folder("x")) as { repo: string }).repo });
+  await t.writer.append([same]);
+  assert.equal(fs.readFileSync(t.file, "utf8"), before);
 });
 test("AC12 after an append the registry object shows the new project without a restart", async () => {
   const t = mk(JSON.stringify([entry("old", folder("old"))]));

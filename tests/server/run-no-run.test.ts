@@ -5,7 +5,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { createApp } from "../../src/server/app.ts";
+import { EventEmitter } from "node:events";
+import { PassThrough } from "node:stream";
 import { createRegistry } from "../../src/server/registry.ts";
+import { createRunManager } from "../../src/server/run/manager.ts";
 import { entry, fresh, GET_H, ORIGIN, P, POST_H } from "../helpers/discover-app.ts";
 import { noGh } from "../helpers/gh.ts";
 
@@ -31,10 +34,16 @@ const mixed = () => {
   const { run, ...bare } = entry("bare", b) as Record<string, unknown>;
   return JSON.stringify([entry("cmd", a, { run: { command: ["node", "x.js"], opens: "web" } }), bare]);
 };
+// A run manager that may only be asked what is running (read-only status(), answering "no run");
+// starting or stopping something for a project without run is a failure.
+const NO_RUN_STATUS = { state: "stopped", lines: [] };
 const failingRuns = new Proxy(
   {},
   {
-    get: (_t, k) => () => assert.fail(`the run manager must not be used: ${String(k)}`),
+    get: (_t, k) =>
+      k === "status"
+        ? () => NO_RUN_STATUS
+        : () => assert.fail(`the run manager must not be used for this: ${String(k)}`),
   },
 );
 
@@ -96,4 +105,55 @@ test("AC3/AC12 canAdd is true for a valid registry and for a missing file, false
     }
   }
   void ORIGIN;
+});
+
+test("AC19 a running command stays visible and stoppable after its registry entry loses run", async () => {
+  const dir = fresh("live");
+  const folder = path.join(dir, "live");
+  fs.mkdirSync(folder);
+  const file = path.join(dir, "projects.json");
+  const withRun = entry("live", folder, { run: { command: ["node", "x.js"], opens: "window" } });
+  fs.writeFileSync(file, JSON.stringify([withRun]));
+  const children: EventEmitter[] = [];
+  const runs = createRunManager({
+    spawnFn: (() => {
+      const c = Object.assign(new EventEmitter(), { pid: 7777, stdout: new PassThrough(), stderr: new PassThrough() });
+      children.push(c);
+      queueMicrotask(() => c.emit("spawn"));
+      return c;
+    }) as never,
+    treeKiller: {
+      stop: async () => {
+        for (const c of children) c.emit("exit", null, "SIGTERM");
+      },
+      force: async () => {},
+      forceSync: () => {},
+    },
+    probe: async () => false,
+    platform: "linux",
+    log: () => {},
+  } as never);
+  try {
+    const app = createApp({
+      port: () => P,
+      ui: async (c: { html: (s: string) => Response }) => c.html("<h1>HQ</h1>"),
+      registry: createRegistry(file),
+      gh: noGh,
+      runs,
+    } as never);
+    const started = await app.request("/api/projects/live/run/start", { method: "POST", headers: POST_H, body: "{}" });
+    assert.equal(((await started.json()) as any).ok, true);
+    // the owner removes run from the file by hand while the command is running
+    const { run, ...bare } = withRun as Record<string, unknown>;
+    fs.writeFileSync(file, JSON.stringify([bare]));
+    await (await app.request("/api/registry", { headers: GET_H })).arrayBuffer();
+    const g = (await (await app.request("/api/projects/live/run", { headers: GET_H })).json()) as any;
+    assert.equal(g.ok, true, JSON.stringify(g));
+    assert.ok(["starting", "running"].includes(g.state), g.state);
+    const s = (await (await app.request("/api/projects/live/run/stop", { method: "POST", headers: POST_H, body: "{}" })).json()) as any;
+    assert.equal(s.ok, true, JSON.stringify(s));
+    assert.ok(["stopping", "stopped"].includes(s.state), s.state);
+  } finally {
+    await runs.stopAll({ force: true });
+  }
 });

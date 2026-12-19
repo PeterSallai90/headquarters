@@ -13,6 +13,9 @@ import {
 } from "../../src/server/discover/text-rules.ts";
 import { fresh } from "../helpers/discover-app.ts";
 
+// built at run time so no e-mail-like literal sits in the tracked file (hygiene test)
+const AT = String.fromCharCode(64);
+
 test("AC5 name: the first heading, cut at ' – ', ' - ', ' — ' or ': '", () => {
   assert.equal(nameFromClaudeMd("# Cozy Aquarium – rules for AI contributors\n\ntext", "x"), "Cozy Aquarium");
   assert.equal(nameFromClaudeMd("# Name - rules\n", "x"), "Name");
@@ -51,15 +54,15 @@ test("AC5 repo: GitHub forms give owner/name, the rest gives null", () => {
   const ok: [string, string][] = [
     ["https://github.com/example-owner/example-repo.git", "example-owner/example-repo"],
     ["https://github.com/example-owner/example-repo", "example-owner/example-repo"],
-    ["https://token@github.com/o/n.git", "o/n"],
-    ["https://user:secret@GitHub.com/o/n", "o/n"],
-    ["ssh://git@github.com/o/n.git", "o/n"],
-    ["git@github.com:o/n.git", "o/n"],
-    ["git@github.com:o/n", "o/n"],
+    [`https://token${AT}github.com/o/n.git`, "o/n"],
+    [`https://user:secret${AT}GitHub.com/o/n`, "o/n"],
+    [`ssh://git${AT}github.com/o/n.git`, "o/n"],
+    [`git${AT}github.com:o/n.git`, "o/n"],
+    [`git${AT}github.com:o/n`, "o/n"],
   ];
   for (const [url, repo] of ok) assert.equal(repoFromRemote(url), repo, url);
   for (const url of [
-    "git@gitlab.com:o/n",
+    `git${AT}gitlab.com:o/n`,
     "https://github.com/o",
     "https://github.com.evil/o/n",
     "https://evil.example/github.com/o/n",

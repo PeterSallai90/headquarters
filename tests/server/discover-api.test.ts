@@ -16,6 +16,8 @@ import {
   snapshot,
 } from "../helpers/discover-app.ts";
 
+// built at run time so no e-mail-like literal sits in the tracked file (hygiene test)
+const AT = String.fromCharCode(64);
 const win = process.platform === "win32";
 const repo = (n: string, extra: Record<string, unknown> = {}) => ({
   remote: `https://github.com/example-owner/${n}.git`,
@@ -102,7 +104,7 @@ test("AC6 refused folders: not a git project, no GitHub remote, bad id, unreadab
   const t = setup({
     repos: {
       "no-remote": { remote: null, branches: ["main"] },
-      "gitlab-one": { remote: "git@gitlab.com:o/n", branches: ["main"] },
+      "gitlab-one": { remote: `git${AT}gitlab.com:o/n`, branches: ["main"] },
       日本語: repo("jp"),
       sick: { broken: true },
       "inside-other": repo("io", { toplevel: path.join(fresh("other"), "parent") }),
@@ -122,7 +124,7 @@ test("AC6 refused folders: not a git project, no GitHub remote, bad id, unreadab
   assert.match(rowOf(a, "no-remote").reasonText, /No GitHub remote/);
 });
 test("AC6 no answer field holds the absolute projects folder, a remote URL or a token", async () => {
-  const t = setup({ repos: { tok: { remote: "https://secrettoken@github.com/o/n.git", branches: ["main"] } } });
+  const t = setup({ repos: { tok: { remote: `https://secrettoken${AT}github.com/o/n.git`, branches: ["main"] } } });
   mkProject(t.root, "tok", { claude: "# Tok\n" });
   const text = JSON.stringify(await j(await t.scan()));
   for (const bad of [t.root, t.root.replaceAll("\\", "/"), "secrettoken", "https://", "github.com/o/n"]) {

@@ -115,3 +115,25 @@ test("AC3 the route refuses a foreign Origin, a missing Origin and a wrong conte
   }
   assert.equal(fs.existsSync(t.settingsFile), false);
 });
+
+test("AC1 (ADR 0007 rule 26) a hand-edited UNC, device or relative projects folder is a wrong section: notice, default applies, never scanned", async () => {
+  for (const bad of ["\\\\server\\share\\x", "\\\\?\\C:\\", "\\\\.\\C:\\", "relative/dir", "..", "."]) {
+    const file = path.join(fresh("st"), "settings.json");
+    fs.writeFileSync(file, JSON.stringify({ version: 1, backup: { folder: "D:\\B" }, projects: { folder: bad } }));
+    const r = (await createSettingsStore(file).read()) as unknown as Record<string, unknown>;
+    assert.equal(r.projectsFolder, null, bad);
+    assert.equal(r.backupFolder, "D:\\B", bad);
+
+    const t = setup({ settingsJson: JSON.stringify({ version: 1, projects: { folder: bad } }) });
+    mkProject(t.root, "in-default", { git: true });
+    const g = await j(await t.get("/api/settings"));
+    assert.deepEqual(g.projectsFolder, { path: t.root, isDefault: true, found: true }, bad);
+    assert.equal(typeof g.projectsNotice === "string" || typeof g.notice === "string", true, `a notice for ${bad}`);
+    const scan = await j(await t.scan());
+    assert.deepEqual(
+      scan.rows.map((x: any) => x.folderName),
+      ["in-default"],
+      bad,
+    );
+  }
+});
