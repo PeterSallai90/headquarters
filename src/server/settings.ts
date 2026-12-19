@@ -4,6 +4,7 @@
 // `editor` (#92) and `projects` (the projects folder, #96, rules 24 to 27).
 // Every write reads the file again inside the one write chain and writes the whole object.
 import fs from "node:fs";
+import path from "node:path";
 import {
   AUTO_FREQUENCY_DEFAULT,
   AUTO_KEEP_DEFAULT,
@@ -88,12 +89,25 @@ function parseEditor(section: unknown): { path: string | null; bad: boolean } {
   return typeof p === "string" && p !== "" ? { path: p, bad: false } : { path: null, bad: true };
 }
 
+// biome-ignore lint/suspicious/noControlCharactersInRegex: control characters are exactly what is refused
+const CONTROL = /[\u0000-\u001f\u007f]/;
+export const hasControlCharacter = (text: string): boolean => CONTROL.test(text);
+
+/**
+ * The lexical part of ADR 0007 rule 26: a full drive-letter path on Windows (an absolute path elsewhere), no
+ * control characters. UNC, device and relative paths fail, so a scan never contacts a network share.
+ */
+export function isFullFolderPath(text: string, platform: NodeJS.Platform = process.platform): boolean {
+  if (text === "" || text.length > 1024 || hasControlCharacter(text)) return false;
+  return platform === "win32" ? /^[A-Za-z]:[\\/]/.test(text) : path.posix.isAbsolute(text);
+}
+
 function parseProjects(section: unknown): { folder: string | null; bad: boolean } {
   if (section === undefined) return { folder: null, bad: false };
   if (!isRecord(section)) return { folder: null, bad: true };
   const folder = section.folder;
   if (folder === undefined || folder === null) return { folder: null, bad: false };
-  return typeof folder === "string" && folder !== "" ? { folder, bad: false } : { folder: null, bad: true };
+  return typeof folder === "string" && isFullFolderPath(folder) ? { folder, bad: false } : { folder: null, bad: true };
 }
 
 function parseBackup(section: unknown): { folder: string | null; bad: boolean } {

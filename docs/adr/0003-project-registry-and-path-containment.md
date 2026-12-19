@@ -141,8 +141,8 @@ come from `readdir` and targets are resolved only for the rows of the page.
 - How projects are found and offered is in ADR 0013; this addendum fixes only how the file is
   written.
 
-1. **One writer.** `appendProjects` in `src/server/registry-writer.ts` is the only code that writes
-   `config/local/projects.json`. It runs inside one in-process write chain (one write at a time);
+1. **One writer.** `createRegistryWriter(...).append` in `src/server/registry-writer.ts` is the only
+   code that writes `config/local/projects.json`. It runs inside one in-process write chain (one write at a time);
    every call reads the file again inside the chain, so two clicks on "Add selected" or two tabs
    never add the same folder twice.
 2. **Only on a valid file.** Missing file: it is created (with `config/local/`) as a new list.

@@ -840,14 +840,14 @@ export function createApp(opts: {
       }
       const empty = typeof json === "object" && json !== null && !Array.isArray(json) && Object.keys(json).length === 0;
       if (!empty) {
-        return c.json<ScanAnswer>({ ok: false, code: "bad-path", message: "The request is not valid." }, 400);
+        return c.json<ScanAnswer>({ ok: false, code: "invalid", message: "The request is not valid." }, 400);
       }
       return c.json<ScanAnswer>(await discover.scan());
     });
     app.post("/api/discover/add", writeGuard[0], writeGuard[1], writeGuard[2], sameOriginOnly, async (c) => {
       c.header("Cache-Control", "no-store");
       const invalid = () =>
-        c.json<AddAnswer>({ ok: false, code: "internal", message: "The request is not valid." }, 400);
+        c.json<AddAnswer>({ ok: false, code: "invalid", message: "The request is not valid." }, 400);
       let json: unknown;
       try {
         json = await c.req.json();

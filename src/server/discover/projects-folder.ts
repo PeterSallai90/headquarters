@@ -1,10 +1,9 @@
 // The projects folder setting (ADR 0007 rules 24 to 27): where "Find projects" looks. The saved value, or the folder
 // that holds Headquarters' own folder, worked out at run time. The path may be shown on Settings only.
 import fs from "node:fs";
-import path from "node:path";
 import { promisify } from "node:util";
 import type { ProjectsFolderAnswer } from "../../shared/api.ts";
-import type { SettingsStore } from "../settings.ts";
+import { hasControlCharacter, isFullFolderPath, type SettingsStore } from "../settings.ts";
 
 export interface ResolvedProjectsFolder extends ProjectsFolderAnswer {
   /** The real path when the folder exists; never leaves the server. */
@@ -37,9 +36,6 @@ export type FolderCheck =
   | { ok: true; real: string }
   | { ok: false; code: "invalid" | "path-refused" | "not-found" | "not-a-folder"; message: string };
 
-// biome-ignore lint/suspicious/noControlCharactersInRegex: control characters are exactly what is refused
-const CONTROL = /[\u0000-\u001f\u007f]/;
-
 /**
  * What may be saved (rule 26): a full drive-letter path on Windows (an absolute path elsewhere) of an existing
  * folder. UNC and device paths are refused, so a scan never contacts a network share. The result is the real path.
@@ -54,11 +50,10 @@ export async function checkProjectsFolder(
     code,
     message,
   });
-  if (text === "" || text.length > 1024 || CONTROL.test(text)) {
+  if (text === "" || text.length > 1024 || hasControlCharacter(text)) {
     return refuse("invalid", "Enter the full path of a folder.");
   }
-  const fullPath = platform === "win32" ? /^[A-Za-z]:[\\/]/.test(text) : path.posix.isAbsolute(text);
-  if (!fullPath)
+  if (!isFullFolderPath(text, platform))
     return refuse("path-refused", "Enter the full path of a folder, for example one that starts with a drive letter.");
   let real: string;
   try {

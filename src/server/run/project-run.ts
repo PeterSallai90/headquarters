@@ -34,24 +34,14 @@ async function loadProject(registry: Registry, id: string): Promise<Loaded> {
   return { kind: "project", project: project as RegisteredProject & { run: { command: string[]; opens: RunOpens } } };
 }
 
-/**
- * A project without a `run` entry never touches the manager (#96, criterion 19): asked first, before any
- * manager call. A project that is not in the list, or an invalid registry, is left to the checks that follow.
- */
-async function withoutRun(registry: Registry, id: string): Promise<ProjectRunResult | null> {
-  const state = await registry.reload();
-  if (!state.ok) return null;
-  const project = state.projects.find((p) => p.id === id);
-  return project && !project.run ? answer(NO_RUN) : null;
-}
+/** A run exists when the manager has a run id for it (a run stays visible whatever the registry now says). */
+const hasRun = (status: RunStatus): boolean => typeof status.runId === "string";
 
 /** The status of a project's run. A run that exists answers even if the registry changed meanwhile. */
 export async function projectRunStatus(registry: Registry, manager: RunManager, id: string): Promise<ProjectRunResult> {
   if (!isProjectId(id)) return { kind: "not-found" };
-  const none = await withoutRun(registry, id);
-  if (none) return none;
   const live = manager.status(id);
-  if (live.runId !== null) return answer(live);
+  if (hasRun(live)) return answer(live);
   const loaded = await loadProject(registry, id);
   if (loaded.kind === "result") return loaded.result;
   return answer({ ...live, command: [...loaded.project.run.command], opens: loaded.project.run.opens });
@@ -74,8 +64,6 @@ export async function startProjectRun(
   context: ProgramContext = realProgramContext(),
 ): Promise<ProjectRunResult> {
   if (!isProjectId(id)) return { kind: "not-found" };
-  const none = await withoutRun(registry, id);
-  if (none) return none;
   const current = manager.status(id);
   if (current.state === "stopping") {
     return answer({ ok: false, code: "busy", message: "The command is still stopping. Try again in a moment." }, 409);
@@ -106,8 +94,6 @@ export async function startProjectRun(
 /** Stops the run of a project. Without a run nothing happens and the answer is the plain status. */
 export async function stopProjectRun(registry: Registry, manager: RunManager, id: string): Promise<ProjectRunResult> {
   if (!isProjectId(id)) return { kind: "not-found" };
-  const none = await withoutRun(registry, id);
-  if (none) return none;
-  if (manager.status(id).runId === null) return projectRunStatus(registry, manager, id);
+  if (!hasRun(manager.status(id))) return projectRunStatus(registry, manager, id);
   return answer(await manager.stop(id));
 }

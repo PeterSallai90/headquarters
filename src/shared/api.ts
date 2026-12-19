@@ -709,7 +709,7 @@ export type ScanAnswer =
   | { ok: true; reviewId: string; rows: ScanRow[]; examined: number; truncated: boolean; notEntered: number }
   | {
       ok: false;
-      code: "folder-not-found" | "registry-invalid" | "not-a-project" | "bad-path" | "unreadable";
+      code: "folder-not-found" | "registry-invalid" | "not-a-project" | "bad-path" | "unreadable" | "invalid";
       message: string;
       hint?: string;
     };
@@ -720,4 +720,8 @@ export interface AddRequest {
 }
 export type AddAnswer =
   | { ok: true; added: { name: string; id: string }[]; skipped: { name: string; note: string }[] }
-  | { ok: false; code: "registry-invalid" | "review-expired" | "write-failed" | "internal"; message: string };
+  | {
+      ok: false;
+      code: "registry-invalid" | "review-expired" | "write-failed" | "internal" | "invalid";
+      message: string;
+    };
