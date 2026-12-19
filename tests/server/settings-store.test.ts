@@ -10,7 +10,13 @@ const NOTICE = "The settings file could not be read; the backup folder is not se
 
 test("AC14 a missing file reads as not set with no notice", async () => {
   const store = createSettingsStore(path.join(dir("st-*"), "settings.json"));
-  assert.deepEqual(await store.read(), { backupFolder: null, autoBackup: AUTO_DEFAULT, editor: null, notice: null });
+  assert.deepEqual(await store.read(), {
+    backupFolder: null,
+    autoBackup: AUTO_DEFAULT,
+    editor: null,
+    projectsFolder: null,
+    notice: null,
+  });
 });
 
 test("AC5 setBackupFolder creates the folder and file; read returns the value in a new store", async () => {
@@ -21,6 +27,7 @@ test("AC5 setBackupFolder creates the folder and file; read returns the value in
     backupFolder: "D:\\HQ-Backups",
     autoBackup: AUTO_DEFAULT,
     editor: null,
+    projectsFolder: null,
     notice: null,
   });
 });
@@ -31,7 +38,7 @@ test("AC14 invalid JSON, wrong shape and a directory in place of the file read a
     fs.writeFileSync(file, text);
     assert.deepEqual(
       await createSettingsStore(file).read(),
-      { backupFolder: null, autoBackup: AUTO_DEFAULT, editor: null, notice: NOTICE },
+      { backupFolder: null, autoBackup: AUTO_DEFAULT, editor: null, projectsFolder: null, notice: NOTICE },
       text,
     );
   }
@@ -41,6 +48,7 @@ test("AC14 invalid JSON, wrong shape and a directory in place of the file read a
     backupFolder: null,
     autoBackup: AUTO_DEFAULT,
     editor: null,
+    projectsFolder: null,
     notice: NOTICE,
   });
 });

@@ -58,7 +58,15 @@ test("AC1 /api/projects returns exactly the five keys per project in registry or
   assert.equal(res.status, 200);
   const text = await res.text();
   const j = JSON.parse(text) as ListAnswer;
-  assert.deepEqual(Object.keys(j).sort(), ["message", "notices", "ok", "problems", "projectCount", "projects"]);
+  assert.deepEqual(Object.keys(j).sort(), [
+    "canAdd",
+    "message",
+    "notices",
+    "ok",
+    "problems",
+    "projectCount",
+    "projects",
+  ]);
   assert.equal(j.ok, true);
   assert.deepEqual(
     j.projects.map((p) => p.id),
