@@ -1,12 +1,12 @@
 // #96 AC19: a project without `run` on the project and Run routes; canAdd on the list.
 // Run: node --test tests/server/run-no-run.test.ts
 import assert from "node:assert/strict";
+import { EventEmitter } from "node:events";
 import fs from "node:fs";
 import path from "node:path";
+import { PassThrough } from "node:stream";
 import { test } from "node:test";
 import { createApp } from "../../src/server/app.ts";
-import { EventEmitter } from "node:events";
-import { PassThrough } from "node:stream";
 import { createRegistry } from "../../src/server/registry.ts";
 import { createRunManager } from "../../src/server/run/manager.ts";
 import { entry, fresh, GET_H, ORIGIN, P, POST_H } from "../helpers/discover-app.ts";
@@ -150,7 +150,9 @@ test("AC19 a running command stays visible and stoppable after its registry entr
     const g = (await (await app.request("/api/projects/live/run", { headers: GET_H })).json()) as any;
     assert.equal(g.ok, true, JSON.stringify(g));
     assert.ok(["starting", "running"].includes(g.state), g.state);
-    const s = (await (await app.request("/api/projects/live/run/stop", { method: "POST", headers: POST_H, body: "{}" })).json()) as any;
+    const s = (await (
+      await app.request("/api/projects/live/run/stop", { method: "POST", headers: POST_H, body: "{}" })
+    ).json()) as any;
     assert.equal(s.ok, true, JSON.stringify(s));
     assert.ok(["stopping", "stopped"].includes(s.state), s.state);
   } finally {
