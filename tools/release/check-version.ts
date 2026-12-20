@@ -46,6 +46,19 @@ const field =
 if (!isValid(field))
   fail('package.json "version" is missing or not of the form 1.2.3 (MAJOR.MINOR.PATCH, no leading zeros, no suffix).');
 const r = { version: field };
+try {
+  const lock = JSON.parse(fs.readFileSync(path.join(dir, "package-lock.json"), "utf8")) as {
+    version?: unknown;
+    packages?: { ""?: { version?: unknown } };
+  };
+  if (lock.version !== field || lock.packages?.[""]?.version !== field)
+    fail(
+      `package-lock.json must carry the same version as package.json (${field}) in both version fields. Run: npm version ${field} --allow-same-version --no-git-tag-version`,
+    );
+} catch (e) {
+  if ((e as NodeJS.ErrnoException).code !== "ENOENT" && !(e instanceof SyntaxError)) throw e;
+  if (e instanceof SyntaxError) fail("package-lock.json is not valid JSON.");
+}
 if (refAt >= 0) {
   if (ref === undefined || ref.startsWith("-") || ref === "")
     fail("--against-ref needs a branch name, for example origin/develop.");

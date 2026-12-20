@@ -52,7 +52,7 @@ test("AC2 release.md states the new rule and drops 'changes only in the release 
   assert.match(t, /0\.MINOR\.PATCH/);
   assert.match(t, /every pull request/i);
   assert.match(t, /test round/i);
-  assert.match(t, /needs:owner/);
+  assert.match(t, /preview/i);
   assert.match(t, /resets? PATCH to 0/i);
   assert.match(t, /rebase/i);
   assert.match(t, /package\.json/);

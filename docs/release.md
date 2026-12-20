@@ -10,16 +10,17 @@ the other projects; project details are in "Project-specific details".
 - Every pull request into develop raises PATCH above the number on develop, whatever its type or author (code, docs,
   chores, fast lane): no exemption. Gaps are fine.
 - Every test round raises PATCH again, so two test rounds of one pull request never carry the same number. A test round
-  is when the pull request returns to `needs:owner` after the owner sent it back with a fix request; the fix commit
-  carries the new number. This is a rule, not a check.
+  is each fix round after the owner has seen a preview; its first commit carries the new number. This is a rule, not a
+  check. (Headquarters has no hosted previews: the owner has seen a preview when they tried the branch on this PC.)
 - A milestone release raises MINOR and resets PATCH to 0: milestone M1 is `0.1.0`, M2 is `0.2.0`.
   M0 was released without a number and stays untagged.
 - Develop gets the new MINOR before the release: a "milestone preparation" pull request into develop raises MINOR and
   resets PATCH to 0 instead of raising PATCH. The release branch is cut after it, so develop never falls below the
   released number.
-- The number is the `version` field in `package.json`. An agent edits it in the pull request and in each test-round
-  fix commit. A check fails the pull request when the number is invalid or not higher than develop's, comparing number
-  by number (0.1.10 is higher than 0.1.9).
+- The number is the `version` field in `package.json` and in both version fields of `package-lock.json`
+  (`npm version patch --no-git-tag-version` changes both; commit both). An agent edits them in the pull request and in
+  each test-round fix commit. The check also fails when the lock file disagrees with `package.json`. A check also fails the pull request when the number is invalid or not higher than
+  develop's, comparing number by number (0.1.10 is higher than 0.1.9).
 - Two open pull requests with the same number: after the first one merges, the check fails for the second. The later
   one rebases onto develop and takes the next free number.
 - Known limit: a check that was green before another pull request merged is not repeated by itself, so a repeated

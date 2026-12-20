@@ -80,8 +80,8 @@ resets PATCH to 0 in `package.json`; the release branch is cut after it (number 
 
 ## Version number
 
-Every pull request raises PATCH in `package.json`, and every test round (the pull request goes back
-to `needs:owner` after the owner sent it back with a fix request) raises it again in the fix commit.
+Every pull request raises PATCH in `package.json` and `package-lock.json`, and every test round (each
+fix round after the owner has seen a preview) raises it again in the first commit of the fix.
 Tell the developer so in the brief; the "Version check" job fails otherwise (docs/release.md).
 
 ## Monthly dependency update
