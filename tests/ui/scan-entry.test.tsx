@@ -149,7 +149,7 @@ describe("Clicking Find projects", () => {
     openAt("/");
     fireEvent.click(await screen.findByRole("button", { name: "Find projects" }));
     expect(await screen.findByText(/Projects folder not found/)).toBeTruthy();
-    const link = screen.getByRole("link", { name: /Settings/, description: undefined });
+    const link = screen.getByRole("link", { name: /Choose it in Settings/ });
     expect(link.getAttribute("href")).toBe("/settings");
   });
 
@@ -198,7 +198,12 @@ describe("Clicking Find projects", () => {
     const paths = fn.mock.calls.map((c) => new URL(String(c[0]), "http://localhost").pathname);
     expect(
       paths.every(
-        (p) => p === "/api/projects" || p === "/api/settings" || p === SCAN || p.startsWith("/api/discover/"),
+        (p) =>
+          p === "/api/projects" ||
+          p === "/api/settings" ||
+          p === "/api/version" ||
+          p === SCAN ||
+          p.startsWith("/api/discover/"),
       ),
     ).toBe(true);
   });

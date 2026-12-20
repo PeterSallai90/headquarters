@@ -24,7 +24,7 @@ async function review(rows: ScanRow[], over: Record<string, unknown> = {}, add?:
   });
   openAt("/");
   fireEvent.click(await screen.findByRole("button", { name: "Find projects" }));
-  await screen.findByText(/Can be added|Already registered|Cannot be added|No projects found/);
+  await screen.findAllByText(/Can be added|Already registered|Cannot be added|No projects found/);
   return fn;
 }
 const addButton = () => screen.getByRole("button", { name: /^Add selected/ }) as HTMLButtonElement;
