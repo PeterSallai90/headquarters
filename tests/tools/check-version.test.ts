@@ -85,3 +85,44 @@ test("AC2 without --against-tags (pull request into develop) tags are not looked
 test("AC2 against tags still rejects an invalid version", () => {
   assert.equal(run(fixture(pkg("1.2"), ["v0.1.0"]), "--against-tags").code, 1);
 });
+
+// #104 review: package-lock.json must agree with package.json in both version fields.
+function withLock(lock: string | null): string {
+  const dir = fixture(pkg("1.2.3"));
+  if (lock !== null) fs.writeFileSync(path.join(dir, "package-lock.json"), lock);
+  return dir;
+}
+
+test("lock file with matching versions passes", () => {
+  const lock = JSON.stringify({ version: "1.2.3", packages: { "": { version: "1.2.3" } } });
+  assert.equal(run(withLock(lock)).code, 0);
+});
+
+test("lock file without a package-lock.json passes", () => {
+  assert.equal(run(withLock(null)).code, 0);
+});
+
+test("lock file with a different top-level version fails and names package-lock.json", () => {
+  const r = run(withLock(JSON.stringify({ version: "1.2.2", packages: { "": { version: "1.2.3" } } })));
+  assert.equal(r.code, 1);
+  assert.match(r.out, /package-lock\.json/);
+});
+
+test("lock file with a different packages[''] version fails and names package-lock.json", () => {
+  const r = run(withLock(JSON.stringify({ version: "1.2.3", packages: { "": { version: "1.2.2" } } })));
+  assert.equal(r.code, 1);
+  assert.match(r.out, /package-lock\.json/);
+});
+
+test("lock file with invalid JSON fails with a clear message", () => {
+  const r = run(withLock("{ not json"));
+  assert.equal(r.code, 1);
+  assert.match(r.out, /package-lock\.json is not valid JSON/);
+});
+
+test("lock file containing null fails with a clear message, not a stack trace", () => {
+  const r = run(withLock("null"));
+  assert.equal(r.code, 1);
+  assert.match(r.out, /package-lock\.json/);
+  assert.doesNotMatch(r.out, /TypeError|\n\s+at /);
+});
