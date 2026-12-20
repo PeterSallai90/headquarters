@@ -201,3 +201,14 @@ test("AC11 an unknown project id gives undefined", async () => {
   const f = await fixture(recordingGh(remote([])), {});
   assert.equal(await f.svc.read("nope"), undefined);
 });
+
+test("#104 AC10 many PATCH numbers: released = highest tag, development and local read as written", async () => {
+  const f = await fixture(recordingGh(remote(["v0.1.9", "v0.1.100", "v0.1.37"], "0.1.137")), {
+    files: { "package.json": pkgFile("0.1.100") },
+  });
+  assert.deepEqual(await f.svc.read("story"), {
+    released: { state: "tag", tag: "v0.1.100" },
+    development: { state: "version", version: "0.1.137" },
+    local: { state: "version", version: "0.1.100", branch: "develop" },
+  });
+});

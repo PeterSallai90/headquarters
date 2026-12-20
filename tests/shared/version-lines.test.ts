@@ -141,3 +141,22 @@ test("AC8 parseGodotVersion and parsePackageVersion refuse malformed values with
   }
   assert.deepEqual(parsePackageVersion(JSON.stringify({ version: "1.2.3" })), { ok: true, version: "1.2.3" });
 });
+
+// #104 AC10: per-PR and per-test-round numbers are sorted and shown numerically.
+test("#104 AC10 released is the highest tag even when develop is many PATCH numbers ahead", () => {
+  assert.equal(highestVersionTag(["v0.1.9", "v0.1.100", "v0.1.37", "v0.2.0", "v0.1.1000"]), "0.2.0");
+  assert.equal(highestVersionTag(["v0.1.9", "v0.1.100", "v0.1.37"]), "0.1.100");
+  const l = versionLines(ans(tag("v0.1.0"), dev("0.1.37"), local("0.1.37")));
+  assert.equal(l.released, "Released v0.1.0");
+  assert.equal(l.development, "In development: 0.1.37");
+  assert.equal(l.local, "On this PC: 0.1.37 (branch develop)");
+  assert.deepEqual(l.warnings, []);
+});
+
+test("#104 AC10 numbers such as 0.1.37 and 0.1.100 are compared as numbers, not text", () => {
+  assert.ok(compareVersions("0.1.100", "0.1.37") > 0);
+  assert.ok(compareVersions("0.1.9", "0.1.10") < 0);
+  const l = versionLines(ans(tag("v0.1.0"), dev("0.1.100"), local("0.1.37")));
+  assert.deepEqual(l.warnings, ["Your local version is older than in development 0.1.100"]);
+  assert.deepEqual(versionLines(ans(tag("v0.1.0"), dev("0.1.37"), local("0.1.100"))).warnings, []);
+});
