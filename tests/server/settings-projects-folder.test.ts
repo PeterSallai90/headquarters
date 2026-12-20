@@ -11,22 +11,25 @@ const win = process.platform === "win32";
 
 test("AC1 the store round-trips the projects section and keeps the other sections", async () => {
   const file = path.join(fresh("st"), "settings.json");
+  const b1 = win ? "D:\\B" : "/b";
+  const b2 = win ? "D:\\B2" : "/b2";
+  const projects = win ? "D:\\Projects" : "/projects";
   const s = createSettingsStore(file);
   assert.equal((await s.read()).projectsFolder, null);
-  await s.setBackupFolder("D:\\B");
-  await (s as any).setProjectsFolder("D:\\Projects");
+  await s.setBackupFolder(b1);
+  await (s as any).setProjectsFolder(projects);
   assert.deepEqual(JSON.parse(fs.readFileSync(file, "utf8")), {
     version: 1,
-    backup: { folder: "D:\\B" },
-    projects: { folder: "D:\\Projects" },
+    backup: { folder: b1 },
+    projects: { folder: projects },
   });
-  await s.setBackupFolder("D:\\B2");
+  await s.setBackupFolder(b2);
   const r = await s.read();
-  assert.equal(r.projectsFolder, "D:\\Projects");
-  assert.equal(r.backupFolder, "D:\\B2");
+  assert.equal(r.projectsFolder, projects);
+  assert.equal(r.backupFolder, b2);
   await (s as any).setProjectsFolder(null);
   assert.equal((await s.read()).projectsFolder, null);
-  assert.equal((await s.read()).backupFolder, "D:\\B2");
+  assert.equal((await s.read()).backupFolder, b2);
 });
 test("AC1 a wrong projects section is ignored on its own; the backup section still reads", async () => {
   const file = path.join(fresh("st"), "settings.json");
