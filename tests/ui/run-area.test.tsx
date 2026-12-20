@@ -210,17 +210,17 @@ describe("Run area, other kinds", () => {
     expect(linkChecks(fn)).toEqual([]);
   });
 
-  it("AC9 run kind none shows 'No way to run this project is set up yet'", async () => {
+  it("AC9 run kind none shows 'No way to run set'", async () => {
     const { fn } = open({ project: { runKind: "none" }, run: { kind: "none" } });
     const sec = await runSection();
-    expect(within(sec).getByText("No way to run this project is set up yet")).toBeTruthy();
+    expect(within(sec).getByText("No way to run set")).toBeTruthy();
     expect(within(sec).queryByRole("link")).toBeNull();
     expect(linkChecks(fn)).toEqual([]);
   });
 
   it("AC9 an answer without a run field falls back to the project's run kind", async () => {
     open({ answer: { ok: true, project: project({ runKind: "none" }) } });
-    expect(await within(await runSection()).findByText(/No way to run this project is set up yet/)).toBeTruthy();
+    expect(await within(await runSection()).findByText(/No way to run set/)).toBeTruthy();
   });
 
   it("AC9 an invalid registry shows the existing message screen and no Run area", async () => {

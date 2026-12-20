@@ -10,6 +10,8 @@ export interface RegistryStatus {
   /** When ok is true: warnings and "folder not found" lines. */
   notices: string[];
   projectCount: number;
+  /** True when the project list is valid or the file does not exist yet: "Find projects" may add to it (#96). */
+  canAdd: boolean;
 }
 
 export type RunKind = "url" | "command" | "none";
@@ -47,7 +49,10 @@ export type LinkFailure =
 /** Result of the one read-only request to a project's registered address (ADR 0011). */
 export type LinkCheck = { state: "answers" } | { state: "failed"; reason: LinkFailure; status: number | null };
 /** Answer of GET /api/projects/:id/run/link-check (an unknown id or a project without a link is a 404 text). */
-export type LinkCheckAnswer = { ok: true; check: LinkCheck } | { ok: false; message: string; problems: string[] };
+export type LinkCheckAnswer =
+  | { ok: true; check: LinkCheck }
+  /** code "no-run": the project has no way to run set (#96). */
+  | { ok: false; message: string; problems: string[]; code?: "no-run" };
 
 export type GithubErrorCode =
   | "gh-missing"
@@ -284,7 +289,22 @@ export interface SettingsAnswer {
   autoBackup: AutoBackupAnswer;
   /** The editor program path (#92, ADR 0010); shown on the Settings page only. */
   editor: string | null;
+  /** Where "Find projects" looks (#96, ADR 0007 rules 24 to 27); shown on the Settings page only. */
+  projectsFolder: ProjectsFolderAnswer;
 }
+/** The projects folder: the saved one or the default (the folder that holds Headquarters' own folder). */
+export interface ProjectsFolderAnswer {
+  path: string;
+  isDefault: boolean;
+  found: boolean;
+}
+/** Body of POST /api/settings/projects-folder (exactly this key; null returns to the default). */
+export interface SaveProjectsFolderRequest {
+  path: string | null;
+}
+export type SaveProjectsFolderAnswer =
+  | { ok: true; projectsFolder: ProjectsFolderAnswer }
+  | { ok: false; code: string; message: string };
 /** The automatic backup settings as the page sees them (#68). The folder is the automatic backup folder (D11). */
 export interface AutoBackupAnswer {
   enabled: boolean;
@@ -606,6 +626,7 @@ export type RunState = "stopped" | "starting" | "running" | "stopping" | "failed
 export type RunFailCode =
   | "registry"
   | "not-command"
+  | "no-run"
   | "folder-missing"
   | "not-found"
   | "no-permission"
@@ -655,3 +676,52 @@ export interface VersionAnswer {
 export type ProjectVersionAnswer =
   | { ok: true; version: VersionAnswer }
   | { ok: false; message: string; problems: string[] };
+
+// ---- Project discovery (#96, ADR 0013) ----
+export type ScanGroup = "addable" | "registered" | "refused";
+export type ScanRefusal = "not-git" | "no-github-remote" | "bad-id" | "unreadable";
+export type ProjectStack = "godot" | "node" | "unknown";
+/** One examined folder. The folder name is one segment, never a path; nothing here is an absolute path. */
+export interface ScanRow {
+  /** Opaque, valid only with its review id. */
+  rowId: string;
+  folderName: string;
+  group: ScanGroup;
+  /** Group "refused" only. */
+  reason?: ScanRefusal;
+  /** Plain words for the reason, for example "No GitHub remote". */
+  reasonText?: string;
+  /** For example "same repo as Cozy Aquarium", "registered as Cozy Aquarium", "no way to run set". */
+  note?: string;
+  /** The default tick: addable and not a duplicate. */
+  ticked: boolean;
+  name?: string;
+  id?: string;
+  repo?: string;
+  defaultBranch?: string;
+  stack?: ProjectStack;
+  aiTeam?: boolean;
+  /** null = no way to run set. */
+  run?: { words: string[]; opens: RunOpens } | null;
+  translations?: "po" | "json-ink" | "none";
+}
+export type ScanAnswer =
+  | { ok: true; reviewId: string; rows: ScanRow[]; examined: number; truncated: boolean; notEntered: number }
+  | {
+      ok: false;
+      code: "folder-not-found" | "registry-invalid" | "not-a-project" | "bad-path" | "unreadable" | "invalid";
+      message: string;
+      hint?: string;
+    };
+/** Body of POST /api/discover/add (exactly these two keys). */
+export interface AddRequest {
+  reviewId: string;
+  rowIds: string[];
+}
+export type AddAnswer =
+  | { ok: true; added: { name: string; id: string }[]; skipped: { name: string; note: string }[] }
+  | {
+      ok: false;
+      code: "registry-invalid" | "review-expired" | "write-failed" | "internal" | "invalid";
+      message: string;
+    };

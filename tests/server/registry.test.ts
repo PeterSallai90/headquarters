@@ -102,16 +102,8 @@ const bad: [string, Record<string, unknown>, string, string][] = [
   ["opens null", proj({ run: { command: ["x"], opens: null } }), "alpha", "run"],
   ["opens with url", proj({ run: { url: "https://a.b/", opens: "web" } }), "alpha", "run"],
   ["opens window with url", proj({ run: { url: "https://a.b/", opens: "window" } }), "alpha", "run"],
-  [
-    "run missing",
-    (() => {
-      const p = proj();
-      delete p.run;
-      return p;
-    })(),
-    "alpha",
-    "run",
-  ],
+  // #96: a missing run is valid now (see registry-writer.test.ts); "run": null stays an error.
+  ["run null", proj({ run: null }), "alpha", "run"],
   ["translations unknown", proj({ translations: "xliff" }), "alpha", "translations"],
   [
     "translations missing",

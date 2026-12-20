@@ -10,7 +10,7 @@ export default function RunArea({ projectId, run, runKind }: { projectId: string
       <h3>Run</h3>
       {kind === "url" && <RunLink projectId={projectId} url={run?.kind === "url" ? run.url : ""} />}
       {kind === "command" && <RunCommand projectId={projectId} />}
-      {kind === "none" && <p>No way to run this project is set up yet</p>}
+      {kind === "none" && <p>No way to run set</p>}
     </section>
   );
 }

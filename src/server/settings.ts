@@ -1,8 +1,8 @@
 // The settings file (ADR 0007): config/local/settings.json, written by Headquarters with a temp file
-// and a rename. The project registry stays read-only (ADR 0003 rule 4).
-// Two sections, each read on its own (rule 16): `backup` (the manual backup folder) and `autoBackup` (#68).
+// and a rename. The project registry is written by its own writer (registry-writer.ts), never from here.
+// Four sections, each read on its own (rule 16): `backup` (the manual backup folder), `autoBackup` (#68),
+// `editor` (#92) and `projects` (the projects folder, #96, rules 24 to 27).
 // Every write reads the file again inside the one write chain and writes the whole object.
-import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import {
@@ -14,10 +14,12 @@ import {
   isAutoKeep,
   SETTINGS_FILE_NOTICE,
 } from "../shared/backup-rules.ts";
+import { writeFileAtomic } from "./atomic-file.ts";
 
 export const SETTINGS_NOTICE = SETTINGS_FILE_NOTICE;
 export const AUTO_NOTICE = AUTO_SETTINGS_NOTICE;
 export const EDITOR_NOTICE = "The editor setting could not be read; no editor is set.";
+export const PROJECTS_NOTICE = "The projects folder setting could not be read; the default folder is used.";
 
 export interface AutoBackupSettings {
   enabled: boolean;
@@ -30,6 +32,8 @@ export interface Settings {
   autoBackup: AutoBackupSettings;
   /** The editor program (#92, ADR 0010); null when not set or the section is wrong. */
   editor: string | null;
+  /** Where "Find projects" looks (#96, ADR 0007 rule 24); null when not set or the section is wrong (the default applies). */
+  projectsFolder: string | null;
   notice: string | null;
 }
 export interface SettingsStore {
@@ -38,6 +42,8 @@ export interface SettingsStore {
   setBackupFolder(real: string): Promise<void>;
   setAutoBackup(auto: AutoBackupSettings): Promise<void>;
   setEditor(real: string): Promise<void>;
+  /** null removes the section, so the default applies again. */
+  setProjectsFolder(real: string | null): Promise<void>;
 }
 
 export const autoDefaults = (): AutoBackupSettings => ({
@@ -47,8 +53,6 @@ export const autoDefaults = (): AutoBackupSettings => ({
   keep: AUTO_KEEP_DEFAULT,
 });
 
-const RETRY_CODES = new Set(["EPERM", "EBUSY", "EACCES"]);
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
 interface Parsed {
@@ -60,6 +64,8 @@ interface Parsed {
   autoBad: boolean;
   editor: string | null;
   editorBad: boolean;
+  projects: string | null;
+  projectsBad: boolean;
   /** The file as a whole is not readable. */
   fileBad: boolean;
 }
@@ -71,6 +77,8 @@ const BAD_FILE: Parsed = {
   autoBad: false,
   editor: null,
   editorBad: false,
+  projects: null,
+  projectsBad: false,
   fileBad: true,
 };
 
@@ -79,6 +87,27 @@ function parseEditor(section: unknown): { path: string | null; bad: boolean } {
   if (!isRecord(section)) return { path: null, bad: true };
   const p = section.path;
   return typeof p === "string" && p !== "" ? { path: p, bad: false } : { path: null, bad: true };
+}
+
+// biome-ignore lint/suspicious/noControlCharactersInRegex: control characters are exactly what is refused
+const CONTROL = /[\u0000-\u001f\u007f]/;
+export const hasControlCharacter = (text: string): boolean => CONTROL.test(text);
+
+/**
+ * The lexical part of ADR 0007 rule 26: a full drive-letter path on Windows (an absolute path elsewhere), no
+ * control characters. UNC, device and relative paths fail, so a scan never contacts a network share.
+ */
+export function isFullFolderPath(text: string, platform: NodeJS.Platform = process.platform): boolean {
+  if (text === "" || text.length > 1024 || hasControlCharacter(text)) return false;
+  return platform === "win32" ? /^[A-Za-z]:[\\/]/.test(text) : path.posix.isAbsolute(text);
+}
+
+function parseProjects(section: unknown): { folder: string | null; bad: boolean } {
+  if (section === undefined) return { folder: null, bad: false };
+  if (!isRecord(section)) return { folder: null, bad: true };
+  const folder = section.folder;
+  if (folder === undefined || folder === null) return { folder: null, bad: false };
+  return typeof folder === "string" && isFullFolderPath(folder) ? { folder, bad: false } : { folder: null, bad: true };
 }
 
 function parseBackup(section: unknown): { folder: string | null; bad: boolean } {
@@ -114,6 +143,7 @@ function parse(text: string): Parsed {
     autoBad = auto === undefined;
   }
   const editor = parseEditor(json.editor);
+  const projects = parseProjects(json.projects);
   return {
     backupFolder: backup.folder,
     backupBad: backup.bad,
@@ -121,6 +151,8 @@ function parse(text: string): Parsed {
     autoBad,
     editor: editor.path,
     editorBad: editor.bad,
+    projects: projects.folder,
+    projectsBad: projects.bad,
     fileBad: false,
   };
 }
@@ -138,6 +170,8 @@ async function load(file: string): Promise<Parsed> {
         autoBad: false,
         editor: null,
         editorBad: false,
+        projects: null,
+        projectsBad: false,
         fileBad: false,
       };
     }
@@ -155,10 +189,12 @@ export function createSettingsStore(file: string): SettingsStore {
     if (p.backupBad || p.fileBad) notices.push(SETTINGS_NOTICE);
     if (p.autoBad) notices.push(AUTO_NOTICE);
     if (p.editorBad) notices.push(EDITOR_NOTICE);
+    if (p.projectsBad) notices.push(PROJECTS_NOTICE);
     return {
       backupFolder: p.backupBad || p.fileBad ? null : p.backupFolder,
       autoBackup: p.auto ?? autoDefaults(),
       editor: p.fileBad ? null : p.editor,
+      projectsFolder: p.projectsBad || p.fileBad ? null : p.projects,
       notice: notices.length > 0 ? notices.join(" ") : null,
     };
   }
@@ -168,6 +204,7 @@ export function createSettingsStore(file: string): SettingsStore {
       backupFolder: string | null;
       auto: AutoBackupSettings | undefined;
       editor: string | null;
+      projects: string | null;
     },
   ) {
     const next = change(await load(file));
@@ -175,30 +212,8 @@ export function createSettingsStore(file: string): SettingsStore {
     if (next.backupFolder !== null) body.backup = { folder: next.backupFolder };
     if (next.auto !== undefined) body.autoBackup = next.auto;
     if (next.editor !== null) body.editor = { path: next.editor };
-    await fs.promises.mkdir(path.dirname(file), { recursive: true });
-    const tmp = `${file}.tmp-${crypto.randomUUID()}`;
-    try {
-      const handle = await fs.promises.open(tmp, "wx");
-      try {
-        await handle.writeFile(`${JSON.stringify(body, null, 2)}\n`, "utf8");
-        await handle.sync();
-      } finally {
-        await handle.close();
-      }
-      for (let attempt = 0; ; attempt++) {
-        try {
-          await fs.promises.rename(tmp, file);
-          return;
-        } catch (e) {
-          const code = (e as NodeJS.ErrnoException).code ?? "";
-          if (attempt >= 3 || !RETRY_CODES.has(code)) throw e;
-          await sleep(100);
-        }
-      }
-    } catch (e) {
-      await fs.promises.unlink(tmp).catch(() => {});
-      throw e;
-    }
+    if (next.projects !== null) body.projects = { folder: next.projects };
+    await writeFileAtomic(file, `${JSON.stringify(body, null, 2)}\n`);
   }
 
   const enqueue = (change: Parameters<typeof write>[0]) => {
@@ -207,25 +222,18 @@ export function createSettingsStore(file: string): SettingsStore {
     return run;
   };
 
+  // Saving one section keeps the others as they are; a section that is wrong (or a file that is not readable) is dropped.
+  const keep = (current: Parsed) => ({
+    backupFolder: current.fileBad || current.backupBad ? null : current.backupFolder,
+    auto: current.fileBad ? undefined : current.auto,
+    editor: current.fileBad ? null : current.editor,
+    projects: current.fileBad || current.projectsBad ? null : current.projects,
+  });
   return {
     read,
-    setBackupFolder: (real) =>
-      enqueue((current) => ({
-        backupFolder: real,
-        auto: current.fileBad ? undefined : current.auto,
-        editor: current.fileBad ? null : current.editor,
-      })),
-    setAutoBackup: (auto) =>
-      enqueue((current) => ({
-        backupFolder: current.fileBad || current.backupBad ? null : current.backupFolder,
-        auto,
-        editor: current.fileBad ? null : current.editor,
-      })),
-    setEditor: (real) =>
-      enqueue((current) => ({
-        backupFolder: current.fileBad || current.backupBad ? null : current.backupFolder,
-        auto: current.fileBad ? undefined : current.auto,
-        editor: real,
-      })),
+    setBackupFolder: (real) => enqueue((current) => ({ ...keep(current), backupFolder: real })),
+    setAutoBackup: (auto) => enqueue((current) => ({ ...keep(current), auto })),
+    setEditor: (real) => enqueue((current) => ({ ...keep(current), editor: real })),
+    setProjectsFolder: (real) => enqueue((current) => ({ ...keep(current), projects: real })),
   };
 }

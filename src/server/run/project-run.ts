@@ -11,6 +11,7 @@ export type ProjectRunResult = { kind: "not-found" } | { kind: "answer"; status:
 
 const NOT_COMMAND: RunAnswer = { ok: false, code: "not-command", message: "This project has no command to run." };
 const answer = (body: RunAnswer, status: 200 | 409 = 200): ProjectRunResult => ({ kind: "answer", status, body });
+const NO_RUN: RunAnswer = { ok: false, code: "no-run", message: "No way to run set" };
 const ACTIVE = ["starting", "running", "stopping"];
 
 type Loaded =
@@ -28,15 +29,19 @@ async function loadProject(registry: Registry, id: string): Promise<Loaded> {
   }
   const project = state.projects.find((p) => p.id === id);
   if (!project) return { kind: "result", result: { kind: "not-found" } };
+  if (!project.run) return { kind: "result", result: answer(NO_RUN) };
   if (!("command" in project.run)) return { kind: "result", result: answer(NOT_COMMAND) };
   return { kind: "project", project: project as RegisteredProject & { run: { command: string[]; opens: RunOpens } } };
 }
+
+/** A run exists when the manager has a run id for it (a run stays visible whatever the registry now says). */
+const hasRun = (status: RunStatus): boolean => typeof status.runId === "string";
 
 /** The status of a project's run. A run that exists answers even if the registry changed meanwhile. */
 export async function projectRunStatus(registry: Registry, manager: RunManager, id: string): Promise<ProjectRunResult> {
   if (!isProjectId(id)) return { kind: "not-found" };
   const live = manager.status(id);
-  if (live.runId !== null) return answer(live);
+  if (hasRun(live)) return answer(live);
   const loaded = await loadProject(registry, id);
   if (loaded.kind === "result") return loaded.result;
   return answer({ ...live, command: [...loaded.project.run.command], opens: loaded.project.run.opens });
@@ -89,6 +94,6 @@ export async function startProjectRun(
 /** Stops the run of a project. Without a run nothing happens and the answer is the plain status. */
 export async function stopProjectRun(registry: Registry, manager: RunManager, id: string): Promise<ProjectRunResult> {
   if (!isProjectId(id)) return { kind: "not-found" };
-  if (manager.status(id).runId === null) return projectRunStatus(registry, manager, id);
+  if (!hasRun(manager.status(id))) return projectRunStatus(registry, manager, id);
   return answer(await manager.stop(id));
 }

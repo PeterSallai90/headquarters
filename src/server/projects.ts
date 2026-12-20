@@ -3,8 +3,8 @@ import type { RegisteredProject, RegistryState } from "./registry.ts";
 import { toStatus } from "./registry.ts";
 
 function runKind(p: RegisteredProject): RunKind {
-  if ("url" in p.run) return "url";
-  if ("command" in p.run) return "command";
+  if (p.run && "url" in p.run) return "url";
+  if (p.run && "command" in p.run) return "command";
   return "none";
 }
 
@@ -20,8 +20,8 @@ export function toProjectList(s: RegistryState): ProjectList {
 
 /** Built field by field: the address of a link, but never the words of a command. */
 export function toRunDetail(p: RegisteredProject): RunDetail {
-  if ("url" in p.run) return { kind: "url", url: p.run.url };
-  if ("command" in p.run) return { kind: "command" };
+  if (p.run && "url" in p.run) return { kind: "url", url: p.run.url };
+  if (p.run && "command" in p.run) return { kind: "command" };
   return { kind: "none" };
 }
 

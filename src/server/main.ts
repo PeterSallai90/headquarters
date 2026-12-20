@@ -1,4 +1,5 @@
 import type http from "node:http";
+import path from "node:path";
 import type { MiddlewareHandler } from "hono";
 import { createApp } from "./app.ts";
 import { createBackupLog } from "./backup/backup-log.ts";
@@ -14,17 +15,20 @@ import {
   UI_DIST,
   WRITE_LOG_FILE,
 } from "./config.ts";
+import { createDiscoverService } from "./discover/service.ts";
 import { StartupError } from "./errors.ts";
 import { createFolderDialog } from "./folder-dialog.ts";
 import { createGhRunner } from "./github/gh.ts";
 import { listen } from "./listen.ts";
 import { createRegistry, toStatus } from "./registry.ts";
+import { createRegistryWriter } from "./registry-writer.ts";
 import { createRestoreLog } from "./restore/restore-log.ts";
 import { createRestoreService } from "./restore/service.ts";
 import { createRunManager } from "./run/manager.ts";
 import { installShutdown } from "./run/shutdown.ts";
 import { createSettingsStore } from "./settings.ts";
 import { assertBuilt, productionUi } from "./static.ts";
+import { loadHiddenCheck } from "./win-attributes.ts";
 import { createWriteLog } from "./writes/write-log.ts";
 
 async function start(): Promise<void> {
@@ -63,6 +67,16 @@ async function start(): Promise<void> {
   // The scheduler starts after the server listens and runs only while it runs (ADR 0007 rule 18).
   const scheduler = createAutoBackupScheduler({ service: backup, settings, registry, now: () => new Date() });
   const runs = createRunManager();
+  // #96: the project scan. It runs only when the owner clicks "Find projects"; nothing starts here.
+  const discover = createDiscoverService({
+    registry,
+    settings,
+    git,
+    loadHidden: () => loadHiddenCheck(process.platform, "any"),
+    writer: createRegistryWriter(REGISTRY_FILE, registry),
+    now: () => new Date(),
+    defaultFolder: path.dirname(ROOT),
+  });
   const app = createApp({
     port: () => port,
     ui: (c, next) => ui(c, next),
@@ -72,6 +86,7 @@ async function start(): Promise<void> {
     settings,
     backup,
     restore,
+    discover,
     scheduler,
     folderDialog,
     runs,
