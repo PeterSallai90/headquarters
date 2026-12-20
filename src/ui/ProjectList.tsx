@@ -2,12 +2,14 @@ import { useEffect, useState } from "react";
 import type { ProjectList as ProjectListAnswer } from "../shared/api.ts";
 import BackupPanel from "./BackupPanel.tsx";
 import { Link } from "./router.tsx";
+import ScanPanel from "./ScanPanel.tsx";
 import VersionBlock from "./VersionBlock.tsx";
 
 type Load = { state: "loading" } | { state: "failed" } | { state: "done"; list: ProjectListAnswer };
 
 export default function ProjectList() {
   const [load, setLoad] = useState<Load>({ state: "loading" });
+  const [reload, setReload] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -18,7 +20,7 @@ export default function ProjectList() {
         if (!controller.signal.aborted) setLoad({ state: "failed" });
       });
     return () => controller.abort();
-  }, []);
+  }, [reload]);
 
   if (load.state === "failed") return <div>Could not load the project list.</div>;
   if (load.state === "loading") return null;
@@ -39,9 +41,14 @@ export default function ProjectList() {
           ))}
         </ul>
       )}
-      {list.ok && list.projects.length === 0 && (
-        <p>Add your projects to the local project list file, then reload this page.</p>
+      {list.ok && list.projects.length === 0 && list.canAdd !== false && (
+        <>
+          <p>No projects yet</p>
+          <ScanPanel onShowList={() => setReload((n) => n + 1)} />
+          <p>Or add your projects by hand to the local project list file, then reload this page.</p>
+        </>
       )}
+      {list.canAdd === false && <p>Fix config/local/projects.json first</p>}
       {list.ok && list.projects.length > 0 && (
         <ul>
           {list.projects.map((p) => (
