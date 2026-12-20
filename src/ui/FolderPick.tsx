@@ -14,6 +14,7 @@ export default function FolderPick({
   onPick,
   onError,
   onDialogChange,
+  target = "a folder",
 }: {
   folderDialog: boolean;
   busy: boolean;
@@ -23,6 +24,8 @@ export default function FolderPick({
   onError: (message: string) => void;
   /** Tells the section that the Windows folder window is open (its other buttons wait). */
   onDialogChange?: (open: boolean) => void;
+  /** What is being picked, for the Browse button name. */
+  target?: string;
 }) {
   const [browsing, setBrowsing] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -63,7 +66,7 @@ export default function FolderPick({
       {folderDialog && (
         <>
           {" "}
-          <button type="button" aria-label="Browse... for a folder" disabled={busy || dialogOpen} onClick={browse}>
+          <button type="button" aria-label={`Browse... for ${target}`} disabled={busy || dialogOpen} onClick={browse}>
             Browse...
           </button>
         </>

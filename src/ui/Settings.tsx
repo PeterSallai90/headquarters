@@ -4,6 +4,7 @@ import { SETTINGS_FILE_NOTICE } from "../shared/backup-rules.ts";
 import AutoBackupSettings from "./AutoBackupSettings.tsx";
 import EditorSettings from "./EditorSettings.tsx";
 import FolderPick from "./FolderPick.tsx";
+import ProjectsFolderSettings from "./ProjectsFolderSettings.tsx";
 
 type Load = { state: "loading" } | { state: "failed" } | { state: "done"; settings: SettingsAnswer };
 
@@ -127,6 +128,10 @@ export default function Settings() {
           folderDialog={settings.folderDialog}
           onSaved={(editor) => setLoad({ state: "done", settings: { ...settings, editor } })}
         />
+      )}
+      {/* An answer without the section (an older server) shows no projects folder row. */}
+      {settings.projectsFolder !== undefined && (
+        <ProjectsFolderSettings folder={settings.projectsFolder} folderDialog={settings.folderDialog} />
       )}
     </section>
   );
