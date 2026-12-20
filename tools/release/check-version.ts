@@ -47,7 +47,10 @@ if (!isValid(field))
   fail('package.json "version" is missing or not of the form 1.2.3 (MAJOR.MINOR.PATCH, no leading zeros, no suffix).');
 const r = { version: field };
 try {
-  const lock = JSON.parse(fs.readFileSync(path.join(dir, "package-lock.json"), "utf8")) as {
+  const parsed: unknown = JSON.parse(fs.readFileSync(path.join(dir, "package-lock.json"), "utf8"));
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed))
+    fail("package-lock.json is not valid: it must contain a JSON object.");
+  const lock = parsed as {
     version?: unknown;
     packages?: { ""?: { version?: unknown } };
   };
