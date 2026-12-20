@@ -41,3 +41,6 @@ narrowly). On a fix round: the reviewer's or CI's findings.
 - Never weaken or delete a tester test. Never commit to develop or main. Never open pull requests.
 - Finish with a short summary for the orchestrator: commits, check results, anything visible the
   owner should look at, known limits.
+- Version: raise PATCH of `version` in package.json above develop's number in the pull request's
+  commits, and again in each test-round fix commit (docs/release.md). On a rebase take the next
+  free number.

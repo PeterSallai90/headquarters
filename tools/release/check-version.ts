@@ -1,6 +1,7 @@
-// CI version check (#98). Usage: node tools/release/check-version.ts <dir> [--against-tags]
+// CI version check (#98, #104). Usage: node tools/release/check-version.ts <dir> [--against-tags | --against-ref <ref>]
 // Exit 0 = pass, exit 1 = fail with a message that names package.json.
 // --against-tags (pull requests into main): the version must be higher than the highest vX.Y.Z tag.
+// --against-ref <ref> (pull requests into develop): the version must be higher than package.json at <ref> (only that file is read).
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -17,7 +18,9 @@ const compare = (a: string, b: string): number => {
 
 const args = process.argv.slice(2);
 const against = args.includes("--against-tags");
-const dir = args.find((a) => !a.startsWith("--")) ?? ".";
+const refAt = args.indexOf("--against-ref");
+const ref = refAt >= 0 ? args[refAt + 1] : undefined;
+const dir = args.find((a, i) => !a.startsWith("--") && (refAt < 0 || i !== refAt + 1)) ?? ".";
 
 function fail(message: string): never {
   console.error(`Version check failed: ${message}`);
@@ -43,6 +46,26 @@ const field =
 if (!isValid(field))
   fail('package.json "version" is missing or not of the form 1.2.3 (MAJOR.MINOR.PATCH, no leading zeros, no suffix).');
 const r = { version: field };
+if (refAt >= 0) {
+  if (ref === undefined || ref.startsWith("-") || ref === "")
+    fail("--against-ref needs a branch name, for example origin/develop.");
+  const g = spawnSync("git", ["-C", dir, "show", `${ref}:package.json`], { encoding: "utf8" });
+  if (g.status !== 0)
+    fail(
+      `package.json of ${ref} could not be read (is ${ref} fetched, and does it have a package.json?). Fetch it and run the check again.`,
+    );
+  let base: unknown;
+  try {
+    base = (JSON.parse(g.stdout) as { version?: unknown } | null)?.version;
+  } catch {
+    fail(`package.json of ${ref} is not valid JSON.`);
+  }
+  if (!isValid(base)) fail(`package.json "version" of ${ref} is missing or invalid, so it cannot be compared.`);
+  if (compare(r.version, base) <= 0)
+    fail(
+      `package.json version ${r.version} must be higher than ${base} on ${ref}. Raise PATCH (for example to the next free number); if ${ref} has moved, rebase onto it first.`,
+    );
+}
 if (against) {
   const g = spawnSync("git", ["-C", dir, "tag", "--list"], { encoding: "utf8" });
   if (g.status !== 0) fail("package.json could not be compared: the tags could not be listed.");

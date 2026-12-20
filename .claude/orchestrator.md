@@ -75,8 +75,14 @@ next backlog issues and send the owner one digest with every question.
 
 architect runs a drift check; send the owner a summary and the milestone's AI statistics
 (`node tools/ai-stats/collect.ts report --since <start> --by role,model,effort`), and ask whether
-to open a release pull request into main. The release pull request raises the version field in
+to open a release pull request into main. The release pull request raises MINOR and resets PATCH to 0 in the version field in
 `package.json` (number rule and steps: docs/release.md).
+
+## Version number
+
+Every pull request raises PATCH in `package.json`, and every test round (the pull request goes back
+to `needs:owner` after the owner sent it back with a fix request) raises it again in the fix commit.
+Tell the developer so in the brief; the "Version check" job fails otherwise (docs/release.md).
 
 ## Monthly dependency update
 
