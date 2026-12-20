@@ -75,8 +75,8 @@ next backlog issues and send the owner one digest with every question.
 
 architect runs a drift check; send the owner a summary and the milestone's AI statistics
 (`node tools/ai-stats/collect.ts report --since <start> --by role,model,effort`), and ask whether
-to open a release pull request into main. The release pull request raises MINOR and resets PATCH to 0 in the version field in
-`package.json` (number rule and steps: docs/release.md).
+to open a release pull request into main. First a milestone preparation pull request into develop raises MINOR and
+resets PATCH to 0 in `package.json`; the release branch is cut after it (number rule and steps: docs/release.md).
 
 ## Version number
 

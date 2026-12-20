@@ -23,6 +23,4 @@ jobs:
           node-version: "26"
       # Into develop: higher than develop's package.json (every pull request and test round raises PATCH, #104).
       # Into main (the release pull request): higher than the highest vX.Y.Z tag.
-      - run: git fetch --no-tags --depth=1 origin develop
-        if: github.base_ref == 'develop'
       - run: node tools/release/check-version.ts . ${{ github.base_ref == 'main' && '--against-tags' || '--against-ref origin/develop' }}
