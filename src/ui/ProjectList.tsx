@@ -11,6 +11,7 @@ export default function ProjectList() {
   const [load, setLoad] = useState<Load>({ state: "loading" });
   const [reload, setReload] = useState(0);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reload re-fetches the list after projects were added
   useEffect(() => {
     const controller = new AbortController();
     fetch("/api/projects", { signal: controller.signal, cache: "no-store" })
