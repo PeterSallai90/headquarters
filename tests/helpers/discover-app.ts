@@ -163,6 +163,8 @@ export function setup(
     delayMs?: number;
     service?: Record<string, unknown>;
     git?: FakeGit;
+    /** #97: an injected folder window (fake). */
+    folderDialog?: unknown;
   } = {},
 ): Setup {
   const work = fresh("s");
@@ -199,6 +201,7 @@ export function setup(
     gh: noGh,
     settings,
     discover,
+    ...(o.folderDialog ? { folderDialog: o.folderDialog } : {}),
   } as never);
   const post = async (p: string, body: unknown, headers: Record<string, string> = POST_H) =>
     app.request(p, { method: "POST", headers, body: typeof body === "string" ? body : JSON.stringify(body) });

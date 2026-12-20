@@ -81,7 +81,9 @@ export function classify(recognitions: Recognition[], registryEntries: RegistryE
         rowId,
         folderName: shown(rec.folderName),
         group: "registered",
-        note: `registered as ${known.name}`,
+        note: sameFolder(known.realFolder, rec.realFolder)
+          ? `registered as ${known.name}`
+          : `same repo as ${known.name}`,
         ticked: false,
         name: rec.name,
         repo: rec.repo,

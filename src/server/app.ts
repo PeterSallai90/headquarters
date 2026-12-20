@@ -16,6 +16,7 @@ import type {
   EpicsPart,
   FilesAnswer,
   FolderDialogAnswer,
+  FolderScanAnswer,
   FoldersAnswer,
   IssueOptionsAnswer,
   IssuesAnswer,
@@ -843,6 +844,64 @@ export function createApp(opts: {
         return c.json<ScanAnswer>({ ok: false, code: "invalid", message: "The request is not valid." }, 400);
       }
       return c.json<ScanAnswer>(await discover.scan());
+    });
+    // #97: one folder. "folder" takes a path from the in-page browser; "folder-dialog" opens the Windows window and
+    // examines the choice on the server, so the chosen path never goes to the page.
+    const statusOf = (a: ScanAnswer): 200 | 400 | 500 =>
+      a.ok ? 200 : a.code === "bad-path" ? 400 : a.code === "not-a-project" ? 400 : 500;
+    app.post("/api/discover/folder", writeGuard[0], writeGuard[1], writeGuard[2], sameOriginOnly, async (c) => {
+      c.header("Cache-Control", "no-store");
+      const invalid = () =>
+        c.json<ScanAnswer>({ ok: false, code: "invalid", message: "The request is not valid." }, 400);
+      let json: unknown;
+      try {
+        json = await c.req.json();
+      } catch {
+        return invalid();
+      }
+      if (typeof json !== "object" || json === null || Array.isArray(json)) return invalid();
+      const keys = Object.keys(json);
+      const chosen = (json as Record<string, unknown>).path;
+      if (keys.length !== 1 || keys[0] !== "path" || typeof chosen !== "string") return invalid();
+      const answer = await discover.examineFolder(chosen);
+      return c.json<ScanAnswer>(answer, statusOf(answer));
+    });
+    app.post("/api/discover/folder-dialog", writeGuard[0], writeGuard[1], writeGuard[2], sameOriginOnly, async (c) => {
+      c.header("Cache-Control", "no-store");
+      const fail = (code: string, message: string, st: 400 | 409 | 500 | 501 | 504) =>
+        c.json({ ok: false, code, message }, st);
+      let json: unknown;
+      try {
+        json = await c.req.json();
+      } catch {
+        return fail("invalid", "The request is not valid.", 400);
+      }
+      if (typeof json !== "object" || json === null || Array.isArray(json) || Object.keys(json).length !== 0) {
+        return fail("invalid", "The request is not valid.", 400);
+      }
+      if (!folderDialog.supported) {
+        return fail("not-supported", "The Windows folder window is only available on Windows.", 501);
+      }
+      const outcome = await folderDialog.open();
+      console.log(`Folder window: ${outcome.kind}`);
+      switch (outcome.kind) {
+        case "cancelled":
+          return c.json<FolderScanAnswer>({ ok: true, cancelled: true });
+        case "busy":
+          return fail(
+            "busy",
+            "A folder window is already open on this PC. Choose a folder there or close it first.",
+            409,
+          );
+        case "timeout":
+          return fail("timeout", "The folder window was closed after 5 minutes without a choice.", 504);
+        case "failed":
+          return fail("failed", "The Windows folder window could not be opened.", 500);
+        case "chosen": {
+          const answer = await discover.examineFolder(outcome.path);
+          return c.json<FolderScanAnswer>(answer, statusOf(answer));
+        }
+      }
     });
     app.post("/api/discover/add", writeGuard[0], writeGuard[1], writeGuard[2], sameOriginOnly, async (c) => {
       c.header("Cache-Control", "no-store");
