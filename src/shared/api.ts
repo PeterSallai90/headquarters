@@ -713,6 +713,11 @@ export type ScanAnswer =
       message: string;
       hint?: string;
     };
+/** Answer of POST /api/discover/folder-dialog (#97): a review, "cancelled", or a refusal. */
+export type FolderScanAnswer =
+  | ScanAnswer
+  | { ok: true; cancelled: true }
+  | { ok: false; code: "busy" | "timeout" | "failed" | "not-supported"; message: string };
 /** Body of POST /api/discover/add (exactly these two keys). */
 export interface AddRequest {
   reviewId: string;

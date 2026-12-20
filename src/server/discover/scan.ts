@@ -29,7 +29,7 @@ const byName = (a: string, b: string) => {
 };
 
 /** The direct subfolders that may be examined, sorted by name. Rejects when the folder cannot be listed. */
-async function listCandidates(deps: ScanDeps, realRoot: string): Promise<string[]> {
+export async function listCandidates(deps: ScanDeps, realRoot: string): Promise<string[]> {
   const entries = await fs.promises.readdir(realRoot, { withFileTypes: true });
   const names = entries
     .map((e) => e.name)

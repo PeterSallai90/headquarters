@@ -1,5 +1,6 @@
 import { useState } from "react";
-import type { AddAnswer, ScanAnswer, ScanRow } from "../shared/api.ts";
+import type { AddAnswer, FolderScanAnswer, ScanAnswer, ScanRow } from "../shared/api.ts";
+import FolderBrowser from "./FolderBrowser.tsx";
 import { Link, navigate } from "./router.tsx";
 
 type Review = Extract<ScanAnswer, { ok: true }>;
@@ -62,30 +63,64 @@ export default function ScanPanel({ onShowList }: { onShowList?: () => void }) {
   const [view, setView] = useState<View>({ state: "idle" });
   const [message, setMessage] = useState<string | null>(null);
   const [code, setCode] = useState<string | null>(null);
+  const [hint, setHint] = useState<string | null>(null);
+  const [reading, setReading] = useState(false);
+  const [browsing, setBrowsing] = useState(false);
 
-  async function find() {
+  /** Sends one request and shows its answer; "not-supported" opens the in-page folder browser (#97). */
+  async function ask(url: string, body: string, failure: string, folder: boolean) {
     setView({ state: "scanning" });
+    setReading(folder);
     setMessage(null);
     setCode(null);
+    setHint(null);
     try {
-      const res = await fetch("/api/discover/scan", {
+      const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: "{}",
+        body,
       });
-      const answer = (await res.json()) as ScanAnswer;
+      const answer = (await res.json()) as FolderScanAnswer;
+      if (answer.ok && "cancelled" in answer) {
+        setView({ state: "idle" });
+        return;
+      }
       if (answer.ok) {
         const ticked = new Set(answer.rows.filter((r) => r.group === "addable" && r.ticked).map((r) => r.rowId));
         setView({ state: "review", review: answer, ticked });
         return;
       }
-      setCode(answer.code);
-      setMessage(answer.message);
+      if (answer.code === "not-supported" && url.endsWith("/folder-dialog")) {
+        setBrowsing(true);
+      } else {
+        setCode(answer.code);
+        setMessage(answer.message);
+        if ("hint" in answer && answer.hint) setHint(answer.hint);
+      }
     } catch {
-      setMessage("Could not look for projects. Check that Headquarters is still running.");
+      setMessage(failure);
     }
     setView({ state: "idle" });
   }
+
+  const find = () =>
+    ask("/api/discover/scan", "{}", "Could not look for projects. Check that Headquarters is still running.", false);
+  const addFolder = () =>
+    ask(
+      "/api/discover/folder-dialog",
+      "{}",
+      "Could not read the folder. Check that Headquarters is still running.",
+      true,
+    );
+  const pickedFolder = (folder: string) => {
+    setBrowsing(false);
+    return ask(
+      "/api/discover/folder",
+      JSON.stringify({ path: folder }),
+      "Could not read the folder. Check that Headquarters is still running.",
+      true,
+    );
+  };
 
   async function add(review: Review, ticked: Set<string>) {
     setView({ state: "adding", review, ticked });
@@ -130,12 +165,17 @@ export default function ScanPanel({ onShowList }: { onShowList?: () => void }) {
     else navigate("/");
   };
 
+  const busyNow = view.state === "scanning" || view.state === "adding";
   return (
     <div>
-      <button type="button" disabled={view.state === "scanning" || view.state === "adding"} onClick={find}>
+      <button type="button" disabled={busyNow} onClick={find}>
         Find projects
+      </button>{" "}
+      <button type="button" disabled={busyNow} onClick={addFolder}>
+        Add a project folder...
       </button>
-      {view.state === "scanning" && <p>Looking in your projects folder...</p>}
+      {browsing && <FolderBrowser onUse={pickedFolder} onClose={() => setBrowsing(false)} busy={busyNow} />}
+      {view.state === "scanning" && <p>{reading ? "Reading the folder..." : "Looking in your projects folder..."}</p>}
       {code === "folder-not-found" ? (
         <p>
           Projects folder not found. <Link to="/settings">Choose it in Settings</Link>
@@ -145,6 +185,7 @@ export default function ScanPanel({ onShowList }: { onShowList?: () => void }) {
       ) : (
         message && <p>{message}</p>
       )}
+      {hint && <p>{hint}</p>}
       {(view.state === "review" || view.state === "adding") && (
         <ReviewView
           review={view.review}
