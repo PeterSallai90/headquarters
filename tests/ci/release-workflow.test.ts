@@ -19,8 +19,8 @@ const code = (t: string): string =>
 const RELEASE = ".github/workflows/release.yml";
 const CHECK = ".github/workflows/version-check.yml"; // separate file: ci.yml's job list is fixed by older tests
 
-test("AC1 package.json version starts at 0.0.0", () => {
-  assert.equal(JSON.parse(read("package.json")).version, "0.0.0");
+test("AC1 package.json carries a valid MAJOR.MINOR.PATCH version (rises with every pull request, #104)", () => {
+  assert.match(JSON.parse(read("package.json")).version, /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/);
 });
 
 test("AC1 version-check.yml runs the version check on pull requests", () => {

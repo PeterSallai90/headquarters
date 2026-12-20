@@ -39,5 +39,10 @@ narrowly). On a fix round: the reviewer's or CI's findings.
 ## Rules
 
 - Never weaken or delete a tester test. Never commit to develop or main. Never open pull requests.
+- Version: raise PATCH above develop's number in the pull request's commits (`npm version patch
+  --no-git-tag-version` changes package.json and package-lock.json; commit both), and again in
+  the first commit of each test round, a fix round after the owner has seen a preview
+  (docs/release.md). On a rebase take the next
+  free number.
 - Finish with a short summary for the orchestrator: commits, check results, anything visible the
   owner should look at, known limits.

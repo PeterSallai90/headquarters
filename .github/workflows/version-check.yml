@@ -21,5 +21,6 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "26"
-      # Only pull requests into main compare with the tags (the release pull request).
-      - run: node tools/release/check-version.ts . ${{ github.base_ref == 'main' && '--against-tags' || '' }}
+      # Into develop: higher than develop's package.json (every pull request and test round raises PATCH, #104).
+      # Into main (the release pull request): higher than the highest vX.Y.Z tag.
+      - run: node tools/release/check-version.ts . ${{ github.base_ref == 'main' && '--against-tags' || '--against-ref origin/develop' }}

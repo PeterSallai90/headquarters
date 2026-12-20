@@ -11,6 +11,11 @@ import { noGh } from "../helpers/gh.ts";
 import { stubRegistry } from "../helpers/registry.ts";
 
 const P = 5198;
+const own = (
+  JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, "..", "..", "package.json"), "utf8")) as {
+    version: string;
+  }
+).version; // rises with every pull request (#104)
 const H = { Host: `127.0.0.1:${P}` };
 const dirWith = (pkg: string | null): string => {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), "hq-ver-"));
@@ -47,7 +52,7 @@ test("AC8 readVersion returns 'unknown' for missing, broken, invalid or odd file
 });
 
 test("AC8 the repository's own package.json is read", () => {
-  assert.equal(readVersion(path.resolve(import.meta.dirname, "..", "..")), "0.0.0");
+  assert.equal(readVersion(path.resolve(import.meta.dirname, "..", "..")), own);
 });
 
 test("AC8 GET /api/version answers { version } and nothing else", async () => {
@@ -56,9 +61,9 @@ test("AC8 GET /api/version answers { version } and nothing else", async () => {
   assert.deepEqual(await r.json(), { version: "0.1.0" });
 });
 
-test("AC8 GET /api/version without a given version reads package.json (0.0.0 here)", async () => {
+test("AC8 GET /api/version without a given version reads package.json", async () => {
   const r = await app().request("/api/version", { headers: H });
-  assert.deepEqual(await r.json(), { version: "0.0.0" });
+  assert.deepEqual(await r.json(), { version: own });
 });
 
 test("AC8 GET /api/version rejects a foreign Host like the other routes", async () => {
