@@ -119,7 +119,7 @@ function refuseInsideRepo(file: string): void {
   }
   const full = path.join(dir, ...rest, path.basename(file));
   const rel = path.relative(fs.realpathSync(REPO_ROOT), full);
-  if (rel !== "" && !rel.startsWith("..") && !path.isAbsolute(rel))
+  if (rel !== "" && rel !== ".." && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel))
     throw new Error("the keys file must be outside the repository");
 }
 
@@ -147,14 +147,26 @@ export function loadKeys(file: string): Keys {
   } catch {
     throw new Error(`the keys file cannot be read. ${hint}`);
   }
+  let parsed: unknown;
   try {
-    const keys = checkKeys(JSON.parse(raw));
-    if (process.platform !== "win32" && (fs.statSync(file).mode & 0o077) !== 0)
-      process.stderr.write("warning: the keys file can be read by other users; run chmod 600 on it\n");
-    return keys;
+    parsed = JSON.parse(raw);
+  } catch {
+    // Fixed text on purpose: the parser's message quotes part of the file, which holds secrets.
+    throw new Error(`the keys file is not valid JSON. ${hint}`);
+  }
+  let keys: Keys;
+  try {
+    keys = checkKeys(parsed); // its messages are fixed texts without file content
   } catch (e) {
     throw new Error(`the keys file is invalid (${(e as Error).message}). ${hint}`);
   }
+  try {
+    if (process.platform !== "win32" && (fs.statSync(file).mode & 0o077) !== 0)
+      process.stderr.write("warning: the keys file can be read by other users; run chmod 600 on it\n");
+  } catch {
+    // the permission warning is best effort
+  }
+  return keys;
 }
 
 export function makeKeys(file: string): Keys {
@@ -509,7 +521,15 @@ export function createRelay(opts: RelayOptions) {
     const wait = Math.min(waitRaw === null ? MAX_WAIT_S : Number(waitRaw), MAX_WAIT_S);
     const after = q.get("after");
     if (after !== null && parseCursor(after) === null) throw new Reject(400);
+    // Listen for an abort before the first await, so a client that leaves meanwhile leaves no waiter behind.
+    let waiter: Waiter | null = null;
+    let gone = res.destroyed;
+    res.on("close", () => {
+      gone = true;
+      if (waiter) release(waiter); // res, not req: req "close" fires once the request body was read
+    });
     const snap = await readSnapshot();
+    if (gone || res.destroyed) return;
     if (after === null) return send(req, res, 200, { cursor: snap.cursor, messages: [] });
     const c = changesSince(snap.buf, after);
     if (c.reset || c.ids.length > 0 || wait === 0) {
@@ -528,8 +548,8 @@ export function createRelay(opts: RelayOptions) {
         if (release(w)) sendEvents(res, after, []);
       }, wait * 1000),
     };
+    waiter = w;
     waiters.add(w);
-    res.on("close", () => release(w)); // res, not req: req "close" fires once the request body was read
     watcher ??= setInterval(() => void tick(), WATCH_MS);
   }
 
@@ -682,6 +702,7 @@ async function main(argv: string[]): Promise<void> {
     } else usageError(`unknown option ${t}`);
   }
 
+  if (envValue("HQ_CHANNEL_STORE") === "") usageError("HQ_CHANNEL_STORE is set but empty");
   const keysEnv = envValue("HQ_RELAY_KEYS");
   if (keysEnv === "") usageError("HQ_RELAY_KEYS is set but empty");
   const keysFile = keysEnv ?? defaultKeysFile();
