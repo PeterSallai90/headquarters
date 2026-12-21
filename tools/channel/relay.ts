@@ -21,6 +21,9 @@ Commands
   delete <id>                                       Mark a message deleted.
   delete --old                                      Remove answered/deleted messages older than 7 days.
 
+Text from other people or machines: put it after a bare -- (for example: send --session s -- "<text>"),
+so that text starting with -- is never read as an option.
+
 Output: stdout is exactly one JSON value (JSON lines for list); notes go to stderr.
 Exit codes: 0 ok, 1 error or refused, 2 timeout (nothing arrived).
 
@@ -145,9 +148,13 @@ function fold(lines: string[]): { msgs: Map<string, Msg>; corrupt: number } {
   return { msgs, corrupt };
 }
 
+let warnedCorrupt = false;
 function load(file: string): Map<string, Msg> {
   const { msgs, corrupt } = fold(readLines(file));
-  if (corrupt > 0) process.stderr.write(`warning: skipped ${corrupt} unreadable line(s) in the store\n`);
+  if (corrupt > 0 && !warnedCorrupt) {
+    warnedCorrupt = true;
+    process.stderr.write(`warning: skipped ${corrupt} unreadable line(s) in the store\n`);
+  }
   return msgs;
 }
 
@@ -167,11 +174,21 @@ function withLock<T>(file: string, fn: () => T): T {
       break;
     } catch (e) {
       const code = (e as NodeJS.ErrnoException).code;
-      if (code !== "EEXIST") throw new Fail(`cannot write the store: ${(e as Error).message}`);
+      if (code !== "EEXIST" && !(code === "EPERM" && process.platform === "win32"))
+        throw new Fail(`cannot write the store: ${(e as Error).message}`);
       try {
         if (Date.now() - fs.statSync(lock).mtimeMs > STALE_LOCK_MS) {
           const aside = `${lock}.stale-${process.pid}`;
           fs.renameSync(lock, aside); // only one process wins this rename
+          if (Date.now() - fs.statSync(aside).mtimeMs <= STALE_LOCK_MS) {
+            // we moved a fresh lock that someone else just created: put it back
+            try {
+              fs.renameSync(aside, lock);
+            } catch {
+              fs.rmSync(aside, { force: true });
+            }
+            continue;
+          }
           fs.rmSync(aside, { force: true });
           continue;
         }
@@ -191,7 +208,23 @@ function withLock<T>(file: string, fn: () => T): T {
 
 function append(file: string, events: Record<string, unknown>[]): void {
   try {
-    fs.appendFileSync(file, events.map((e) => `${JSON.stringify(e)}\n`).join(""), "utf8");
+    let prefix = "";
+    try {
+      const size = fs.statSync(file).size;
+      if (size > 0) {
+        const fd = fs.openSync(file, "r");
+        try {
+          const b = Buffer.alloc(1);
+          fs.readSync(fd, b, 0, 1, size - 1);
+          if (b[0] !== 0x0a) prefix = "\n"; // a crashed writer left a half line
+        } finally {
+          fs.closeSync(fd);
+        }
+      }
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
+    }
+    fs.appendFileSync(file, prefix + events.map((e) => `${JSON.stringify(e)}\n`).join(""), "utf8");
   } catch (e) {
     throw new Fail(`cannot write the store: ${(e as Error).message}`);
   }
@@ -208,6 +241,10 @@ function parseArgs(argv: string[]): Args {
   const a: Args = { pos: [], opt: new Map(), flags: new Set() };
   for (let i = 0; i < argv.length; i++) {
     const t = argv[i];
+    if (t === "--") {
+      a.pos.push(...argv.slice(i + 1));
+      break;
+    }
     if (!t.startsWith("--") || t.length === 2) {
       a.pos.push(t);
       continue;
@@ -436,7 +473,7 @@ function cmdDelete(a: Args, file: string): number {
 function main(argv: string[]): number {
   const cmd = argv[0];
   if (cmd === undefined || cmd === "help" || cmd === "--help" || cmd === "-h") {
-    (cmd === undefined ? process.stderr : process.stdout).write(HELP);
+    process.stderr.write(HELP);
     return cmd === undefined ? 1 : 0;
   }
   const a = parseArgs(argv);
