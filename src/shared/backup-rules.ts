@@ -21,6 +21,7 @@ const REBUILT = "Installed again by npm install; can be gigabytes.";
 const BUILD = "Build and test output, made again by the build.";
 const REPORTS = "Test reports and logs, rewritten on every test run.";
 const PYTHON = "Python caches and environments, made again.";
+const GRADLE = "Build cache, made again by Gradle; can be gigabytes.";
 const CLUTTER = "Operating system clutter.";
 
 export const EXCLUSIONS: readonly Exclusion[] = [
@@ -31,6 +32,9 @@ export const EXCLUSIONS: readonly Exclusion[] = [
   { rule: "coverage/", kind: "folder", pattern: "coverage", reason: BUILD },
   { rule: "__pycache__/", kind: "folder", pattern: "__pycache__", reason: PYTHON },
   { rule: ".venv/", kind: "folder", pattern: ".venv", reason: PYTHON },
+  { rule: ".gradle/", kind: "folder", pattern: ".gradle", reason: GRADLE },
+  { rule: ".kotlin/", kind: "folder", pattern: ".kotlin", reason: GRADLE },
+  { rule: ".cxx/", kind: "folder", pattern: ".cxx", reason: GRADLE },
   {
     rule: "src/generated/",
     kind: "root-folder",

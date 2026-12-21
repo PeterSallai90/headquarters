@@ -265,3 +265,29 @@ describe("#63 AC 9 through the API", () => {
     assert.equal(readManifest(old).backupId, STAMP);
   });
 });
+
+describe("Android project files (#122)", () => {
+  it("scan keeps signing files and skips Gradle caches", async () => {
+    const folder = path.join(base, `and-${uniq()}`, "proj");
+    makeRepo(folder, {
+      gitignore: ".gradle/\n.kotlin/\nbuild/\nlocal.properties\n*.jks\nkeystore.properties\n",
+      tracked: { "phone-app/gradle.properties": "a=1\n" },
+      ignored: {
+        "phone-app/local.properties": "sdk\n",
+        "phone-app/signing.jks": "key\n",
+        "phone-app/keystore.properties": "pw\n",
+        ".gradle/c.bin": "x",
+        "phone-app/.gradle/c.bin": "x",
+        "phone-app/.kotlin/s.log2": "x",
+        "phone-app/app/build/o.apk": "x",
+      },
+    });
+    const scan = await scanProject({ folder }, { git });
+    assert.ok(scan.ok);
+    const rels = scan.files.map((f) => f.rel);
+    for (const r of ["phone-app/local.properties", "phone-app/signing.jks", "phone-app/keystore.properties"]) {
+      assert.ok(rels.includes(r), r);
+    }
+    assert.ok(!rels.some((r) => /(^|\/)(\.gradle|\.kotlin|build)\//.test(r)), rels.join(","));
+  });
+});

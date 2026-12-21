@@ -93,6 +93,7 @@ describe("the setting", () => {
     const warning = await screen.findByText(/secret/i);
     expect(warning.textContent).toMatch(/\.env/);
     expect(warning.textContent).toMatch(/private/i);
+    expect(warning.textContent).toMatch(/read keys, write codes and signing keys/);
   });
 
   it("AC14 a notice about an unreadable settings file is shown, not an error page", async () => {

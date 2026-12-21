@@ -92,3 +92,38 @@ describe("excludedBy (the exclusion list)", () => {
     assert.equal(excludedBy(["previews"], true), null);
   });
 });
+
+describe("Android build caches (#122)", () => {
+  it("excludes .gradle, .kotlin and .cxx at any depth, ignoring case", () => {
+    for (const p of [
+      ".gradle/a",
+      "phone-app/.gradle/x/y",
+      "phone-app/.kotlin/s",
+      "a/.cxx/o",
+      ".Gradle/a",
+      "phone-app/app/build/x.apk",
+    ]) {
+      assert.notEqual(excludedBy(seg(p), false), null, p);
+    }
+    for (const d of [".gradle", "phone-app/.kotlin", "x/.cxx"]) assert.notEqual(excludedBy(seg(d), true), null, d);
+  });
+  it("does not exclude gradle.properties, the gradle wrapper folder or the signing files", () => {
+    for (const p of [
+      "phone-app/gradle.properties",
+      "phone-app/gradle/wrapper/gradle-wrapper.properties",
+      "phone-app/local.properties",
+      "phone-app/signing.jks",
+      "phone-app/keystore.properties",
+    ]) {
+      assert.equal(excludedBy(seg(p), false), null, p);
+    }
+  });
+  it("lists the three rules with a reason", () => {
+    for (const r of [".gradle/", ".kotlin/", ".cxx/"]) {
+      assert.ok(
+        EXCLUSIONS.some((e) => e.rule === r && e.reason.length > 3),
+        r,
+      );
+    }
+  });
+});
