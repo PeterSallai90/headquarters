@@ -735,6 +735,8 @@ async function main(argv: string[]): Promise<void> {
     const relay = createRelay({ host, port: Number(portText), keysFile, lockoutSeconds: Number(lockText) });
     const a = await relay.listen();
     process.stdout.write(`${JSON.stringify({ listening: `${a.host === "::1" ? "[::1]" : a.host}:${a.port}` })}\n`);
+    // Started by relay-supervisor.ts with an IPC channel: never outlive it (#132).
+    if (process.connected) process.on("disconnect", () => process.exit(0));
   } catch (e) {
     usageError(`error: ${(e as Error).message}`);
   }

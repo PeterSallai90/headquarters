@@ -11,7 +11,8 @@ Write real names only in the terminal or in your local, gitignored settings, nev
    How to check: `tailscale status` lists this PC and shows no login request.
 2. In the Tailscale admin console, turn on MagicDNS and HTTPS certificates.
    How to check: the admin console DNS page shows both as enabled.
-3. Start the relay (#112) on its loopback port.
+3. Start the relay (#112) on its loopback port (to start it automatically at logon, see
+   [channel-autostart.md](channel-autostart.md)).
    How to check: `curl http://127.0.0.1:<port>/` answers with 401 (keys missing), not "connection refused".
 4. Put `tailscale serve` in front of it:
    `tailscale serve --bg --https=443 http://127.0.0.1:<port>`.
@@ -55,4 +56,4 @@ How to check: from the phone, only `https://<machine>.<tailnet>.ts.net` (port 44
 
 ## Second PC
 
-The laptop runs its own relay and its own `tailscale serve`, gets its own machine name in the tailnet, and the phone lists both addresses and merges the results; nothing is mirrored between PCs.
+The laptop runs its own relay and its own `tailscale serve`, gets its own machine name in the tailnet, and the phone lists both addresses and merges the results; nothing is mirrored between PCs. The automatic start is set up there with the same steps ([channel-autostart.md](channel-autostart.md)).
