@@ -912,3 +912,94 @@ describe("AC13 docs", () => {
     assert.match(out, /--make-keys/);
   });
 });
+
+describe("round 2 review findings (#112)", () => {
+  test("an invalid keys file does not leak its content into stderr", async () => {
+    const e = newEnv(false);
+    fs.mkdirSync(path.dirname(e.keysFile), { recursive: true });
+    fs.writeFileSync(e.keysFile, `{"readKey":"${rnd()}","writeCode":Wq3SECRETxyz}`);
+    const s = spawnServer(e, ["--port", "0"]);
+    const code = await s.exited;
+    assert.equal(code, 1);
+    assert.ok(s.err().length > 0, "no error message");
+    for (const frag of ["SECRET", "Wq3", "xyz", 'readKey":', 'writeCode":']) {
+      assert.ok(!s.err().includes(frag), `stderr leaks file content: ${frag}`);
+    }
+  });
+
+  test("a long poll aborted during the initial snapshot read leaves no waiter behind", async () => {
+    // Not fully deterministic: the socket is destroyed right after the request headers are written, many
+    // times over, so that some aborts land while the server is still reading the snapshot.
+    const e = newEnv();
+    seedMessages(e, 200);
+    Object.assign(process.env, guardedEnv(e.store, e.keysFile));
+    // biome-ignore lint/suspicious/noExplicitAny: module is created by the developer
+    const mod: any = await import(pathToFileURL(SERVER).href);
+    const relay = mod.createRelay({ host: "127.0.0.1", port: 0, keysFile: e.keysFile, lockoutSeconds: 600 });
+    const { port } = await relay.listen();
+    try {
+      const cur = (await req(port, "GET", "/events", { headers: rh(e) })).json.cursor;
+      for (let i = 0; i < 150; i++) {
+        await new Promise<void>((resolve) => {
+          const sock = net.connect(port, "127.0.0.1", () => {
+            sock.write(
+              `GET /events?after=${cur}&wait=25 HTTP/1.1\r\nHost: 127.0.0.1\r\nAuthorization: Bearer ${e.readKey}\r\n\r\n`,
+              () => {
+                sock.destroy();
+                resolve();
+              },
+            );
+          });
+          sock.on("error", () => resolve());
+        });
+      }
+      const t0 = Date.now();
+      while (relay.pendingPolls() > 0 && Date.now() - t0 < 3000) await sleep(20);
+      assert.equal(relay.pendingPolls(), 0, "a waiter of an aborted client is still registered");
+    } finally {
+      await relay.close();
+    }
+  });
+
+  test("HQ_CHANNEL_STORE set but empty makes the relay exit 1 and never fall back to the real store", async () => {
+    const e = newEnv();
+    const fakeHome = path.join(root, `home${counter}`);
+    fs.mkdirSync(fakeHome, { recursive: true });
+    const s = spawnServer(e, ["--port", "0"], {
+      HQ_CHANNEL_STORE: "",
+      HOME: fakeHome,
+      USERPROFILE: fakeHome,
+    });
+    const timedOut = Symbol("timeout");
+    const res = await Promise.race([s.exited, sleep(5000).then(() => timedOut)]);
+    if (res === timedOut) {
+      s.child.kill();
+      await s.exited;
+      assert.fail("the relay kept running with an empty HQ_CHANNEL_STORE");
+    }
+    assert.equal(res, 1);
+    assert.ok(s.err().length > 0, "no error message");
+  });
+
+  test("a keys file in a folder inside the repository whose name starts with '..' is refused", async () => {
+    const e = newEnv(false);
+    const dir = path.join(REPO, `..keys-test-${process.pid}`);
+    try {
+      fs.mkdirSync(dir, { recursive: true });
+      const file = path.join(dir, "relay-keys.json");
+      fs.writeFileSync(file, JSON.stringify({ readKey: rnd(), writeCode: rnd() }));
+      const s = spawnServer(e, ["--port", "0"], { HQ_RELAY_KEYS: file });
+      const timedOut = Symbol("timeout");
+      const res = await Promise.race([s.exited, sleep(5000).then(() => timedOut)]);
+      if (res === timedOut) {
+        s.child.kill();
+        await s.exited;
+        assert.fail("the relay started with a keys file inside the repository");
+      }
+      assert.equal(res, 1);
+      assert.match(s.err(), /outside the repository/);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
