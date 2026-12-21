@@ -91,7 +91,8 @@ const openPorts: string[] = [];
 for (const c of configs) {
   if (!isObj(c.AllowFunnel)) continue;
   for (const [hostPort, on] of Object.entries(c.AllowFunnel)) {
-    if (on !== true) continue;
+    if (on !== true && on !== false) fail(NOT_UNDERSTOOD);
+    if (on === false) continue;
     const p = hostPort.slice(hostPort.lastIndexOf(":") + 1);
     openPorts.push(/^\d+$/.test(p) ? p : "unknown");
   }
@@ -102,16 +103,26 @@ if (openPorts.length > 0) {
   );
 }
 
-// TCP entries: only HTTPS or a forward to loopback.
+function isRelayTarget(addr: string): boolean {
+  const i = addr.lastIndexOf(":");
+  return (
+    i > 0 &&
+    LOOPBACK.includes(addr.slice(0, i)) &&
+    /^\d+$/.test(addr.slice(i + 1)) &&
+    Number(addr.slice(i + 1)) === port
+  );
+}
+
+// TCP entries: only HTTPS or a forward to the relay on loopback.
 for (const c of configs) {
   if (!isObj(c.TCP)) continue;
   for (const entry of Object.values(c.TCP)) {
     if (!isObj(entry)) fail(NOT_UNDERSTOOD);
     const keys = Object.keys(entry);
     if (keys.length === 1 && keys[0] === "HTTPS" && entry.HTTPS === true) continue;
-    if (keys.every((k) => k === "TCPForward" || k === "TerminateTLS") && typeof entry.TCPForward === "string") {
-      const host = entry.TCPForward.slice(0, entry.TCPForward.lastIndexOf(":"));
-      if (!LOOPBACK.includes(host)) fail("Serve forwards a TCP port to a non-loopback address.");
+    if (keys.length === 1 && keys[0] === "TCPForward" && typeof entry.TCPForward === "string") {
+      if (!isRelayTarget(entry.TCPForward))
+        fail("Serve forwards a TCP port to something other than the relay on loopback.");
       continue;
     }
     fail(NOT_UNDERSTOOD);
@@ -134,8 +145,9 @@ for (const [hostPort, site] of Object.entries(web)) {
     continue;
   }
   const handlers = isObj(site) && isObj(site.Handlers) ? site.Handlers : null;
-  if (!handlers) fail('Output of "tailscale serve status" not understood (Handlers missing).');
+  if (!handlers || Object.keys(site as object).length !== 1) fail(NOT_UNDERSTOOD);
   for (const h of Object.values(handlers)) {
+    if (!isObj(h) || Object.keys(h).length !== 1 || !("Proxy" in h)) fail(NOT_UNDERSTOOD);
     const proxy = isObj(h) && typeof h.Proxy === "string" ? h.Proxy : null;
     if (proxy === null) {
       problem = "Serve target is not a local web address.";

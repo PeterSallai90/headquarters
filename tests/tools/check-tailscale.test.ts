@@ -266,3 +266,46 @@ test("funnel key without numeric port prints unknown, never a host name", () => 
   assert.match(r.out, /unknown/);
   assert.doesNotMatch(r.out, /pc-example/);
 });
+
+for (const v of ["true", 1, { Enabled: true }, null]) {
+  test(`AllowFunnel value ${JSON.stringify(v)} is not understood: exit 1`, () => {
+    const r = runCheck({ serve: { ...good(), AllowFunnel: { [`${FAKE_HOST}:443`]: v } } });
+    assert.equal(r.code, 1);
+    assert.match(r.out, /not understood/);
+  });
+}
+
+test("handler with Path beside Proxy: not understood", () => {
+  const r = runCheck({
+    serve: {
+      ...good(),
+      Web: { [`${FAKE_HOST}:443`]: { Handlers: { "/": { Proxy: "http://127.0.0.1:8787", Path: "C:/" } } } },
+    },
+  });
+  assert.equal(r.code, 1);
+  assert.match(r.out, /not understood/);
+});
+
+test("site with extra key beside Handlers: not understood", () => {
+  const r = runCheck({
+    serve: {
+      ...good(),
+      Web: { [`${FAKE_HOST}:443`]: { Handlers: { "/": { Proxy: "http://127.0.0.1:8787" } }, Funnel: true } },
+    },
+  });
+  assert.equal(r.code, 1);
+  assert.match(r.out, /not understood/);
+});
+
+test("TCP forward to loopback on another port: exit 1", () => {
+  const r = runCheck({ serve: { ...good(), TCP: { "443": { HTTPS: true }, "22": { TCPForward: "127.0.0.1:22" } } } });
+  assert.equal(r.code, 1);
+  assert.doesNotMatch(r.out, /serve on, funnel off/);
+});
+
+test("TCP forward to loopback relay port: allowed", () => {
+  const r = runCheck({
+    serve: { ...good(), TCP: { "443": { HTTPS: true }, "9000": { TCPForward: "127.0.0.1:8787" } } },
+  });
+  assert.equal(r.code, 0);
+});
