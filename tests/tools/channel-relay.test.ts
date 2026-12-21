@@ -711,3 +711,74 @@ describe("store folder (AC11)", () => {
     }
   });
 });
+
+// #112: --stdin reads the whole text from standard input (a 100 KB text cannot be a Windows argument).
+describe("--stdin (#112)", () => {
+  const withInput = (store: string, args: string[], input: Buffer | string, extra: Record<string, string> = {}) =>
+    new Promise<Result>((resolve) => {
+      const { child, done } = start(store, args, extra);
+      child.stdin?.on("error", () => {});
+      child.stdin?.end(input);
+      void done.then(resolve);
+    });
+  const lines = (store: string) =>
+    fs
+      .readFileSync(store, "utf8")
+      .split("\n")
+      .filter(Boolean)
+      .map((l) => JSON.parse(l));
+
+  test("inbox --stdin stores CRLF, accents and emoji unchanged", async () => {
+    const store = newStore();
+    const text = "árvíztűrő 😀\r\nsecond\r\n";
+    const r = await withInput(store, ["inbox", "--stdin"], text);
+    assert.equal(r.code, 0, r.stderr);
+    assert.equal(lines(store)[0].text, text);
+  });
+
+  test("answer --stdin records the answer text from stdin, the id after --", async () => {
+    const store = newStore();
+    const m = await run(store, ["inbox", "question"]);
+    const id = JSON.parse(m.stdout).id as string;
+    const text = "Köszönöm 🎉\r\nOK";
+    const r = await withInput(store, ["answer", "--stdin", "--", id], text);
+    assert.equal(r.code, 0, r.stderr);
+    assert.equal(lines(store).find((l) => l.type === "answer").text, text);
+  });
+
+  test("a text of exactly 102,400 bytes is accepted, one byte more exits 1", async () => {
+    const store = newStore();
+    const ok = await withInput(store, ["inbox", "--stdin"], "a".repeat(102_400));
+    assert.equal(ok.code, 0, ok.stderr);
+    const over = await withInput(newStore(), ["inbox", "--stdin"], "a".repeat(102_401));
+    assert.equal(over.code, 1);
+  });
+
+  test("invalid UTF-8 exits 1 and stores nothing", async () => {
+    const store = newStore();
+    const r = await withInput(store, ["inbox", "--stdin"], Buffer.from([0x61, 0xff, 0xfe, 0x62]));
+    assert.equal(r.code, 1);
+    assert.ok(!fs.existsSync(store) || lines(store).length === 0);
+  });
+
+  test("--stdin together with a positional text exits 1", async () => {
+    const store = newStore();
+    const r = await withInput(store, ["inbox", "positional", "--stdin"], "from stdin");
+    assert.equal(r.code, 1);
+    assert.ok(!fs.existsSync(store) || lines(store).length === 0);
+  });
+
+  test("--stdin with --from phone records machine without HQ_CHANNEL_TRUST_FROM and phone with it", async () => {
+    const a = newStore();
+    await withInput(a, ["inbox", "--from", "phone", "--stdin"], "x");
+    assert.equal(lines(a)[0].from, "machine");
+    const b = newStore();
+    await withInput(b, ["inbox", "--from", "phone", "--stdin"], "x", { HQ_CHANNEL_TRUST_FROM: "1" });
+    assert.equal(lines(b)[0].from, "phone");
+  });
+
+  test("--help mentions --stdin", async () => {
+    const r = await run(newStore(), ["--help"]);
+    assert.ok((r.stdout + r.stderr).includes("--stdin"));
+  });
+});
