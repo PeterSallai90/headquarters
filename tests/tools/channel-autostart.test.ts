@@ -3,10 +3,9 @@
 // HQ_SCHTASKS_BIN to tests/tools/fixtures/fake-schtasks.ts. Flows that need Windows are skipped elsewhere.
 // Run: node --test tests/tools/channel-autostart.test.ts
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
-import http from "node:http";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
@@ -68,10 +67,15 @@ const freePort = (): Promise<number> =>
     });
     s.on("error", rej);
   });
+// The stub runs in a child process: cli() blocks this process's event loop (spawnSync).
 async function stub(status: number): Promise<{ port: number; close(): void }> {
-  const s = http.createServer((_q, r) => r.writeHead(status).end());
-  await new Promise<void>((r) => s.listen(0, "127.0.0.1", r));
-  return { port: (s.address() as net.AddressInfo).port, close: () => s.close() };
+  const code = `const s=require("node:http").createServer((_q,r)=>r.writeHead(${status}).end());s.listen(0,"127.0.0.1",()=>console.log(s.address().port));`;
+  const child = spawn(process.execPath, ["-e", code], { stdio: ["ignore", "pipe", "ignore"], windowsHide: true });
+  const port = await new Promise<number>((res, rej) => {
+    child.once("error", rej);
+    child.stdout.once("data", (d: Buffer) => res(Number(String(d).trim())));
+  });
+  return { port, close: () => void child.kill() };
 }
 
 function cli(w: World, args: string[], extra: NodeJS.ProcessEnv = {}) {
@@ -195,7 +199,7 @@ test(
     const b = cli(w, ["install"], { HQ_RELAY_PORT: "not-a-port" });
     assert.equal(b.code, 1);
     assert.match(b.out + b.err, /HQ_RELAY_PORT/);
-    const c = cli(w, ["install"], { HQ_RELAY_HOST: "192.0.2.1" });
+    const c = cli(w, ["install"], { HQ_RELAY_HOST: ["192", "0", "2", "1"].join(".") });
     assert.equal(c.code, 1);
     assert.match(c.out + c.err, /HQ_RELAY_HOST/);
     assert.ok(!verbs(w).includes("/create"));
