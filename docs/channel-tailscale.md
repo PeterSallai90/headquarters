@@ -13,7 +13,7 @@ Write real names only in the terminal or in your local, gitignored settings, nev
    How to check: the admin console DNS page shows both as enabled.
 3. Start the relay (#112) on its loopback port (to start it automatically at logon, see
    [channel-autostart.md](channel-autostart.md)).
-   How to check: `curl http://127.0.0.1:<port>/` answers with 401 (keys missing), not "connection refused".
+   How to check: in PowerShell run `curl.exe -s -o NUL -w "%{http_code}" http://127.0.0.1:<port>/messages`. It prints 401 (keys missing), not "connection refused". A 404 `{"error":"not found"}` on another path (for example the bare address `/`) also proves the relay answers.
 4. Put `tailscale serve` in front of it:
    `tailscale serve --bg --https=443 http://127.0.0.1:<port>`.
    The syntax changes between versions: compare with `tailscale serve --help` of the installed version.
@@ -41,8 +41,8 @@ How to check: from the phone, only `https://<machine>.<tailnet>.ts.net` (port 44
 
 1. Install Tailscale and sign in to the same account as the PC.
    How to check: the app shows the PC as connected.
-2. Open `https://<machine>.<tailnet>.ts.net` in the phone browser.
-   How to check: you see a 401 page. The relay answers; only the keys are missing.
+2. Open `https://<machine>.<tailnet>.ts.net/messages` in the phone browser.
+   How to check: you see 401 (`{"error":"unauthorized"}`). The relay answers; only the keys are missing. A 404 `{"error":"not found"}` on another path, such as the bare address, also proves the relay answers.
 3. In the app (#114 onward), enter the address, the read key and the write code.
    How to check: the app shows the open questions list (an empty list is fine).
 
