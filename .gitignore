@@ -15,3 +15,6 @@ Thumbs.db
 .vscode/
 .idea/
 data/
+
+# Phone channel relay keys (#112): the real file lives in the user profile, never here
+relay-keys.json
