@@ -85,6 +85,10 @@ Added by the pull request of #63. Rules 8 to 15 continue the numbering of the de
    shown in the "What is backed up" panel, so the panel and the matching cannot differ. Patterns are
    case-insensitive, anchored at the project root unless they start with `**/`; `*` never crosses `/`; a
    trailing `**` means the contents of a folder (one or more segments).
+   Build caches of Android projects (`.gradle/`, `.kotlin/`, `.cxx/`) are excluded; signing keys,
+   `local.properties` and `keystore.properties` are ignored files and stay in the backup. Only project folders
+   are read: the channel relay keys file, message store, presence files and Tailscale config live outside them
+   and are not backed up (after a restore run `relay-server.ts --make-keys` and enter the new values in the app).
 9. **Git commands (read only).** Every call starts with `git --no-optional-locks -c core.fsmonitor=false
    -C <real root>`: no refresh of `.git/index`, and the file system monitor program the project configured is switched off.
    Other programs configured in the project's local `.git/config` (for example clean filters) can still

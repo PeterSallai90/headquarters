@@ -90,6 +90,7 @@ describe("#68 AC1/AC2/AC4 the section", () => {
     const s = await section();
     const warning = s.getByText(/secret/i);
     expect(warning.textContent).toMatch(/\.env/);
+    expect(warning.textContent).toMatch(/read keys, write codes and signing keys/);
   });
 
   it("AC3 a problem with the saved folder and a notice are shown in plain words", async () => {

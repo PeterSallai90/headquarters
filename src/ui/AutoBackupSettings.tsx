@@ -113,7 +113,7 @@ export default function AutoBackupSettings({
       ))}
       <p>
         Do not use a folder that others can read or that syncs to the internet: backups can contain secrets such as .env
-        files. Choose a private folder.
+        files, read keys, write codes and signing keys. Choose a private folder.
       </p>
       <label>
         Folder path <input type="text" value={folder} onChange={(e) => setFolder(e.target.value)} />

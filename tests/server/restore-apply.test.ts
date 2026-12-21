@@ -13,6 +13,7 @@ import {
   indexOf,
   type Json,
   json,
+  makeRepo,
   post,
   rharness,
   runBackup,
@@ -355,6 +356,43 @@ describe("#67 AC 11/13: nothing else changes", () => {
     await applyAndWait(h, id, { expect: { new: 2, overwrite: 0 } });
     assert.equal(sha(secret), original);
     assert.equal(read(h.project, "previews", "p.png"), "png-bytes");
+  });
+});
+
+describe("#122 AC 6: signing and channel files come back, Gradle caches do not", () => {
+  it("restores signing.jks and a channel file byte-identical and ignores .gradle", async () => {
+    const h = rharness({
+      projectOpts: {
+        makeProject: (f: string) =>
+          makeRepo(f, {
+            gitignore: "*.jks\n.gradle/\nchannel/\n",
+            tracked: { "CLAUDE.md": "x\n" },
+            ignored: {
+              "phone-app/signing.jks": "key-bytes-\u00e9",
+              "channel/store.jsonl": '{"a":1}\n',
+              "phone-app/.gradle/c.bin": "cache",
+            },
+          }),
+      },
+    });
+    await setFolder(h);
+    await runBackup(h, ["story"]);
+    const dated = path.join(h.backupRoot, "story", fs.readdirSync(path.join(h.backupRoot, "story"))[0]!);
+    const manifest = JSON.parse(fs.readFileSync(path.join(dated, "headquarters-backup.json"), "utf8"));
+    assert.ok(manifest.rules.excluded.includes(".gradle/"));
+    assert.ok(manifest.rules.excluded.includes(".kotlin/"));
+    const jks = path.join(h.project, "phone-app", "signing.jks");
+    const chan = path.join(h.project, "channel", "store.jsonl");
+    const before = [sha(jks), sha(chan)];
+    fs.rmSync(jks);
+    fs.rmSync(path.join(h.project, "channel"), { recursive: true });
+    fs.rmSync(path.join(h.project, "phone-app", ".gradle"), { recursive: true });
+    const { id, review } = await startReview(h, path.basename(dated));
+    assert.equal(review.summary.new, 2);
+    assert.ok(!JSON.stringify(review).includes(".gradle"));
+    await applyAndWait(h, id, { expect: { new: 2, overwrite: 0 } });
+    assert.deepEqual([sha(jks), sha(chan)], before);
+    assert.equal(fs.existsSync(path.join(h.project, "phone-app", ".gradle")), false);
   });
 });
 
