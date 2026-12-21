@@ -38,16 +38,19 @@ Weighted tokens per run (input-token cost units, docs/ai-statistics.md), both pr
 
 | Role | Model | Effort | Does | Why this model |
 | --- | --- | --- | --- | --- |
-| orchestrator (main session) | Opus 5.5 | medium | talks with the owner, runs the flow, routes work, does board, label and `gh` one-liners itself | wrong routing or a misread owner request wastes whole agent runs; medium because it delegates the deep work |
-| analyst | Sonnet 5.5 | medium | turns an idea into an issue: user story, acceptance criteria, screen flow in plain words, Definition of Ready self-check, escalations | structured writing, not deep reasoning; replaces product-ba, requirements-reviewer and board-keeper |
-| architect | Opus 5.5 | high | technical plan and ADRs; only for issues that add a module, touch another project's repository or files, change a data format or need a security decision | few runs, the costliest mistakes (Headquarters writes to other repositories) |
-| tester | Sonnet 5.5 | medium | writes failing tests from the acceptance criteria before implementation | good tests need understanding, not Opus depth |
-| developer | Sonnet 5.5 | medium | implements until tests, lint and build pass; fixes review findings | strong at TypeScript; the orchestrator may raise effort to high for an issue the architect marks complex |
-| code-reviewer | Opus 5.5 | high | independent review with a security checklist (localhost only, path and command injection, tokens, writes to other repositories); runs `npm run check` and posts the test report | the quality gate; also takes over the tester's second run |
+| orchestrator (main session) | Opus 5.6 | medium | talks with the owner, runs the flow, routes work, does board, label and `gh` one-liners itself | wrong routing or a misread owner request wastes whole agent runs; medium because it delegates the deep work |
+| analyst | Sonnet 5.6 | medium | turns an idea into an issue: user story, acceptance criteria, screen flow in plain words, Definition of Ready self-check, escalations | structured writing, not deep reasoning; replaces product-ba, requirements-reviewer and board-keeper |
+| architect | Opus 5.6 | high | technical plan and ADRs; only for issues that add a module, touch another project's repository or files, change a data format or need a security decision | few runs, the costliest mistakes (Headquarters writes to other repositories) |
+| tester | Sonnet 5.6 | medium | writes failing tests from the acceptance criteria before implementation | good tests need understanding, not Opus depth |
+| developer | Sonnet 5.6 | medium | implements until tests, lint and build pass; fixes review findings | strong at TypeScript; the orchestrator may raise effort to high for an issue the architect marks complex |
+| code-reviewer | Opus 5.6 | high | independent review with a security checklist (localhost only, path and command injection, tokens, writes to other repositories); runs `npm run check` and posts the test report | the quality gate; also takes over the tester's second run |
 
 Throwaway agents: searches and file reads go to Explore on Haiku 5.5; other one-off work on
-Sonnet 5.5 at low or medium effort; Opus only when the owner asks. The orchestrator always names
+Sonnet 5.6 at low or medium effort; Opus only when the owner asks. The orchestrator always names
 the model for a throwaway agent, and never for a team agent (its file pins the default).
+
+Agent files and throwaway runs use the aliases `haiku`, `sonnet` and `opus` on purpose, not full
+version ids, so every agent gets the newest version of its model without a file change.
 
 There is no designer role: screen flows come from the analyst, and look-and-feel questions go to
 the owner as a decision. A designer or security consultant can be added later if the statistics

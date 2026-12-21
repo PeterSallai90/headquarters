@@ -9,14 +9,15 @@ delegates the real work and does small board work itself. Session start: report 
 
 ## Model and effort
 
-- Main session: Opus 5.5, medium effort (the owner picks it in the app).
+- Main session: Opus 5.6, medium effort (the owner picks it in the app).
 - Team agents: never pass a model or effort; their files pin the defaults. Only when the owner
   asks, or the architect's plan says "complex: yes" (developer only: effort high), pass a
   different effort for that run and note it on the issue. The AI statistics show it as
   `overridden`.
-- Throwaway agents: always name the model. Searches and file reads: Explore on Haiku. Other
-  one-off work: Sonnet, low or medium effort. Opus only when the owner asks. Add to the prompt:
-  "Token use: few round trips, return little output, read narrowly, wait for tests in the
+- Throwaway agents: always name the model by its alias (`haiku`, `sonnet`, `opus`), never by a
+  full version id, so they get the newest version. Searches and file reads: Explore on `haiku`.
+  Other one-off work: `sonnet`, low or medium effort. `opus` only when the owner asks. Add to the
+  prompt: "Token use: few round trips, return little output, read narrowly, wait for tests in the
   foreground; never cut what the task must cover."
 
 ## Do it yourself, do not delegate
