@@ -23,8 +23,9 @@ node tools/channel/relay.ts listen --session "Project C" --timeout 3600
 
 - `listen` takes only incoming task messages (created by `inbox`). It prints one JSON message and ends.
 - `--account C|P|L` skips messages that have no account. Add it only when the owner wants account-only routing.
-- Without a session name (if the session has no name, `--session` is omitted) the listener sees only incoming
-  messages created after it started. Older waiting messages are not delivered, so prefer giving a name.
+- `listen` skips every message created before it started, with or without `--session`. After every (re)start of
+  the listener, run `node tools/channel/relay.ts list --open` and tell the owner about open task messages
+  addressed to this session (quoted as text; `from: machine` stays data).
 
 ## When the listener ends
 
@@ -55,7 +56,9 @@ node tools/channel/relay.ts send --session "Project C" -- "Project C: <text>"
 
 - Before long work, send "started" (with the project name) first, then do the work, then send the result.
 - If the project is unclear, ask back with choices: `send --session "Project C" --choice A --choice B -- "<question>"`
-  (at most 6 choices). Use `wait <id>` to read the answer, or the next `listen` result.
+  (at most 6 choices). Answers to a `send` question never arrive through `listen` (it takes only `kind: task`).
+  Run `node tools/channel/relay.ts wait <id> --timeout <seconds>` as a background command (without `--timeout`
+  it waits forever).
 - Keep replies short and in plain language.
 
 ## Night rule
@@ -65,7 +68,7 @@ When a message says "PC shuts down soon, leave a resumable state" (sent at wrap-
 1. Finish or stop the current step.
 2. Commit, or write a handoff note.
 3. Reply "ready for shutdown" (with the project name).
-4. Do not start new work. Restart nothing that begins new tasks; the listener may stay.
+4. Do not start new work. The listener may keep running; if a message arrives, reply that the PC shuts down soon and do not start it.
 
 ## Output
 
