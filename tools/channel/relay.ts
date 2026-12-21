@@ -2,8 +2,8 @@
 // Run: node tools/channel/relay.ts <command> ...   (TypeScript run directly by Node; node: modules only, D9)
 import { randomUUID } from "node:crypto";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
+import { completeLines, type Ev, fold, type Msg, storePath } from "./store.ts";
 
 const HELP = `Headquarters channel relay
 
@@ -16,13 +16,19 @@ Commands
                                                     Wait for a new incoming task, take it, print the message.
   list [--open]                                     Print one message per line (JSON lines).
   answer <id> "<text>" [--from phone|voice]         Record the answer (the first answer wins).
+  answer --stdin [--from phone|voice] -- <id>       The same, the text is all of standard input.
   inbox "<text>" [--from phone|voice] [--session <name>] [--account C|P|L]
                                                     Create a new incoming task message.
+  inbox --stdin [--from phone|voice] [--session <name>] [--account C|P|L]
+                                                    The same, the text is all of standard input.
   delete <id>                                       Mark a message deleted.
   delete --old                                      Remove answered/deleted messages older than 7 days.
 
 Text from other people or machines: put it after a bare -- (for example: send --session s -- "<text>"),
 so that text starting with -- is never read as an option.
+--stdin (inbox and answer only): the text is all of standard input, strict UTF-8, at most 100 KB; it cannot
+be combined with a text on the command line. Use it for long text (a Windows command line is limited) and
+so the text never shows in the process list.
 
 Output: stdout is exactly one JSON value (JSON lines for list); notes go to stderr.
 Exit codes: 0 ok, 1 error or refused, 2 timeout (nothing arrived).
@@ -46,29 +52,6 @@ const ACCOUNTS = ["C", "P", "L"];
 
 class Fail extends Error {}
 
-interface Answer {
-  text: string;
-  from: string;
-  at: string;
-}
-interface Msg {
-  id: string;
-  session: string;
-  account: string | null;
-  text: string;
-  choices: string[];
-  from: string;
-  created: string;
-  state: "open" | "taken" | "answered" | "deleted";
-  answer: Answer | null;
-  takenBy: string | null;
-  seen: boolean;
-  [key: string]: unknown;
-}
-type Ev = Record<string, unknown> & { type: string; id: string };
-
-const storePath = (): string =>
-  process.env.HQ_CHANNEL_STORE || path.join(os.homedir(), ".headquarters", "channel", "store.jsonl");
 const trusted = (): boolean => process.env.HQ_CHANNEL_TRUST_FROM === "1";
 const nowIso = (): string => new Date().toISOString();
 const sleepSync = (ms: number): void => {
@@ -85,67 +68,14 @@ function normSession(s: string): string {
 }
 
 function readLines(file: string): string[] {
-  let raw: string;
+  let raw: Buffer;
   try {
-    raw = fs.readFileSync(file, "utf8");
+    raw = fs.readFileSync(file);
   } catch (e) {
     if ((e as NodeJS.ErrnoException).code === "ENOENT") return [];
     throw new Fail(`cannot read the store: ${(e as Error).message}`);
   }
-  const cut = raw.lastIndexOf("\n");
-  if (cut < 0) return []; // an unterminated last line is a write in progress
-  return raw
-    .slice(0, cut)
-    .split("\n")
-    .filter((l) => l !== "");
-}
-
-function fold(lines: string[]): { msgs: Map<string, Msg>; corrupt: number } {
-  const msgs = new Map<string, Msg>();
-  let corrupt = 0;
-  for (const line of lines) {
-    let ev: Ev;
-    try {
-      ev = JSON.parse(line);
-      if (typeof ev !== "object" || ev === null || typeof ev.type !== "string" || typeof ev.id !== "string")
-        throw new Error("shape");
-    } catch {
-      corrupt += 1;
-      continue;
-    }
-    if (ev.type === "message") {
-      if (msgs.has(ev.id)) continue;
-      const { type: _t, ...rest } = ev;
-      msgs.set(ev.id, {
-        session: "",
-        account: null,
-        text: "",
-        choices: [],
-        from: "machine",
-        created: "",
-        ...rest,
-        state: "open",
-        answer: null,
-        takenBy: null,
-        seen: false,
-      } as Msg);
-      continue;
-    }
-    const m = msgs.get(ev.id);
-    if (!m) continue;
-    if (ev.type === "answer" && m.state !== "answered" && m.state !== "deleted") {
-      m.answer = { text: String(ev.text), from: String(ev.from), at: String(ev.at) };
-      m.state = "answered";
-    } else if (ev.type === "taken" && m.state === "open") {
-      m.state = "taken";
-      m.takenBy = String(ev.by);
-    } else if (ev.type === "seen") m.seen = true;
-    else if (ev.type === "deleted") {
-      m.state = "deleted";
-      m.deletedAt = String(ev.at);
-    }
-  }
-  return { msgs, corrupt };
+  return completeLines(raw).lines; // an unterminated last line is a write in progress and is ignored
 }
 
 let warnedCorrupt = false;
@@ -242,13 +172,14 @@ function append(file: string, events: Record<string, unknown>[]): void {
 }
 
 interface Args {
+  stdinText?: string;
   pos: string[];
   opt: Map<string, string[]>;
   flags: Set<string>;
 }
 function parseArgs(argv: string[]): Args {
   const valued = new Set(["session", "choice", "timeout", "account", "from"]);
-  const known = new Set([...valued, "open", "old"]);
+  const known = new Set([...valued, "open", "old", "stdin"]);
   const a: Args = { pos: [], opt: new Map(), flags: new Set() };
   for (let i = 0; i < argv.length; i++) {
     const t = argv[i];
@@ -278,6 +209,14 @@ function checkText(text: string | undefined, what: string): string {
   if (text === undefined) throw new Fail(`missing ${what}`);
   if (Buffer.byteLength(text, "utf8") > MAX_TEXT_BYTES) throw new Fail(`${what} is longer than 100 KB`);
   return text;
+}
+// The text of inbox/answer: from the command line (position `at`) or, with --stdin, all of standard input.
+function textArg(a: Args, at: number, what: string): string {
+  if (a.flags.has("stdin")) {
+    if (a.pos[at] !== undefined) throw new Fail("give the text either on the command line or with --stdin, not both");
+    return checkText(a.stdinText, what);
+  }
+  return checkText(a.pos[at], what);
 }
 function origin(a: Args): string {
   const v = one(a, "from");
@@ -410,7 +349,7 @@ function cmdList(a: Args, file: string): number {
 function cmdAnswer(a: Args, file: string): number {
   const id = a.pos[1];
   if (!id) throw new Fail("answer needs an id");
-  const text = checkText(a.pos[2], "answer text");
+  const text = textArg(a, 2, "answer text");
   const from = origin(a);
   withLock(file, () => {
     const m = load(file).get(id);
@@ -424,7 +363,7 @@ function cmdAnswer(a: Args, file: string): number {
 }
 
 function cmdInbox(a: Args, file: string): number {
-  const text = checkText(a.pos[1], "text");
+  const text = textArg(a, 1, "text");
   const ev = newMessage(a, text, "task", one(a, "session") ?? "", []);
   withLock(file, () => append(file, [ev]));
   out({ id: ev.id });
@@ -481,7 +420,25 @@ function cmdDelete(a: Args, file: string): number {
   return 0;
 }
 
-function main(argv: string[]): number {
+// All of standard input, strict UTF-8, at most MAX_TEXT_BYTES. An async loop (not readFileSync(0), which can
+// fail with EAGAIN on pipes). Stops reading after one byte over the limit.
+async function readStdinText(): Promise<string> {
+  const chunks: Buffer[] = [];
+  let total = 0;
+  for await (const chunk of process.stdin) {
+    chunks.push(chunk as Buffer);
+    total += (chunk as Buffer).length;
+    if (total > MAX_TEXT_BYTES) throw new Fail("the text on standard input is longer than 100 KB");
+  }
+  try {
+    // ignoreBOM: keep a leading BOM as part of the text instead of dropping it silently
+    return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(Buffer.concat(chunks));
+  } catch {
+    throw new Fail("standard input is not valid UTF-8");
+  }
+}
+
+async function main(argv: string[]): Promise<number> {
   const cmd = argv[0];
   if (cmd === undefined || cmd === "help" || cmd === "--help" || cmd === "-h") {
     process.stderr.write(HELP);
@@ -500,11 +457,17 @@ function main(argv: string[]): number {
   };
   const fn = cmds[cmd];
   if (!fn) throw new Fail(`unknown command "${cmd}" (run with --help)`);
+  if (a.flags.has("stdin")) {
+    if (cmd !== "inbox" && cmd !== "answer") throw new Fail("--stdin works only with inbox and answer");
+    // refuse a positional text before reading, so a forgotten pipe never waits
+    if (a.pos[cmd === "inbox" ? 1 : 2] !== undefined) textArg(a, cmd === "inbox" ? 1 : 2, "text");
+    a.stdinText = await readStdinText();
+  }
   return fn(a, file);
 }
 
 try {
-  process.exitCode = main(process.argv.slice(2));
+  process.exitCode = await main(process.argv.slice(2));
 } catch (e) {
   process.stderr.write(`error: ${e instanceof Fail ? e.message : (e as Error).message}\n`);
   process.exitCode = 1;
