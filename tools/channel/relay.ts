@@ -178,7 +178,9 @@ function withLock<T>(file: string, fn: () => T): T {
       if (code !== "EEXIST" && !(code === "EPERM" && process.platform === "win32"))
         throw new Fail(`cannot write the store: ${(e as Error).message}`);
       try {
-        if (Date.now() - fs.statSync(lock).mtimeMs > STALE_LOCK_MS) {
+        const age = Date.now() - fs.statSync(lock).mtimeMs;
+        noLockRetries = 0; // a lock file exists, so this is a busy lock, not a denied folder
+        if (age > STALE_LOCK_MS) {
           const aside = `${lock}.stale-${process.pid}`;
           fs.renameSync(lock, aside); // only one process wins this rename
           if (Date.now() - fs.statSync(aside).mtimeMs <= STALE_LOCK_MS) {
@@ -196,12 +198,13 @@ function withLock<T>(file: string, fn: () => T): T {
         }
       } catch (e2) {
         const c2 = (e2 as NodeJS.ErrnoException).code;
-        if (c2 === "ENOENT" && code === "EPERM") {
+        if (c2 !== "ENOENT") throw new Fail(`cannot write the store: ${(e2 as Error).message}`);
+        if (code === "EPERM") {
           // no lock file exists, so the folder really denies writes (not a busy lock)
           if (++noLockRetries > 10) throw new Fail(`cannot write the store: ${(e as Error).message}`);
           sleepSync(50);
         }
-        continue; // lock vanished or was taken over meanwhile
+        continue; // lock vanished (another process made progress)
       }
       if (Date.now() - t0 > LOCK_GIVE_UP_MS) throw new Fail("the store is locked by another process; try again");
       sleepSync(25 + Math.floor(Math.random() * 40));
