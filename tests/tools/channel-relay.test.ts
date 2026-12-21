@@ -669,4 +669,45 @@ describe("store folder (AC11)", () => {
       else fs.chmodSync(dir, 0o755);
     }
   });
+
+  // A stale lock (older than 30 s) in a folder that denies writes: the rename aside fails; must not spin forever.
+  test("a stale lock in a store folder that denies writes gives exit 1 within seconds, not a hang", async (t) => {
+    const win = process.platform === "win32";
+    if (!win && process.getuid?.() === 0) {
+      t.skip("running as root: permissions are not enforced");
+      return;
+    }
+    const dir = path.join(root, "denied-stale-folder");
+    fs.mkdirSync(dir);
+    const store = path.join(dir, "store.jsonl");
+    const lock = `${store}.lock`;
+    fs.writeFileSync(lock, "99999999");
+    const old = new Date(Date.now() - 120_000);
+    fs.utimesSync(lock, old, old);
+    const user = process.env.USERNAME ?? "";
+    if (win) {
+      assert.notEqual(user, "", "USERNAME is not set");
+      const d = spawnSync("icacls", [dir, "/deny", `${user}:(AD,WD,DC)`], { encoding: "utf8" });
+      assert.equal(d.status, 0, d.stderr + d.stdout);
+    } else {
+      fs.chmodSync(dir, 0o555);
+    }
+    try {
+      const started = start(store, ["send", "q", "--session", "s"]);
+      let killed = false;
+      const timer = setTimeout(() => {
+        killed = true;
+        started.child.kill();
+      }, 8000);
+      const r = await started.done;
+      clearTimeout(timer);
+      assert.equal(killed, false, "relay hung: still running after 8 s");
+      assert.equal(r.code, 1, r.stderr);
+      assert.notEqual(r.stderr.trim(), "");
+      assert.equal(r.stdout.trim(), "");
+    } finally {
+      if (win) spawnSync("icacls", [dir, "/remove:d", user], { encoding: "utf8" });
+      else fs.chmodSync(dir, 0o755);
+    }
+  });
 });
