@@ -290,4 +290,26 @@ describe("Android project files (#122)", () => {
     }
     assert.ok(!rels.some((r) => /(^|\/)(\.gradle|\.kotlin|build)\//.test(r)), rels.join(","));
   });
+  it("lists the cache folders as folders and never enters them", async () => {
+    const folder = path.join(base, `and-${uniq()}`, "proj");
+    const deep = Array.from({ length: 70 }, (_, i) => `d${i}`).join("/");
+    makeRepo(folder, {
+      gitignore: ".gradle/\n.kotlin/\n",
+      tracked: { "phone-app/gradle.properties": "a=1\n" },
+      ignored: {
+        ".gradle/c.bin": "x",
+        [`.gradle/${deep}/f.bin`]: "x",
+        "phone-app/.gradle/c.bin": "x",
+        "phone-app/.kotlin/s.log2": "x",
+      },
+    });
+    const scan = await scanProject({ folder }, { git });
+    assert.ok(scan.ok);
+    const ex = new Map(scan.excluded.map((e) => [e.path, e.rule]));
+    assert.equal(ex.get(".gradle/"), ".gradle/");
+    assert.equal(ex.get("phone-app/.gradle/"), ".gradle/");
+    assert.equal(ex.get("phone-app/.kotlin/"), ".kotlin/");
+    assert.ok(![...ex.keys()].some((k) => /(\.gradle|\.kotlin)\/./.test(k)), [...ex.keys()].join(","));
+    assert.ok(!scan.files.some((f) => /\.gradle|\.kotlin/.test(f.rel)));
+  });
 });
