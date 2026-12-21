@@ -139,15 +139,21 @@ if (!isObj(serve.Web) || Object.keys(serve.Web).length === 0) {
 
 let ok = false;
 let problem = "";
-for (const [hostPort, site] of Object.entries(web)) {
-  if (!hostPort.endsWith(":443")) {
-    problem = "Serve is not on HTTPS port 443.";
-    continue;
-  }
+// Shape checks on every entry first, whatever its port.
+for (const site of Object.values(web)) {
   const handlers = isObj(site) && isObj(site.Handlers) ? site.Handlers : null;
   if (!handlers || Object.keys(site as object).length !== 1) fail(NOT_UNDERSTOOD);
   for (const h of Object.values(handlers)) {
     if (!isObj(h) || Object.keys(h).length !== 1 || !("Proxy" in h)) fail(NOT_UNDERSTOOD);
+  }
+}
+// Only the relay on HTTPS port 443 is allowed.
+for (const hostPort of Object.keys(web)) {
+  if (!hostPort.endsWith(":443")) fail("Serve is not only on HTTPS port 443: only the relay on 443 is allowed.");
+}
+for (const site of Object.values(web)) {
+  const handlers = (site as { Handlers: Record<string, unknown> }).Handlers;
+  for (const h of Object.values(handlers) as Record<string, unknown>[]) {
     const proxy = isObj(h) && typeof h.Proxy === "string" ? h.Proxy : null;
     if (proxy === null) {
       problem = "Serve target is not a local web address.";

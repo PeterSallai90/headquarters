@@ -309,3 +309,44 @@ test("TCP forward to loopback relay port: allowed", () => {
   });
   assert.equal(r.code, 0);
 });
+
+const extra = (web: unknown) => ({ ...good(), Web: { ...good().Web, ...(web as object) } });
+const H = { Handlers: { "/": { Proxy: "http://127.0.0.1:8787", Path: "C:/" } } };
+
+test("non-443 site with Path beside Proxy: exit 1", () => {
+  const r = runCheck({ serve: extra({ [`${FAKE_HOST}:8443`]: H }) });
+  assert.equal(r.code, 1);
+  assert.doesNotMatch(r.out, /serve on, funnel off/);
+});
+
+test("non-443 site without Handlers: exit 1", () => {
+  const r = runCheck({ serve: extra({ [`${FAKE_HOST}:8443`]: { Weird: {} } }) });
+  assert.equal(r.code, 1);
+});
+
+test("non-443 site that is a string: exit 1", () => {
+  const r = runCheck({ serve: extra({ [`${FAKE_HOST}:8443`]: "x" }) });
+  assert.equal(r.code, 1);
+});
+
+test("non-443 site with an extra key beside Handlers: exit 1", () => {
+  const r = runCheck({
+    serve: extra({ [`${FAKE_HOST}:8443`]: { Handlers: { "/": { Proxy: "http://127.0.0.1:8787" } }, X: 1 } }),
+  });
+  assert.equal(r.code, 1);
+});
+
+test("valid-shaped relay site on a non-443 port: exit 1", () => {
+  const r = runCheck({
+    serve: extra({ [`${FAKE_HOST}:8443`]: { Handlers: { "/": { Proxy: "http://127.0.0.1:8787" } } } }),
+  });
+  assert.equal(r.code, 1);
+  assert.match(r.out, /443/);
+});
+
+test("foreground session on port 9000 with Path beside Proxy: exit 1", () => {
+  const r = runCheck({
+    serve: { ...good(), Foreground: { s1: { Web: { [`${FAKE_HOST}:9000`]: H } } } },
+  });
+  assert.equal(r.code, 1);
+});
