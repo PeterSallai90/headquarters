@@ -57,7 +57,7 @@ function childEnv(store: string | undefined, extra: Record<string, string> = {})
 function start(store: string, args: string[], extra: Record<string, string> = {}) {
   const child = spawn(process.execPath, [RELAY, ...args], {
     env: childEnv(store, extra),
-    stdio: ["ignore", "pipe", "pipe"],
+    stdio: ["pipe", "pipe", "pipe"],
   });
   const out: Buffer[] = [];
   const err: Buffer[] = [];

@@ -3,12 +3,13 @@ import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import path from "node:path";
 import { describe, test } from "node:test";
+import { pathToFileURL } from "node:url";
 
 const DIR = path.resolve(import.meta.dirname, "..", "..", "tools", "channel");
 // biome-ignore lint/suspicious/noExplicitAny: modules are created by the developer
-const events: any = await import(path.join(DIR, "relay-events.ts"));
+const events: any = await import(pathToFileURL(path.join(DIR, "relay-events.ts")).href);
 // biome-ignore lint/suspicious/noExplicitAny: modules are created by the developer
-const store: any = await import(path.join(DIR, "store.ts"));
+const store: any = await import(pathToFileURL(path.join(DIR, "store.ts")).href);
 
 const ev = (id: string, type = "message") => `${JSON.stringify({ type, id, text: id, at: "2026-01-01T00:00:00Z" })}\n`;
 const hash = (line: string) => crypto.createHash("sha256").update(line).digest("hex").slice(0, 16);

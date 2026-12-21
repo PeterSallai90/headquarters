@@ -10,6 +10,7 @@ import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { after, before, describe, test } from "node:test";
+import { pathToFileURL } from "node:url";
 
 const REPO = path.resolve(import.meta.dirname, "..", "..");
 const SERVER = path.join(REPO, "tools", "channel", "relay-server.ts");
@@ -420,12 +421,14 @@ describe("AC4 body limits and error hygiene", () => {
       { text: "bad \ud800 surrogate" },
       { text: "x", account: "Z" },
       { text: "x", session: "bad\u0001session" },
-      { id: "a".repeat(10_000), text: "x" },
     ];
+    // A 10 KB id is a valid /message body (unknown fields are ignored), so it only goes to the id endpoints.
+    const idBody = { id: "a".repeat(10_000), text: "x" };
     const all: Res[] = [];
     for (const url of ["/message", "/answer", "/delete"]) {
       for (const b of bodies) all.push(await post(r, e, url, typeof b === "string" ? b : JSON.stringify(b)));
     }
+    for (const url of ["/answer", "/delete"]) all.push(await post(r, e, url, JSON.stringify(idBody)));
     all.push(await req(r.port, "GET", `/${e.readKey}/${e.writeCode}`, { headers: rh(e) }));
     all.push(await get(r, e, "/events?after=garbage"));
     all.push(await get(r, e, "/messages?limit=abc"));
@@ -563,7 +566,7 @@ describe("AC5 /events", () => {
     seedMessages(e, 1);
     Object.assign(process.env, guardedEnv(e.store, e.keysFile));
     // biome-ignore lint/suspicious/noExplicitAny: module is created by the developer
-    const mod: any = await import(SERVER);
+    const mod: any = await import(pathToFileURL(SERVER).href);
     const relay = mod.createRelay({ host: "127.0.0.1", port: 0, keysFile: e.keysFile, lockoutSeconds: 600 });
     const { port } = await relay.listen();
     const delays: number[] = [];
