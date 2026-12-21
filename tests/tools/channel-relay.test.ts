@@ -9,6 +9,7 @@ import { after, before, describe, test } from "node:test";
 
 const REPO = path.resolve(import.meta.dirname, "..", "..");
 const RELAY = path.join(REPO, "tools", "channel", "relay.ts");
+const ARGV_FIXTURE = path.join(REPO, "tests", "tools", "fixtures", "relay-argv-from-file.ts");
 
 interface Msg {
   id: string;
@@ -516,14 +517,81 @@ describe("text handling and corrupt lines (AC10)", () => {
     assert.ok(raw.includes("Árvíztűrő"), "stored as UTF-8");
   });
 
+  // Arguments go through a file: Windows caps command lines and env vars at 32,767 characters.
+  async function runViaFile(store: string, args: string[]): Promise<Result> {
+    const argsFile = path.join(root, `args-${(counter += 1)}.json`);
+    fs.writeFileSync(argsFile, JSON.stringify(args));
+    const child = spawn(process.execPath, [ARGV_FIXTURE], {
+      env: childEnv(store, { HQ_TEST_ARGS_FILE: argsFile }),
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    const out: Buffer[] = [];
+    const err: Buffer[] = [];
+    child.stdout.on("data", (d: Buffer) => out.push(d));
+    child.stderr.on("data", (d: Buffer) => err.push(d));
+    return new Promise((resolve) => {
+      child.on("close", (code) =>
+        resolve({ code, stdout: Buffer.concat(out).toString("utf8"), stderr: Buffer.concat(err).toString("utf8") }),
+      );
+    });
+  }
+
   test("a 100 KB message is accepted, 100 KB + 1 byte is refused", async () => {
     const store = newStore();
-    const ok = await run(store, ["send", "a".repeat(102_400), "--session", "big"]);
+    const ok = await runViaFile(store, ["send", "a".repeat(102_400), "--session", "big"]);
     assert.equal(ok.code, 0, ok.stderr);
     const before = fs.readFileSync(store, "utf8");
-    const bad = await run(store, ["send", "a".repeat(102_401), "--session", "big2"]);
+    const bad = await runViaFile(store, ["send", "a".repeat(102_401), "--session", "big2"]);
     assert.equal(bad.code, 1);
     assert.equal(fs.readFileSync(store, "utf8"), before);
+  });
+
+  test("the size limit counts bytes, not characters", async () => {
+    const store = newStore();
+    const text = "ő".repeat(51_200); // 102,400 bytes in UTF-8
+    assert.equal(Buffer.byteLength(text), 102_400);
+    const ok = await runViaFile(store, ["send", text, "--session", "bytes"]);
+    assert.equal(ok.code, 0, ok.stderr);
+    const before = fs.readFileSync(store, "utf8");
+    const bad = await runViaFile(store, ["send", `${text}a`, "--session", "bytes2"]);
+    assert.equal(bad.code, 1);
+    assert.equal(fs.readFileSync(store, "utf8"), before);
+  });
+
+  test("wait reports a corrupt line once, not on every poll", async () => {
+    const store = newStore();
+    const id = await send(store, "q");
+    fs.appendFileSync(store, "{this is not json\n");
+    const r = await run(store, ["wait", id, "--timeout", "1"]);
+    assert.equal(r.code, 2);
+    const lines = r.stderr.split("\n").filter((l) => l.trim() !== "");
+    assert.equal(lines.length, 1, `reported once: ${r.stderr}`);
+  });
+
+  test("a crash fragment at the end of the store does not swallow the next message", async () => {
+    const store = newStore();
+    await send(store, "before");
+    fs.appendFileSync(store, '{"type":"message","id":"half');
+    const id = await send(store, "after");
+    const all = await list(store);
+    assert.ok(all.some((m) => m.id === id && m.text === "after"), "new message must be listed");
+    assert.ok(all.some((m) => m.text === "before"));
+  });
+
+  test("a bare -- ends the options: send text starting with --- is stored unchanged", async () => {
+    const store = newStore();
+    const r = await run(store, ["send", "--session", "s", "--", "--- Summary"]);
+    assert.equal(r.code, 0, r.stderr);
+    assert.equal((await list(store))[0].text, "--- Summary");
+  });
+
+  test("a bare -- ends the options: inbox text --session is stored unchanged", async () => {
+    const store = newStore();
+    const r = await run(store, ["inbox", "--from", "phone", "--", "--session"], { HQ_CHANNEL_TRUST_FROM: "1" });
+    assert.equal(r.code, 0, r.stderr);
+    const m = (await list(store))[0];
+    assert.equal(m.text, "--session");
+    assert.equal(m.from, "phone");
   });
 
   test("a corrupt line is skipped and reported once on stderr; list continues", async () => {
