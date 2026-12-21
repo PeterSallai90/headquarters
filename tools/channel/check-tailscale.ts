@@ -57,27 +57,72 @@ if (typeof status.BackendState !== "string") {
 }
 if (status.BackendState !== "Running") fail("Tailscale is not signed in or is stopped (not signed in).");
 
-const serve = parse(run(["serve", "status", "--json"]), "tailscale serve status");
-const web = serve.Web;
-const funnel = serve.AllowFunnel;
-for (const key of ["Web", "AllowFunnel", "TCP"]) {
-  if (serve[key] !== undefined && !isObj(serve[key])) {
-    fail('Output of "tailscale serve status" not understood (unexpected shape).');
+const NOT_UNDERSTOOD =
+  'Output of "tailscale serve status" not understood (unexpected shape). The Tailscale CLI may have changed.';
+const LOOPBACK = ["127.0.0.1", "localhost", "[::1]"];
+
+// `null` means nothing is configured.
+const serveText = run(["serve", "status", "--json"]);
+const serve: Record<string, unknown> = serveText.trim() === "null" ? {} : parse(serveText, "tailscale serve status");
+
+const TOP_KEYS = ["TCP", "Web", "AllowFunnel", "Foreground", "ETag"];
+const FG_KEYS = ["TCP", "Web", "AllowFunnel", "ETag"];
+for (const key of Object.keys(serve)) {
+  if (key === "Services" && isObj(serve.Services) && Object.keys(serve.Services).length === 0) continue;
+  if (!TOP_KEYS.includes(key)) fail(NOT_UNDERSTOOD);
+}
+if (serve.Foreground !== undefined && !isObj(serve.Foreground)) fail(NOT_UNDERSTOOD);
+
+// The main config plus every foreground session (each is a full config of its own).
+const configs: Record<string, unknown>[] = [serve];
+for (const fg of Object.values((serve.Foreground as Record<string, unknown> | undefined) ?? {})) {
+  if (!isObj(fg)) fail(NOT_UNDERSTOOD);
+  for (const key of Object.keys(fg)) if (!FG_KEYS.includes(key)) fail(NOT_UNDERSTOOD);
+  configs.push(fg);
+}
+for (const c of configs) {
+  for (const key of ["Web", "AllowFunnel", "TCP"]) {
+    if (c[key] !== undefined && !isObj(c[key])) fail(NOT_UNDERSTOOD);
   }
 }
 
 // Funnel first: nothing may pass while any port is public.
-if (isObj(funnel)) {
-  const open = Object.entries(funnel).filter(([, on]) => on === true);
-  if (open.length > 0) {
-    const ports = open.map(([hostPort]) => hostPort.slice(hostPort.lastIndexOf(":") + 1)).join(", ");
-    fail(
-      `Funnel is active on port ${ports}: the relay is open to the internet. Run "tailscale funnel reset", then run this check again.`,
-    );
+const openPorts: string[] = [];
+for (const c of configs) {
+  if (!isObj(c.AllowFunnel)) continue;
+  for (const [hostPort, on] of Object.entries(c.AllowFunnel)) {
+    if (on !== true) continue;
+    const p = hostPort.slice(hostPort.lastIndexOf(":") + 1);
+    openPorts.push(/^\d+$/.test(p) ? p : "unknown");
+  }
+}
+if (openPorts.length > 0) {
+  fail(
+    `Funnel is active on port ${openPorts.join(", ")}: the relay is open to the internet. Run "tailscale funnel reset", then run this check again.`,
+  );
+}
+
+// TCP entries: only HTTPS or a forward to loopback.
+for (const c of configs) {
+  if (!isObj(c.TCP)) continue;
+  for (const entry of Object.values(c.TCP)) {
+    if (!isObj(entry)) fail(NOT_UNDERSTOOD);
+    const keys = Object.keys(entry);
+    if (keys.length === 1 && keys[0] === "HTTPS" && entry.HTTPS === true) continue;
+    if (keys.every((k) => k === "TCPForward" || k === "TerminateTLS") && typeof entry.TCPForward === "string") {
+      const host = entry.TCPForward.slice(0, entry.TCPForward.lastIndexOf(":"));
+      if (!LOOPBACK.includes(host)) fail("Serve forwards a TCP port to a non-loopback address.");
+      continue;
+    }
+    fail(NOT_UNDERSTOOD);
   }
 }
 
-if (!isObj(web) || Object.keys(web).length === 0) {
+const web: Record<string, unknown> = {};
+configs.forEach((c, i) => {
+  if (isObj(c.Web)) for (const [k, v] of Object.entries(c.Web)) web[`${i}|${k}`] = v;
+});
+if (!isObj(serve.Web) || Object.keys(serve.Web).length === 0) {
   fail(`Serve is not configured. Run: tailscale serve --bg --https=443 http://127.0.0.1:${port}`);
 }
 

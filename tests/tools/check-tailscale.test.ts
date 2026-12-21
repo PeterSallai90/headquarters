@@ -215,3 +215,54 @@ test("doc has the required parts", () => {
   assert.match(t, /## Second PC/);
   assert.equal((t.match(/How to check/g) ?? []).length >= 8, true);
 });
+
+test("funnel in a foreground session: exit 1", () => {
+  const r = runCheck({
+    serve: { ...good(), Foreground: { s1: { ...good(), AllowFunnel: { [`${FAKE_HOST}:443`]: true } } } },
+  });
+  assert.equal(r.code, 1);
+  assert.match(r.out, /funnel/i);
+});
+
+test("foreground session with a non-relay target: exit 1", () => {
+  const r = runCheck({ serve: { ...good(), Foreground: { s1: good("http://192.0.2.1:8787") } } });
+  assert.equal(r.code, 1);
+});
+
+test("unknown top-level key: not understood", () => {
+  const r = runCheck({ serve: { ...good(), Surprise: {} } });
+  assert.equal(r.code, 1);
+  assert.match(r.out, /not understood/);
+});
+
+test("non-empty Services: not understood", () => {
+  const r = runCheck({ serve: { ...good(), Services: { "svc:x": {} } } });
+  assert.equal(r.code, 1);
+  assert.match(r.out, /not understood/);
+});
+
+test("TCP forward to a non-loopback address: exit 1", () => {
+  const r = runCheck({ serve: { ...good(), TCP: { "443": { HTTPS: true }, "22": { TCPForward: "192.0.2.1:22" } } } });
+  assert.equal(r.code, 1);
+  assert.doesNotMatch(r.out, /serve on, funnel off/);
+});
+
+test("unknown TCP handler key: not understood", () => {
+  const r = runCheck({ serve: { ...good(), TCP: { "443": { HTTPS: true }, "22": { Weird: true } } } });
+  assert.equal(r.code, 1);
+  assert.match(r.out, /not understood/);
+});
+
+test("serve status null: Serve is not configured, with the command", () => {
+  const r = runCheck({ serveRaw: "null" });
+  assert.equal(r.code, 1);
+  assert.match(r.out, /not configured/);
+  assert.match(r.out, /tailscale serve --bg/);
+});
+
+test("funnel key without numeric port prints unknown, never a host name", () => {
+  const r = runCheck({ serve: { ...good(), AllowFunnel: { [FAKE_HOST]: true } } });
+  assert.equal(r.code, 1);
+  assert.match(r.out, /unknown/);
+  assert.doesNotMatch(r.out, /pc-example/);
+});
