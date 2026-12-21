@@ -26,7 +26,6 @@ function claudeSection(): string {
 }
 
 let root: string;
-const counter = 0;
 before(() => {
   root = fs.mkdtempSync(path.join(os.tmpdir(), "hq-listen-"));
 });
