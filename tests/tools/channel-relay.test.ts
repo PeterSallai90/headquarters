@@ -519,7 +519,8 @@ describe("text handling and corrupt lines (AC10)", () => {
 
   // Arguments go through a file: Windows caps command lines and env vars at 32,767 characters.
   async function runViaFile(store: string, args: string[]): Promise<Result> {
-    const argsFile = path.join(root, `args-${(counter += 1)}.json`);
+    counter += 1;
+    const argsFile = path.join(root, `args-${counter}.json`);
     fs.writeFileSync(argsFile, JSON.stringify(args));
     const child = spawn(process.execPath, [ARGV_FIXTURE], {
       env: childEnv(store, { HQ_TEST_ARGS_FILE: argsFile }),
@@ -574,7 +575,10 @@ describe("text handling and corrupt lines (AC10)", () => {
     fs.appendFileSync(store, '{"type":"message","id":"half');
     const id = await send(store, "after");
     const all = await list(store);
-    assert.ok(all.some((m) => m.id === id && m.text === "after"), "new message must be listed");
+    assert.ok(
+      all.some((m) => m.id === id && m.text === "after"),
+      "new message must be listed",
+    );
     assert.ok(all.some((m) => m.text === "before"));
   });
 
