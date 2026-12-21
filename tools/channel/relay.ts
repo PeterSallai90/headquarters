@@ -166,6 +166,7 @@ function withLock<T>(file: string, fn: () => T): T {
     throw new Fail(`cannot create the store folder: ${(e as Error).message}`);
   }
   const t0 = Date.now();
+  let noLockRetries = 0;
   for (;;) {
     try {
       const fd = fs.openSync(lock, "wx");
@@ -183,16 +184,23 @@ function withLock<T>(file: string, fn: () => T): T {
           if (Date.now() - fs.statSync(aside).mtimeMs <= STALE_LOCK_MS) {
             // we moved a fresh lock that someone else just created: put it back
             try {
-              fs.renameSync(aside, lock);
+              fs.linkSync(aside, lock); // fails with EEXIST if a third process took the lock meanwhile
             } catch {
-              fs.rmSync(aside, { force: true });
+              /* theirs stays */
             }
+            fs.rmSync(aside, { force: true });
             continue;
           }
           fs.rmSync(aside, { force: true });
           continue;
         }
-      } catch {
+      } catch (e2) {
+        const c2 = (e2 as NodeJS.ErrnoException).code;
+        if (c2 === "ENOENT" && code === "EPERM") {
+          // no lock file exists, so the folder really denies writes (not a busy lock)
+          if (++noLockRetries > 10) throw new Fail(`cannot write the store: ${(e as Error).message}`);
+          sleepSync(50);
+        }
         continue; // lock vanished or was taken over meanwhile
       }
       if (Date.now() - t0 > LOCK_GIVE_UP_MS) throw new Fail("the store is locked by another process; try again");
