@@ -1,7 +1,7 @@
 // #110: tools/channel/relay.ts. Run: node --test tests/tools/channel-relay.test.ts
 // Every test uses its own temp store via HQ_CHANNEL_STORE; the real store is never touched.
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -632,5 +632,41 @@ describe("store folder (AC11)", () => {
     assert.equal(r.code, 1);
     assert.notEqual(r.stderr.trim(), "");
     assert.equal(r.stdout.trim(), "");
+  });
+
+  // The folder exists but denies creating files: must fail fast, not retry the lock forever.
+  test("an existing store folder that denies writes gives exit 1 within seconds, not a hang", async (t) => {
+    const win = process.platform === "win32";
+    if (!win && process.getuid?.() === 0) {
+      t.skip("running as root: permissions are not enforced");
+      return;
+    }
+    const dir = path.join(root, "denied-folder");
+    fs.mkdirSync(dir);
+    const user = process.env.USERNAME ?? "";
+    if (win) {
+      assert.notEqual(user, "", "USERNAME is not set");
+      const d = spawnSync("icacls", [dir, "/deny", `${user}:(AD,WD)`], { encoding: "utf8" });
+      assert.equal(d.status, 0, d.stderr + d.stdout);
+    } else {
+      fs.chmodSync(dir, 0o555);
+    }
+    try {
+      const started = start(path.join(dir, "store.jsonl"), ["send", "q", "--session", "s"]);
+      let killed = false;
+      const timer = setTimeout(() => {
+        killed = true;
+        started.child.kill();
+      }, 8000);
+      const r = await started.done;
+      clearTimeout(timer);
+      assert.equal(killed, false, "relay hung: still running after 8 s");
+      assert.equal(r.code, 1, r.stderr);
+      assert.notEqual(r.stderr.trim(), "");
+      assert.equal(r.stdout.trim(), "");
+    } finally {
+      if (win) spawnSync("icacls", [dir, "/remove:d", user], { encoding: "utf8" });
+      else fs.chmodSync(dir, 0o755);
+    }
   });
 });
