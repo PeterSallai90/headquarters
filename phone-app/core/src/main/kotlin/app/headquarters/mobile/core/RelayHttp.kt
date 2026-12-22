@@ -1,12 +1,15 @@
 package app.headquarters.mobile.core
 
 import java.io.EOFException
+import java.io.FilterInputStream
 import java.io.IOException
+import java.io.InputStream
 import java.io.InterruptedIOException
 import java.net.Proxy
 import java.net.SocketException
 import java.net.UnknownHostException
 import java.security.cert.CertificateException
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import javax.net.ssl.SSLContext
 import javax.net.ssl.SSLPeerUnverifiedException
@@ -14,9 +17,15 @@ import javax.net.ssl.X509TrustManager
 import kotlin.coroutines.resume
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.decodeFromStream
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import okhttp3.Call
 import okhttp3.Callback
@@ -83,6 +92,31 @@ internal class RelayHttp(private val trust: X509TrustManager? = null, val timeou
         builder.build()
     }
 
+    /** How long a request may take in total, and how long without any data. Connecting: [timeoutMillis]. */
+    private data class Limit(val totalMillis: Long, val silenceMillis: Long)
+
+    private val short = Limit(timeoutMillis, timeoutMillis)
+
+    /** Message pages can be large and slow to arrive. */
+    private val page = Limit(LONG_MILLIS, timeoutMillis)
+
+    /** The relay holds a waiting `/events` for up to 25 s. */
+    private val poll = Limit(LONG_MILLIS, POLL_SILENCE_MILLIS)
+
+    private val longClients = ConcurrentHashMap<Limit, OkHttpClient>()
+
+    /** A client with other limits shares everything else with [client]. */
+    private fun clientFor(limit: Limit): OkHttpClient = if (limit == short) {
+        client
+    } else {
+        longClients.computeIfAbsent(limit) {
+            client.newBuilder()
+                .callTimeout(it.totalMillis, TimeUnit.MILLISECONDS)
+                .readTimeout(it.silenceMillis, TimeUnit.MILLISECONDS)
+                .build()
+        }
+    }
+
     /** The status check: the relay answers at once and moves no message text. */
     suspend fun events(address: String, readKey: Secret): RelayStatus {
         val request = request(address, "events", readKey) ?: return RelayStatus.NotARelay
@@ -96,9 +130,18 @@ internal class RelayHttp(private val trust: X509TrustManager? = null, val timeou
         }
     }
 
-    override suspend fun info(address: String, key: Secret): ReadAnswer<String> = TODO()
+    override suspend fun info(address: String, key: Secret): ReadAnswer<String> =
+        read(address, key, "info", emptyList(), short) { answer ->
+            val id = (answer["machine"] as? JsonObject)?.get("id").string()
+            if (id != null && UUID.matches(id)) ReadAnswer.Ok(id.lowercase()) else ReadAnswer.Missing
+        }
 
-    override suspend fun presence(address: String, key: Secret): ReadAnswer<Set<String>> = TODO()
+    override suspend fun presence(address: String, key: Secret): ReadAnswer<Set<String>> =
+        read(address, key, "presence", emptyList(), short) { answer ->
+            val sessions = answer["sessions"] as? JsonArray ?: return@read notARelay()
+            val names = sessions.mapNotNull { (it as? JsonObject)?.get("session").string() }
+            ReadAnswer.Ok(names.map(::sessionKey).toSet())
+        }
 
     override suspend fun messages(
         address: String,
@@ -106,14 +149,76 @@ internal class RelayHttp(private val trust: X509TrustManager? = null, val timeou
         limit: Int,
         offset: Int,
         open: Boolean,
-    ): ReadAnswer<Page> = TODO()
+    ): ReadAnswer<Page> {
+        val query = listOfNotNull("limit" to "$limit", "offset" to "$offset", ("open" to "1").takeIf { open })
+        return read(address, key, "messages", query, page) { answer ->
+            val cursor = cursorOf(answer)
+            val list = messagesOf(answer)
+            if (cursor == null || list == null) return@read notARelay()
+            val next = (answer["nextOffset"] as? JsonPrimitive)?.takeUnless { it.isString }?.intOrNull
+            ReadAnswer.Ok(Page(list, cursor, next))
+        }
+    }
 
     override suspend fun changes(
         address: String,
         key: Secret,
         after: String,
         waitSeconds: Int,
-    ): ReadAnswer<Changes> = TODO()
+    ): ReadAnswer<Changes> {
+        val query = listOf("after" to after, "wait" to "$waitSeconds")
+        return read(address, key, "events", query, if (waitSeconds > 0) poll else page) { answer ->
+            val cursor = cursorOf(answer)
+            val list = messagesOf(answer)
+            if (cursor == null || list == null) return@read notARelay()
+            val reset = (answer["reset"] as? JsonPrimitive)?.takeUnless { it.isString }?.booleanOrNull == true
+            ReadAnswer.Ok(Changes(list, cursor, reset))
+        }
+    }
+
+    /** A reading call: a GET with the read key, answered with one JSON object of at most 16 MB. */
+    private suspend fun <T> read(
+        address: String,
+        key: Secret,
+        path: String,
+        query: List<Pair<String, String>>,
+        limit: Limit,
+        value: (JsonObject) -> ReadAnswer<T>,
+    ): ReadAnswer<T> {
+        val request = request(address, path, key, query) ?: return notARelay()
+        return exchange<ReadAnswer<T>>(request.get().build(), { ReadAnswer.Failed(it) }, limit) { response ->
+            when (response.code) {
+                200 -> json(response, value)
+                400 -> ReadAnswer.BadCursor
+                401 -> ReadAnswer.Failed(RelayStatus.KeyRejected)
+                404 -> ReadAnswer.Missing
+                429 -> ReadAnswer.Failed(locked(response))
+                else -> notARelay()
+            }
+        }
+    }
+
+    /** Parsed from the stream, so that a large answer is never held as one text. */
+    @OptIn(ExperimentalSerializationApi::class)
+    private fun <T> json(response: Response, value: (JsonObject) -> ReadAnswer<T>): ReadAnswer<T> {
+        val stream = Bounded(response.body.byteStream(), ANSWER_LIMIT)
+        if (response.body.contentLength() > ANSWER_LIMIT) return ReadAnswer.TooLarge
+        val answer = try {
+            Json.decodeFromStream(JsonElement.serializer(), stream)
+        } catch (e: Exception) {
+            if (stream.exceeded) return ReadAnswer.TooLarge
+            throw e
+        }
+        return (answer as? JsonObject)?.let(value) ?: notARelay()
+    }
+
+    private fun notARelay() = ReadAnswer.Failed(RelayStatus.NotARelay)
+
+    /** The cursor of an answer of a channel relay, or null. */
+    private fun cursorOf(answer: JsonObject): String? = answer["cursor"].string()?.takeIf { it.startsWith("v1.") }
+
+    private fun messagesOf(answer: JsonObject): List<Message>? =
+        (answer["messages"] as? JsonArray)?.mapNotNull { (it as? JsonObject)?.let(::messageOf) }
 
     /** A write: sent at most once. */
     suspend fun post(address: String, readKey: Secret, writeCode: Secret, path: String, json: String): PostAnswer {
@@ -131,11 +236,18 @@ internal class RelayHttp(private val trust: X509TrustManager? = null, val timeou
         }
     }
 
-    private fun request(address: String, path: String, readKey: Secret): Request.Builder? = runCatching {
+    private fun request(
+        address: String,
+        path: String,
+        readKey: Secret,
+        query: List<Pair<String, String>> = emptyList(),
+    ): Request.Builder? = runCatching {
         val url = address.toHttpUrl()
         require(url.isHttps)
+        val target = url.newBuilder().addPathSegment(path)
+        query.forEach { (name, value) -> target.addQueryParameter(name, value) }
         Request.Builder()
-            .url(url.newBuilder().addPathSegment(path).build())
+            .url(target.build())
             .header("Authorization", "Bearer " + readKey.bytes.decodeToString())
     }.getOrNull()
 
@@ -146,10 +258,11 @@ internal class RelayHttp(private val trust: X509TrustManager? = null, val timeou
     private suspend fun <T : Any> exchange(
         request: Request,
         failed: (RelayStatus) -> T,
+        limit: Limit = short,
         answered: (Response) -> T,
-    ): T = withTimeoutOrNull(timeoutMillis) {
+    ): T = withTimeoutOrNull(limit.totalMillis) {
         suspendCancellableCoroutine { continuation ->
-            val call = client.newCall(request)
+            val call = clientFor(limit).newCall(request)
             continuation.invokeOnCancellation { call.cancel() }
             call.enqueue(
                 object : Callback {
@@ -206,6 +319,26 @@ internal class RelayHttp(private val trust: X509TrustManager? = null, val timeou
         return RelayStatus.Locked(minutes)
     }
 
+    /** Counts the bytes while they are read and stops at [limit]. */
+    private class Bounded(stream: InputStream, private val limit: Long) : FilterInputStream(stream) {
+        private var count = 0L
+        var exceeded = false
+            private set
+
+        override fun read(): Int = super.read().also { if (it >= 0) counted(1) }
+
+        override fun read(buffer: ByteArray, offset: Int, length: Int): Int =
+            super.read(buffer, offset, length).also { if (it > 0) counted(it) }
+
+        private fun counted(bytes: Int) {
+            count += bytes
+            if (count > limit) {
+                exceeded = true
+                throw IOException("the answer is too large")
+            }
+        }
+    }
+
     /** Sent once: without this, OkHttp may send a body again. */
     private class OneShot(json: String) : RequestBody() {
         private val bytes = json.encodeToByteArray()
@@ -225,6 +358,10 @@ internal class RelayHttp(private val trust: X509TrustManager? = null, val timeou
         const val BODY_LIMIT = 65_536
         const val PARALLEL = 256
         const val UNKNOWN_LOCK_MINUTES = 10
+        const val ANSWER_LIMIT = 16L * 1024 * 1024
+        const val LONG_MILLIS = 60_000L
+        const val POLL_SILENCE_MILLIS = 35_000L
+        val UUID = Regex("[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")
     }
 }
 
