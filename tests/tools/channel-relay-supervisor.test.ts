@@ -11,12 +11,14 @@ import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
 import { pathToFileURL } from "node:url";
+import { isolateChannelHome } from "./helpers/temp-home.ts";
 import { REPO } from "./helpers/temp-root.ts";
 
 const SUP = path.join(REPO, "tools", "channel", "relay-supervisor.ts");
 const RELAY = path.join(REPO, "tools", "channel", "relay-server.ts");
 const FAKE_RELAY = path.join(REPO, "tests", "tools", "fixtures", "fake-relay.ts");
 const root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "hq-sup-")));
+isolateChannelHome(root);
 after(() => fs.rmSync(root, { recursive: true, force: true }));
 
 // Interfaces the developer must match (see the "Tests:" comment on #132).

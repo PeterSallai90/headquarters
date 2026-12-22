@@ -11,6 +11,7 @@ import os from "node:os";
 import path from "node:path";
 import { after, before, describe, test } from "node:test";
 import { pathToFileURL } from "node:url";
+import { isolateChannelHome } from "./helpers/temp-home.ts";
 
 const REPO = path.resolve(import.meta.dirname, "..", "..");
 const SERVER = path.join(REPO, "tools", "channel", "relay-server.ts");
@@ -20,6 +21,7 @@ let root: string;
 let counter = 0;
 before(() => {
   root = fs.mkdtempSync(path.join(os.tmpdir(), "hq-relay-srv-"));
+  isolateChannelHome(root);
 });
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -49,6 +51,8 @@ function newEnv(writeKeys = true): Env {
   return e;
 }
 
+const machineFileOf = (keysFile: string) => path.join(path.dirname(keysFile), "machine.json");
+
 // AC12: the guard. Fails when a variable is missing or points outside the temp dir.
 function guardedEnv(store: string | undefined, keys: string | undefined, extra: Record<string, string> = {}) {
   if (!store || !keys) throw new Error("HQ_CHANNEL_STORE and HQ_RELAY_KEYS must be set: refusing to run the relay");
@@ -60,6 +64,8 @@ function guardedEnv(store: string | undefined, keys: string | undefined, extra: 
   for (const k of Object.keys(env)) if (k.startsWith("HQ_RELAY_")) delete env[k];
   env.HQ_CHANNEL_STORE = store;
   env.HQ_RELAY_KEYS = keys;
+  // #120: the machine file sits next to the keys file, never in the real channel folder.
+  env.HQ_RELAY_MACHINE = machineFileOf(keys);
   return { ...env, ...extra };
 }
 
@@ -567,7 +573,13 @@ describe("AC5 /events", () => {
     Object.assign(process.env, guardedEnv(e.store, e.keysFile));
     // biome-ignore lint/suspicious/noExplicitAny: module is created by the developer
     const mod: any = await import(pathToFileURL(SERVER).href);
-    const relay = mod.createRelay({ host: "127.0.0.1", port: 0, keysFile: e.keysFile, lockoutSeconds: 600 });
+    const relay = mod.createRelay({
+      host: "127.0.0.1",
+      port: 0,
+      keysFile: e.keysFile,
+      machineFile: machineFileOf(e.keysFile),
+      lockoutSeconds: 600,
+    });
     const { port } = await relay.listen();
     const delays: number[] = [];
     const realSetTimeout = globalThis.setTimeout;
@@ -935,7 +947,13 @@ describe("round 2 review findings (#112)", () => {
     Object.assign(process.env, guardedEnv(e.store, e.keysFile));
     // biome-ignore lint/suspicious/noExplicitAny: module is created by the developer
     const mod: any = await import(pathToFileURL(SERVER).href);
-    const relay = mod.createRelay({ host: "127.0.0.1", port: 0, keysFile: e.keysFile, lockoutSeconds: 600 });
+    const relay = mod.createRelay({
+      host: "127.0.0.1",
+      port: 0,
+      keysFile: e.keysFile,
+      machineFile: machineFileOf(e.keysFile),
+      lockoutSeconds: 600,
+    });
     const { port } = await relay.listen();
     try {
       const cur = (await req(port, "GET", "/events", { headers: rh(e) })).json.cursor;

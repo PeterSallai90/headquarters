@@ -11,6 +11,7 @@ import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
 import { pathToFileURL } from "node:url";
+import { isolateChannelHome } from "./helpers/temp-home.ts";
 import { REPO } from "./helpers/temp-root.ts";
 
 const AUTOSTART = path.join(REPO, "tools", "channel", "autostart.ts");
@@ -19,6 +20,7 @@ const FAKE = path.join(REPO, "tests", "tools", "fixtures", "fake-schtasks.ts");
 const DOC = path.join(REPO, "docs", "channel-autostart.md");
 const TASK = "Headquarters channel relay";
 const root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "hq-auto-")));
+isolateChannelHome(root);
 after(() => fs.rmSync(root, { recursive: true, force: true }));
 const win = {
   skip: process.platform === "win32" ? false : "needs Windows (conhost.exe, schtasks flow); CI runs it on windows-2025",
@@ -87,7 +89,13 @@ function cli(w: World, args: string[], extra: NodeJS.ProcessEnv = {}) {
     FAKE_SCHTASKS_STATE: w.stateFile,
     ...extra,
   };
-  for (const k of ["HQ_RELAY_HOST", "HQ_RELAY_KEYS", "HQ_RELAY_LOCKOUT_SECONDS", "HQ_CHANNEL_STORE"]) {
+  for (const k of [
+    "HQ_RELAY_HOST",
+    "HQ_RELAY_KEYS",
+    "HQ_RELAY_MACHINE",
+    "HQ_RELAY_LOCKOUT_SECONDS",
+    "HQ_CHANNEL_STORE",
+  ]) {
     if (!(k in extra)) delete env[k];
   }
   const r = spawnSync(process.execPath, [AUTOSTART, ...args], {
