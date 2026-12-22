@@ -1,6 +1,6 @@
 {
   "name": "headquarters",
-  "version": "0.0.14",
+  "version": "0.0.15",
   "private": true,
   "type": "module",
   "engines": {
@@ -17,7 +17,8 @@
     "test": "node scripts/check.ts test:node test:ui",
     "test:node": "node --test --test-timeout=120000 --test-force-exit \"tests/ci/**/*.test.ts\" \"tests/repo/**/*.test.ts\" \"tests/server/**/*.test.ts\" \"tests/shared/**/*.test.ts\" \"tests/tools/**/*.test.ts\"",
     "test:ui": "vitest run",
-    "test:build": "node --test \"tests/build/**/*.test.ts\""
+    "test:build": "node --test \"tests/build/**/*.test.ts\"",
+    "test:perf": "node scripts/perf.ts"
   },
   "dependencies": {
     "@hono/node-server": "2.1.11",

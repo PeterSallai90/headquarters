@@ -14,6 +14,8 @@ export async function checkIgnored(
   git: GhRunner,
   realRoot: string,
   allPaths: readonly string[],
+  /** Called after each link check of a path (before and after the git call), for progress reporting. */
+  checked: (path: string) => void = () => {},
 ): Promise<IgnoredResult> {
   const ignored = new Map<string, boolean>();
   // A path that cannot be resolved link-free is "linked": never sent to git (git stops with a fatal error for a
@@ -38,6 +40,7 @@ export async function checkIgnored(
   for (const p of allPaths) {
     if (await isLinked(p)) linked.add(p);
     else paths.push(p);
+    checked(p);
   }
   if (paths.length === 0) return { ok: true, ignored, linked };
   const out = await git(
@@ -73,6 +76,7 @@ export async function checkIgnored(
       linked.add(p);
       ignored.delete(p);
     }
+    checked(p);
   }
   return { ok: true, ignored, linked };
 }
