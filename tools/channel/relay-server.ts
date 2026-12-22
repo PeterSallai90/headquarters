@@ -45,7 +45,10 @@ Endpoints (JSON in and out, UTF-8; other paths 404, wrong method 405)
                                                   reload /messages). Without "after": the current cursor.
   POST /message  {"text","session"?,"account"?}   new incoming task, from phone. 201 {"id"}
   POST /answer   {"id","text"}                    record the answer, from phone. 200 {"id"}; 409 if answered
+                                                  or deleted ("already answered") or a notice ("not a question")
   POST /delete   {"id"}                           mark deleted. 200 {"id"}
+Each message has a "kind" and a "state". Only a question that is open takes an answer. A notice (a reply or
+report from a session) has kind "notice" and state "closed". A task is the owner's or a machine's message.
 Send text as raw UTF-8 in the JSON (not as \\uXXXX escapes): the body limit is 128 KB, the text limit 100 KB.
 Errors are {"error":"<short text>"}: 400 invalid, 401 read key, 403 write code, 404, 405, 409, 413 too large,
 429 locked, 500, 503 busy.
@@ -89,8 +92,9 @@ const ERRORS: Record<number, string> = {
 
 class Reject extends Error {
   status: number;
-  constructor(status: number) {
-    super(ERRORS[status] ?? "internal error");
+  // message: a fixed text of this file, never the CLI's error text (ADR 0014)
+  constructor(status: number, message = ERRORS[status] ?? "internal error") {
+    super(message);
     this.status = status;
   }
 }
@@ -267,8 +271,13 @@ export function createRelay(opts: RelayOptions) {
     res.end(JSON.stringify(body));
     if (!req.complete) req.resume(); // discard what already arrived so closing does not reset the answer away
   }
-  const fail = (req: http.IncomingMessage, res: http.ServerResponse, status: number, extra?: Record<string, string>) =>
-    send(req, res, status, { error: ERRORS[status] ?? ERRORS[500] }, extra);
+  const fail = (
+    req: http.IncomingMessage,
+    res: http.ServerResponse,
+    status: number,
+    extra?: Record<string, string>,
+    error = ERRORS[status] ?? ERRORS[500],
+  ) => send(req, res, status, { error }, extra);
 
   // ---- reading the store (read-only, lock-free) ----
   let cache: Snapshot | null = null;
@@ -358,7 +367,7 @@ export function createRelay(opts: RelayOptions) {
   }
 
   // Runs a write command. Exit 0 with {"id"}: the id. Otherwise the store decides the status (never the
-  // CLI's error text): unknown id 404, already answered or deleted 409 (answer), else 500.
+  // CLI's error text): unknown id 404; for answer 409 (a notice, or already answered or deleted); else 500.
   async function write(command: "inbox" | "answer" | "delete", args: string[], input: string | null, id?: string) {
     let r: CliResult | null = null;
     try {
@@ -379,6 +388,7 @@ export function createRelay(opts: RelayOptions) {
     if (id !== undefined) {
       const m = (await readSnapshot()).byId.get(id);
       if (!m) throw new Reject(404);
+      if (command === "answer" && m.state === "closed") throw new Reject(409, "not a question");
       if (command === "answer" && (m.state === "answered" || m.state === "deleted")) throw new Reject(409);
     }
     throw new Reject(500);
@@ -636,8 +646,8 @@ export function createRelay(opts: RelayOptions) {
     res.once("finish", logIt);
     res.once("close", logIt);
     handle(req, res, route).catch((e: unknown) => {
-      const status = e instanceof Reject ? e.status : 500;
-      fail(req, res, status);
+      if (e instanceof Reject) fail(req, res, e.status, undefined, e.message);
+      else fail(req, res, 500);
     });
   });
   server.headersTimeout = 10_000;
