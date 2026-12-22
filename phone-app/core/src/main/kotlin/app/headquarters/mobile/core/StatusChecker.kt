@@ -20,6 +20,17 @@ sealed interface RelayStatus {
     data object NotARelay : RelayStatus
 }
 
+/** A status in the words of the screens. */
+internal fun statusText(status: RelayStatus): String = when (status) {
+    RelayStatus.Connected -> "connected"
+    RelayStatus.Offline -> "offline"
+    RelayStatus.KeyRejected -> "key rejected"
+    is RelayStatus.Locked ->
+        "locked, try again in ${status.minutes} ${if (status.minutes == 1) "minute" else "minutes"}"
+    RelayStatus.CertificateError -> "certificate error"
+    RelayStatus.NotARelay -> "not a channel relay"
+}
+
 /** Checks PCs side by side, with one running check per PC. */
 class StatusChecker internal constructor(
     private val store: PcStore,
@@ -53,6 +64,12 @@ class StatusChecker internal constructor(
         coroutineScope {
             for (pc in pcs) launch { check(pc, manual) }
         }
+    }
+
+    /** The automatic check of one PC. A check of it that is already running counts. */
+    internal suspend fun checkOne(id: PcId) {
+        val pc = withContext(Dispatchers.IO) { store.load().pcs.find { it.id == id } } ?: return
+        check(pc, manual = false)
     }
 
     /** What another request to this PC found out. */
@@ -101,7 +118,14 @@ class StatusChecker internal constructor(
         } finally {
             readKey.bytes.fill(0)
         }
-        // The answer counts only if the PC is still there with the same address and key.
+        record(pc, status)
+    }
+
+    /**
+     * Records what a request to [pc] found out. The answer counts only if the PC is still there with
+     * the same address and key; false when it is not.
+     */
+    internal suspend fun record(pc: Pc, status: RelayStatus): Boolean {
         var current = false
         withContext(Dispatchers.IO) {
             runCatching {
@@ -116,6 +140,7 @@ class StatusChecker internal constructor(
             }
         }
         if (current) report(pc.id, status)
+        return current
     }
 }
 

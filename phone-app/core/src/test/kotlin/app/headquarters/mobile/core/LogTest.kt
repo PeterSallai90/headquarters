@@ -2,9 +2,17 @@ package app.headquarters.mobile.core
 
 import java.io.ByteArrayOutputStream
 import java.io.PrintStream
+import java.time.ZoneOffset
 import java.util.logging.Handler
 import java.util.logging.LogRecord
 import java.util.logging.Logger
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -82,6 +90,62 @@ class LogTest {
             }
         } finally {
             relays.forEach { it.close() }
+        }
+    }
+
+    @Test
+    fun `AC8 message text is in no log and in no toString of the screens`() = test {
+        val words = "secret-words-Pq8Lm3"
+        val fake = ChannelFake()
+        fake.put(
+            message(
+                "x", "Project C", "$words text", kind = "question", choices = listOf("$words choice"),
+            ),
+            message(
+                "y", "Project C", "$words more", kind = "question", state = "answered",
+                answer = Answer(PrivateText("$words answer"), "phone", created(1)),
+            ),
+        )
+        var broken = false
+        val relay = FakeRelay { request -> if (broken) Reply(200, "$words not json") else fake.http(request) }
+        val texts = mutableListOf<String>()
+        val log = captured {
+            Rig().use { rig ->
+                rig.add("a", relay.address, name = "Desk")
+                val main = Dispatchers.Default.limitedParallelism(1)
+                val scope = CoroutineScope(SupervisorJob() + main)
+                try {
+                    val sync = MessageSync(
+                        rig.store, rig.box, rig.checker, rig.cache, RelayHttp(TestCerts.trust), scope, Dispatchers.IO,
+                    ) { rig.time }
+                    val model = MessagesModel(rig.store, sync, scope, Dispatchers.IO, ZoneOffset.UTC)
+                    withContext(main) { model.show() }
+                    val list = withTimeout(30_000) { model.state.first { it.threads.isNotEmpty() } }
+                    withContext(main) { model.openThread(list.threads.single().key) }
+                    val open = withTimeout(30_000) { model.state.first { it.thread != null } }
+                    texts += list.toString()
+                    texts += open.toString()
+                    texts += fake.all.toString()
+                    withContext(main) { model.hide() }
+                    broken = true
+                    withContext(main) { model.show() }
+                    withContext(main) { model.refresh() }
+                    val failed = withTimeout(30_000) {
+                        model.state.first { s -> s.notices.any { "not a channel relay" in it } }
+                    }
+                    texts += failed.toString()
+                    withContext(main) { model.hide() }
+                } finally {
+                    scope.cancel()
+                }
+            }
+        }
+        relay.close()
+        assertFalse("message text in the log", words in log)
+        assertFalse("key in the log", READ_KEY in log)
+        for (text in texts) {
+            assertFalse("message text in $text", words in text)
+            assertFalse("key in $text", READ_KEY in text)
         }
     }
 }

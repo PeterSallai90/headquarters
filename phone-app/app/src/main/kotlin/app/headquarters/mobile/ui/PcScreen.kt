@@ -72,7 +72,7 @@ fun PcScreen(editor: Editor, row: PcRow?, model: AppModel) {
         AlertDialog(
             onDismissRequest = model::cancelRemove,
             title = { Text("Remove PC") },
-            text = { Text("Remove \"${row?.name ?: editor.name}\" and its stored keys from this phone?") },
+            text = { Text("Remove \"${row?.name ?: editor.name}\" and its stored keys and messages from this phone?") },
             confirmButton = { TextButton(onClick = model::confirmRemove) { Text("Remove") } },
             dismissButton = { TextButton(onClick = model::cancelRemove) { Text("Cancel") } },
         )

@@ -63,10 +63,16 @@ internal fun encryptCipherFor(alias: String, create: () -> SecretKey): Cipher {
     return cipher
 }
 
-/** Read keys: one Android Keystore key without a fingerprint, so that reading works without one. */
-class KeystoreSecretBox : SecretBox {
-    private val alias = "read-keys"
-
+/**
+ * One Android Keystore key without a fingerprint, so that reading works without one. The defaults
+ * are those of the read keys; the message cache has a key of its own.
+ *
+ * @param kind what is stored, part of the check of each entry
+ */
+class KeystoreSecretBox(
+    private val alias: String = "read-keys",
+    private val kind: String = "read-key",
+) : SecretBox {
     /**
      * One save at a time, so that only one key is ever made. When the key has to be replaced, the read
      * keys stored for other PCs can no longer be read: they show "Enter the read key again".
@@ -94,5 +100,5 @@ class KeystoreSecretBox : SecretBox {
     private fun key(): SecretKey? = keyStore().getKey(alias, null) as SecretKey?
 
     /** The PC and the kind of secret are part of the check, so entries cannot be swapped. */
-    private fun boundTo(pc: PcId) = "read-key:${pc.value}".encodeToByteArray()
+    private fun boundTo(pc: PcId) = "$kind:${pc.value}".encodeToByteArray()
 }

@@ -5,12 +5,12 @@ import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import app.headquarters.mobile.core.AppModel
+import app.headquarters.mobile.core.Screen
 import app.headquarters.mobile.ui.App
 
 /** The only screen. It reads nothing from the intent that started it. */
 class MainActivity : ComponentActivity() {
-    private lateinit var model: AppModel
+    private lateinit var parts: AppGraph.Parts
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -18,8 +18,20 @@ class MainActivity : ComponentActivity() {
         // Keys typed here are not offered to a password manager or another autofill service.
         window.decorView.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
         AppGraph.attach(this)
-        model = AppGraph.model(this)
-        setContent { App(model) }
+        parts = AppGraph.parts(this)
+        setContent { App(parts.model, parts.messages, parts.places) }
+    }
+
+    /** The messages are read while the app is visible, and only then. */
+    override fun onStart() {
+        super.onStart()
+        parts.messages.show()
+    }
+
+    override fun onStop() {
+        // Turning the phone does not stop the reading.
+        if (!isChangingConfigurations) parts.messages.hide()
+        super.onStop()
     }
 
     override fun onResume() {
@@ -27,10 +39,10 @@ class MainActivity : ComponentActivity() {
         AppGraph.attach(this)
     }
 
-    /** Back from the background: the list checks its PCs again. */
+    /** Back from the background: the list of PCs, when shown, checks its PCs again. */
     override fun onRestart() {
         super.onRestart()
-        model.open()
+        if (parts.messages.state.value.screen == Screen.Pcs) parts.model.open()
     }
 
     override fun onDestroy() {

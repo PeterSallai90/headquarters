@@ -1,9 +1,10 @@
 # ADR 0016: Android app stack (`phone-app/`)
 
 - Status: Proposed in the pull request of #114; accepted with it. The owner approved the runtime
-  libraries (section 2) and strong face unlock (section 4) on #114.
+  libraries (section 2) and strong face unlock (section 4) on #114. Amended in #115 (sections 3 and 4:
+  reading messages, see ADR 0017).
 - Date: 2026-12-22
-- Issues: #114, epic #109; used by #115 (threads), #116 (notifications), #117 (self-update)
+- Issues: #114, epic #109; used by #115 (threads), #138 (writing), #116 (notifications), #117 (self-update)
 - Elaborates: D22 (read key, write code behind the fingerprint), D23 (Kotlin for Android as a second
   stack with its own ADR), D27 (`phone-app/`), ADR 0014 (the relay). ADR 0001 stays in force for
   everything outside `phone-app/`; its update policy also applies here (section 7).
@@ -72,7 +73,7 @@ compiler, not by agreement:
 
 1. The HTTP client class is `internal` to `:core`, and OkHttp is an `implementation` dependency of
    `:core`, so `:app` cannot call either.
-2. `WriteRequest` is a sealed type in `:core`; #115 adds its writes there as new subtypes.
+2. `WriteRequest` is a sealed type in `:core`; #138 adds its writes there as new subtypes.
 3. A decrypted write code travels as `Secret`. `:app` can create one, but only `:core` can read it.
 4. `RelayWriter` asks the vault for the code on every call and keeps nothing; there is no function that
    takes a write code from a caller.
@@ -89,6 +90,10 @@ A repository test also fails when `:app` uses another network API (`java.net`, s
   neither forgets the message nor sends a request by itself.
 - **Requests:** TLS only, one request at a time per PC for the status, no redirects, no repeats, no
   kept connections, HTTP/1.1 (as in the tests), and directly, without a proxy of the Wi-Fi network.
+  The time limit is 10 s. Only `/messages` and the waiting `/events` (#115) may take up to 60 s in total;
+  they end after 10 s without data, `/events` after 35 s (the relay waits 25 s). "No repeats" is about
+  OkHttp: the sync asks again by its own rules (ADR 0017).
+- **Messages (#115):** one encrypted file per PC, see ADR 0017.
 - **Read keys:** one Android Keystore key without a fingerprint (reading must work without one).
 - **Write codes:** one Keystore key per PC, with `setUserAuthenticationRequired(true)`,
   `setUserAuthenticationParameters(0, AUTH_BIOMETRIC_STRONG)` (one authentication per use, no PIN or
@@ -154,7 +159,7 @@ Gradle and Kotlin move together, only within the documented ranges.
 
 - Almost every rule is tested without a phone. Keystore, fingerprint prompt, layout and
   installation are checked by hand on the phone.
-- #115 and #116 add their relay calls in `:core`; a write that skips the fingerprint does not compile.
+- #115, #116 and #138 add their relay calls in `:core`; a write that skips the fingerprint does not compile.
 - The build machine needs a JDK, the Android SDK and about 300 MB of first-build downloads; Android Studio
   is not needed.
 - `.gitignore` ignores folders named `data`, `dist` and `coverage` everywhere, so no Kotlin package may
