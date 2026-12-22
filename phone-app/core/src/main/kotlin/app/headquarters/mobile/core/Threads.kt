@@ -71,7 +71,7 @@ data class ThreadView(
 
 private const val PART_LENGTH = 2_000
 private const val PREVIEW_LENGTH = 200
-private const val ANY_SESSION = "Any session"
+internal const val ANY_SESSION = "Any session"
 private val TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm", Locale.ROOT)
 
 /** Date and time in [zone]; empty when there is none. */

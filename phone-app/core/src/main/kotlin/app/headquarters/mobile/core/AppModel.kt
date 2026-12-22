@@ -173,6 +173,8 @@ class AppModel(
                 when (result) {
                     WriteResult.Accepted, WriteResult.CodeRejected -> checker.report(id, RelayStatus.Connected)
                     is WriteResult.Failed -> checker.report(id, result.status)
+                    // The sync then knows that the write code has to be entered again.
+                    WriteResult.MustReenter -> sync.wake()
                     else -> {}
                 }
                 textOf(result)
