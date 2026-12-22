@@ -336,12 +336,34 @@ class MessageSync internal constructor(
     }
 
     private suspend fun identify(entry: Entry, run: Run) {
-        when (val answer = ask(entry, run) { address, key -> relay.info(address, key) }) {
+        when (val answer = ask(entry, run) { pc, key -> firstInfo(pc, key) }) {
             is ReadAnswer.Ok -> learned(entry, answer.value)
             // A relay without /info.
             ReadAnswer.Missing -> unidentified(entry)
             else -> backOff(entry, run, RelayStatus.NotARelay)
         }
+    }
+
+    /** The first request of a loop, shared with the status check (ADR 0017, rule 8). */
+    private suspend fun firstInfo(pc: Pc, key: Secret): ReadAnswer<String> {
+        val first = checker.first(pc, send = { relay.info(pc.address, key) }, statusOf = ::statusOf)
+        return when (first) {
+            is First.Sent -> first.answer
+            // The check was let in: the key was just accepted, so asking who the PC is costs no attempt.
+            is First.Taken -> if (first.status == RelayStatus.Connected) {
+                relay.info(pc.address, key)
+            } else {
+                ReadAnswer.Failed(first.status)
+            }
+        }
+    }
+
+    /** What an answer of /info says about the PC; an old relay without it says nothing. */
+    private fun statusOf(answer: ReadAnswer<String>): RelayStatus? = when (answer) {
+        is ReadAnswer.Ok -> RelayStatus.Connected
+        is ReadAnswer.Failed -> answer.status
+        ReadAnswer.Missing -> null
+        ReadAnswer.BadCursor, ReadAnswer.TooLarge -> RelayStatus.NotARelay
     }
 
     /** Who the PC is, is unknown: a kept id goes, also from the file, and no PC counts as the same. */
@@ -427,7 +449,7 @@ class MessageSync internal constructor(
             while (offset != null) {
                 val at: Int = offset
                 val size = limit
-                when (val answer = ask(entry, run) { address, key -> relay.messages(address, key, size, at, open) }) {
+                when (val answer = ask(entry, run) { pc, key -> relay.messages(pc.address, key, size, at, open) }) {
                     ReadAnswer.TooLarge -> if (limit > 1) {
                         limit /= 2
                     } else {
@@ -475,7 +497,7 @@ class MessageSync internal constructor(
     /** Takes the changes since the cursor. False when the cursor is no good any more. */
     private suspend fun update(entry: Entry, run: Run, wait: Int): Boolean {
         val cursor = checkNotNull(entry.cursor)
-        return when (val answer = ask(entry, run) { address, key -> relay.changes(address, key, cursor, wait) }) {
+        return when (val answer = ask(entry, run) { pc, key -> relay.changes(pc.address, key, cursor, wait) }) {
             is ReadAnswer.Ok -> {
                 val changes = answer.value
                 if (!changes.reset) {
@@ -507,7 +529,7 @@ class MessageSync internal constructor(
     }
 
     private suspend fun presence(entry: Entry, run: Run) {
-        val listening = when (val answer = ask(entry, run) { address, key -> relay.presence(address, key) }) {
+        val listening = when (val answer = ask(entry, run) { pc, key -> relay.presence(pc.address, key) }) {
             is ReadAnswer.Ok -> answer.value.sessions.map { it.key }.toSet()
             // A relay without /presence: no dots.
             ReadAnswer.Missing -> emptySet()
@@ -526,7 +548,7 @@ class MessageSync internal constructor(
     private suspend fun <T> ask(
         entry: Entry,
         run: Run,
-        call: suspend (address: String, key: Secret) -> ReadAnswer<T>,
+        call: suspend (pc: Pc, key: Secret) -> ReadAnswer<T>,
     ): ReadAnswer<T> {
         val pc = stored(entry)
         if (!run.manual) {
@@ -541,7 +563,7 @@ class MessageSync internal constructor(
         val key = withContext(work) { runCatching { box.open(pc.id, pc.readKey) }.getOrNull() }
             ?: end(entry, RelayStatus.KeyRejected)
         val answer = try {
-            call(pc.address, key)
+            call(pc, key)
         } finally {
             key.bytes.fill(0)
         }

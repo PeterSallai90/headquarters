@@ -32,7 +32,13 @@ internal fun statusText(status: RelayStatus): String = when (status) {
     RelayStatus.NotARelay -> "not a channel relay"
 }
 
-/** Checks PCs side by side, with one running check per PC. */
+/** What [StatusChecker.first] did: it sent the request itself, or took over what another one found out. */
+internal sealed interface First<out T> {
+    class Sent<T>(val answer: T) : First<T>
+    class Taken(val status: RelayStatus) : First<Nothing>
+}
+
+/** Checks PCs side by side, with one running first request per PC. */
 class StatusChecker internal constructor(
     private val store: PcStore,
     private val box: SecretBox,
@@ -45,7 +51,8 @@ class StatusChecker internal constructor(
     /** What a running request was started for: a changed PC gets a request of its own. */
     private data class Running(val id: PcId, val address: String, val readKey: List<Byte>)
 
-    private val running = HashMap<Running, CompletableDeferred<Unit>>()
+    /** Completed with what the request found out; null when it found out nothing. */
+    private val running = HashMap<Running, CompletableDeferred<RelayStatus?>>()
     private val unreadable = ConcurrentHashMap.newKeySet<PcId>()
     private val known = MutableStateFlow<Map<PcId, RelayStatus>>(emptyMap())
 
@@ -94,25 +101,46 @@ class StatusChecker internal constructor(
             val left = pc.lockedUntil - now()
             if (left > 0) return report(pc.id, RelayStatus.Locked(minutesFor(left, 60_000)))
         }
+        val first = first(pc, send = { ask(pc) }, statusOf = { it })
+        if (first is First.Taken) record(pc, first.status)
+    }
+
+    /**
+     * The first request to a PC, shared by the check and the message loop: the relay counts every wrong
+     * key, so while one of them is asking, the other one waits and takes over what it found out. When
+     * that told nothing (an old relay, or the request was given up), the one that waited sends its own.
+     *
+     * @param statusOf what an answer says about the PC; null when it says nothing
+     */
+    internal suspend fun <T> first(pc: Pc, send: suspend () -> T, statusOf: (T) -> RelayStatus?): First<T> {
         val key = Running(pc.id, pc.address, pc.readKey.ct.toList())
-        val mine = CompletableDeferred<Unit>()
-        val earlier = synchronized(running) {
-            running[key].also { if (it == null) running[key] = mine }
-        }
-        if (earlier != null) return earlier.await()
-        try {
-            ask(pc)
-        } finally {
-            synchronized(running) { running.remove(key) }
-            mine.complete(Unit)
+        while (true) {
+            val mine = CompletableDeferred<RelayStatus?>()
+            val earlier = synchronized(running) {
+                running[key].also { if (it == null) running[key] = mine }
+            }
+            if (earlier != null) {
+                return First.Taken(earlier.await() ?: continue)
+            }
+            var found: RelayStatus? = null
+            try {
+                val answer = send()
+                found = statusOf(answer)
+                return First.Sent(answer)
+            } finally {
+                synchronized(running) { running.remove(key) }
+                mine.complete(found)
+            }
         }
     }
 
-    private suspend fun ask(pc: Pc) {
+    /** The request of the status check. Null when nothing was sent: the stored key cannot be read. */
+    private suspend fun ask(pc: Pc): RelayStatus? {
         val readKey = withContext(work) { runCatching { box.open(pc.id, pc.readKey) }.getOrNull() }
         if (readKey == null) {
             unreadable.add(pc.id)
-            return report(pc.id, RelayStatus.KeyRejected)
+            report(pc.id, RelayStatus.KeyRejected)
+            return null
         }
         unreadable.remove(pc.id)
         val status = try {
@@ -121,6 +149,7 @@ class StatusChecker internal constructor(
             readKey.bytes.fill(0)
         }
         record(pc, status)
+        return status
     }
 
     /**
