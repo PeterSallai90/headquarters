@@ -148,6 +148,9 @@ class MessageSync internal constructor(
     /** Held by whoever reads or writes the file of a PC: a loop holds it as long as it runs. */
     private val locks = HashMap<PcId, Mutex>()
 
+    /** PCs whose new address or key the status check is trying: no loop for them until it has ended. */
+    private val trying = HashMap<PcId, Any>()
+
     private val duplicates = MutableStateFlow<Map<PcId, PcId>>(emptyMap())
     private val known = MutableStateFlow(SyncState(false, emptyList()))
 
@@ -181,6 +184,35 @@ class MessageSync internal constructor(
     /** "Refresh": every PC is loaded again, completely. */
     fun refresh() {
         if (visible) reconcile(manual = true)
+    }
+
+    /**
+     * A PC was saved with a new address or read key. The relay counts every wrong key, so the new one
+     * is tried by one request, the status check, and this PC's loop starts after it. A check that the
+     * list starts at the same time joins that request. No other PC waits.
+     */
+    fun checkFirst(id: PcId) {
+        // Nothing is sent from here while the app is not visible.
+        if (!visible) return
+        entries[id]?.let {
+            it.job?.cancel()
+            it.listening = emptySet()
+        }
+        val mine = Any()
+        trying[id] = mine
+        scope.launch {
+            try {
+                checker.checkOne(id)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // The loop finds out by itself.
+            } finally {
+                // A later save has a check of its own to wait for.
+                if (trying[id] === mine) trying.remove(id)
+            }
+            wake()
+        }
     }
 
     /** The PC was removed, or its address changed: its loop ends and its cache goes. */
@@ -238,6 +270,11 @@ class MessageSync internal constructor(
 
     /** Never two loops for one PC: a new one waits until the old one has ended. */
     private fun start(entry: Entry, manual: Boolean) {
+        if (entry.id in trying) {
+            // "Refresh" is not lost: the loop loads everything when it starts.
+            if (manual) entry.full = true
+            return
+        }
         if (!manual) {
             if (entry.job?.isActive == true) {
                 entry.nudge.trySend(Unit)
@@ -266,6 +303,7 @@ class MessageSync internal constructor(
                     throw e
                 } catch (e: Exception) {
                     // Nothing is known to end here; if something does, the app must not stop.
+                    run.manual = false
                     show(entry, RelayStatus.NotARelay)
                     pause(entry, backOffMillis(++run.failures))
                 }
@@ -300,10 +338,25 @@ class MessageSync internal constructor(
     private suspend fun identify(entry: Entry, run: Run) {
         when (val answer = ask(entry, run) { address, key -> relay.info(address, key) }) {
             is ReadAnswer.Ok -> learned(entry, answer.value)
-            // A relay without /info: there is nothing to compare.
-            ReadAnswer.Missing -> duplicates.update { it - entry.id }
+            // A relay without /info.
+            ReadAnswer.Missing -> unidentified(entry)
             else -> backOff(entry, run, RelayStatus.NotARelay)
         }
+    }
+
+    /** Who the PC is, is unknown: a kept id goes, also from the file, and no PC counts as the same. */
+    private suspend fun unidentified(entry: Entry) {
+        entry.confirmed = false
+        val others = duplicates.value.containsValue(entry.id)
+        release(entry.id)
+        duplicates.update { it - entry.id }
+        if (entry.machineId != null) {
+            entry.machineId = null
+            entry.changed = true
+            save(entry)
+        }
+        publish()
+        if (others) wake()
     }
 
     /** The relay told its PC id: the cache of another PC goes, and one PC is listed only once. */
@@ -538,6 +591,8 @@ class MessageSync internal constructor(
     }
 
     private suspend fun backOff(entry: Entry, run: Run, status: RelayStatus): Nothing {
+        // "Refresh" is used up, also when only 404 came back: the list says again what may be sent.
+        run.manual = false
         show(entry, status)
         pause(entry, backOffMillis(++run.failures))
         throw Restart()

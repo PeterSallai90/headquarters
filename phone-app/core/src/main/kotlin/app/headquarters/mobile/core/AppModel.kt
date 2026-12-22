@@ -249,6 +249,8 @@ class AppModel(
         if (latest != null && latest.address != pc.address) sync.forget(id)
         if (accessChanged) checker.forget(id)
         leave()
+        // A new address or key is tried once, before the messages are read with it.
+        if (latest == null || accessChanged) sync.checkFirst(id)
         sync.wake()
     }
 

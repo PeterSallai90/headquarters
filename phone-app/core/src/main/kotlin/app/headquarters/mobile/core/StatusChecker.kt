@@ -66,6 +66,12 @@ class StatusChecker internal constructor(
         }
     }
 
+    /** The automatic check of one PC. A check of it that is already running counts. */
+    internal suspend fun checkOne(id: PcId) {
+        val pc = withContext(Dispatchers.IO) { store.load().pcs.find { it.id == id } } ?: return
+        check(pc, manual = false)
+    }
+
     /** What another request to this PC found out. */
     internal fun report(id: PcId, status: RelayStatus) {
         known.update { it + (id to status) }
