@@ -229,3 +229,40 @@ describe("AC9: encoding and size", () => {
     assert.match(section, /docs\/channel-rules\.md/);
   });
 });
+
+// #129: notices in the skill and the rules; a session waits for every question it sends.
+describe("#129 AC8 + AC9: skill, rules and ADR 0014", () => {
+  const texts = () => [
+    ["skill", skill()],
+    ["rules", rules()],
+  ];
+  const flat = (t: string) => t.replace(/\s+/g, " ");
+
+  test("both say replies, started, results and ready for shutdown use send --notice", () => {
+    for (const [name, text] of texts()) {
+      const t = flat(text);
+      assert.match(t, /send[^.]{0,80}--notice/, `${name}: send --notice`);
+      for (const word of [/repl(y|ies)/i, /started/i, /result/i, /ready for shutdown/i])
+        assert.match(t, word, `${name}: ${word}`);
+    }
+    assert.match(skill(), /relay\.ts send [^\n]*--notice/, "the skill's reply command uses --notice");
+  });
+
+  test("both say a question is sent without --notice", () => {
+    for (const [name, text] of texts()) assert.match(flat(text), /without `?--notice/i, name);
+  });
+
+  test("both say the session runs relay wait <id> for every question, with or without choices", () => {
+    for (const [name, text] of texts()) {
+      const t = flat(text);
+      assert.match(t, /wait <id>/, `${name}: wait <id>`);
+      assert.match(t, /every\W{1,3}(such\W{1,3})?question/i, `${name}: every question`);
+      assert.match(t, /with or without choices/i, `${name}: with or without choices`);
+      assert.match(t, /background/i, `${name}: background`);
+    }
+  });
+
+  test("ADR 0014 describes notices", () => {
+    assert.match(read(path.join(REPO, "docs", "adr", "0014-phone-channel-relay.md")), /notice/i);
+  });
+});

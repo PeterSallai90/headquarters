@@ -6,6 +6,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { after, before, describe, test } from "node:test";
+import { pathToFileURL } from "node:url";
 
 const REPO = path.resolve(import.meta.dirname, "..", "..");
 const RELAY = path.join(REPO, "tools", "channel", "relay.ts");
@@ -333,14 +334,14 @@ describe("delete (AC7)", () => {
     fs.writeFileSync(store, text.replace(/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z/g, past));
   }
 
-  test("delete --old removes closed messages older than 7 days; open and taken stay", async () => {
+  test("delete --old removes answered, deleted and taken messages older than 7 days; open ones stay", async () => {
     const store = newStore();
     const answered = await send(store, "answered");
     await run(store, ["answer", answered, "ok"]);
     const deleted = await send(store, "deleted");
     await run(store, ["delete", deleted]);
     const open = await send(store, "open");
-    assert.equal((await run(store, ["inbox", "taken", "--session", "tk"])).code, 0);
+    assert.equal((await run(store, ["inbox", "open task", "--session", "tk"])).code, 0);
     const l = await run(store, ["listen", "--session", "tk", "--timeout", "1"]);
     // listen only sees messages created after it started, so take it with a concurrent inbox instead
     assert.equal(l.code, 2);
@@ -354,9 +355,9 @@ describe("delete (AC7)", () => {
     assert.equal(r.code, 0, r.stderr);
     const left = await list(store);
     const texts = left.map((m) => m.text).sort();
-    assert.deepEqual(texts, ["open", "taken", "taken2"]);
+    assert.deepEqual(texts, ["open", "open task"]);
     assert.ok(left.some((m) => m.id === open));
-    assert.ok(left.some((m) => m.state === "taken"));
+    assert.ok(left.every((m) => m.state === "open"));
   });
 
   test("delete --old keeps closed messages younger than 7 days", async () => {
@@ -780,5 +781,707 @@ describe("--stdin (#112)", () => {
   test("--help mentions --stdin", async () => {
     const r = await run(newStore(), ["--help"]);
     assert.ok((r.stdout + r.stderr).includes("--stdin"));
+  });
+});
+
+// ---------------------------------------------------------------------------------------------------------
+// #129: notices, the closed state and unattended cleanup.
+// ---------------------------------------------------------------------------------------------------------
+
+const HOOK = pathToFileURL(path.join(REPO, "tests", "tools", "fixtures", "fail-rename.ts")).href;
+
+type Ev = Record<string, unknown>;
+type Full = Msg & { kind?: string; v?: unknown };
+
+const daysAgo = (d: number) => new Date(Date.now() - d * 86_400_000).toISOString();
+const msgEv = (id: string, at: string, extra: Ev = {}): Ev => ({
+  type: "message",
+  v: 2,
+  id,
+  session: "s",
+  account: null,
+  text: id,
+  choices: [],
+  from: "machine",
+  created: at,
+  kind: "question",
+  ...extra,
+});
+// A message as the version before #129 wrote it: no "v".
+const oldEv = (id: string, at: string, extra: Ev = {}): Ev => {
+  const { v: _v, ...rest } = msgEv(id, at, extra);
+  return rest;
+};
+const answerEv = (id: string, at: string): Ev => ({ type: "answer", id, text: "a", from: "machine", at });
+const takenEv = (id: string, at: string): Ev => ({ type: "taken", id, by: "listener-1", at });
+const deletedEv = (id: string, at: string): Ev => ({ type: "deleted", id, at });
+const noticeEv = (id: string, at: string) => msgEv(id, at, { kind: "notice" });
+const taskEv = (id: string, at: string) => msgEv(id, at, { kind: "task" });
+
+const toText = (evs: (Ev | string)[]) => evs.map((e) => `${typeof e === "string" ? e : JSON.stringify(e)}\n`).join("");
+
+function seed(evs: (Ev | string)[]): string {
+  const store = newStore();
+  fs.mkdirSync(path.dirname(store), { recursive: true });
+  fs.writeFileSync(store, toText(evs));
+  return store;
+}
+
+const bytes = (store: string) => fs.readFileSync(store, "utf8");
+const events = (store: string) =>
+  bytes(store)
+    .split("\n")
+    .filter((l) => l !== "")
+    .map((l) => JSON.parse(l) as Ev);
+const full = async (store: string, args: string[] = []) => (await list(store, args)) as Full[];
+const ids = async (store: string) => (await full(store)).map((m) => m.id).sort();
+const leftovers = (store: string) =>
+  fs.readdirSync(path.dirname(store)).filter((f) => f !== path.basename(store) && !f.endsWith(".hooklog"));
+
+// One finished message of each removable kind, `d` days old.
+const finished = (tag: string, d: number): Ev[] => [
+  msgEv(`answered-${tag}`, daysAgo(d)),
+  answerEv(`answered-${tag}`, daysAgo(d)),
+  msgEv(`deleted-${tag}`, daysAgo(d)),
+  deletedEv(`deleted-${tag}`, daysAgo(d)),
+  noticeEv(`closed-${tag}`, daysAgo(d)),
+  taskEv(`taken-${tag}`, daysAgo(d)),
+  takenEv(`taken-${tag}`, daysAgo(d)),
+];
+const stillOpen = (d: number): Ev[] => [
+  msgEv("open-question", daysAgo(d)),
+  msgEv("open-choice", daysAgo(d), { choices: ["x", "y"] }),
+  taskEv("open-task", daysAgo(d)),
+];
+
+async function hooked(store: string, args: string[], extra: Record<string, string> = {}) {
+  const logFile = `${store}.hooklog`;
+  const child = spawn(process.execPath, ["--import", HOOK, RELAY, ...args], {
+    env: childEnv(store, { HQ_TEST_HOOK_LOG: logFile, ...extra }),
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  let stdout = "";
+  let stderr = "";
+  child.stdout.on("data", (d: Buffer) => {
+    stdout += d.toString("utf8");
+  });
+  child.stderr.on("data", (d: Buffer) => {
+    stderr += d.toString("utf8");
+  });
+  const code = await new Promise<number | null>((res) => child.on("close", res));
+  const log = fs.existsSync(logFile) ? fs.readFileSync(logFile, "utf8").split("\n").filter(Boolean) : [];
+  return { code, stdout, stderr, log };
+}
+const count = (log: string[], what: string) => log.filter((l) => l === what).length;
+
+const holdLock = (store: string) => fs.writeFileSync(`${store}.lock`, "1");
+const freeLock = (store: string) => fs.rmSync(`${store}.lock`, { force: true });
+
+async function deleteOld(store: string) {
+  const r = await run(store, ["delete", "--old"]);
+  assert.equal(r.code, 0, r.stderr);
+  return JSON.parse(r.stdout) as { removed: number };
+}
+
+describe("#129 AC1: send --notice stores a closed notice", () => {
+  test("kind notice, state closed, in list, not in list --open; v is stored but never printed", async () => {
+    const store = newStore();
+    const r = await run(store, ["send", "--notice", "done", "--session", "s1"]);
+    assert.equal(r.code, 0, r.stderr);
+    const v = JSON.parse(r.stdout);
+    assert.deepEqual(Object.keys(v), ["id"]);
+    const [m] = await full(store);
+    assert.equal(m.id, v.id);
+    assert.equal(m.text, "done");
+    assert.equal(m.session, "s1");
+    assert.equal(m.kind, "notice");
+    assert.equal(m.state, "closed");
+    assert.deepEqual(m.choices, []);
+    assert.equal(m.answer, null);
+    assert.ok(!("v" in m), "v reaches list");
+    assert.deepEqual(await list(store, ["--open"]), []);
+    assert.equal(events(store)[0].v, 2);
+  });
+
+  test("text starting with -- after a bare -- is stored unchanged", async () => {
+    const store = newStore();
+    const r = await run(store, ["send", "--session", "s1", "--notice", "--", "--- Result"]);
+    assert.equal(r.code, 0, r.stderr);
+    assert.equal((await full(store))[0].text, "--- Result");
+  });
+
+  test("a notice does not count against the one open question with choices per session", async () => {
+    const store = newStore();
+    await send(store, "pick", ["--choice", "a"]);
+    await send(store, "fyi", ["--notice"]);
+    assert.equal((await full(store)).length, 2);
+  });
+
+  test("every new message event carries v 2; answer, taken and deleted events do not", async () => {
+    const store = newStore();
+    const q = await send(store, "plain");
+    await send(store, "choices", ["--choice", "a"]);
+    await send(store, "notice", ["--notice"]);
+    assert.equal((await run(store, ["inbox", "task"])).code, 0);
+    await run(store, ["answer", q, "x"]);
+    await run(store, ["delete", q]);
+    for (const e of events(store)) assert.equal(e.v, e.type === "message" ? 2 : undefined, JSON.stringify(e));
+  });
+
+  test("--notice with --choice or without --session exits 1 and nothing is stored", async () => {
+    const store = newStore();
+    await send(store, "existing");
+    const before = bytes(store);
+    for (const args of [
+      ["send", "x", "--session", "s1", "--notice", "--choice", "a"],
+      ["send", "x", "--notice"],
+    ]) {
+      const r = await run(store, args);
+      assert.equal(r.code, 1, `${args.join(" ")}: ${r.stdout}`);
+      assert.equal(r.stdout, "");
+      assert.equal(bytes(store), before, args.join(" "));
+    }
+  });
+
+  test("--notice on another command exits 1, nothing is stored or changed", async () => {
+    const store = newStore();
+    const id = await send(store, "existing");
+    const before = bytes(store);
+    for (const args of [
+      ["inbox", "x", "--notice"],
+      ["answer", id, "x", "--notice"],
+      ["delete", id, "--notice"],
+      ["delete", "--old", "--notice"],
+      ["list", "--notice"],
+      ["wait", id, "--timeout", "0", "--notice"],
+      ["listen", "--timeout", "0", "--notice"],
+    ]) {
+      const r = await run(store, args);
+      assert.equal(r.code, 1, `${args.join(" ")}: ${r.stdout}`);
+      assert.match(r.stderr, /notice/i, args.join(" "));
+      assert.equal(bytes(store), before, args.join(" "));
+    }
+  });
+
+  test("--notice with inbox --stdin is refused before standard input is read", async () => {
+    const store = newStore();
+    const s = start(store, ["inbox", "--stdin", "--notice"]); // stdin stays open
+    const timer = setTimeout(() => s.child.kill(), 8000);
+    const r = await s.done;
+    clearTimeout(timer);
+    assert.equal(r.code, 1, "waited for standard input");
+    assert.match(r.stderr, /only|send/i);
+  });
+
+  test("delete <id> works on a notice", async () => {
+    const store = newStore();
+    const id = await send(store, "n", ["--notice"]);
+    const r = await run(store, ["delete", id]);
+    assert.equal(r.code, 0, r.stderr);
+    assert.equal((await full(store))[0].state, "deleted");
+  });
+
+  test("an answer event on a notice is ignored when the store is read", async () => {
+    const store = seed([noticeEv("n", daysAgo(0)), answerEv("n", daysAgo(0))]);
+    const [m] = await full(store);
+    assert.equal(m.state, "closed");
+    assert.equal(m.answer, null);
+  });
+
+  test("--help names notices", async () => {
+    const r = await run(newStore(), ["--help"]);
+    assert.match(r.stdout + r.stderr, /--notice/);
+  });
+});
+
+describe("#129 AC2: send without --notice stays open", () => {
+  test("with and without choices: open at 8 days and after delete --old, until answered or deleted", async () => {
+    const store = newStore();
+    const plain = await send(store, "plain");
+    const choice = await send(store, "choice", ["--choice", "a"]);
+    const text = bytes(store);
+    for (const e of events(store)) assert.equal(e.v, 2, "new questions carry the marker");
+    fs.writeFileSync(store, text.replaceAll(/\d{4}-\d\d-\d\dT[\d:.]+Z/g, daysAgo(8)));
+    assert.deepEqual(await deleteOld(store), { removed: 0 });
+    assert.deepEqual(
+      (await full(store, ["--open"])).map((m) => [m.id, m.state, m.kind]),
+      [
+        [plain, "open", "question"],
+        [choice, "open", "question"],
+      ],
+    );
+    assert.equal((await run(store, ["answer", plain, "ok"])).code, 0);
+    assert.equal((await run(store, ["delete", choice])).code, 0);
+    assert.deepEqual(await list(store, ["--open"]), []);
+  });
+});
+
+describe("#129 AC3: wait and answer refuse a notice", () => {
+  test("wait exits 1 at once with a short message", async () => {
+    const store = newStore();
+    const id = await send(store, "n", ["--notice"]);
+    const s = start(store, ["wait", id]);
+    const timer = setTimeout(() => s.child.kill(), 8000);
+    const r = await s.done;
+    clearTimeout(timer);
+    assert.equal(r.code, 1);
+    assert.match(r.stderr, /this is a notice; it takes no answer/);
+    assert.equal(r.stdout, "");
+  });
+
+  test("answer exits 1 and the store is unchanged, also for an old-format notice", async () => {
+    const store = seed([noticeEv("n", daysAgo(0)), oldEv("old", daysAgo(0))]);
+    const before = bytes(store);
+    for (const id of ["n", "old"]) {
+      const r = await run(store, ["answer", id, "x"]);
+      assert.equal(r.code, 1, id);
+      assert.match(r.stderr, /this is a notice; it takes no answer/);
+      assert.equal(bytes(store), before);
+    }
+  });
+});
+
+describe("#129 AC4: a store written by the old version", () => {
+  const at = daysAgo(1);
+  const noChoicesKey = (() => {
+    const { choices: _c, ...rest } = oldEv("no-choices-key", at);
+    return rest;
+  })();
+  const noKind = (() => {
+    const { kind: _k, ...rest } = oldEv("no-kind", at);
+    return rest;
+  })();
+  const fixture: Ev[] = [
+    oldEv("plain", at),
+    noChoicesKey,
+    oldEv("seen", at),
+    { type: "seen", id: "seen", at },
+    oldEv("answered", at),
+    answerEv("answered", at),
+    oldEv("deleted", at),
+    deletedEv("deleted", at),
+    oldEv("choice", at, { choices: ["a", "b"] }),
+    oldEv("task", at, { kind: "task" }),
+    oldEv("taken", at, { kind: "task" }),
+    takenEv("taken", at),
+    noKind,
+  ];
+
+  test("no-choice questions read as notices; answered, deleted, choice questions and tasks as before", async () => {
+    const store = seed(fixture);
+    const before = bytes(store);
+    const got = Object.fromEntries((await full(store)).map((m) => [m.id, [m.kind, m.state]]));
+    assert.deepEqual(got, {
+      plain: ["notice", "closed"],
+      "no-choices-key": ["notice", "closed"],
+      seen: ["notice", "closed"],
+      answered: ["question", "answered"],
+      deleted: ["question", "deleted"],
+      choice: ["question", "open"],
+      task: ["task", "open"],
+      taken: ["task", "taken"],
+      "no-kind": [undefined, "open"],
+    });
+    assert.deepEqual((await full(store, ["--open"])).map((m) => m.id).sort(), ["choice", "no-kind", "task"]);
+    assert.equal(bytes(store), before, "no migration: reading does not rewrite");
+  });
+
+  test("8-day-old: the old no-choice question is removed, the old choice question and tasks stay", async () => {
+    const store = seed([
+      oldEv("plain", daysAgo(8)),
+      oldEv("fresh", daysAgo(6)),
+      oldEv("choice", daysAgo(8), { choices: ["a"] }),
+      oldEv("task", daysAgo(8), { kind: "task" }),
+    ]);
+    assert.deepEqual(await deleteOld(store), { removed: 1 });
+    assert.deepEqual(await ids(store), ["choice", "fresh", "task"]);
+  });
+});
+
+describe("#129 AC5: retention through delete --old and a listen start", () => {
+  const fixture = () =>
+    seed([
+      ...finished("8", 8),
+      ...finished("6", 6),
+      ...stillOpen(30),
+      // the newest event counts, not the creation time
+      taskEv("taken-late", daysAgo(8)),
+      takenEv("taken-late", daysAgo(6)),
+      msgEv("answered-late", daysAgo(20)),
+      answerEv("answered-late", daysAgo(6)),
+      noticeEv("seen-late", daysAgo(20)),
+      { type: "seen", id: "seen-late", at: daysAgo(6) },
+      // no valid time: keep
+      noticeEv("no-time", "not a date"),
+    ]);
+  const expected = [
+    "answered-6",
+    "answered-late",
+    "closed-6",
+    "deleted-6",
+    "no-time",
+    "open-choice",
+    "open-question",
+    "open-task",
+    "seen-late",
+    "taken-6",
+    "taken-late",
+  ];
+  const dropped = /(answered|deleted|closed|taken)-8"/;
+
+  test("delete --old removes all lines of the 8-day-old finished messages only", async () => {
+    const store = fixture();
+    const before = bytes(store).split("\n");
+    assert.deepEqual(await deleteOld(store), { removed: 4 });
+    assert.equal(bytes(store), before.filter((l) => !dropped.test(l)).join("\n"), "kept lines unchanged, in order");
+    assert.deepEqual(await ids(store), expected);
+    assert.deepEqual(leftovers(store), []);
+  });
+
+  test("a listen start does the same cleanup and prints nothing on stdout", async () => {
+    const store = fixture();
+    const before = bytes(store).split("\n");
+    const r = await run(store, ["listen", "--session", "nobody", "--timeout", "0"]);
+    assert.equal(r.code, 2, r.stderr);
+    assert.equal(r.stdout, "");
+    assert.equal(bytes(store), before.filter((l) => !dropped.test(l)).join("\n"));
+    assert.deepEqual(await ids(store), expected);
+    assert.deepEqual(leftovers(store), []);
+  });
+
+  test("a listen that gets a message prints only that message", async () => {
+    const store = seed(finished("8", 8));
+    const l = start(store, ["listen", "--session", "job", "--timeout", "10"]);
+    await sleep(700);
+    assert.equal((await run(store, ["inbox", "do it", "--session", "job"])).code, 0);
+    const r = await l.done;
+    assert.equal(r.code, 0, r.stderr);
+    assert.equal(r.stdout.trim().split("\n").length, 1);
+    assert.equal(JSON.parse(r.stdout).text, "do it");
+    assert.ok(!("v" in JSON.parse(r.stdout)), "v reaches listen output");
+    assert.equal((await full(store)).length, 1, "the old ones were removed");
+  });
+
+  test("listen with a bad argument exits 1 and does not clean up", async () => {
+    const store = seed(finished("8", 8));
+    const before = bytes(store);
+    for (const args of [
+      ["listen", "--account", "X"],
+      ["listen", "--timeout", "-1"],
+    ]) {
+      assert.equal((await run(store, args)).code, 1);
+      assert.equal(bytes(store), before);
+    }
+  });
+});
+
+describe("#129 AC6: large store and parallel processes", () => {
+  // 4,000 removable and 1,000 unremovable messages.
+  function large(): { store: string; keep: string[] } {
+    const evs: Ev[] = [];
+    const keep: string[] = [];
+    for (let i = 0; i < 5000; i++) {
+      const id = `m${i}`;
+      if (i % 5 === 0) {
+        keep.push(id);
+        evs.push(i % 10 === 0 ? msgEv(id, daysAgo(8)) : taskEv(id, daysAgo(8)));
+      } else if (i % 5 === 1) evs.push(noticeEv(id, daysAgo(8)));
+      else if (i % 5 === 2) evs.push(msgEv(id, daysAgo(8)), answerEv(id, daysAgo(8)));
+      else if (i % 5 === 3) evs.push(msgEv(id, daysAgo(8)), deletedEv(id, daysAgo(8)));
+      else evs.push(taskEv(id, daysAgo(8)), takenEv(id, daysAgo(8)));
+    }
+    return { store: seed(evs), keep };
+  }
+
+  test("delete --old removes 4,000 of 5,000 in under 5 seconds", async () => {
+    const { store, keep } = large();
+    const t0 = Date.now();
+    assert.deepEqual(await deleteOld(store), { removed: 4000 });
+    assert.ok(Date.now() - t0 < 5000, `took ${Date.now() - t0} ms`);
+    assert.deepEqual(await ids(store), [...keep].sort());
+  });
+
+  test("messages written during the cleanup all arrive; several listeners rewrite the store once", async () => {
+    const { store, keep } = large();
+    const writers = Array.from({ length: 16 }, (_, i) => async () => {
+      await sleep(i * 30);
+      return run(store, ["inbox", `during ${i}`, "--session", "writer"]);
+    });
+    const [listeners, written] = await Promise.all([
+      Promise.all(Array.from({ length: 4 }, () => hooked(store, ["listen", "--session", "nobody", "--timeout", "0"]))),
+      Promise.all(writers.map((w) => w())),
+    ]);
+    for (const l of listeners) assert.equal(l.code, 2, l.stderr);
+    for (const w of written) assert.equal(w.code, 0, w.stderr);
+    const newIds = written.map((w) => JSON.parse(w.stdout).id as string);
+    assert.deepEqual(await ids(store), [...keep, ...newIds].sort());
+    const log = fs.readFileSync(`${store}.hooklog`, "utf8").split("\n");
+    assert.equal(count(log, "renamed"), 1, "exactly one listener rewrites");
+    assert.deepEqual(leftovers(store), []);
+  });
+
+  test("delete --old and listen starts at the same time lose nothing", async () => {
+    const { store, keep } = large();
+    const results = await Promise.all([
+      run(store, ["delete", "--old"]),
+      run(store, ["listen", "--session", "a", "--timeout", "0"]),
+      run(store, ["delete", "--old"]),
+      run(store, ["listen", "--session", "b", "--timeout", "0"]),
+      run(store, ["inbox", "parallel", "--session", "writer"]),
+    ]);
+    assert.deepEqual(
+      results.map((r) => r.code),
+      [0, 2, 0, 2, 0],
+      results.map((r) => r.stderr).join(""),
+    );
+    const id = JSON.parse(results[4].stdout).id as string;
+    assert.deepEqual(await ids(store), [...keep, id].sort());
+    assert.deepEqual(leftovers(store), []);
+  });
+});
+
+describe("#129 AC7: empty, missing, unreadable and failing", () => {
+  test("missing store: delete --old and listen remove nothing and create no file or folder", async () => {
+    const store = newStore();
+    assert.deepEqual(await deleteOld(store), { removed: 0 });
+    const r = await run(store, ["listen", "--timeout", "0"]);
+    assert.equal(r.code, 2, r.stderr);
+    assert.equal(r.stderr, "");
+    assert.equal(fs.existsSync(path.dirname(store)), false);
+  });
+
+  test("empty store and a store with nothing to remove are not rewritten", async () => {
+    for (const evs of [[], [...finished("6", 6), ...stillOpen(8)]]) {
+      const store = seed(evs);
+      const past = new Date(Date.now() - 3_600_000);
+      fs.utimesSync(store, past, past);
+      const before = { text: bytes(store), mtime: fs.statSync(store).mtimeMs };
+      const d = await hooked(store, ["delete", "--old"]);
+      assert.equal(d.code, 0, d.stderr);
+      assert.deepEqual(JSON.parse(d.stdout), { removed: 0 });
+      assert.equal((await hooked(store, ["listen", "--session", "nobody", "--timeout", "0"])).code, 2);
+      assert.equal(bytes(store), before.text);
+      assert.equal(fs.statSync(store).mtimeMs, before.mtime);
+      assert.ok(!fs.existsSync(`${store}.hooklog`), "a temporary file or rename happened");
+    }
+  });
+
+  test("nothing to remove: a lock held by another process does not delay or warn", async () => {
+    const store = seed(stillOpen(8));
+    holdLock(store);
+    try {
+      for (const args of [
+        ["delete", "--old"],
+        ["listen", "--session", "nobody", "--timeout", "0"],
+      ]) {
+        const s = start(store, args);
+        const timer = setTimeout(() => s.child.kill(), 4000);
+        const r = await s.done;
+        clearTimeout(timer);
+        assert.notEqual(r.code, null, `${args[0]} waited for the lock`);
+        assert.equal(r.stderr, "");
+      }
+    } finally {
+      freeLock(store);
+    }
+  });
+
+  test("unreadable lines are kept", async () => {
+    const junk = ["{this is not json", "null", '{"no":"shape"}'];
+    const open = msgEv("open", daysAgo(8));
+    const store = seed([junk[0], ...finished("8", 8), junk[1], open, junk[2]]);
+    assert.deepEqual(await deleteOld(store), { removed: 4 });
+    assert.equal(bytes(store), toText([junk[0], junk[1], open, junk[2]]));
+  });
+
+  const removable = () => seed([...finished("8", 8), msgEv("open", daysAgo(8))]);
+  const assertUntouched = (store: string, before: string) => {
+    assert.equal(bytes(store), before, "old bytes intact");
+    assert.deepEqual(leftovers(store), [], "no temporary file or lock left");
+  };
+
+  for (const code of ["EPERM", "EBUSY", "EACCES"]) {
+    test(`a rename that always fails with ${code}: delete --old retries, exits 1, the old file is intact`, async () => {
+      const store = removable();
+      const before = bytes(store);
+      const r = await hooked(store, ["delete", "--old"], {
+        HQ_TEST_RENAME_FAILS: "always",
+        HQ_TEST_RENAME_CODE: code,
+      });
+      assert.equal(r.code, 1, r.stdout);
+      assert.equal(r.stdout, "");
+      const tries = count(r.log, "rename-failed");
+      assert.ok(tries >= 5 && tries <= 6, `${tries} rename attempts`);
+      assertUntouched(store, before);
+    });
+
+    test(`a rename that fails twice with ${code} and then works succeeds`, async () => {
+      const store = removable();
+      const r = await hooked(store, ["delete", "--old"], { HQ_TEST_RENAME_FAILS: "2", HQ_TEST_RENAME_CODE: code });
+      assert.equal(r.code, 0, r.stderr);
+      assert.deepEqual(JSON.parse(r.stdout), { removed: 4 });
+      assert.equal(count(r.log, "renamed"), 1);
+      assert.deepEqual(await ids(store), ["open"]);
+      assert.deepEqual(leftovers(store), []);
+    });
+  }
+
+  test("listen with a failing rename warns on stderr, keeps the store and still listens", async () => {
+    const store = removable();
+    const before = bytes(store);
+    const pending = hooked(store, ["listen", "--session", "job", "--timeout", "15"], {
+      HQ_TEST_RENAME_FAILS: "always",
+    });
+    await sleep(1500);
+    assert.equal(bytes(store), before, "old bytes intact");
+    assert.equal((await run(store, ["inbox", "still here", "--session", "job"])).code, 0);
+    const r = await pending;
+    assert.equal(r.code, 0, r.stderr);
+    assert.equal(JSON.parse(r.stdout).text, "still here");
+    assert.equal(r.stdout.trim().split("\n").length, 1);
+    assert.match(r.stderr, /^warning: /m);
+    assert.equal(r.stderr.trim().split("\n").length, 1, r.stderr);
+    assert.ok(bytes(store).startsWith(before), "nothing was removed");
+    assert.deepEqual(leftovers(store), []);
+  });
+
+  test("a temporary file that cannot be written leaves the old file intact", async () => {
+    const store = removable();
+    const before = bytes(store);
+    const d = await hooked(store, ["delete", "--old"], { HQ_TEST_TMP_WRITE_FAILS: "1" });
+    assert.equal(d.code, 1);
+    assert.equal(count(d.log, "tmp-failed"), 1);
+    assertUntouched(store, before);
+    const l = await hooked(store, ["listen", "--session", "nobody", "--timeout", "0"], {
+      HQ_TEST_TMP_WRITE_FAILS: "1",
+    });
+    assert.equal(l.code, 2, l.stderr);
+    assert.match(l.stderr, /warning: /);
+    assertUntouched(store, before);
+  });
+
+  const late = () => JSON.stringify(taskEv("late", daysAgo(0)));
+
+  test("a message appended between the check and the rename is not overwritten", async () => {
+    const store = removable();
+    const before = bytes(store);
+    const r = await hooked(store, ["delete", "--old"], {
+      HQ_TEST_CHANGE_AFTER_TMP: "append",
+      HQ_TEST_APPEND_LINE: late(),
+    });
+    assert.equal(count(r.log, "tmp-written"), 1, "the hook did not fire");
+    assert.equal(r.code, 1, r.stdout);
+    assert.equal(count(r.log, "renamed"), 0);
+    assert.ok(bytes(store).startsWith(before));
+    assert.ok((await ids(store)).includes("late"), "the new message was lost");
+    assert.deepEqual(leftovers(store), []);
+  });
+
+  test("a changed modification time alone stops the rename", async () => {
+    const store = removable();
+    const before = bytes(store);
+    const r = await hooked(store, ["delete", "--old"], { HQ_TEST_CHANGE_AFTER_TMP: "touch" });
+    assert.equal(count(r.log, "tmp-written"), 1, "the hook did not fire");
+    assert.equal(r.code, 1, r.stdout);
+    assert.equal(count(r.log, "renamed"), 0);
+    assertUntouched(store, before);
+  });
+
+  test("a message appended between two rename attempts is not overwritten", async () => {
+    const store = removable();
+    const r = await hooked(store, ["delete", "--old"], {
+      HQ_TEST_RENAME_FAILS: "1",
+      HQ_TEST_CHANGE_ON_RENAME_FAIL: "1",
+      HQ_TEST_APPEND_LINE: late(),
+    });
+    assert.equal(r.code, 1, r.stdout);
+    assert.equal(count(r.log, "rename-failed"), 1);
+    assert.equal(count(r.log, "renamed"), 0);
+    assert.ok((await ids(store)).includes("late"), "the new message was lost");
+    assert.deepEqual(leftovers(store), []);
+  });
+
+  test("busy lock: listen --timeout 1 warns, exits 2 within about 10 s and leaves the store unchanged", async () => {
+    const store = removable();
+    const before = bytes(store);
+    holdLock(store);
+    try {
+      const t0 = Date.now();
+      const s = start(store, ["listen", "--session", "nobody", "--timeout", "1"]);
+      const timer = setTimeout(() => s.child.kill(), 15_000);
+      const r = await s.done;
+      clearTimeout(timer);
+      assert.equal(r.code, 2, r.stderr);
+      assert.ok(Date.now() - t0 < 12_000, `took ${Date.now() - t0} ms`);
+      assert.match(r.stderr, /warning: /);
+      assert.equal(r.stdout, "");
+      assert.equal(bytes(store), before);
+      assert.ok(fs.existsSync(`${store}.lock`), "the other process keeps its lock");
+    } finally {
+      freeLock(store);
+    }
+  });
+
+  test("a message appended while the cleanup waits for the lock is kept", async () => {
+    const store = removable();
+    holdLock(store);
+    const s = start(store, ["delete", "--old"]);
+    await sleep(1000);
+    fs.appendFileSync(store, `${late()}\n`);
+    freeLock(store);
+    const r = await s.done;
+    assert.equal(r.code, 0, r.stderr);
+    assert.deepEqual(await ids(store), ["late", "open"]);
+  });
+
+  test("a task that arrives while listen waits for the cleanup lock is still taken", async () => {
+    const store = removable();
+    holdLock(store);
+    const s = start(store, ["listen", "--session", "s", "--timeout", "10"]);
+    await sleep(1000);
+    fs.appendFileSync(store, `${late()}\n`);
+    freeLock(store);
+    const r = await s.done;
+    assert.equal(r.code, 0, r.stderr);
+    assert.equal(JSON.parse(r.stdout).id, "late");
+  });
+
+  test("another process cleaned while this one waited for the lock: no second rewrite", async () => {
+    const store = removable();
+    holdLock(store);
+    const pending = hooked(store, ["delete", "--old"]);
+    await sleep(1000);
+    fs.writeFileSync(store, toText([msgEv("open", daysAgo(8))]));
+    freeLock(store);
+    const r = await pending;
+    assert.equal(r.code, 0, r.stderr);
+    assert.deepEqual(JSON.parse(r.stdout), { removed: 0 });
+    assert.equal(count(r.log, "renamed"), 0);
+  });
+
+  for (const code of ["EPERM", "EBUSY"]) {
+    test(`a read that fails twice with ${code} (a rename in progress) is retried`, async () => {
+      const store = seed(stillOpen(1));
+      const r = await hooked(store, ["list"], { HQ_TEST_READ_FAILS: "2", HQ_TEST_READ_CODE: code });
+      assert.equal(count(r.log, "read-failed"), 2, "the hook did not fire twice");
+      assert.equal(r.code, 0, r.stderr);
+      assert.equal(r.stdout.trim().split("\n").length, 3);
+    });
+  }
+});
+
+describe("#129 AC9: dry run", () => {
+  test("a question without choices, answered with free text, is returned by wait <id>", async () => {
+    const store = newStore();
+    const id = await send(store, "which name?");
+    const w = start(store, ["wait", id, "--timeout", "10"]);
+    await sleep(500);
+    const a = await run(store, ["answer", "--from", "phone", id, "--", "call it Kettő 🎉"], {
+      HQ_CHANNEL_TRUST_FROM: "1",
+    });
+    assert.equal(a.code, 0, a.stderr);
+    const r = await w.done;
+    assert.equal(r.code, 0, r.stderr);
+    assert.deepEqual(JSON.parse(r.stdout), { id, answer: { text: "call it Kettő 🎉", from: "phone" } });
   });
 });
