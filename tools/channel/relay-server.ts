@@ -10,6 +10,7 @@ import http from "node:http";
 import type { AddressInfo } from "node:net";
 import os from "node:os";
 import path from "node:path";
+import { createReader, heartbeatMs, presenceDir, staleMs } from "./presence.ts";
 import { changesSince, makeCursor, parseCursor } from "./relay-events.ts";
 import { completeLines, fold, type Msg, storePath } from "./store.ts";
 
@@ -29,6 +30,8 @@ Settings (environment variables; a variable that is set but empty or invalid exi
   HQ_RELAY_KEYS             keys file, default <home>/.headquarters/channel/relay-keys.json (never in the repository)
   HQ_RELAY_LOCKOUT_SECONDS  length of the lockout, 1..86400, default 600
   HQ_CHANNEL_STORE          the message store (see relay.ts), default <home>/.headquarters/channel/store.jsonl
+  HQ_CHANNEL_HEARTBEAT_SECONDS, HQ_CHANNEL_STALE_SECONDS
+                            presence times (see relay.ts), default 30 and 90; for tests only
 
 Keys file: {"readKey","writeCode"}, each 16..256 printable characters without a space, the two different.
 --make-keys creates it with random values (refuses to overwrite) and prints them once: enter them in the app
@@ -47,6 +50,12 @@ Endpoints (JSON in and out, UTF-8; other paths 404, wrong method 405)
   POST /answer   {"id","text"}                    record the answer, from phone. 200 {"id"}; 409 if answered
                                                   or deleted ("already answered") or a notice ("not a question")
   POST /delete   {"id"}                           mark deleted. 200 {"id"}
+  GET  /presence                                  who is listening: {"sessions":[{"session","account",
+                                                  "state"}],"accounts":{"C","P","L"}}
+Presence: each running "relay.ts listen" writes a heartbeat every 30 seconds. A state is "listening" while
+such a listener runs and beat within the last 90 seconds, else "stored, nobody listening". "sessions" lists
+the listening ones that have a session name; one listener per session name (a second one is refused as
+already listening).
 Each message has a "kind" and a "state". Only a question that is open takes an answer. A notice (a reply or
 report from a session) has kind "notice" and state "closed". A task is the owner's or a machine's message.
 Send text as raw UTF-8 in the JSON (not as \\uXXXX escapes): the body limit is 128 KB, the text limit 100 KB.
@@ -222,6 +231,7 @@ export interface RelayOptions {
   port: number;
   keysFile: string;
   lockoutSeconds: number;
+  staleSeconds?: number; // a listener that did not beat for this long is not listening
   log?: (line: string) => void;
 }
 
@@ -231,6 +241,9 @@ export function createRelay(opts: RelayOptions) {
   if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error("invalid port");
   if (!Number.isInteger(lockoutSeconds) || lockoutSeconds < 1 || lockoutSeconds > 86_400)
     throw new Error("invalid lockout length");
+  const stale = opts.staleSeconds === undefined ? staleMs() : opts.staleSeconds * 1000;
+  if (!(stale > 0 && stale <= 86_400_000)) throw new Error("invalid stale limit");
+  const presence = createReader(stale); // it remembers the beats it saw, so there is one per relay
   const bindHost = host === "localhost" ? "127.0.0.1" : host;
   const keys = loadKeys(keysFile);
   const readDigest = sha(keys.readKey);
@@ -506,7 +519,19 @@ export function createRelay(opts: RelayOptions) {
     "/message": "POST",
     "/answer": "POST",
     "/delete": "POST",
+    "/presence": "GET",
   };
+
+  function getPresence(req: http.IncomingMessage, res: http.ServerResponse): void {
+    const live = presence.live(presenceDir());
+    const state = (on: boolean): string => (on ? "listening" : "stored, nobody listening");
+    const account = (a: string): string => state(live.some((l) => l.account === a));
+    const sessions = live
+      .filter((l) => l.session !== "")
+      .sort((a, b) => a.session.localeCompare(b.session))
+      .map((l) => ({ session: l.session, account: l.account, state: state(true) }));
+    send(req, res, 200, { sessions, accounts: { C: account("C"), P: account("P"), L: account("L") } });
+  }
 
   async function getMessages(req: http.IncomingMessage, res: http.ServerResponse, q: URLSearchParams) {
     const intParam = (name: string, def: number, min: number, max: number): number => {
@@ -620,6 +645,7 @@ export function createRelay(opts: RelayOptions) {
     const url = new URL(req.url ?? "/", "http://relay.invalid");
     if (route === "/messages") return getMessages(req, res, url.searchParams);
     if (route === "/events") return getEvents(req, res, url.searchParams);
+    if (route === "/presence") return getPresence(req, res);
     const body = parseJsonObject(await readBody(req));
     if (route === "/message") return postMessage(req, res, body);
     if (route === "/answer") return postAnswer(req, res, body);
@@ -742,7 +768,14 @@ async function main(argv: string[]): Promise<void> {
     usageError("HQ_RELAY_LOCKOUT_SECONDS must be a whole number from 1 to 86400");
 
   try {
-    const relay = createRelay({ host, port: Number(portText), keysFile, lockoutSeconds: Number(lockText) });
+    heartbeatMs(); // the relay does not beat, but an invalid setting is refused here too
+    const relay = createRelay({
+      host,
+      port: Number(portText),
+      keysFile,
+      lockoutSeconds: Number(lockText),
+      staleSeconds: staleMs() / 1000,
+    });
     const a = await relay.listen();
     process.stdout.write(`${JSON.stringify({ listening: `${a.host === "::1" ? "[::1]" : a.host}:${a.port}` })}\n`);
     // Started by relay-supervisor.ts with an IPC channel: never outlive it (#132).

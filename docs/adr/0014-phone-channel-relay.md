@@ -1,6 +1,6 @@
 # ADR 0014: Phone channel relay (HTTP)
 
-- Status: Proposed in the pull request of #112; accepted with it. Amended in #129 (last section).
+- Status: Proposed in the pull request of #112; accepted with it. Amended in #129 and #118 (last sections).
 - Date: 2026-12-21
 - Issues: #112 (HTTP relay), epic #109; builds on #110 (`tools/channel/relay.ts`), used by #113
   (`tailscale serve` check) and the phone app (#114)
@@ -111,3 +111,65 @@ C.
   line was removed the answer is `"reset": true`. A client that keeps messages drops removed ones only
   when it reloads `/messages`.
 - Readers and the rename can collide on Windows, so the CLI retries both for a short time.
+
+## Amendment (#118): listener presence
+
+### Context
+
+The phone must show whether a session is listening, and two listeners must not share one session name.
+A reader cannot ask a listener directly; it sees files and process ids. Three things make that hard: a
+killed process cannot clean up, Windows reuses process ids, and the wall clock can jump. The wait loop
+of `listen` also blocked its thread (`Atomics.wait`), so no timer and no signal handler could run in it.
+
+### Options for "is it alive"
+
+| Option | For | Against |
+|---|---|---|
+| A. Process id only | Exact at once after a crash | Wrong for as long as a reused id lives. |
+| B. File time only | No state in the reader | A crash shows for 90 s; wrong after a clock change. |
+| C. Process id, and a beat counter on the reader's monotonic clock; the file time only for a first look | A crash shows at once, a reused id for a limited time, a clock change does not matter | The long-running reader keeps a small memory. |
+
+### Decision
+
+C.
+
+12. Each listener has its own file `presence/<random UUID>.json` next to the store:
+    `{"v":1,"session","account","pid","beat","at"}`. It is replaced by temporary file and rename, first
+    before the first look for a task, then every 30 s. `at` is for people; no code reads it. Heartbeats
+    never touch the store or its lock.
+13. A listener is live when its process exists **and** its beat is recent (less than 90 s):
+    - Beat changed since the previous look, and that look was less than 90 s ago: recent as of now.
+    - Beat unchanged: recent while less than 90 s passed on the reader's monotonic clock since it was
+      last recent.
+    - First look at this file, or the previous look was 90 s ago or more and the beat changed: recent if
+      the file time is less than 90 s from now, in either direction. Otherwise the reader waits for the
+      next change.
+    A one-shot check (the CLI) is always a first look. The relay looks only when asked; it has no timer.
+14. A listener also beats at once when its wall clock moved 30 s or more against its monotonic clock
+    (clock change, standby). So the file time of a live listener is right again within a poll turn, and
+    the first look needs no counter wait.
+15. One listener per session: the check and the first beat happen under a lock of their own,
+    `presence/listen.lock` (the store's lock code, other file). The one that gets the lock first stays;
+    the other exits 1. If the lock or the folder cannot be used, `listen` warns and listens anyway:
+    listening matters more than presence. `listen --timeout 0` is one look, not a listener: it obeys
+    the rule but writes no presence.
+16. `listen` and `wait` wait asynchronously; store operations stay synchronous. So a signal is handled
+    only between two operations, never while the store lock is held or between taking and printing a task.
+17. The file is removed on every end the process can notice (message, timeout, error, Ctrl+C, Ctrl+Break,
+    closed window, SIGTERM on POSIX). On Windows `kill` from another process ends the listener without
+    notice; the file stays and rule 13 hides it, because the process id is gone.
+18. `delete --old` and every `listen` start remove files in `presence/` whose file time is 90 s or more
+    away from now. A live listener that loses its file this way (just after standby) writes it again
+    with its next beat.
+
+### Consequences
+
+- A crashed listener disappears at once. Only when its process id is reused within 90 s does it show as
+  listening, for up to 90 s after its last beat on a first look, or up to 90 s after the relay last saw
+  the beat move. During that time a new listener for that session is refused.
+- A listener stopped in a debugger or blocked for more than 90 s shows as not listening until its next beat.
+- The process id says nothing about who runs it. Code that wants to end a process (#119) must also
+  compare the process start time, which is not in the presence file.
+- Two listeners for one session are still possible when the folder is not writable, or within 30 s of
+  rule 18 removing a live file.
+- The drift check also covers `tools/channel/presence.ts`.

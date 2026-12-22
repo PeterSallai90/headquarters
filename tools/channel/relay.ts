@@ -2,7 +2,10 @@
 // Run: node tools/channel/relay.ts <command> ...   (TypeScript run directly by Node; node: modules only, D9)
 import { randomUUID } from "node:crypto";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
+import { cleanPresence, createReader, createWriter, heartbeatMs, presenceDir, staleMs } from "./presence.ts";
 import { completeLines, dropOld, fold, type Msg, storePath } from "./store.ts";
 
 const HELP = `Headquarters channel relay
@@ -25,12 +28,24 @@ Commands
   delete <id>                                       Mark a message deleted.
   delete --old                                      Remove answered, deleted, taken and notice messages that
                                                     are older than 7 days. listen does the same when it starts.
+                                                    Both also remove presence files left by a crash.
 
 Kinds: a question (send) stays open until it is answered or deleted; a notice (send --notice) is closed from
 the start, so wait and answer refuse it; a task (inbox) is open until a listener takes it.
 
 Text from other people or machines: put it after a bare -- (for example: send --session s -- "<text>"),
 so that text starting with -- is never read as an option.
+
+One listener per session: listen --session is refused (exit 1, "already listening") while a listener with
+the same name runs. Names are compared without case, extra spaces and a trailing part in brackets. Without
+--session there is no limit. listen --timeout 0 is one look: it obeys the rule and writes no presence file.
+Presence: while listen runs it writes a heartbeat every 30 seconds to its own file in presence/ next to the
+store, and removes it when it ends. A session or account is "listening" while such a listener runs and beat
+within the last 90 seconds, else "stored, nobody listening" (GET /presence of relay-server.ts). Readers
+watch a counter move; the time written in the file is never read, so a changed clock does not matter.
+Settings for tests only: HQ_CHANNEL_HEARTBEAT_SECONDS (default 30) and HQ_CHANNEL_STALE_SECONDS (default 90,
+must be greater than the heartbeat).
+
 --stdin (inbox and answer only): the text is all of standard input, strict UTF-8, at most 100 KB; it cannot
 be combined with a text on the command line. Use it for long text (a Windows command line is limited) and
 so the text never shows in the process list.
@@ -51,6 +66,8 @@ const MAX_CHOICES = 6;
 const STALE_LOCK_MS = 30_000;
 const LOCK_GIVE_UP_MS = 60_000;
 const CLEANUP_LOCK_WAIT_MS = 5_000; // the cleanup of listen: listening matters more
+const CLAIM_LOCK_WAIT_MS = 5_000; // the one-listener check of listen: the same
+const END_SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP", "SIGBREAK"] as const; // SIGHUP: the window was closed
 const TRIES = 5; // for reads and renames that collide on Windows
 const RETRY_MS = 50;
 const NOTICE_NO_ANSWER = "this is a notice; it takes no answer";
@@ -311,14 +328,15 @@ function newMessage(a: Args, text: string, kind: "question" | "notice" | "task",
   };
 }
 
-function poll<T>(a: Args, probe: () => T | undefined): T | null {
+// Waits between two looks with a timer, so signal handlers can run there (and only there).
+async function poll<T>(a: Args, probe: () => T | undefined): Promise<T | null> {
   const limit = timeoutMs(a);
   const t0 = Date.now();
   for (;;) {
     const r = probe();
     if (r !== undefined) return r;
     if (limit !== null && Date.now() - t0 >= limit) return null;
-    sleepSync(limit === null ? POLL_MS : Math.max(1, Math.min(POLL_MS, limit - (Date.now() - t0))));
+    await delay(limit === null ? POLL_MS : Math.max(1, Math.min(POLL_MS, limit - (Date.now() - t0))));
   }
 }
 
@@ -342,11 +360,11 @@ function cmdSend(a: Args, file: string): number {
   return 0;
 }
 
-function cmdWait(a: Args, file: string): number {
+async function cmdWait(a: Args, file: string): Promise<number> {
   const id = a.pos[1];
   if (!id) throw new Fail("wait needs an id");
   timeoutMs(a);
-  const m = poll(a, () => {
+  const m = await poll(a, () => {
     const msg = load(file).get(id);
     if (!msg) throw new Fail(`no message with id ${id}`);
     if (msg.state === "deleted") throw new Fail("the message was deleted");
@@ -362,19 +380,63 @@ function incoming(m: Msg): boolean {
   return m.kind === "task" || (m.kind === undefined && m.from !== "machine");
 }
 
-function cmdListen(a: Args, file: string): number {
+// Claims the session for this listener and writes its first beat. Returns the process id of the listener that
+// already has the session, or undefined. Check and beat happen under a lock of their own (not the store's), so
+// of several listeners started at once exactly one stays. No lock without a session name or for a single look.
+function claim(
+  key: string | null,
+  stale: number,
+  writer: { beat(): void } | null,
+  warn: (code: string) => void,
+): number | undefined {
+  const check = (): number | undefined => {
+    const other = key
+      ? createReader(stale)
+          .live(presenceDir())
+          .find((l) => l.pid !== process.pid && normSession(l.session) === key)
+      : undefined;
+    if (!other) writer?.beat();
+    return other?.pid;
+  };
+  if (!key || !writer) return check();
+  try {
+    return withLock(path.join(presenceDir(), "listen"), check, CLAIM_LOCK_WAIT_MS);
+  } catch {
+    const holder = check(); // listening matters more than presence
+    warn("EBUSY"); // shown only if the beat did not already warn with its own code
+    return holder;
+  }
+}
+
+async function cmdListen(a: Args, file: string): Promise<number> {
   const startMs = Date.now() - process.uptime() * 1000;
   const session = one(a, "session");
   const key = session === undefined ? null : normSession(session);
   const acc = account(a);
-  timeoutMs(a);
+  const single = timeoutMs(a) === 0;
+  const heartbeat = heartbeatMs();
+  const stale = staleMs();
+  if (stale <= heartbeat) throw new Fail("HQ_CHANNEL_STALE_SECONDS must be greater than HQ_CHANNEL_HEARTBEAT_SECONDS");
   try {
     cleanup(file, CLEANUP_LOCK_WAIT_MS);
   } catch (e) {
     process.stderr.write(`warning: old messages were not removed: ${(e as Error).message}\n`);
   }
+  cleanPresence(presenceDir(), stale);
+  let warned = false;
+  const warn = (code: string): void => {
+    if (warned) return;
+    warned = true;
+    process.stderr.write(`warning: presence cannot be written (${code}); this session may show as not listening\n`);
+  };
+  const who = { session: session?.trim() ?? "", account: acc ?? "" };
+  const writer = single ? null : createWriter(presenceDir(), who, heartbeat, warn);
+  const holder = claim(key, stale, writer, warn);
+  if (holder !== undefined) throw new Fail(`this session is already listening (process ${holder})`);
+
   const quiet = new Set<string>();
-  const m = poll(a, () => {
+  const probe = (): Msg | undefined => {
+    writer?.tick();
     const found = [...load(file).values()].find(
       (x) =>
         x.state === "open" &&
@@ -392,11 +454,24 @@ function cmdListen(a: Args, file: string): number {
       if (cur?.state !== "open") return null;
       const by = `listener-${process.pid}`;
       append(file, [{ type: "taken", id: cur.id, by, at: nowIso() }]);
-      return { ...cur, state: "taken", takenBy: by };
+      return { ...cur, state: "taken" as const, takenBy: by };
     });
     if (!taken) quiet.add(found.id);
     return taken ?? undefined;
-  });
+  };
+
+  const stop = (signal: NodeJS.Signals): void => {
+    writer?.remove();
+    process.exit(128 + os.constants.signals[signal]);
+  };
+  if (writer) for (const s of END_SIGNALS) process.on(s, stop);
+  let m: Msg | null;
+  try {
+    m = await poll(a, probe);
+  } finally {
+    writer?.remove();
+    for (const s of END_SIGNALS) process.off(s, stop);
+  }
   if (!m) return 2;
   out(m);
   return 0;
@@ -435,6 +510,8 @@ function cmdInbox(a: Args, file: string): number {
 
 function cmdDelete(a: Args, file: string): number {
   if (a.flags.has("old")) {
+    heartbeatMs(); // an invalid setting is refused here too
+    cleanPresence(presenceDir(), staleMs());
     out({ removed: cleanup(file, LOCK_GIVE_UP_MS) });
     return 0;
   }
@@ -475,7 +552,7 @@ async function main(argv: string[]): Promise<number> {
   }
   const a = parseArgs(argv);
   const file = storePath();
-  const cmds: Record<string, (a: Args, f: string) => number> = {
+  const cmds: Record<string, (a: Args, f: string) => number | Promise<number>> = {
     send: cmdSend,
     wait: cmdWait,
     listen: cmdListen,

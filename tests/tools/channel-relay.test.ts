@@ -209,10 +209,11 @@ describe("first answer and first taker win (AC3)", () => {
 
   test("two listeners, one message: exactly one takes it, the other times out", async () => {
     const store = newStore();
+    // #118: one listener per session, so the second one has none; both may take a message without a session
     const a = start(store, ["listen", "--session", "job", "--timeout", "3"]);
-    const b = start(store, ["listen", "--session", "job", "--timeout", "3"]);
+    const b = start(store, ["listen", "--timeout", "3"]);
     await sleep(500);
-    const inbox = await run(store, ["inbox", "do it", "--session", "job"]);
+    const inbox = await run(store, ["inbox", "do it"]);
     assert.equal(inbox.code, 0, inbox.stderr);
     const [ra, rb] = await Promise.all([a.done, b.done]);
     assert.deepEqual([ra.code, rb.code].sort(), [0, 2]);
@@ -835,8 +836,11 @@ const events = (store: string) =>
     .map((l) => JSON.parse(l) as Ev);
 const full = async (store: string, args: string[] = []) => (await list(store, args)) as Full[];
 const ids = async (store: string) => (await full(store)).map((m) => m.id).sort();
+// "presence" is the listeners' folder (#118); it stays after a listener ended.
 const leftovers = (store: string) =>
-  fs.readdirSync(path.dirname(store)).filter((f) => f !== path.basename(store) && !f.endsWith(".hooklog"));
+  fs
+    .readdirSync(path.dirname(store))
+    .filter((f) => f !== path.basename(store) && f !== "presence" && !f.endsWith(".hooklog"));
 
 // One finished message of each removable kind, `d` days old.
 const finished = (tag: string, d: number): Ev[] => [
