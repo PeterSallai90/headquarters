@@ -6,9 +6,10 @@ between PCs.
 
 Names in `<...>` are placeholders: `<repository-address>` (the address of this repository on GitHub),
 `<repository>` (the folder it is cloned into), `<claude-folder>` (the Claude configuration folder of one
-account, normally `$HOME\.claude`; type it in this full form), `<home>` (your user folder), `<owner>` (the GitHub account that owns the repository and its board),
-`<your-name>` (the name shown on your commits), `<noreply-address>` (your GitHub e-mail address ending in
-`users.noreply.github.com`, shown on GitHub under Settings, Emails).
+account, normally `$HOME\.claude`; type it in this full form), `<home>` (your user folder), `<owner>` (the
+GitHub account that owns the repository and its board), `<your-name>` (the name shown on your commits),
+`<noreply-address>` (your GitHub e-mail address ending in `users.noreply.github.com`, shown on GitHub under
+Settings, Emails).
 Write real names and keys only on your own devices, never in this repository.
 
 **Never copy the channel folder** (`<home>/.headquarters/channel`) from the first PC: it holds that PC's
@@ -33,7 +34,6 @@ Python (step 4) is needed wherever Claude Code is run in the repository, and tha
    How to check: `git --version` prints a version.
 3. Install Tailscale and sign in to the same account as the first PC and the phone.
    How to check: `tailscale status` lists this PC and asks for no login.
-
 4. Install Python 3.10 or newer: `winget install --id Python.Python.3.14 -e --source winget`
    The `python.exe` shortcut to the Microsoft Store that Windows ships is not enough: it is not Python and
    does not give you the `py` command. After the installation, quit the Claude app completely and open it
@@ -128,16 +128,17 @@ Only for team work. The channel does not need these steps.
     How to check: `gh project item-list 5 --owner <owner>` lists items of the board, without the message
     "missing required scopes".
 22. Set the name and address for your commits, and keep line endings unchanged. Do this before the first
-    commit on this PC:
+    commit on this PC. Run these commands in `<repository>`:
 
     ```powershell
-    git config --global user.name "<your-name>"
-    git config --global user.email "<noreply-address>"
-    git config --global core.autocrlf false
+    git config user.name "<your-name>"
+    git config user.email "<noreply-address>"
+    git config core.autocrlf false
     ```
 
-    How to check: `git config user.name`, `git config user.email` and `git config core.autocrlf` print your
-    name, your noreply address and `false`.
+    They apply only to this repository. Repeat them in each other repository where the team commits.
+    How to check: in `<repository>`, `git config user.name`, `git config user.email` and
+    `git config core.autocrlf` print your name, your noreply address and `false`.
 
 ## Check list
 
