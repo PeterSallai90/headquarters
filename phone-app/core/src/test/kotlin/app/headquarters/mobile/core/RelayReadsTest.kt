@@ -153,10 +153,24 @@ class RelayReadsTest {
     }
 
     @Test
-    fun `AC10 presence gives the compared names of the listeners`() = test {
+    fun `AC10 presence gives the listeners with their accounts and the state of each account`() = test {
         val body = """{"sessions":[{"session":"Project  C (phone)","account":"C","state":"listening"},
-            {"session":"Árvíz","account":"P","state":"listening"}],"accounts":{"C":"listening"}}"""
-        assertEquals(setOf("project c", "árvíz"), ok(against(Reply(200, body)) { http.presence(it, key) }))
+            {"session":"Árvíz","account":"P","state":"listening"}],
+            "accounts":{"C":"listening","P":"listening","L":"stored, nobody listening"}}"""
+        val presence = ok(against(Reply(200, body)) { http.presence(it, key) })
+        assertEquals(listOf("project c", "árvíz"), presence.sessions.map { it.key })
+        assertEquals(listOf("Project  C (phone)", "Árvíz"), presence.sessions.map { it.session })
+        assertEquals(listOf("C", "P"), presence.sessions.map { it.account })
+        assertEquals(mapOf("C" to true, "P" to true, "L" to false), presence.accounts)
+    }
+
+    @Test
+    fun `AC6 missing or malformed account states are derived from the listed sessions`() = test {
+        val sessions = """"sessions":[{"session":"Alpha","account":"P","state":"listening"}]"""
+        for (body in listOf("{$sessions}", """{$sessions,"accounts":"no"}""")) {
+            val accounts = ok(against(Reply(200, body)) { http.presence(it, key) }).accounts
+            assertEquals(body, listOf("P"), accounts.filterValues { it }.keys.toList())
+        }
     }
 
     @Test
@@ -190,7 +204,7 @@ class RelayReadsTest {
                 val scope = CoroutineScope(SupervisorJob() + main)
                 try {
                     val sync = MessageSync(rig.store, rig.box, rig.checker, rig.cache, http, scope, Dispatchers.IO) { rig.time }
-                    val model = MessagesModel(rig.store, sync, scope, Dispatchers.IO, ZoneOffset.UTC)
+                    val model = MessagesModel(sync, scope, Dispatchers.IO, ZoneOffset.UTC)
                     withContext(main) { model.show() }
                     val row = withTimeout(30_000) { model.state.first { it.threads.isNotEmpty() } }.threads.single()
                     withContext(main) { model.openThread(row.key) }

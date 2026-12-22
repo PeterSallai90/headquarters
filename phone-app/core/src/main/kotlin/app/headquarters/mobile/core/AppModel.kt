@@ -302,6 +302,8 @@ class AppModel(
         WriteResult.MustReenter -> ENTER_WRITE_CODE
         WriteResult.NoWriteCode -> NO_WRITE_CODE
         WriteResult.SameAsReadKey -> "Nothing was sent. The write code is the same as the read key. Enter it again."
+        // "Check write code" never gives the results of the other writes.
+        else -> statusText(RelayStatus.NotARelay)
     }
 
     private fun noteOf(pc: Pc): String? = when {

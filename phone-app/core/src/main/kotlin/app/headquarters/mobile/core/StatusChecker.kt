@@ -2,6 +2,7 @@ package app.headquarters.mobile.core
 
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,10 +36,11 @@ internal fun statusText(status: RelayStatus): String = when (status) {
 class StatusChecker internal constructor(
     private val store: PcStore,
     private val box: SecretBox,
-    private val http: RelayHttp,
+    private val http: RelayCheck,
+    private val work: CoroutineDispatcher = Dispatchers.IO,
     private val now: () -> Long,
 ) {
-    constructor(store: PcStore, box: SecretBox) : this(store, box, RelayHttp(), System::currentTimeMillis)
+    constructor(store: PcStore, box: SecretBox) : this(store, box, RelayHttp(), now = System::currentTimeMillis)
 
     /** What a running request was started for: a changed PC gets a request of its own. */
     private data class Running(val id: PcId, val address: String, val readKey: List<Byte>)
@@ -57,7 +59,7 @@ class StatusChecker internal constructor(
      *   whose key was rejected or that is still locked
      */
     suspend fun checkAll(manual: Boolean) {
-        val pcs = withContext(Dispatchers.IO) { store.load().pcs }
+        val pcs = withContext(work) { store.load().pcs }
         val ids = pcs.map { it.id }.toSet()
         // After "Check connection" no old result is shown as if it were the new one.
         known.update { all -> if (manual) emptyMap() else all.filterKeys { it in ids } }
@@ -68,7 +70,7 @@ class StatusChecker internal constructor(
 
     /** The automatic check of one PC. A check of it that is already running counts. */
     internal suspend fun checkOne(id: PcId) {
-        val pc = withContext(Dispatchers.IO) { store.load().pcs.find { it.id == id } } ?: return
+        val pc = withContext(work) { store.load().pcs.find { it.id == id } } ?: return
         check(pc, manual = false)
     }
 
@@ -107,7 +109,7 @@ class StatusChecker internal constructor(
     }
 
     private suspend fun ask(pc: Pc) {
-        val readKey = withContext(Dispatchers.IO) { runCatching { box.open(pc.id, pc.readKey) }.getOrNull() }
+        val readKey = withContext(work) { runCatching { box.open(pc.id, pc.readKey) }.getOrNull() }
         if (readKey == null) {
             unreadable.add(pc.id)
             return report(pc.id, RelayStatus.KeyRejected)
@@ -127,7 +129,7 @@ class StatusChecker internal constructor(
      */
     internal suspend fun record(pc: Pc, status: RelayStatus): Boolean {
         var current = false
-        withContext(Dispatchers.IO) {
+        withContext(work) {
             runCatching {
                 store.update(pc.id) { stored ->
                     if (!stored.sameAccess(pc)) {

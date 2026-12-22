@@ -14,6 +14,7 @@ import kotlinx.coroutines.withContext
 sealed interface Screen {
     data object Messages : Screen
     data object Pcs : Screen
+    data object NewMessage : Screen
     data class OpenThread(val key: ThreadKey) : Screen
 }
 
@@ -34,7 +35,6 @@ private const val NO_MESSAGES = "No messages. Start /listen in a Claude session 
 
 /** Screen state and actions of "Messages" and of one thread. */
 class MessagesModel(
-    store: PcStore,
     private val sync: MessageSync,
     private val scope: CoroutineScope,
     private val work: CoroutineDispatcher,
@@ -78,6 +78,11 @@ class MessagesModel(
     /** "PCs". */
     fun openPcs() {
         chosen.value = Chosen(Screen.Pcs)
+    }
+
+    /** "New message". */
+    fun openNewMessage() {
+        TODO("#138: the New message screen")
     }
 
     /** Back to "Messages". */

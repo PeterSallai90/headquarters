@@ -7,7 +7,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-private const val NO_MESSAGES = "No messages. Start /listen in a Claude session on a PC."
+private const val NO_MESSAGES = "No messages. Start /listen in a Claude session on a PC, or tap New message."
 
 /** The screen "Messages" (criteria 1, 3, 10, 14). */
 class ThreadListTest {

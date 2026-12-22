@@ -11,6 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertFalse
@@ -118,7 +119,7 @@ class LogTest {
                     val sync = MessageSync(
                         rig.store, rig.box, rig.checker, rig.cache, RelayHttp(TestCerts.trust), scope, Dispatchers.IO,
                     ) { rig.time }
-                    val model = MessagesModel(rig.store, sync, scope, Dispatchers.IO, ZoneOffset.UTC)
+                    val model = MessagesModel(sync, scope, Dispatchers.IO, ZoneOffset.UTC)
                     withContext(main) { model.show() }
                     val list = withTimeout(30_000) { model.state.first { it.threads.isNotEmpty() } }
                     withContext(main) { model.openThread(list.threads.single().key) }
@@ -146,6 +147,73 @@ class LogTest {
         for (text in texts) {
             assertFalse("message text in $text", words in text)
             assertFalse("key in $text", READ_KEY in text)
+        }
+    }
+
+    @Test
+    fun `AC8 typed and sent text, keys and the write code are in no log and no toString`() = syncTest {
+        val words = "secret-words-Pq8Lm3"
+        val texts = mutableListOf<String>()
+        val log = runBlocking {
+            captured {
+                add("a", ONE, "Desk", WRITE_CODE)
+                one.put(
+                    message("n", "Project C", "$words note"),
+                    message("q", "Project C", "$words asks", minute = 1, kind = "question", choices = listOf("$words yes")),
+                    message("r", "Project C", "$words asks too", minute = 2, kind = "question"),
+                )
+                shown()
+                until("the row") { rows().isNotEmpty() }
+                pass(1_000)
+                open("Project C")
+                until("the field") { writes.state.value.compose != null }
+                fun note() {
+                    settle()
+                    texts += writes.state.value.toString()
+                }
+                writes.type("$words draft")
+                note()
+                vault.openAnswer = OpenResult.Cancelled
+                writes.send()
+                note()
+                vault.openAnswer = null
+                val failures = listOf(
+                    PostAnswer.Http(403, "$words $WRITE_CODE"),
+                    PostAnswer.Http(500, "$words $READ_KEY"),
+                    PostAnswer.Failed(RelayStatus.Offline, sent = false),
+                )
+                for (failure in failures) {
+                    one.failWrite = { failure }
+                    writes.send()
+                    note()
+                }
+                one.failWrite = { throw IllegalStateException("$words $WRITE_CODE") }
+                writes.send()
+                note()
+                one.failWrite = { null }
+                pass(120_000)
+                // Answered elsewhere: the reason names the first answer.
+                one.change("r") { it.with(state = "answered", answer = Answer(PrivateText("$words first"), "voice", created(3))) }
+                writes.send()
+                note()
+                writes.choose("q", PrivateText("$words yes"))
+                note()
+                writes.askDelete("n")
+                note()
+                writes.confirmDelete()
+                note()
+            }
+        }
+        val requests = listOf(
+            WriteRequest.Answer("q", PrivateText("$words answer")),
+            WriteRequest.NewMessage("Project C", "C", PrivateText("$words task")),
+            WriteRequest.Delete("q"),
+        )
+        texts += requests.map { it.toString() }
+        assertTrue("nothing was written", one.writes.isNotEmpty())
+        for (secret in listOf(words, READ_KEY, WRITE_CODE)) {
+            assertFalse("$secret in the log", secret in log)
+            for (text in texts) assertFalse("$secret in $text", secret in text)
         }
     }
 }

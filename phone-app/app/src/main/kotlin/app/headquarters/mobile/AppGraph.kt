@@ -58,7 +58,7 @@ object AppGraph {
             scope = scope,
             sync = sync,
         )
-        val messages = MessagesModel(store, sync, scope, Dispatchers.IO, ZoneId.systemDefault())
+        val messages = MessagesModel(sync, scope, Dispatchers.IO, ZoneId.systemDefault())
         return Parts(model, messages, Places())
     }
 }

@@ -18,13 +18,18 @@ internal sealed interface ReadAnswer<out T> {
     class Failed(val status: RelayStatus) : ReadAnswer<Nothing>
 }
 
+/** One listening session; [key] is its [sessionKey]. */
+internal class Listener(val session: String, val key: String, val account: String?)
+
+/** An answer of `/presence`; [accounts] says for each account whether someone listens. */
+internal class Presence(val sessions: List<Listener>, val accounts: Map<String, Boolean>)
+
 /** What the phone reads from a relay. */
 internal interface RelayReads {
     /** The PC id, in lower case. */
     suspend fun info(address: String, key: Secret): ReadAnswer<String>
 
-    /** The [sessionKey] of each listener. */
-    suspend fun presence(address: String, key: Secret): ReadAnswer<Set<String>>
+    suspend fun presence(address: String, key: Secret): ReadAnswer<Presence>
 
     suspend fun messages(address: String, key: Secret, limit: Int, offset: Int, open: Boolean): ReadAnswer<Page>
 

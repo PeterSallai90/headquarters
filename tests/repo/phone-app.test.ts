@@ -339,7 +339,7 @@ test("#115 the screens have the texts of the requirements", () => {
     "Refresh",
     "Show all",
     "Question",
-    "No messages. Start /listen in a Claude session on a PC.",
+    "No messages. Start /listen in a Claude session on a PC, or tap New message.",
     "Any session",
     "waiting",
     "picked up",
@@ -364,10 +364,88 @@ test("AC12 (#115) no message screen, model or sync can write to a PC", () => {
   for (const file of ["ThreadList.kt", "ThreadScreen.kt"]) {
     const text = read(`${UI}/${file}`);
     assert.doesNotMatch(text, WRITING, file);
-    assert.doesNotMatch(text, /TextField/, file);
   }
+  // The thread has the bottom field since #138; the list of threads has none.
+  assert.doesNotMatch(read(`${UI}/ThreadList.kt`), /TextField/);
   for (const bad of ["writer: RelayWriter", "WriteRequest.CheckWriteCode", "http.post("]) {
     assert.match(bad, WRITING);
+  }
+});
+
+// ---- #138: answer, new message, delete ----
+
+const WRITERS = ["RelayWriter.kt", "AppModel.kt", "WriteModel.kt", "AppGraph.kt"];
+const POSTING = /\.post\(/;
+const SAVED_STATE = /rememberSaveable|rememberTextFieldState|SavedStateHandle/;
+
+test("#138 only one path writes to a PC", () => {
+  for (const s of allSources()) {
+    const name = path.basename(s.file);
+    if (!WRITERS.includes(name)) assert.doesNotMatch(s.text, /\bRelayWriter\b/, s.file);
+    // RelayHttp builds the one POST request.
+    if (name !== "RelayWriter.kt" && name !== "RelayHttp.kt") assert.doesNotMatch(s.text, POSTING, s.file);
+  }
+  assert.match("http.post(pc.address)", POSTING);
+});
+
+test("#138 typed text is not handed to Android to keep", () => {
+  for (const s of appSources()) assert.doesNotMatch(s.text, SAVED_STATE, s.file);
+  assert.match("var text by rememberSaveable { x }", SAVED_STATE);
+});
+
+test("#138 the screens have the texts of the requirements", () => {
+  const text = allSources()
+    .map((s) => s.text)
+    .join("\n");
+  for (const label of [
+    "New message",
+    "Delete",
+    "Send",
+    "Send as new message",
+    "C (company)",
+    "P (personal)",
+    "L (local model)",
+    "Any session",
+  ]) {
+    assert.ok(text.includes(`"${label}"`), `no text "${label}" in the sources`);
+  }
+  for (const part of [
+    "Answer to: ",
+    "New message to ",
+    "nobody listening",
+    "Stored. Nobody is listening now.",
+    "The session waiting for it gets no answer.",
+    "Already answered",
+    "This message was deleted",
+    "This message no longer exists on the PC",
+    "PC is busy. Nothing was sent. Try again.",
+    "The PC did not accept this text.",
+    "Not sure it arrived. Check the thread before you send again.",
+    "Waiting for your fingerprint...",
+  ]) {
+    assert.ok(text.includes(part), `no text "${part}" in the sources`);
+  }
+});
+
+test("#138 the documentation describes writing and its checks by hand", () => {
+  const doc = read(DOC).replace(/\s+/g, " ");
+  assert.doesNotMatch(doc, /The app is read only|comes in a later step \(#138\)/);
+  for (const need of [
+    "Answer, new message, delete",
+    "New message",
+    "Send as new message",
+    "Already answered",
+    "This message no longer exists on the PC",
+    "Write code rejected",
+    "PC is busy",
+    "The PC did not accept this text",
+    "Not sure it arrived",
+    "Stored. Nobody is listening now",
+    "relay wait",
+    "### 11.",
+    "### 12.",
+  ]) {
+    assert.ok(doc.includes(need), `${DOC} does not mention "${need}"`);
   }
 });
 

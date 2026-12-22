@@ -46,7 +46,8 @@ internal sealed interface PostAnswer {
     /** An HTTP answer other than 401 and 429; [body] is null when it is too long. */
     class Http(val code: Int, val body: String?) : PostAnswer
 
-    class Failed(val status: RelayStatus) : PostAnswer
+    /** [sent]: the body was started, so the relay may have run it. */
+    class Failed(val status: RelayStatus, val sent: Boolean = false) : PostAnswer
 }
 
 /**
@@ -54,8 +55,13 @@ internal sealed interface PostAnswer {
  *
  * @param trust only for tests with their own certificate authority; null uses the system's authorities
  * @param timeoutMillis how long one request may take in total; only tests use another value
+ * @param writeMillis the time limit of an answer, new message or delete; only tests use another value
  */
-internal class RelayHttp(private val trust: X509TrustManager? = null, val timeoutMillis: Long = 10_000) : RelayReads {
+internal class RelayHttp(
+    private val trust: X509TrustManager? = null,
+    val timeoutMillis: Long = 10_000,
+    private val writeMillis: Long = 30_000,
+) : RelayReads, RelayWrites, RelayCheck {
     private val client: OkHttpClient by lazy {
         val builder = OkHttpClient.Builder()
             // One request is one request: nothing is followed or repeated.
@@ -118,7 +124,7 @@ internal class RelayHttp(private val trust: X509TrustManager? = null, val timeou
     }
 
     /** The status check: the relay answers at once and moves no message text. */
-    suspend fun events(address: String, readKey: Secret): RelayStatus {
+    override suspend fun events(address: String, readKey: Secret): RelayStatus {
         val request = request(address, "events", readKey) ?: return RelayStatus.NotARelay
         return exchange(request.get().build(), { it }) { response ->
             when (response.code) {
@@ -136,11 +142,11 @@ internal class RelayHttp(private val trust: X509TrustManager? = null, val timeou
             if (id != null && UUID.matches(id)) ReadAnswer.Ok(id.lowercase()) else ReadAnswer.Missing
         }
 
-    override suspend fun presence(address: String, key: Secret): ReadAnswer<Set<String>> =
+    override suspend fun presence(address: String, key: Secret): ReadAnswer<Presence> =
         read(address, key, "presence", emptyList(), short) { answer ->
             val sessions = answer["sessions"] as? JsonArray ?: return@read notARelay()
             val names = sessions.mapNotNull { (it as? JsonObject)?.get("session").string() }
-            ReadAnswer.Ok(names.map(::sessionKey).toSet())
+            ReadAnswer.Ok(Presence(names.map { Listener(it, sessionKey(it), null) }, emptyMap()))
         }
 
     override suspend fun messages(
@@ -221,7 +227,14 @@ internal class RelayHttp(private val trust: X509TrustManager? = null, val timeou
         (answer["messages"] as? JsonArray)?.mapNotNull { (it as? JsonObject)?.let(::messageOf) }
 
     /** A write: sent at most once. */
-    suspend fun post(address: String, readKey: Secret, writeCode: Secret, path: String, json: String): PostAnswer {
+    override suspend fun post(
+        address: String,
+        readKey: Secret,
+        writeCode: Secret,
+        path: String,
+        json: String,
+        slow: Boolean,
+    ): PostAnswer {
         val notARelay = PostAnswer.Failed(RelayStatus.NotARelay)
         val request = request(address, path, readKey) ?: return notARelay
         val built = runCatching {

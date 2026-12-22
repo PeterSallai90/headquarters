@@ -5,6 +5,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonObject
@@ -43,6 +46,18 @@ data class Read(
     val wait: Int = 0,
 )
 
+/** One write as the fake saw it. [path] is "answer", "message" or "delete". */
+internal data class Written(val path: String, val json: String, val writeCode: String, val slow: Boolean) {
+    private val body: JsonObject get() = Json.parseToJsonElement(json).jsonObject
+
+    /** A field of the body; null when it is left out. */
+    fun field(name: String): String? = body[name].string()
+
+    val fields: Set<String> get() = body.keys
+}
+
+private fun notFound() = PostAnswer.Http(404, """{"error":"not found"}""")
+
 /**
  * One relay in memory, with the cursor, "reset", paging, "open=1", presence and info of the real
  * one. Every answer can be replaced, held back or failed.
@@ -75,6 +90,30 @@ internal class ChannelFake(var machineId: String? = "11111111-2222-3333-4444-555
 
     /** A page that holds one of these is too large, however small. */
     val oversized = mutableSetOf<String>()
+
+    /** The account of a listener whose account is not C. */
+    val listenerAccounts = HashMap<String, String?>()
+
+    /** Null: an account listens when a listener has it. */
+    var accountStates: Map<String, Boolean>? = null
+
+    var writeCode = WRITE_CODE
+
+    val writes = mutableListOf<Written>()
+
+    /** Answers this to a write without running it. */
+    var failWrite: (Written) -> PostAnswer? = { null }
+
+    /** Runs the write and then answers this: "applied, then no answer". */
+    var lostReply: (Written) -> PostAnswer? = { null }
+
+    /** A write for which this returns a deferred waits before it is run. */
+    var holdWrite: (Written) -> CompletableDeferred<Unit>? = { null }
+
+    /** As [holdWrite], but the write is run and only its answer waits. */
+    var holdReply: (Written) -> CompletableDeferred<Unit>? = { null }
+
+    private var sent = 0
 
     var inFlight = 0
         private set
@@ -128,8 +167,73 @@ internal class ChannelFake(var machineId: String? = "11111111-2222-3333-4444-555
         machineId?.let { ReadAnswer.Ok(it) } ?: ReadAnswer.Missing
     }
 
-    suspend fun presence(): ReadAnswer<Set<String>> = answer(Read("presence")) {
-        listeners?.let { names -> ReadAnswer.Ok(names.map { sessionKey(it) }.toSet()) } ?: ReadAnswer.Missing
+    private fun accountOf(listener: String): String? =
+        if (listener in listenerAccounts) listenerAccounts[listener] else "C"
+
+    suspend fun presence(): ReadAnswer<Presence> = answer(Read("presence")) {
+        listeners?.let { names ->
+            val sessions = names.filter { it.isNotEmpty() }.map { Listener(it, sessionKey(it), accountOf(it)) }
+            val accounts = accountStates
+                ?: listOf("C", "P", "L").associateWith { code -> names.any { accountOf(it) == code } }
+            ReadAnswer.Ok(Presence(sessions, accounts))
+        } ?: ReadAnswer.Missing
+    }
+
+    /** The request of the status check; recorded with the path "check". */
+    suspend fun check(): RelayStatus {
+        val answer = answer<RelayStatus>(Read("check")) { ReadAnswer.Ok(RelayStatus.Connected) }
+        return when (answer) {
+            is ReadAnswer.Ok -> answer.value
+            is ReadAnswer.Failed -> answer.status
+            else -> RelayStatus.NotARelay
+        }
+    }
+
+    suspend fun write(path: String, code: String, json: String, slow: Boolean): PostAnswer {
+        val written = Written(path, json, code, slow)
+        writes.add(written)
+        holdWrite(written)?.await()
+        failWrite(written)?.let { return it }
+        val reply = apply(written)
+        holdReply(written)?.await()
+        return lostReply(written) ?: reply
+    }
+
+    /** The rules of the real relay for the three writes. */
+    private fun apply(written: Written): PostAnswer {
+        if (written.writeCode != writeCode) return PostAnswer.Http(403, """{"error":"forbidden"}""")
+        val id = written.field("id")
+        val known = id?.let { messages[it] }
+        return when (written.path) {
+            "message" -> {
+                val new = "sent${++sent}"
+                put(
+                    message(
+                        new, written.field("session").orEmpty(), written.field("text")!!, minute = 1000 + sent,
+                        kind = "task", from = "phone", account = written.field("account"),
+                    ),
+                )
+                PostAnswer.Http(201, """{"id":"$new"}""")
+            }
+            "answer" -> when {
+                known == null -> notFound()
+                known.state == "closed" -> PostAnswer.Http(409, """{"error":"not a question"}""")
+                known.state == "answered" || known.state == "deleted" ->
+                    PostAnswer.Http(409, """{"error":"already answered"}""")
+                else -> {
+                    val answer = Answer(PrivateText(written.field("text")!!), "phone", created(999))
+                    change(known.id) { it.with(state = "answered", answer = answer) }
+                    PostAnswer.Http(200, """{"id":"$id"}""")
+                }
+            }
+            "delete" -> if (known == null) {
+                notFound()
+            } else {
+                delete(known.id)
+                PostAnswer.Http(200, """{"id":"$id"}""")
+            }
+            else -> notFound()
+        }
     }
 
     suspend fun messages(limit: Int, offset: Int, open: Boolean): ReadAnswer<Page> =
@@ -223,7 +327,18 @@ internal class ChannelFake(var machineId: String? = "11111111-2222-3333-4444-555
 }
 
 /** Several fake relays, told apart by their address. */
-internal class FakeNet(private val relays: Map<String, ChannelFake>) : RelayReads {
+internal class FakeNet(private val relays: Map<String, ChannelFake>) : RelayReads, RelayWrites, RelayCheck {
+    override suspend fun post(
+        address: String,
+        readKey: Secret,
+        writeCode: Secret,
+        path: String,
+        json: String,
+        slow: Boolean,
+    ) = relays.getValue(address).write(path, writeCode.bytes.decodeToString(), json, slow)
+
+    override suspend fun events(address: String, readKey: Secret) = relays.getValue(address).check()
+
     override suspend fun info(address: String, key: Secret) = relays.getValue(address).info()
 
     override suspend fun presence(address: String, key: Secret) = relays.getValue(address).presence()

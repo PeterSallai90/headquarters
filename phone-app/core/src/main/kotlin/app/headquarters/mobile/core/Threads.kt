@@ -42,7 +42,8 @@ sealed interface ThreadItem {
     /** @param showAll this is the start of a long text, and "Show all" follows it */
     data class Text(override val message: String, val text: PrivateText, val showAll: Boolean) : ThreadItem
 
-    data class Choice(override val message: String, val text: PrivateText) : ThreadItem
+    /** @param open its question still waits for an answer */
+    data class Choice(override val message: String, val text: PrivateText, val open: Boolean = false) : ThreadItem
 
     /**
      * A long answer is split over several of these, one after the other.

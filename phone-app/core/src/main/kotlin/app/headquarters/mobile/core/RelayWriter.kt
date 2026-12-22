@@ -2,6 +2,7 @@ package app.headquarters.mobile.core
 
 import java.net.URI
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -16,11 +17,35 @@ import kotlinx.serialization.json.jsonObject
 sealed interface WriteRequest {
     /** A delete of an id that no message can have: it only tells whether the write code is right. */
     data object CheckWriteCode : WriteRequest
+
+    data class Answer(val id: String, val text: PrivateText) : WriteRequest
+
+    /** [session] and [account] are left out of the request when null. */
+    data class NewMessage(val session: String?, val account: String?, val text: PrivateText) : WriteRequest
+
+    data class Delete(val id: String) : WriteRequest
 }
 
 sealed interface WriteResult {
     data object Accepted : WriteResult
     data object CodeRejected : WriteResult
+
+    /** A new message was stored. */
+    data class Created(val id: String) : WriteResult
+
+    /** 409: the message takes no answer; [notice] when it never did. */
+    data class NotOpen(val notice: Boolean) : WriteResult
+
+    /** 404: the PC does not have the message. */
+    data object Gone : WriteResult
+    data object Busy : WriteResult
+    data object Refused : WriteResult
+
+    /** The request was started and nothing says whether it arrived. */
+    data object Unsure : WriteResult
+
+    /** The last look before sending said no. Nothing was sent. */
+    data object Withdrawn : WriteResult
 
     /** The relay could not be asked, or answered something else. */
     data class Failed(val status: RelayStatus) : WriteResult
@@ -49,7 +74,8 @@ class RelayWriter internal constructor(
     private val store: PcStore,
     private val box: SecretBox,
     private val vault: WriteCodeVault,
-    private val http: RelayHttp,
+    private val http: RelayWrites,
+    private val work: CoroutineDispatcher = Dispatchers.IO,
     private val now: () -> Long = System::currentTimeMillis,
 ) {
     constructor(store: PcStore, box: SecretBox, vault: WriteCodeVault) : this(store, box, vault, RelayHttp())
@@ -57,10 +83,11 @@ class RelayWriter internal constructor(
     /** One write at a time: never two prompts on top of each other. */
     private val oneAtATime = Mutex()
 
-    suspend fun send(pc: PcId, request: WriteRequest): WriteResult = oneAtATime.withLock { write(pc, request) }
+    suspend fun send(pc: PcId, request: WriteRequest, lastLook: () -> Boolean = { true }): WriteResult =
+        oneAtATime.withLock { write(pc, request) }
 
     private suspend fun write(id: PcId, request: WriteRequest): WriteResult {
-        val pc = withContext(Dispatchers.IO) { store.load().pcs.find { it.id == id } }
+        val pc = withContext(work) { store.load().pcs.find { it.id == id } }
             ?: return WriteResult.NoWriteCode
         val sealed = pc.writeCode
             ?: return if (pc.writeCodeLost) WriteResult.MustReenter else WriteResult.NoWriteCode
@@ -69,7 +96,7 @@ class RelayWriter internal constructor(
             FingerprintAvailability.Unavailable -> return WriteResult.Unavailable
             FingerprintAvailability.Ready -> {}
         }
-        val readKey = withContext(Dispatchers.IO) { runCatching { box.open(pc.id, pc.readKey) }.getOrNull() }
+        val readKey = withContext(work) { runCatching { box.open(pc.id, pc.readKey) }.getOrNull() }
             ?: return WriteResult.Failed(RelayStatus.KeyRejected)
         try {
             val prompt = PromptText(title(request), promptSubtitle(pc.name, pc.address))
@@ -95,6 +122,7 @@ class RelayWriter internal constructor(
 
     private fun title(request: WriteRequest): String = when (request) {
         WriteRequest.CheckWriteCode -> "Check write code"
+        else -> TODO("#138: prompt titles of the new writes")
     }
 
     private suspend fun withCode(pc: Pc, request: WriteRequest, readKey: Secret, code: Secret): WriteResult {
@@ -106,6 +134,7 @@ class RelayWriter internal constructor(
                 WriteRequest.CheckWriteCode -> checked(
                     http.post(pc.address, readKey, code, "delete", """{"id":"check_write_code"}"""),
                 )
+                else -> TODO("#138: answer, new message and delete")
             }
             record(pc, result)
             return result
@@ -135,7 +164,7 @@ class RelayWriter internal constructor(
             is WriteResult.Failed -> result.status
             else -> return
         }
-        withContext(Dispatchers.IO) {
+        withContext(work) {
             runCatching {
                 store.update(pc.id) { if (it.sameAccess(pc)) it.after(status, now()) else it }
             }
@@ -145,7 +174,7 @@ class RelayWriter internal constructor(
     /** The stored code can never be read again. The read key and the PC stay. */
     private suspend fun dropCode(pc: Pc, sealed: Sealed): WriteResult {
         runCatching { vault.delete(pc.id) }
-        withContext(Dispatchers.IO) {
+        withContext(work) {
             runCatching {
                 store.update(pc.id) {
                     if (it.writeCode?.ct?.contentEquals(sealed.ct) == true) {

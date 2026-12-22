@@ -508,7 +508,7 @@ class MessageSync internal constructor(
 
     private suspend fun presence(entry: Entry, run: Run) {
         val listening = when (val answer = ask(entry, run) { address, key -> relay.presence(address, key) }) {
-            is ReadAnswer.Ok -> answer.value
+            is ReadAnswer.Ok -> answer.value.sessions.map { it.key }.toSet()
             // A relay without /presence: no dots.
             ReadAnswer.Missing -> emptySet()
             else -> backOff(entry, run, RelayStatus.NotARelay)
