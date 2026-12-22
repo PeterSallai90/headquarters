@@ -13,6 +13,7 @@ import os from "node:os";
 import path from "node:path";
 import { after, afterEach, before, describe, test } from "node:test";
 import { pathToFileURL } from "node:url";
+import { isolateChannelHome } from "./helpers/temp-home.ts";
 
 const REPO = path.resolve(import.meta.dirname, "..", "..");
 const CLI = path.join(REPO, "tools", "channel", "relay.ts");
@@ -62,6 +63,7 @@ const children = new Set<ChildProcess>();
 
 before(() => {
   root = fs.mkdtempSync(path.join(os.tmpdir(), "hq-presence-"));
+  isolateChannelHome(root);
 });
 afterEach(async () => {
   await Promise.all(
@@ -105,6 +107,8 @@ function childEnv(store: string, extra: Extra = {}): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = { ...process.env };
   for (const k of Object.keys(env)) if (k.startsWith("HQ_CHANNEL_") || k.startsWith("HQ_RELAY_")) delete env[k];
   env.HQ_CHANNEL_STORE = store;
+  // #120: a started relay keeps its machine file next to the store, never in the real channel folder.
+  env.HQ_RELAY_MACHINE = path.join(path.dirname(store), "machine.json");
   return { ...env, ...extra };
 }
 
@@ -220,7 +224,7 @@ const deadPid = (): number => {
 };
 const DAY = 86_400_000;
 
-// A listener with --account skips messages without that account (until #120).
+// A message for a listener with --account carries that account (one without an account would be taken too, #120).
 async function inbox(store: string, text: string, session?: string, account?: string) {
   const to = [...(session === undefined ? [] : ["--session", session]), ...(account ? ["--account", account] : [])];
   const r = await run(store, ["inbox", text, ...to]);

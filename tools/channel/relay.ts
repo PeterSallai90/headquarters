@@ -30,6 +30,9 @@ Commands
                                                     are older than 7 days. listen does the same when it starts.
                                                     Both also remove presence files left by a crash.
 
+--account X: takes tasks for account X and tasks without an account, never another account's. Without
+--account: tasks for any account.
+
 Kinds: a question (send) stays open until it is answered or deleted; a notice (send --notice) is closed from
 the start, so wait and answer refuse it; a task (inbox) is open until a listener takes it.
 
@@ -408,6 +411,9 @@ function claim(
   }
 }
 
+// A listener with an account takes messages for it or for no account; one without takes any.
+const fitsAccount = (m: Msg, acc: string | null): boolean => acc === null || !m.account || m.account === acc;
+
 async function cmdListen(a: Args, file: string): Promise<number> {
   const startMs = Date.now() - process.uptime() * 1000;
   const session = one(a, "session");
@@ -442,7 +448,7 @@ async function cmdListen(a: Args, file: string): Promise<number> {
         x.state === "open" &&
         incoming(x) &&
         Date.parse(x.created) >= startMs &&
-        (acc === null || x.account === acc) &&
+        fitsAccount(x, acc) &&
         (key === null
           ? x.from === "phone" || x.from === "voice" || x.session === ""
           : x.session === "" || normSession(x.session) === key) &&

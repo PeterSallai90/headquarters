@@ -11,6 +11,7 @@ import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
 import { pathToFileURL } from "node:url";
+import { isolateChannelHome } from "./helpers/temp-home.ts";
 import { REPO } from "./helpers/temp-root.ts";
 
 const AUTOSTART = path.join(REPO, "tools", "channel", "autostart.ts");
@@ -19,6 +20,7 @@ const FAKE = path.join(REPO, "tests", "tools", "fixtures", "fake-schtasks.ts");
 const DOC = path.join(REPO, "docs", "channel-autostart.md");
 const TASK = "Headquarters channel relay";
 const root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "hq-auto-")));
+isolateChannelHome(root);
 after(() => fs.rmSync(root, { recursive: true, force: true }));
 const win = {
   skip: process.platform === "win32" ? false : "needs Windows (conhost.exe, schtasks flow); CI runs it on windows-2025",
@@ -87,7 +89,13 @@ function cli(w: World, args: string[], extra: NodeJS.ProcessEnv = {}) {
     FAKE_SCHTASKS_STATE: w.stateFile,
     ...extra,
   };
-  for (const k of ["HQ_RELAY_HOST", "HQ_RELAY_KEYS", "HQ_RELAY_LOCKOUT_SECONDS", "HQ_CHANNEL_STORE"]) {
+  for (const k of [
+    "HQ_RELAY_HOST",
+    "HQ_RELAY_KEYS",
+    "HQ_RELAY_MACHINE",
+    "HQ_RELAY_LOCKOUT_SECONDS",
+    "HQ_CHANNEL_STORE",
+  ]) {
     if (!(k in extra)) delete env[k];
   }
   const r = spawnSync(process.execPath, [AUTOSTART, ...args], {
@@ -482,4 +490,45 @@ test("AC12: no new dependency", () => {
   const now = JSON.parse(fs.readFileSync(path.join(REPO, "package.json"), "utf8"));
   assert.deepEqual(now.dependencies ?? {}, base.dependencies ?? {});
   assert.deepEqual(now.devDependencies ?? {}, base.devDependencies ?? {});
+});
+// ---- #120: the machine file and autostart ----
+const MACHINE_ID = "3f0c9a52-6c1e-4b7a-9d2f-0a1b2c3d4e5f";
+const settingsOf = (w: World): string => path.join(w.channel, "autostart.json");
+
+test("#120: install saves HQ_RELAY_MACHINE with the other settings", win, async () => {
+  const w = world();
+  const port = String(await freePort());
+  const machine = path.join(w.dir, "my-machine.json");
+  fs.writeFileSync(machine, JSON.stringify({ id: MACHINE_ID, label: "Desk" }));
+  const r = cli(w, ["install"], { HQ_RELAY_PORT: port, HQ_RELAY_MACHINE: machine });
+  assert.equal(r.code, 0, r.out + r.err);
+  const cfg = JSON.parse(fs.readFileSync(settingsOf(w), "utf8"));
+  assert.deepEqual(cfg, { version: 1, env: { HQ_RELAY_PORT: port, HQ_RELAY_MACHINE: machine } });
+});
+
+test("#120: install without a machine file works and does not create one", win, async () => {
+  const w = world();
+  const r = cli(w, ["install"], { HQ_RELAY_PORT: String(await freePort()) });
+  assert.equal(r.code, 0, r.out + r.err);
+  assert.ok(!fs.existsSync(path.join(w.channel, "machine.json")));
+});
+
+test("#120: install refuses a damaged or empty-named machine file before changing anything", win, async () => {
+  for (const where of ["default", "setting", "empty setting"]) {
+    const w = world();
+    const file = where === "setting" ? path.join(w.dir, "my-machine.json") : path.join(w.channel, "machine.json");
+    fs.writeFileSync(file, "CONTENTMARK damaged");
+    const extra: NodeJS.ProcessEnv = { HQ_RELAY_PORT: String(await freePort()) };
+    if (where === "setting") extra.HQ_RELAY_MACHINE = file;
+    if (where === "empty setting") extra.HQ_RELAY_MACHINE = "";
+    const r = cli(w, ["install"], extra);
+    const text = r.out + r.err;
+    assert.equal(r.code, 1, `${where}: ${text}`);
+    assert.match(text, where === "empty setting" ? /HQ_RELAY_MACHINE/ : /machine file is invalid/i, where);
+    assert.ok(!text.includes("CONTENTMARK") && !text.includes(w.dir), `${where}: content or path printed`);
+    noTrace(text);
+    assert.deepEqual(state(w).tasks, {}, `${where}: a task was registered`);
+    assert.ok(!fs.existsSync(settingsOf(w)), `${where}: autostart.json written`);
+    assert.equal(fs.readFileSync(file, "utf8"), "CONTENTMARK damaged");
+  }
 });

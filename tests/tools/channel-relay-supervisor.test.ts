@@ -11,12 +11,14 @@ import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
 import { pathToFileURL } from "node:url";
+import { isolateChannelHome } from "./helpers/temp-home.ts";
 import { REPO } from "./helpers/temp-root.ts";
 
 const SUP = path.join(REPO, "tools", "channel", "relay-supervisor.ts");
 const RELAY = path.join(REPO, "tools", "channel", "relay-server.ts");
 const FAKE_RELAY = path.join(REPO, "tests", "tools", "fixtures", "fake-relay.ts");
 const root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "hq-sup-")));
+isolateChannelHome(root);
 after(() => fs.rmSync(root, { recursive: true, force: true }));
 
 // Interfaces the developer must match (see the "Tests:" comment on #132).
@@ -304,5 +306,73 @@ test("relay-server exits (code 0) when the IPC channel of its parent closes", as
     assert.equal(code, 0);
   } finally {
     child.kill();
+  }
+});
+// ---- #120: the machine file under the supervisor ----
+test("#120: supervisor main passes the saved HQ_RELAY_MACHINE to the real relay", async () => {
+  const w = world();
+  const port = await freePort();
+  const machine = { id: "3f0c9a52-6c1e-4b7a-9d2f-0a1b2c3d4e5f", label: "Desk" };
+  const file = path.join(w.dir, "my-machine.json");
+  fs.writeFileSync(file, JSON.stringify(machine));
+  fs.writeFileSync(
+    path.join(w.channel, "autostart.json"),
+    JSON.stringify({ version: 1, env: { HQ_RELAY_PORT: String(port), HQ_RELAY_MACHINE: file } }),
+  );
+  const sup = spawn(process.execPath, [SUP], { env: w.env, stdio: "ignore", windowsHide: true });
+  try {
+    await until(() => answers401(port), "relay answering");
+    const res = await request(port, "GET", "/info", { authorization: `Bearer ${w.keys.readKey}` });
+    assert.equal(res.status, 200, res.text);
+    assert.deepEqual(JSON.parse(res.text), { machine });
+    assert.ok(!fs.existsSync(path.join(w.channel, "machine.json")), "the default file was used too");
+    fs.writeFileSync(path.join(w.channel, "relay-supervisor.stop"), "");
+    assert.equal(await exited(sup), 0);
+  } finally {
+    // the stop file also ends the relay child when an assertion failed
+    if (sup.exitCode === null) {
+      fs.writeFileSync(path.join(w.channel, "relay-supervisor.stop"), "");
+      await Promise.race([exited(sup), sleepReal(10_000)]);
+      sup.kill();
+    }
+  }
+});
+
+test("#120: a damaged machine file under the supervisor: 5 exits, gives up, the file is unchanged", async () => {
+  const { supervise, createLog } = await load();
+  const w = world();
+  const file = path.join(w.channel, "machine.json");
+  fs.writeFileSync(file, "CONTENTMARK damaged");
+  let t = 1_000_000;
+  const delays: number[] = [];
+  // a relay that starts anyway would run for ever: end the supervision after a while
+  const guard = setTimeout(() => fs.writeFileSync(path.join(w.channel, "relay-supervisor.stop"), ""), 30_000);
+  try {
+    const code = await supervise({
+      relayScript: RELAY,
+      channelDir: w.channel,
+      env: {
+        ...w.env,
+        HQ_RELAY_PORT: String(await freePort()),
+        HQ_RELAY_MACHINE: file,
+        HQ_CHANNEL_STORE: path.join(w.channel, "store.jsonl"),
+      },
+      log: createLog(w.log, 1 << 20),
+      sleep: async (ms) => {
+        delays.push(ms);
+        t += ms;
+      },
+      now: () => t,
+      stopPollMs: 50,
+    });
+    assert.equal(code, 1, "the supervisor did not give up: the relay started with a damaged machine file");
+    assert.deepEqual(delays, [1000, 2000, 4000, 8000]);
+    const log = fs.readFileSync(w.log, "utf8");
+    assert.match(log, /giving up/);
+    assert.ok((log.match(/machine file is invalid/gi) ?? []).length >= 5, "the message of each start");
+    assert.ok(!log.includes("CONTENTMARK"));
+    assert.equal(fs.readFileSync(file, "utf8"), "CONTENTMARK damaged");
+  } finally {
+    clearTimeout(guard);
   }
 });

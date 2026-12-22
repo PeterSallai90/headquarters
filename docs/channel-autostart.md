@@ -39,10 +39,11 @@ Do this on each PC that runs a relay.
 - Stop it for a while: `node tools/channel/autostart.ts uninstall`; later run `install` again.
 - Remove it for good: the same `uninstall`. It stops the relay it started and removes the task. Your
   keys, messages and log are not touched. "not installed" means there was nothing to remove.
-- Second PC: run the same steps there (each PC has its own keys and its own relay).
+- Second PC: follow [channel-second-pc.md](channel-second-pc.md) (each PC has its own keys, its own
+  machine file and its own relay).
 - After changes: run `install` again after moving the repository folder, after Node moves to another
   folder (an upgrade can do that), or after changing the port, the host, or the keys or store
-  location (`HQ_RELAY_PORT`, `HQ_RELAY_HOST`, `HQ_RELAY_KEYS`, `HQ_CHANNEL_STORE`,
-  `HQ_RELAY_LOCKOUT_SECONDS`). Set them in the same terminal first; `install` saves them (values
+  location (`HQ_RELAY_PORT`, `HQ_RELAY_HOST`, `HQ_RELAY_KEYS`, `HQ_RELAY_MACHINE`,
+  `HQ_CHANNEL_STORE`, `HQ_RELAY_LOCKOUT_SECONDS`). Set them in the same terminal first; `install` saves them (values
   are a port, a host or file paths, never keys) to `<home>/.headquarters/channel/autostart.json`.
 - If `install` says the port is used by another program, pick another `HQ_RELAY_PORT` and repeat.

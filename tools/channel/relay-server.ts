@@ -10,6 +10,8 @@ import http from "node:http";
 import type { AddressInfo } from "node:net";
 import os from "node:os";
 import path from "node:path";
+import { defaultMachineFile, loadOrCreateMachine } from "./machine.ts";
+import { refuseInsideRepo } from "./outside-repo.ts";
 import { createReader, heartbeatMs, presenceDir, staleMs } from "./presence.ts";
 import { changesSince, makeCursor, parseCursor } from "./relay-events.ts";
 import { completeLines, fold, type Msg, storePath } from "./store.ts";
@@ -28,6 +30,8 @@ Settings (environment variables; a variable that is set but empty or invalid exi
   HQ_RELAY_HOST             127.0.0.1 (default), ::1 or localhost
   HQ_RELAY_PORT             8787 (default)
   HQ_RELAY_KEYS             keys file, default <home>/.headquarters/channel/relay-keys.json (never in the repository)
+  HQ_RELAY_MACHINE          machine file, default <home>/.headquarters/channel/machine.json (never in the
+                            repository)
   HQ_RELAY_LOCKOUT_SECONDS  length of the lockout, 1..86400, default 600
   HQ_CHANNEL_STORE          the message store (see relay.ts), default <home>/.headquarters/channel/store.jsonl
   HQ_CHANNEL_HEARTBEAT_SECONDS, HQ_CHANNEL_STALE_SECONDS
@@ -36,6 +40,10 @@ Settings (environment variables; a variable that is set but empty or invalid exi
 Keys file: {"readKey","writeCode"}, each 16..256 printable characters without a space, the two different.
 --make-keys creates it with random values (refuses to overwrite) and prints them once: enter them in the app
 and do not paste them anywhere else. On Windows the access rules of your user profile apply to the file.
+
+Machine file: {"id":"<random UUID>","label":""} says which PC this is. The relay creates it at its first start
+when it is missing and never overwrites it; an invalid one stops the start. "label" is optional (at most 40
+characters, no control characters): edit the file, then restart the relay (it is read once, at start).
 
 Headers
   Authorization: Bearer <readKey>     needed for every request
@@ -52,6 +60,7 @@ Endpoints (JSON in and out, UTF-8; other paths 404, wrong method 405)
   POST /delete   {"id"}                           mark deleted. 200 {"id"}
   GET  /presence                                  who is listening: {"sessions":[{"session","account",
                                                   "state"}],"accounts":{"C","P","L"}}
+  GET  /info                                      which PC this is: {"machine":{"id","label"}}
 Presence: each running "relay.ts listen" writes a heartbeat every 30 seconds. A state is "listening" while
 such a listener runs and beat within the last 90 seconds, else "stored, nobody listening". "sessions" lists
 the listening ones that have a session name; one listener per session name (a second one is refused as
@@ -84,7 +93,6 @@ const WATCH_MS = 250;
 const ID_RE = /^[A-Za-z0-9-]{1,64}$/;
 const KEY_RE = /^[\x21-\x7e]{16,256}$/;
 const CLI = path.join(import.meta.dirname, "relay.ts");
-const REPO_ROOT = path.resolve(import.meta.dirname, "..", "..");
 
 const ERRORS: Record<number, string> = {
   400: "invalid request",
@@ -115,27 +123,6 @@ export interface Keys {
 
 const defaultKeysFile = (): string => path.join(os.homedir(), ".headquarters", "channel", "relay-keys.json");
 
-// Refuses a keys file that would live inside the repository (it would risk being committed).
-function refuseInsideRepo(file: string): void {
-  let dir = path.dirname(path.resolve(file));
-  const rest: string[] = [];
-  for (;;) {
-    try {
-      dir = fs.realpathSync(dir);
-      break;
-    } catch {
-      const up = path.dirname(dir);
-      if (up === dir) break;
-      rest.unshift(path.basename(dir));
-      dir = up;
-    }
-  }
-  const full = path.join(dir, ...rest, path.basename(file));
-  const rel = path.relative(fs.realpathSync(REPO_ROOT), full);
-  if (rel !== "" && rel !== ".." && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel))
-    throw new Error("the keys file must be outside the repository");
-}
-
 function checkKeys(k: unknown): Keys {
   const o = k as Partial<Keys> | null;
   if (typeof o !== "object" || o === null) throw new Error("not a JSON object");
@@ -150,7 +137,7 @@ function checkKeys(k: unknown): Keys {
 export function loadKeys(file: string): Keys {
   const hint = "Create the keys with: node tools/channel/relay-server.ts --make-keys";
   try {
-    refuseInsideRepo(file);
+    refuseInsideRepo(file, "keys file");
   } catch (e) {
     throw new Error(`${(e as Error).message}. ${hint}`);
   }
@@ -183,7 +170,7 @@ export function loadKeys(file: string): Keys {
 }
 
 export function makeKeys(file: string): Keys {
-  refuseInsideRepo(file);
+  refuseInsideRepo(file, "keys file");
   const keys: Keys = {
     readKey: crypto.randomBytes(24).toString("base64url"),
     writeCode: crypto.randomBytes(24).toString("base64url"),
@@ -230,6 +217,7 @@ export interface RelayOptions {
   host: string;
   port: number;
   keysFile: string;
+  machineFile: string; // required, so no caller falls back to the real home folder by accident
   lockoutSeconds: number;
   staleSeconds?: number; // a listener that did not beat for this long is not listening
   log?: (line: string) => void;
@@ -246,6 +234,7 @@ export function createRelay(opts: RelayOptions) {
   const presence = createReader(stale); // it remembers the beats it saw, so there is one per relay
   const bindHost = host === "localhost" ? "127.0.0.1" : host;
   const keys = loadKeys(keysFile);
+  const machine = loadOrCreateMachine(opts.machineFile); // after the keys: no keys, no machine file
   const readDigest = sha(keys.readKey);
   const writeDigest = sha(keys.writeCode);
   const log = opts.log ?? ((line: string) => process.stderr.write(`${line}\n`));
@@ -520,6 +509,7 @@ export function createRelay(opts: RelayOptions) {
     "/answer": "POST",
     "/delete": "POST",
     "/presence": "GET",
+    "/info": "GET",
   };
 
   function getPresence(req: http.IncomingMessage, res: http.ServerResponse): void {
@@ -646,6 +636,7 @@ export function createRelay(opts: RelayOptions) {
     if (route === "/messages") return getMessages(req, res, url.searchParams);
     if (route === "/events") return getEvents(req, res, url.searchParams);
     if (route === "/presence") return getPresence(req, res);
+    if (route === "/info") return send(req, res, 200, { machine });
     const body = parseJsonObject(await readBody(req));
     if (route === "/message") return postMessage(req, res, body);
     if (route === "/answer") return postAnswer(req, res, body);
@@ -767,12 +758,16 @@ async function main(argv: string[]): Promise<void> {
   if (!/^\d{1,6}$/.test(lockText) || Number(lockText) < 1 || Number(lockText) > 86_400)
     usageError("HQ_RELAY_LOCKOUT_SECONDS must be a whole number from 1 to 86400");
 
+  const machineEnv = envValue("HQ_RELAY_MACHINE");
+  if (machineEnv === "") usageError("HQ_RELAY_MACHINE is set but empty");
+
   try {
     heartbeatMs(); // the relay does not beat, but an invalid setting is refused here too
     const relay = createRelay({
       host,
       port: Number(portText),
       keysFile,
+      machineFile: machineEnv ?? defaultMachineFile(),
       lockoutSeconds: Number(lockText),
       staleSeconds: staleMs() / 1000,
     });

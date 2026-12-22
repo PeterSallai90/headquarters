@@ -57,4 +57,6 @@ How to check: from the phone, only `https://<machine>.<tailnet>.ts.net` (port 44
 
 ## Second PC
 
-The laptop runs its own relay and its own `tailscale serve`, gets its own machine name in the tailnet, and the phone lists both addresses and merges the results; nothing is mirrored between PCs. The automatic start is set up there with the same steps ([channel-autostart.md](channel-autostart.md)).
+The second PC runs its own relay and its own `tailscale serve` and gets its own machine name in the tailnet; the
+phone lists both addresses and nothing is mirrored between PCs. Follow
+[channel-second-pc.md](channel-second-pc.md) there.
