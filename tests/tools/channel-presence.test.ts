@@ -220,8 +220,10 @@ const deadPid = (): number => {
 };
 const DAY = 86_400_000;
 
-async function inbox(store: string, text: string, session?: string) {
-  const r = await run(store, ["inbox", text, ...(session === undefined ? [] : ["--session", session])]);
+// A listener with --account skips messages without that account (until #120).
+async function inbox(store: string, text: string, session?: string, account?: string) {
+  const to = [...(session === undefined ? [] : ["--session", session]), ...(account ? ["--account", account] : [])];
+  const r = await run(store, ["inbox", text, ...to]);
   assert.equal(r.code, 0, r.stderr);
   return JSON.parse(r.stdout).id as string;
 }
@@ -773,7 +775,7 @@ describe("#118 AC3: one listener per session", () => {
     );
     const beat = files(store)[0].beat;
     await until("the first still beats", () => (files(store)[0]?.beat ?? 0) > beat);
-    await inbox(store, "for the first", "Project C");
+    await inbox(store, "for the first", "Project C", "C");
     const r = await first.done;
     assert.equal(r.code, 0, r.stderr);
     assert.equal(JSON.parse(r.stdout).text, "for the first");
@@ -1146,8 +1148,9 @@ describe("#118 AC8: no message text, key or path leaks", () => {
       .join("\n");
     const refused = await run(store, listenArgs("Project C", [], 10), FAST);
     assert.equal(refused.code, 1);
-    await inbox(store, "end", "Project C");
+    await inbox(store, "end", "Project C", "C");
     const r = await l.done;
+    assert.equal(r.code, 0, r.stderr);
     const haystack = [res.text, onDisk, r.stderr, refused.stderr, relay.stderr()].join("\n");
     for (const needle of [text, relay.readKey, relay.writeCode, path.dirname(store), os.tmpdir()]) {
       assert.ok(!haystack.includes(needle), "a secret, text or path was found");
