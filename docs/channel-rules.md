@@ -22,6 +22,11 @@ relay CLI is `tools/channel/relay.ts`.
   start, so nothing waits for the owner.
 - A message that needs an answer is sent without `--notice` and stays open until it is answered or deleted.
 - After an error (exit 1) or a timeout (exit 2) restart the listener too.
+- Exception: there is one listener per session name. When `listen` exits 1 with "already listening", do not
+  restart it. Keep the running one if this session started it; otherwise tell the owner in one line which
+  session name is taken.
+- `relay listen` shows the session as listening while it runs; with no listener the phone sees "stored, nobody
+  listening".
 - Send "started" before long work. Name the project in every reply. If the project is unclear, ask back with
   at most 6 choices.
 - `listen` skips every message created before it started, with or without a session name. After every

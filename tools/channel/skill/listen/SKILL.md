@@ -29,13 +29,17 @@ node tools/channel/relay.ts listen --session "Project C" --timeout 3600
 
 ## When the listener ends
 
-Exit codes: 0 message, 1 error, 2 timeout. Restart the listener after every outcome:
+Exit codes: 0 message, 1 error, 2 timeout. Restart the listener after every outcome, with one exception
+(a refused second listener, below):
 
 - Exit 0 (a message): handle it (see below), reply, then restart the listener. Restart after every message.
 - Exit 1 (error): read stderr, tell the owner in one short line if it repeats, and restart the listener.
+- Exit 1 with "already listening" on stderr: a listener for this session name is running, so this one was
+  refused. Do not restart it (it would be refused again and again). If this session started the running one,
+  keep that one; otherwise tell the owner in one line which session name is taken.
 - Exit 2 (timeout, nothing arrived): restart the listener silently.
 
-Never leave the session without a running listener.
+Never leave the session without a running listener, unless another listener already has its session name.
 
 ## Handle a message
 
