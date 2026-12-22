@@ -1,9 +1,10 @@
 # Headquarters mobile (the phone app)
 
-An Android app that connects to the channel relay on each of your PCs. It shows whether each PC can
-be reached and keeps each write code behind your fingerprint. Reading and answering messages comes
-in a later step (#115). The code is in `phone-app/`; the decisions behind it are in
-[ADR 0016](adr/0016-android-app-stack.md).
+An Android app that connects to the channel relay on each of your PCs. It shows your message threads
+and lets you read them, shows whether each PC can be reached, and keeps each write code behind your
+fingerprint. Answering and writing messages from the phone comes in a later step (#138). The code is
+in `phone-app/`; the decisions behind it are in [ADR 0016](adr/0016-android-app-stack.md) and
+[ADR 0017](adr/0017-phone-message-sync-and-cache.md).
 
 Names below in `<...>` are placeholders. Write real names and keys only on your own devices, never
 in this repository.
@@ -116,13 +117,57 @@ Use one of the two ways.
 Do not send the keys to yourself by e-mail or chat. Type them in, or paste them from a password
 manager that you already use on both devices. The app never shows a stored key again.
 
-To change a PC, tap it, edit what you need and tap "Save". An empty "Read key" or "Write code
-(optional)" keeps the stored one. To delete it, tap "Remove PC" and confirm.
+The app starts on "Messages". The list of PCs is behind the button "PCs"; "Messages" or the back
+button returns.
+
+To change a PC, tap it in that list, edit what you need and tap "Save". An empty "Read key" or "Write code
+(optional)" keeps the stored one. To delete it, tap "Remove PC" and confirm; its stored keys and messages are deleted from the phone.
+
+## Messages
+
+The start screen "Messages" has one row for each thread: all messages of one PC with the same session
+name. Names are compared without case, extra spaces and a last part in brackets, so
+"Project C (phone)" and "project c" are one thread. Messages without a session name are in "Any
+session". The same name on two PCs gives two threads. The newest message is on top.
+
+| Shown in a row | Meaning |
+|---|---|
+| Green dot | A session with this name is listening on that PC right now. It can lag by about half a minute. |
+| Question | A question in this thread waits for your answer. |
+| old | The PC cannot be read at the moment; you see what was read before. |
+
+Tap a thread to read it: the oldest message is at the top, the newest at the bottom. Your own
+messages are on the right ("You"), a session's on the left. A message that a program created is
+called "Automated message". "waiting" means no session has taken your message yet, "picked up" that
+one has. The choices of a question and the answer are listed as text. A very long text is shortened;
+"Show all" opens the rest.
+
+The app is read only: you cannot answer, write or delete from the phone yet. Text is shown exactly as
+written; links cannot be tapped.
+
+- **Refresh** loads everything again from each PC. Messages that the PC has removed as old disappear
+  from the phone then, too.
+- **A line at the top**, for example "Desk: offline, shown from 2026-01-01 10:15", names a PC that
+  cannot be read, with the status from the table below. Its threads stay.
+- **Same PC as <name>** in the list of PCs: two entries lead to the same PC. Its messages are listed
+  once. Remove or correct one of the two.
+- The app reads only while it is open on the screen. It does not notify you (#116).
+
+## What is stored on the phone
+
+- For each PC: its name, address and keys. The read key is encrypted with an Android Keystore key;
+  the write code with a key that needs your fingerprint.
+- For each PC: a copy of its newest 2,000 messages and of every open question, so that you can read
+  them while the PC is off. The file is encrypted with another Keystore key. Reading needs no
+  fingerprint: anyone who can use your unlocked phone can read the messages.
+- None of this is in a backup or on shared storage, and no message text or key is written to the
+  phone's log. Removing a PC, or changing its address, deletes its copy. Uninstalling the app deletes
+  everything.
 
 ## What the status of a PC means
 
-The app asks each PC when the list appears, when you come back to the app and when you tap "Check
-connection".
+The app asks each PC when the list of PCs appears, when you come back to that list and when you tap
+"Check connection". "Messages" shows the same words in its line at the top.
 
 | Shown | Meaning | What to do |
 |---|---|---|
@@ -164,7 +209,7 @@ Do these once on your phone, with at least one PC set up.
 1. Add your PC, then a second one (for example the test page from check 3).
    Expected: both are listed, each with a status; one does not wait for the other.
 2. Add a PC without a write code. Expected: it shows "No write code".
-3. Close the app (swipe it away from the recent apps) and open it again.
+3. Close the app (swipe it away from the recent apps), open it again and tap "PCs".
    Expected: all PCs are still there.
 4. Tap a PC, change its name, tap "Save". Expected: the new name is listed.
 5. Tap a PC, tap "Remove PC", then "Cancel". Expected: the PC is still there.
@@ -236,3 +281,70 @@ appear there). Each request is one line; a write shows as `POST /delete`.
    and the same for the write code, the PC's name and its address.
    Expected: no lines.
 4. Switch "USB debugging" off.
+
+### 8. Messages with test data (#115, criteria 6, 7 and 13)
+
+The test data goes into a **temporary** message store, never into your own. For the test, the phone
+reads that store through a second relay on the same PC, with the same keys; your own relay keeps
+running, and nothing on the phone has to be typed in again. While this is set up, the phone does not
+see your real messages of that PC.
+
+Open three PowerShell windows in the repository folder. In **each** of them run first:
+
+```
+$env:HQ_CHANNEL_STORE = "$env:TEMP\hq-scroll-test\store.jsonl"
+```
+
+1. Window 1, the second relay: `node tools/channel/relay-server.ts --port 8788`
+   How to check: it prints `{"listening":"127.0.0.1:8788"}`.
+2. Window 2, the test data. First 500 notices (this takes a minute or two):
+
+   ```
+   1..500 | ForEach-Object { node tools/channel/relay.ts send --notice "Scroll test $_" --session "Scroll test" }
+   ```
+
+   Then one message of 100 KB with accents, an emoji, a tag and a link (a command line is too short
+   for it, and a PowerShell pipe can damage accents, so this line hands the text over itself):
+
+   ```
+   node -e "const s=require('node:child_process').spawnSync('node',['tools/channel/relay.ts','inbox','--stdin','--session','Scroll test'],{input:'Scroll test: árvíztűrő tükörfúrógép \u{1F600} https://example.invalid <b>x</b>\n'.repeat(1150),encoding:'utf8'});console.log(s.stdout||s.stderr)"
+   ```
+
+3. Point Tailscale at the second relay for the test:
+   `tailscale serve --bg --https=443 http://127.0.0.1:8788`
+4. On the phone, open the app and tap "Refresh".
+   Expected: a thread "Scroll test".
+5. Open it. Expected: it starts at the newest message. Scroll to the top and back.
+   Expected: smooth, all 500 notices and the long message are there.
+6. The long message is shortened. Tap "Show all". Expected: the rest appears and still scrolls
+   smoothly. The accents and the emoji are right, `<b>x</b>` is shown as written, and tapping the
+   address does nothing.
+7. Scroll to the middle of the thread and turn the phone. Then press Home and open the app again.
+   Expected: no crash, and you are at the same place. Do the same on "Messages".
+8. Window 3, a listener: `node tools/channel/relay.ts listen --session "Scroll test" --timeout 600`
+   It takes the long message and ends at once; run the same command again to keep a listener.
+   Expected on the phone within half a minute: the long message says "picked up", and the thread has
+   a green dot on "Messages".
+9. **Put everything back.** `tailscale serve --bg --https=443 http://127.0.0.1:8787` (your relay's
+   port, if you changed it), then `node tools/channel/check-tailscale.ts`.
+   How to check: it prints `serve on, funnel off`.
+10. Stop windows 1 and 3 with Ctrl+C, close all three windows, delete the folder
+    `%TEMP%\hq-scroll-test`, and tap "Refresh" on the phone. Expected: your real messages are back and
+    "Scroll test" is gone.
+
+### 9. Offline, update and the list (#115)
+
+1. Open "Messages" with your real data. Switch Tailscale off on the phone and tap "Refresh".
+   Expected: a line "<name>: offline, shown from <date and time>"; the threads stay, marked "old".
+2. Close the app (swipe it away) and open it again. Expected: the same threads are there at once.
+3. Switch Tailscale on again. Expected: within a minute the line goes; "Refresh" does it at once.
+4. Install the new build over the app you already have (see "Updating"). Expected: your PCs are still
+   there, and after a restart with Tailscale off the messages are there, too.
+
+### 10. No message text in the phone's log (#115, criterion 8, optional)
+
+1. With "USB debugging" on, run `& "<SDK folder>\platform-tools\adb.exe" logcat -c`. Then open the
+   app, tap "Refresh" and open a thread.
+2. Run `& "<SDK folder>\platform-tools\adb.exe" logcat -d | Select-String -SimpleMatch "<a few words from one of your messages>"`.
+   Expected: no lines.
+3. Switch "USB debugging" off.
