@@ -19,6 +19,7 @@ import { createRestoreLog } from "../../src/server/restore/restore-log.ts";
 import { createRestoreService } from "../../src/server/restore/service.ts";
 import { type Harness, harness, type Json, json, ORIGIN, P, STAMP } from "./backup-app.ts";
 import { noGh } from "./gh.ts";
+import { fileCalls, waitForProgress } from "./progress.ts";
 
 export * from "./backup-app.ts";
 
@@ -166,15 +167,27 @@ export async function startReview(
 }
 
 export async function waitReview(h: Harness, id: string, states: string[]): Promise<Json> {
-  const until = Date.now() + 60_000;
-  for (;;) {
-    const res = await get(h, `/api/restore/reviews/${id}`);
-    assert.equal(res.status, 200);
-    const r = await json(res);
-    if (states.includes(r.state)) return r;
-    assert.ok(Date.now() < until, `review stuck in ${r.state}`);
-    await new Promise((r) => setTimeout(r, 25));
+  const calls = fileCalls();
+  let r: Json;
+  try {
+    await waitForProgress(
+      async () => {
+        const res = await get(h, `/api/restore/reviews/${id}`);
+        assert.equal(res.status, 200);
+        r = await json(res);
+        return states.includes(r.state);
+      },
+      // The checks right before the write have no product counter: file system calls stand in for it.
+      () =>
+        `${r.state}, ${r.progress?.done ?? 0} files and ${r.progress?.bytesDone ?? 0} bytes done` +
+        (r.state === "writing" && !r.progress?.done ? `, ${calls.count()} file calls` : ""),
+      60_000,
+      () => `review stuck in ${r.state}`,
+    );
+  } finally {
+    calls.stop();
   }
+  return r;
 }
 
 export async function rows(h: Harness, id: string, group: string, offset = 0, limit = 500): Promise<Json> {

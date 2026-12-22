@@ -226,12 +226,18 @@ test(
 );
 test("AC9 a second launch while one is running answers 409 busy; Open is not blocked by it", opts, async () => {
   let release: (v: { kind: string }) => void = () => {};
-  const hold = () => new Promise<{ kind: string }>((r) => (release = r));
+  let called: () => void = () => {};
+  const launched = new Promise<void>((r) => (called = r));
+  const hold = () =>
+    new Promise<{ kind: string }>((r) => {
+      release = r;
+      called();
+    });
   const el = fakeEditorLauncher(hold);
   const f = editorFixture((root) => put(root, "a.txt"), { editorLauncher: el });
   await withEditor(f);
   const first = openEditor(f, "a.txt");
-  await new Promise((r) => setTimeout(r, 30));
+  await launched;
   const other = await openDefault(f, "a.txt");
   assert.equal(other.status, 200, "Open is not blocked by the editor launch");
   release({ kind: "busy" });

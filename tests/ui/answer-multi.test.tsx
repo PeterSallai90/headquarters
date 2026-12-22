@@ -254,24 +254,28 @@ describe("AC8 large data", () => {
       [`Q${i + 1}. Question number ${i + 1}?`, ...letters.map((l) => `${l}) choice ${l}`)].join("\n"),
     ).join("\n");
     await open(q, { questionRest: "" });
-    expect(screen.getAllByRole("button", { name: /^Question \d+, option / })).toHaveLength(1300);
-    // The criterion is the time of one button click. The button lookup (getByRole over 1300
-    // buttons) is kept out of the timing: it is test-library cost, not click cost. Both paths
+    const options = screen.getAllByRole("button", { name: /^Question \d+, option / });
+    expect(options).toHaveLength(1300);
+    // Role lookups over 1300 buttons are slow (#130): the buttons and the box are looked up once.
+    const byName = new Map(options.map((b) => [b.getAttribute("aria-label"), b]));
+    const box = field();
+    // The criterion is the time of one button click. The button lookup is kept out of the
+    // timing: it is test-library cost, not click cost. Both paths
     // are timed: a first answer on several questions, and changed answers on one question.
     const times: number[] = [];
     const click = (n: number, l: string) => {
-      const button = opt(n, l);
+      const button = byName.get(`Question ${n}, option ${l}`) as HTMLElement;
       const t0 = performance.now();
       fireEvent.click(button);
       times.push(performance.now() - t0);
     };
     for (const n of [1, 25, 50]) {
       click(n, "z");
-      expect(field().value).toContain(`${n}. z`);
+      expect(box.value).toContain(`${n}. z`);
     }
     for (const l of ["y", "x", "w", "v", "u"]) {
       click(50, l);
-      expect(field().value).toContain(`50. ${l}`);
+      expect(box.value).toContain(`50. ${l}`);
     }
     expect(Math.max(...times)).toBeLessThan(100);
   });

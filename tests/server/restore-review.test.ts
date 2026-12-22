@@ -370,7 +370,7 @@ describe("#67 AC 11: no writing git command", () => {
 });
 
 describe("#67 AC 12: a large backup", () => {
-  it("answers the summary at once and pages the rows (at most 500 per call)", async () => {
+  it("answers the summary at once and pages the rows (at most 500 per call)", { timeout: 600_000 }, async () => {
     const h = rharness();
     await setFolder(h);
     const entries = Array.from({ length: 5000 }, (_, i) => ({

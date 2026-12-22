@@ -113,6 +113,13 @@ async function hashFile(file: string): Promise<string> {
   }
 }
 
+/**
+ * An ignored file is looked at up to four times: in the backup, in the project before and after the git call,
+ * and in the comparison; a refused or unreadable one gets fewer looks and then counts as done. The progress
+ * counts these looks, so it moves during the whole review and reaches the total only with the last one.
+ */
+const LOOKS = 4;
+
 const codeOf = (e: unknown): string => (e as NodeJS.ErrnoException | undefined)?.code ?? "";
 
 /** What lstat (and, for a file of the same size, the content) says about one project file. */
@@ -184,7 +191,15 @@ export async function reviewEntries(
   const ignored = entries.filter((e) => e.source === "ignored");
   const total = ignored.length;
   const bytesTotal = ignored.reduce((n, e) => n + e.size, 0);
-  progress(0, total, 0, bytesTotal);
+  let looks = 0;
+  let byteLooks = 0;
+  const report = () => progress(Math.floor(looks / LOOKS), total, Math.floor(byteLooks / LOOKS), bytesTotal);
+  const looked = (size: number) => {
+    looks++;
+    byteLooks += size;
+    report();
+  };
+  report();
 
   // Path rules and the backup side. Only entries that pass go on.
   let pending: ReviewEntry[] = [];
@@ -211,14 +226,17 @@ export async function reviewEntries(
     }
     if (good) readable.push(e);
     else e.marker = "unreadable";
+    looked(e.size);
   }
   pending = readable;
 
   // Does git ignore each path right now? One call for all of them.
+  const sizes = new Map(pending.map((e) => [e.path, e.size]));
   const ign = await checkIgnored(
     deps.git,
     realRoot,
     pending.map((e) => e.path),
+    (p) => looked(sizes.get(p) ?? 0),
   );
   if (!ign.ok) return blocked(ign.code);
   const toCheck: ReviewEntry[] = [];
@@ -228,11 +246,11 @@ export async function reviewEntries(
     else refuse(e, "not-ignored");
   }
 
-  // The project side.
-  const checking = new Set(toCheck);
-  let done = ignored.length - toCheck.length;
-  let bytesDone = ignored.reduce((n, e) => n + (checking.has(e) ? 0 : e.size), 0);
-  progress(done, total, bytesDone, bytesTotal);
+  // The project side. A file that dropped out needs no further look; the others have had all but the last one.
+  const bytesToCheck = toCheck.reduce((n, e) => n + e.size, 0);
+  looks = LOOKS * total - toCheck.length;
+  byteLooks = LOOKS * bytesTotal - bytesToCheck;
+  report();
   for (const e of toCheck) {
     const { facts, stat } = await targetFacts(realRoot, e.segs as string[], e);
     const c = classifyTarget(facts);
@@ -242,9 +260,7 @@ export async function reviewEntries(
       e.targetSize = stat.size;
       e.targetMtimeMs = stat.mtimeMs;
     }
-    done++;
-    bytesDone += e.size;
-    progress(done, total, bytesDone, bytesTotal);
+    looked(e.size);
   }
   return { ok: true, entries };
 }
