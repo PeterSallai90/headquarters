@@ -496,12 +496,10 @@ describe("empty store and size (AC9)", () => {
     const lines: string[] = [];
     for (let i = 0; i < 10_000; i++) lines.push(line.split(id).join(`id-${i}`));
     fs.writeFileSync(store, `${lines.join("\n")}\n`);
-    const t0 = Date.now();
+    // The 2 s limit is measured by npm run test:perf.
     const r = await run(store, ["list"]);
-    const ms = Date.now() - t0;
     assert.equal(r.code, 0, r.stderr);
     assert.equal(r.stdout.split("\n").filter((l) => l !== "").length, 10_000);
-    assert.ok(ms < 2000, `took ${ms} ms`);
   });
 });
 

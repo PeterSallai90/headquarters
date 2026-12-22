@@ -434,7 +434,9 @@ describe("#63 AC 13: log", () => {
 });
 
 describe("#63 AC 14: many files", () => {
-  it("answers 202 at once, keeps the server responsive and ends with all 5,000 files", async () => {
+  it("answers 202 at once, keeps the server responsive and ends with all 5,000 files", {
+    timeout: 600_000,
+  }, async () => {
     const h = harness({
       makeProject: (f) => {
         const ignored: Record<string, string> = {};

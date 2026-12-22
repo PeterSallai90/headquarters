@@ -1128,10 +1128,8 @@ describe("#118 AC7: GET /presence", () => {
       put(dir, { session: `old ${i}`, account: "L" }, DAY);
     }
     for (let i = 0; i < 50; i++) put(dir, { session: `live ${String(i).padStart(2, "0")}`, account: "C" });
-    const t0 = performance.now();
+    // The 1 s limit is measured by npm run test:perf.
     const answer = await getPresence(relay);
-    const took = performance.now() - t0;
-    assert.ok(took < 1000, `took ${took} ms`);
     assert.equal(answer.sessions.length, 50);
     assert.deepEqual(answer.accounts, { C: ON, P: OFF, L: OFF });
   });

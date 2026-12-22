@@ -15,6 +15,7 @@ import { createGhRunner } from "../../src/server/github/gh.ts";
 import { createRegistry } from "../../src/server/registry.ts";
 import { createSettingsStore } from "../../src/server/settings.ts";
 import { noGh } from "./gh.ts";
+import { fileCalls, waitForProgress } from "./progress.ts";
 
 export const P = 5194;
 export const H = { Host: `127.0.0.1:${P}` };
@@ -208,15 +209,28 @@ export type Json = any;
 export const json = async (res: Response): Promise<Json> => res.json();
 
 export async function waitRun(h: Harness, runId: string, states = ["done", "cancelled"]): Promise<Json> {
-  const until = Date.now() + 60_000;
-  for (;;) {
-    const res = await get(h, `/api/backup/runs/${runId}`);
-    assert.equal(res.status, 200);
-    const run = await json(res);
-    if (states.includes(run.state)) return run;
-    assert.ok(Date.now() < until, `run stuck in ${run.state}`);
-    await new Promise((r) => setTimeout(r, 25));
+  const calls = fileCalls();
+  let run: Json;
+  const sum = (key: string) => (run.projects as Json[]).reduce((n, p) => n + (p[key] ?? 0), 0);
+  try {
+    await waitForProgress(
+      async () => {
+        const res = await get(h, `/api/backup/runs/${runId}`);
+        assert.equal(res.status, 200);
+        run = await json(res);
+        return states.includes(run.state);
+      },
+      // The scan has no product counter before the first copied file: file system calls stand in for it.
+      () =>
+        `${run.state}, ${sum("filesDone")} files and ${sum("bytesDone")} bytes copied` +
+        (run.state === "scanning" ? `, ${calls.count()} file calls` : ""),
+      60_000,
+      () => `run stuck in ${run.state}`,
+    );
+  } finally {
+    calls.stop();
   }
+  return run;
 }
 
 /** Starts a run and waits for the end (confirms a large backup when `proceed` is set). */

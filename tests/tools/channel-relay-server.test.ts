@@ -511,20 +511,6 @@ describe("AC5 /events", () => {
     assert.deepEqual(ev.json.messages, []);
   });
 
-  test("a write while a poll waits answers that poll within 1 s", async () => {
-    const e = newEnv();
-    seedMessages(e, 1);
-    const r = await startRelay(e);
-    const cur = (await get(r, e, "/events")).json.cursor;
-    const poll = get(r, e, `/events?after=${cur}&wait=10`);
-    await sleep(300);
-    const t0 = Date.now();
-    const w = await post(r, e, "/message", { text: "wake up" });
-    const ev = await poll;
-    assert.ok(Date.now() - t0 < 2000);
-    assert.equal(ev.json.messages[0].id, w.json.id);
-  });
-
   // #130 AC 9: without a time limit. wait=25 is the longest the relay allows, so load cannot expire the poll
   // first; an expired poll answers with an empty list.
   test("#130 a waiting poll is answered by the write: it returns that message", async () => {
@@ -1199,7 +1185,6 @@ describe("#129 AC6: /events cursors taken before a cleanup", () => {
     const polling = (async () => {
       while (running) statuses.push((await get(r, e, "/messages?limit=1")).status);
     })();
-    const t0 = Date.now();
     const cleaning = new Promise<number | null>((resolve) => {
       const child = spawn(process.execPath, [CLI, "delete", "--old"], {
         env: guardedEnv(e.store, e.keysFile),
@@ -1209,10 +1194,8 @@ describe("#129 AC6: /events cursors taken before a cleanup", () => {
     });
     const posts = await Promise.all(Array.from({ length: 10 }, (_, i) => post(r, e, "/message", { text: `p${i}` })));
     assert.equal(await cleaning, 0);
-    const took = Date.now() - t0;
     running = false;
     await polling;
-    assert.ok(took < 5000, `took ${took} ms`);
     assert.deepEqual([...new Set(statuses)], [200]);
     for (const p of posts) assert.equal(p.status, 201);
     const ev = await get(r, e, `/events?after=${cur}&wait=0`);

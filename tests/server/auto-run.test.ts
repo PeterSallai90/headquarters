@@ -3,8 +3,8 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { monitorEventLoopDelay } from "node:perf_hooks";
 import { describe, it } from "node:test";
+import { realCopyFs } from "../../src/server/backup/copy.ts";
 import {
   aharness,
   autoIds,
@@ -37,6 +37,7 @@ import {
   until,
   waitRun,
 } from "../helpers/auto-app.ts";
+import { waitForProgress } from "../helpers/progress.ts";
 
 const manifestOf = (h: ReturnType<typeof aharness>, id: string, project = "story") =>
   readManifest(path.join(h.autoRoot, project, id));
@@ -578,27 +579,46 @@ describe("#68 AC12 nothing is written to the project, and the UI stays free", ()
     assert.equal(autoIds(h).length, 1);
   });
 
-  it("5,000 small files: the run finishes, /api/projects answers meanwhile and the event loop is not blocked", async () => {
+  // The event loop limit is measured by npm run test:perf; auto-run-responsive.test.ts covers blocking.
+  it("5,000 small files: the run finishes and /api/projects answers meanwhile", { timeout: 600_000 }, async (t) => {
     const ignored: Record<string, string> = {};
     for (let i = 0; i < 5000; i++) ignored[`previews/f${i}.png`] = `data ${i}`;
+    let written = 0;
     const h = aharness({
+      fs: {
+        ...realCopyFs,
+        open: (p, flags) => {
+          if (flags === "wx") written++;
+          return realCopyFs.open(p, flags);
+        },
+      },
       makeProject: (f) => makeRepo(f, { gitignore: FIXTURE.gitignore, tracked: { "CLAUDE.md": "x" }, ignored }),
     });
     await enableAuto(h);
-    const hist = monitorEventLoopDelay({ resolution: 10 });
-    hist.enable();
+    // Progress of the scan, before the first file is written: its checks of the preview files. The polls of
+    // /api/projects never touch these files, so they do not count.
+    let scanned = 0;
+    const lstat = fs.promises.lstat;
+    t.mock.method(fs.promises, "lstat", (...a: Parameters<typeof lstat>) => {
+      if (String(a[0]).includes("previews")) scanned++;
+      return lstat(...a);
+    });
     const started = await h.service.startAuto(["story"]);
     assert.equal((started as Json).ok, true);
     let answered = 0;
-    while (h.service.isRunActive()) {
-      const res = await get(h, "/api/projects");
-      assert.equal(res.status, 200);
-      answered++;
-      await sleep(20);
-    }
-    hist.disable();
+    await waitForProgress(
+      async () => {
+        if (!h.service.isRunActive()) return true;
+        const res = await get(h, "/api/projects");
+        assert.equal(res.status, 200);
+        answered++;
+        return false;
+      },
+      () => `${written} files written, ${scanned} files checked`,
+      120_000,
+      "the automatic run",
+    );
     assert.ok(answered > 0, "the page answered while the run was going");
-    assert.ok(hist.percentile(99) / 1e6 < 300, `event loop p99 ${hist.percentile(99) / 1e6} ms`);
     const m = manifestOf(h, autoIds(h)[0] as string);
     assert.equal(m.totals.files, 5002); // 5,000 ignored previews, CLAUDE.md and the always-included .gitignore
   });

@@ -351,7 +351,8 @@ test("AC12 concurrent reloads share one read", async () => {
   await a;
 });
 
-test("AC12 100 projects load in under 100 ms, without writing the file", async () => {
+// The 100 ms limit is measured by npm run test:perf.
+test("AC12 100 projects load, without writing the file", async () => {
   const base = tmp();
   const list = Array.from({ length: 100 }, (_, i) => mkProject(base, `p${i}`));
   const file = path.join(base, "p.json");
@@ -361,15 +362,7 @@ test("AC12 100 projects load in under 100 ms, without writing the file", async (
   const mtime = fs.statSync(file).mtimeMs;
   const reg = createRegistry(file);
   await reg.reload();
-  const times: number[] = [];
-  for (let i = 0; i < 3; i++) {
-    const t = performance.now();
-    const s = await reg.reload();
-    times.push(performance.now() - t);
-    assert.equal(s.ok, true);
-  }
-  times.sort((x, y) => x - y);
-  assert.ok(times[1] < 100, `median ${times[1]} ms`);
+  for (let i = 0; i < 3; i++) assert.equal((await reg.reload()).ok, true);
   assert.equal(fs.readFileSync(file, "utf8"), before);
   assert.equal(fs.statSync(file).mtimeMs, mtime);
 });
