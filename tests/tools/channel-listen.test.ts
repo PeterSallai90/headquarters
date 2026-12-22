@@ -8,6 +8,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { after, before, describe, test } from "node:test";
+import "./helpers/quiet-night.ts";
 
 const REPO = path.resolve(import.meta.dirname, "..", "..");
 const RELAY = path.join(REPO, "tools", "channel", "relay.ts");
@@ -182,17 +183,20 @@ describe("AC5: no session name", () => {
   });
 });
 
+// #140 replaced the night rule: the listener is told by exit code 3, not by a message.
 describe("AC6: night rule", () => {
   test("skill states the shutdown steps", () => {
-    const s = skill();
-    assert.match(s, /PC shuts down soon/i);
+    const s = skill().replace(/\*\*/g, "");
+    assert.match(s, /exit (code )?3/i);
     assert.match(s, /ready for shutdown/i);
     assert.match(s, /commit/i);
     assert.match(s, /handoff note/i);
     assert.match(s, /(do not|don't|never) start new work/i);
+    assert.match(s, /(do not|don't|never) restart/i);
   });
   test("rules file states the night rule too", () => {
     const r = rules();
+    assert.match(r, /exit (code )?3/i);
     assert.match(r, /ready for shutdown/i);
     assert.match(r, /night/i);
   });

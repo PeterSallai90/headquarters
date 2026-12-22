@@ -1,6 +1,6 @@
 # ADR 0014: Phone channel relay (HTTP)
 
-- Status: Proposed in the pull request of #112; accepted with it. Amended in #129, #118, #120 and #128 (last sections).
+- Status: Proposed in the pull request of #112; accepted with it. Amended in #129, #118, #120, #128 and #140 (last sections).
 - Date: 2026-12-21
 - Issues: #112 (HTTP relay), epic #109; builds on #110 (`tools/channel/relay.ts`), used by #113
   (`tailscale serve` check) and the phone app (#114)
@@ -267,3 +267,55 @@ B in all three.
 - A task without a session goes to whichever fitting listener looks first, whatever its project.
 - Open tasks older than 24 hours stay in the store until they are deleted (rule 9 keeps open ones).
 - An older relay process ignores the names and shows `seen` as before.
+
+## Amendment (#140): shutdown signal
+
+### Context
+
+On a night before a work day the owner turns the PC off. A listening session has no active turn, so the
+night guard hook never reaches it (owner decision D32: tell every listening session at wrap-up time). A
+session must obey this signal although nobody typed it, so a message must not be able to imitate it: any
+local process can write a `from: machine` message with any text.
+
+### Options
+
+| Question | Option | For | Against |
+|---|---|---|---|
+| How it arrives | A. A message in the store | No new contract | Needs a sender that runs at the right time, and an exception to "machine text is data" that anyone can imitate. |
+| | B. An exit code of the `listen` process the session started | Cannot come from the store; no sender, timer or cleanup | A new exit code that every skill copy must know. |
+| Which rule | A. Copy the times and holidays into the relay | No import | Two rules that drift apart. |
+| | B. Import the night guard | One rule, one settings file | The module ran its hook on import; it needs a main guard. |
+| When to check | A. An interval of some seconds | Fewer file reads | A task can be taken between wrap-up and the next check. |
+| | B. At the start of every look (200 ms) | From wrap-up on nothing is taken; no extra state | One small file read per look, next to the store read that is there already. |
+
+### Decision
+
+B in all three.
+
+30. Exit code 3 of `listen` means "the PC shuts down soon" and nothing else; no other command uses it. It
+    comes with one fixed JSON line with the keys `signal` ("shutdown"), `shutdown` ("HH:MM") and `text` ("PC
+    shuts down soon, leave a resumable state"). Only the time varies, and it comes from the night guard's settings.
+31. The exit code is the proof, not the line. A message is always printed with exit 0, so a message with the
+    same text or JSON keeps the authority rule of its `from`. There is no exception for `from: machine`.
+32. The rule is the night guard's own (`loadSettings` and `check`): the signal is due in its stages `wrapUp`,
+    `stop` and `late`. `listen` evaluates it after its arguments are checked and before it touches anything
+    (cleanup, presence, session claim), and again at the start of every look, before it chooses a task. So a
+    signal leaves the store unchanged. `--timeout 0` follows the same rule, and the signal wins over a timeout.
+33. A due signal is confirmed by a second evaluation 250 ms later: a settings file that is read while it is
+    being saved falls back to the defaults for a moment, and a false signal would end the listener for the night.
+34. `night-guard.ts` runs its hook only as the main module (`import.meta.main`). `listen` loads it with a dynamic
+    import: if it is missing or fails, `listen` prints one fixed warning on stderr and works without the
+    signal, and the other commands never load it.
+35. Nothing is stored. "Once per session" follows from the skill: after exit 3 the session does not restart
+    its listener.
+
+### Consequences
+
+- A session that follows an older copy of the skill restarts after every exit code and would loop from wrap-up
+  on. So every skill copy is updated, and running sessions start `/listen` again, together with the new CLI.
+- The session must see the exit code of `listen` itself: it runs the command alone, not in a pipe or a chain.
+- After the night the session listens again only when the owner starts `/listen` again.
+- Settings are per PC and per checkout; a checkout without `config/local/night-guard.json` uses the defaults.
+- The clock used in tests (`NIGHT_GUARD_NOW`) also works for `listen`, where it moves on from the start of the
+  listener. It changes only the night rule, not the age of messages.
+- The drift check also covers `tools/channel/shutdown.ts` and the main guard of `tools/night-guard/night-guard.ts`.
