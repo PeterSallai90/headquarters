@@ -9,6 +9,7 @@
 //   { "shutdown": "23:55", "plan": "22:00", "wrapUp": "23:15", "stop": "23:40",
 //     "country": "HU", "extraHolidays": ["2027-01-02"], "extraWorkdays": ["2027-01-09"] }
 // extraWorkdays are Saturdays made work days; extraHolidays are bridge days off.
+// All times are on the same evening, before midnight.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -141,9 +142,10 @@ export function check(now: Date, s: Settings): { stage: Stage; message: string }
   return { stage: "none", message: "" };
 }
 
-function now(): Date {
+// elapsedMs moves a fixed test time on, for a caller that keeps running (the channel listener).
+export function now(elapsedMs = 0): Date {
   const fake = process.env.NIGHT_GUARD_NOW;
-  return fake ? new Date(fake) : new Date();
+  return fake ? new Date(new Date(fake).getTime() + elapsedMs) : new Date();
 }
 
 // After a tool call, speak only when the stage changes, so long runs are not flooded.
@@ -180,9 +182,12 @@ function main(event: string | undefined): void {
   );
 }
 
-try {
-  main(process.argv[2]);
-} catch (e) {
-  // a reminder hook must never break a session
-  process.stderr.write(`night-guard: ${String(e)}\n`);
+// Only as the main module: the channel CLI imports the rule (#140).
+if (import.meta.main) {
+  try {
+    main(process.argv[2]);
+  } catch (e) {
+    // a reminder hook must never break a session
+    process.stderr.write(`night-guard: ${String(e)}\n`);
+  }
 }

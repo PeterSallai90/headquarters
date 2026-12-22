@@ -6,6 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { cleanPresence, createReader, createWriter, heartbeatMs, presenceDir, staleMs } from "./presence.ts";
+import { shutdownWatch } from "./shutdown.ts";
 import { completeLines, dropOld, fold, type Msg, storePath } from "./store.ts";
 
 const HELP = `Headquarters channel relay
@@ -19,6 +20,7 @@ Commands
   listen [--session <name>] [--account C|P|L] [--timeout <seconds>]
                                                     Take the oldest open incoming task that fits and is at most
                                                     24 hours old, or wait for one; print the message.
+                                                    When the PC shuts down soon: exit 3, no task taken.
   list [--open]                                     Print one message per line (JSON lines).
   list --unreported --session <name> [--account C|P|L]
                                                     Print the open tasks older than 24 hours that fit and were not
@@ -66,7 +68,11 @@ be combined with a text on the command line. Use it for long text (a Windows com
 so the text never shows in the process list.
 
 Output: stdout is exactly one JSON value (JSON lines for list); notes go to stderr.
-Exit codes: 0 ok, 1 error or refused, 2 timeout (nothing arrived).
+Exit codes: 0 ok, 1 error or refused, 2 timeout (nothing arrived), 3 the PC shuts down soon (listen only).
+
+Shutdown signal: on a night before a work day, from the night guard's wrap-up time on, listen ends with exit 3 and
+prints {"signal":"shutdown","shutdown":"HH:MM","text":"PC shuts down soon, leave a resumable state"}. It takes
+no task and stores nothing. Times and days: the settings of tools/night-guard/night-guard.ts.
 
 Store: HQ_CHANNEL_STORE (default <home>/.headquarters/channel/store.jsonl), one JSON event per line.
 
@@ -432,6 +438,12 @@ function claim(
 // A listener with an account takes messages for it or for no account; one without takes any.
 const fitsAccount = (m: Msg, acc: string | null): boolean => acc === null || !m.account || m.account === acc;
 
+// The one fixed line of exit code 3 (ADR 0014 rule 30); nothing from the store is in it.
+function shutdownSignal(shutdown: string): number {
+  out({ signal: "shutdown", shutdown, text: "PC shuts down soon, leave a resumable state" });
+  return 3;
+}
+
 async function cmdListen(a: Args, file: string): Promise<number> {
   const startMs = Date.now() - process.uptime() * 1000;
   const session = one(a, "session");
@@ -441,6 +453,12 @@ async function cmdListen(a: Args, file: string): Promise<number> {
   const heartbeat = heartbeatMs();
   const stale = staleMs();
   if (stale <= heartbeat) throw new Fail("HQ_CHANNEL_STALE_SECONDS must be greater than HQ_CHANNEL_HEARTBEAT_SECONDS");
+  // before anything is touched: a due signal leaves the store and the presence files as they are
+  const shutdownDue = await shutdownWatch(() => {
+    process.stderr.write("warning: the night guard cannot be checked; this listener gets no shutdown signal\n");
+  });
+  const dueNow = shutdownDue();
+  if (dueNow !== null) return shutdownSignal(dueNow);
   try {
     cleanup(file, CLEANUP_LOCK_WAIT_MS);
   } catch (e) {
@@ -472,8 +490,7 @@ async function cmdListen(a: Args, file: string): Promise<number> {
     }
     return oldest;
   };
-  const probe = (): Msg | undefined => {
-    writer?.tick();
+  const take = (): Msg | undefined => {
     if (!pick(load(file))) return undefined; // without the lock: an idle listener never locks
     return withLock(file, () => {
       const cur = pick(load(file)); // again: another listener may have taken it meanwhile
@@ -485,21 +502,29 @@ async function cmdListen(a: Args, file: string): Promise<number> {
       return after?.takenBy === by ? after : undefined;
     });
   };
+  const probe = (): { msg: Msg } | { shutdown: string } | undefined => {
+    const shutdown = shutdownDue(); // first, so that from wrap-up on nothing is taken
+    if (shutdown !== null) return { shutdown };
+    writer?.tick();
+    const msg = take();
+    return msg && { msg };
+  };
 
   const stop = (signal: NodeJS.Signals): void => {
     writer?.remove();
     process.exit(128 + os.constants.signals[signal]);
   };
   if (writer) for (const s of END_SIGNALS) process.on(s, stop);
-  let m: Msg | null;
+  let found: Awaited<ReturnType<typeof probe>> | null;
   try {
-    m = await poll(a, probe);
+    found = await poll(a, probe);
   } finally {
     writer?.remove();
     for (const s of END_SIGNALS) process.off(s, stop);
   }
-  if (!m) return 2;
-  out({ ...m, waited: Date.parse(m.created) < startMs });
+  if (!found) return 2;
+  if ("shutdown" in found) return shutdownSignal(found.shutdown);
+  out({ ...found.msg, waited: Date.parse(found.msg.created) < startMs });
   return 0;
 }
 
