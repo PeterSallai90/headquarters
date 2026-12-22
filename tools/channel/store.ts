@@ -22,6 +22,7 @@ export interface Msg {
   answer: Answer | null;
   takenBy: string | null;
   seen: boolean;
+  seenBy: string[]; // session names that were told about it (#128)
   [key: string]: unknown;
 }
 export type Ev = Record<string, unknown> & { type: string; id: string };
@@ -74,6 +75,7 @@ function foldEvents(events: Ev[]): Map<string, Msg> {
         answer: null,
         takenBy: null,
         seen: false,
+        seenBy: [],
       } as Msg;
       msgs.set(ev.id, msg);
       const current = typeof v === "number" && v >= 2;
@@ -88,8 +90,11 @@ function foldEvents(events: Ev[]): Map<string, Msg> {
     } else if (ev.type === "taken" && m.state === "open") {
       m.state = "taken";
       m.takenBy = String(ev.by);
-    } else if (ev.type === "seen") m.seen = true;
-    else if (ev.type === "deleted") {
+    } else if (ev.type === "seen") {
+      m.seen = true;
+      if (typeof ev.session === "string" && ev.session !== "" && !m.seenBy.includes(ev.session))
+        m.seenBy.push(ev.session);
+    } else if (ev.type === "deleted") {
       m.state = "deleted";
       m.deletedAt = String(ev.at);
     }

@@ -111,9 +111,19 @@ No `npm` step is needed for the relay.
     How to check: the session says that a machine message arrived and shows "test". It does not act on it,
     because it did not come from the phone. Writing to this PC from the phone comes with a later app update.
 
-The copy of the skill does not update itself. **After an update of this repository that changes the skill (this
-one, #120, does), repeat steps 16 and 17 on every PC, the first one too.** After an update of the relay, also
-restart it on that PC (steps 14 and 15).
+The copy of the skill does not update itself. **After an update of this repository that changes the skill, repeat
+steps 16 and 17 on every PC, the first one too.** After an update of the relay, also restart it on that PC
+(steps 14 and 15).
+
+**Once, with the update that lets a listener pick up waiting tasks (#128):** a new listener takes open tasks of
+the last 24 hours, also ones you already had done at the PC. So on each PC, before the first `/listen` after
+that update:
+
+1. Get the newest version (step 16), then run `node tools/channel/relay.ts list --open`.
+2. For every line with `"kind":"task"` that is already done, run `node tools/channel/relay.ts delete <id>` with
+   the `id` from that line.
+   How to check: `list --open` shows only tasks that still have to be done.
+3. Copy the skill again for each account (step 17).
 
 ## Team work with Claude Code
 
