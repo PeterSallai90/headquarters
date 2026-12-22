@@ -3,11 +3,16 @@ package app.headquarters.mobile
 import android.app.Activity
 import android.content.Context
 import app.headquarters.mobile.core.AppModel
+import app.headquarters.mobile.core.MessageCache
+import app.headquarters.mobile.core.MessageSync
+import app.headquarters.mobile.core.MessagesModel
 import app.headquarters.mobile.core.PcStore
 import app.headquarters.mobile.core.RelayWriter
 import app.headquarters.mobile.core.StatusChecker
+import app.headquarters.mobile.ui.Places
 import java.io.File
 import java.lang.ref.WeakReference
+import java.time.ZoneId
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -17,7 +22,9 @@ import kotlinx.coroutines.SupervisorJob
  * one write path. Used from the main thread only.
  */
 object AppGraph {
-    private var model: AppModel? = null
+    class Parts(val model: AppModel, val messages: MessagesModel, val places: Places)
+
+    private var parts: Parts? = null
 
     /** The screen the fingerprint prompt belongs to. */
     private var screen = WeakReference<Activity>(null)
@@ -30,20 +37,28 @@ object AppGraph {
         if (screen.get() === activity) screen.clear()
     }
 
-    fun model(context: Context): AppModel = model ?: create(context.applicationContext).also { model = it }
+    fun parts(context: Context): Parts = parts ?: create(context.applicationContext).also { parts = it }
 
-    private fun create(context: Context): AppModel {
-        // The no-backup folder: the stored list never leaves the phone.
+    private fun create(context: Context): Parts {
+        // The no-backup folder: the stored list and the messages never leave the phone.
         val store = PcStore(File(context.noBackupFilesDir, "pcs.json"))
         val box = KeystoreSecretBox()
         val vault = FingerprintVault(context) { screen.get() }
-        return AppModel(
+        val checker = StatusChecker(store, box)
+        // A key of its own: a replaced cache key never costs the stored read keys.
+        val cache = MessageCache(context.noBackupFilesDir, KeystoreSecretBox("message-cache", "message-cache"))
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+        val sync = MessageSync(store, box, checker, cache, scope, Dispatchers.IO)
+        val model = AppModel(
             store = store,
             box = box,
             vault = vault,
-            checker = StatusChecker(store, box),
+            checker = checker,
             writer = RelayWriter(store, box, vault),
-            scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
+            scope = scope,
+            sync = sync,
         )
+        val messages = MessagesModel(store, sync, scope, Dispatchers.IO, ZoneId.systemDefault())
+        return Parts(model, messages, Places())
     }
 }
