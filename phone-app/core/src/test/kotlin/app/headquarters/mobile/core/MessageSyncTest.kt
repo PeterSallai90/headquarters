@@ -393,6 +393,53 @@ class MessageSyncTest {
         assertTrue(state.notices.isEmpty())
     }
 
+    @Test
+    fun `AC9 after Refresh with a rejected key, 404 to everything does not cause endless requests`() = syncTest {
+        val pc = add("a", ONE, "Desk")
+        one.fail = { ReadAnswer.Failed(RelayStatus.KeyRejected) }
+        shown()
+        until("the notice") { state.notices == listOf("Desk: key rejected") }
+        one.fail = { ReadAnswer.Missing }
+        val before = one.requests.size
+        model.refresh()
+        pass(60 * 60_000)
+        val sent = one.requests.size - before
+        // At most /info, which an old relay does not have, and one request after it.
+        assertTrue("requests after one Refresh: $sent", sent in 1..2)
+        assertTrue(stored(pc).readKeyRejected)
+    }
+
+    @Test
+    fun `AC9 after Refresh on a locked PC, 404 to everything sends nothing more while it is locked`() = syncTest {
+        add("a", ONE, "Desk")
+        one.fail = { ReadAnswer.Failed(RelayStatus.Locked(10)) }
+        shown()
+        until("the notice") { state.notices == listOf("Desk: locked, try again in 10 minutes") }
+        one.fail = { ReadAnswer.Missing }
+        val before = one.requests.size
+        model.refresh()
+        pass(9 * 60_000)
+        val sent = one.requests.size - before
+        assertTrue("requests after one Refresh: $sent", sent in 1..2)
+    }
+
+    @Test
+    fun `AC9 Refresh gets through an old relay without info and presence`() = syncTest {
+        val pc = add("a", ONE, "Desk")
+        one.machineId = null
+        one.listeners = null
+        one.put(message("x", "Alpha"))
+        one.fail = { ReadAnswer.Failed(RelayStatus.KeyRejected) }
+        shown()
+        until("the notice") { state.notices == listOf("Desk: key rejected") }
+        one.fail = { null }
+        model.refresh()
+        until("the thread", 10_000) { rows().map { it.title } == listOf("Alpha") }
+        pass(60_000)
+        assertFalse(stored(pc).readKeyRejected)
+        assertTrue(state.notices.isEmpty())
+    }
+
     // ---- AC11 ----
 
     @Test
@@ -483,6 +530,37 @@ class MessageSyncTest {
         shown()
         until("both", 10_000) { rows().size == 2 }
         assertTrue(sync.samePc.value.isEmpty())
+    }
+
+    @Test
+    fun `AC11 a 404 on info forgets the cached PC id, so a later same PC keeps its older messages`() = syncTest {
+        val a = add("a", ONE, "Desk")
+        add("b", TWO, "Desk 2")
+        two.machineId = one.machineId
+        one.put(message("x", "Alpha", minute = 1))
+        two.put(message("x", "Alpha", minute = 1))
+        // The first entry is off, so only the second one learns the PC id and keeps it.
+        one.fail = { offline }
+        shown()
+        until("the second entry", 10_000) { rows().map { it.pcName } == listOf("Desk 2") }
+        model.hide()
+        settle()
+        // Its relay has no /info any more; then the first entry comes on.
+        two.machineId = null
+        shown()
+        until("the long poll", 10_000) { two.requests.last().let { it.path == "events" && it.wait > 0 } }
+        one.fail = { null }
+        until("the first entry", 120_000) { rows().any { it.pcName == "Desk" } }
+        pass(60_000)
+        assertTrue("its PC id is unknown: ${sync.samePc.value}", sync.samePc.value.isEmpty())
+
+        store.remove(a)
+        sync.forget(a)
+        sync.wake()
+        two.put(message("y", "Beta", minute = 2))
+        until("the new message", 60_000) { rows().any { it.title == "Beta" } }
+        pass(1_000)
+        assertEquals(listOf("Beta", "Alpha"), rows().map { it.title })
     }
 
     // ---- AC12 ----

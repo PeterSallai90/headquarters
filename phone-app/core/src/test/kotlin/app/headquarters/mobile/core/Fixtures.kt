@@ -11,6 +11,7 @@ import java.net.ServerSocket
 import java.net.Socket
 import java.nio.file.Files
 import java.security.KeyStore
+import java.security.MessageDigest
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -207,10 +208,13 @@ private fun scramble(bytes: ByteArray, with: Int) = ByteArray(bytes.size) { (byt
 class StubBox : SecretBox {
     @Volatile var broken = false
 
-    override fun seal(pc: PcId, plain: ByteArray) = Sealed(pc.value.encodeToByteArray(), scramble(plain, 0x5A))
+    override fun seal(pc: PcId, plain: ByteArray) = Sealed(iv(pc), scramble(plain, 0x5A))
 
     override fun open(pc: PcId, s: Sealed): Secret? =
-        if (broken || !s.iv.contentEquals(pc.value.encodeToByteArray())) null else Secret(scramble(s.ct, 0x5A))
+        if (broken || !s.iv.contentEquals(iv(pc))) null else Secret(scramble(s.ct, 0x5A))
+
+    /** 12 bytes that do not show the PC id: the IV is stored in clear (ADR 0017). */
+    private fun iv(pc: PcId) = MessageDigest.getInstance("SHA-256").digest(pc.value.encodeToByteArray()).copyOf(12)
 }
 
 /** Stand-in for the fingerprint prompt and the Keystore keys of the write codes. */

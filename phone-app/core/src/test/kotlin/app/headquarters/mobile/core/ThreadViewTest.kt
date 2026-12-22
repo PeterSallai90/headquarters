@@ -137,6 +137,22 @@ class ThreadViewTest {
     }
 
     @Test
+    fun `AC6 a short heading before a long paragraph is not shortened to the heading only`() = syncTest {
+        val heading = "Summary\n\n"
+        val text = heading + "word ".repeat(600)
+        val view = thread(message("x", text = text))
+        val start = parts(view).single()
+        assertTrue(start.showAll)
+        assertTrue(text.startsWith(start.text.value))
+        assertTrue("characters shown: ${start.text.value.length}", start.text.value.length in 1_000..2_000)
+
+        model.showAll("x")
+        until("all parts") { parts(state.thread!!).size > 1 }
+        assertEquals(text, state.thread!!.text("x"))
+        assertTrue(parts(state.thread!!).all { it.text.value.length in 1..2_000 })
+    }
+
+    @Test
     fun `AC6 a thread of 500 messages is all there`() = syncTest {
         add("a", ONE, "Desk")
         one.putAll((1..500).map { message("m$it", minute = it) })

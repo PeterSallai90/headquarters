@@ -1,7 +1,12 @@
 package app.headquarters.mobile.core
 
 import java.util.Base64
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -303,6 +308,60 @@ class AppModelTest {
         until("the request") { relay.requests.size == 2 }
         delay(300)
         assertEquals(2, relay.requests.size)
+    }
+
+    /**
+     * Saves with the app visible, as on the phone: the sync runs, and the list checks its PCs when it
+     * is back. The relay answers slowly, so requests sent together are both on the way.
+     */
+    private suspend fun attemptsOfSaving(existing: Boolean): Int {
+        FakeRelay {
+            Thread.sleep(500)
+            Reply(401, """{"error":"unauthorized"}""")
+        }.use { refusing ->
+            val id = if (existing) rig.add("a", refusing.address, name = "Desk") else null
+            if (id != null) rig.store.update(id) { it.copy(readKeyRejected = true) }
+            val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default.limitedParallelism(1))
+            try {
+                val http = RelayHttp(TestCerts.trust, 5_000)
+                val checker = rig.checker
+                val sync = MessageSync(rig.store, rig.box, checker, rig.cache, http, scope, Dispatchers.IO) { rig.time }
+                val model = AppModel(rig.store, rig.box, rig.vault, checker, rig.writer, scope, sync)
+                withContext(scope.coroutineContext) { sync.show() }
+                // What opening the app does is over before anything is typed.
+                until("the sync to have read the list") {
+                    sync.state.value.read &&
+                        sync.state.value.pcs.all { it.status == RelayStatus.KeyRejected }
+                }
+                if (id == null) {
+                    model.addPc()
+                    model.await("the Add PC screen") { it.editor != null }
+                    model.fill("Desk", refusing.address, readKey = NEW_KEY)
+                } else {
+                    model.editPc(id)
+                    model.await("the PC screen") { it.editor?.id == id }
+                    model.input(Field.ReadKey, NEW_KEY)
+                    model.save()
+                }
+                model.await("the list") { s -> s.editor == null && s.pcs.isNotEmpty() }
+                model.open()
+                model.awaitStatus("Desk", "key rejected")
+                delay(1_500)
+                return refusing.requests.size
+            } finally {
+                scope.cancel()
+            }
+        }
+    }
+
+    @Test
+    fun `AC9 adding a PC with a wrong read key uses one of the relay's attempts`() = test {
+        assertEquals(1, attemptsOfSaving(existing = false))
+    }
+
+    @Test
+    fun `AC9 saving another wrong read key uses one of the relay's attempts`() = test {
+        assertEquals(1, attemptsOfSaving(existing = true))
     }
 
     @Test
