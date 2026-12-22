@@ -56,9 +56,6 @@ data class AppState(
 )
 
 private const val INPUT_LIMIT = 4096
-private const val TOO_LONG = "Too long"
-private const val NO_WRITE_CODE = "No write code"
-private const val ENTER_WRITE_CODE = "Enter the write code again"
 private const val ENTER_READ_KEY = "Enter the read key again"
 private const val DAMAGED =
     "The stored list of PCs could not be read. It was set aside, so the list starts empty. Add your PCs again."
@@ -288,22 +285,6 @@ class AppModel(
         if (!hasCode) runCatching { vault.delete(id) }
         change { it.copy(result = why) }
         return null
-    }
-
-    private fun textOf(result: WriteResult): String = when (result) {
-        WriteResult.Accepted -> "Write code accepted"
-        WriteResult.CodeRejected -> "Write code rejected"
-        is WriteResult.Failed -> statusText(result.status)
-        WriteResult.Cancelled -> "Cancelled. Nothing was sent."
-        WriteResult.TooManyAttempts -> "Too many tries. Nothing was sent. Wait a moment and try again."
-        WriteResult.NoneEnrolled -> "Nothing was sent. Set up a fingerprint in the phone's settings first."
-        WriteResult.Unavailable -> "Nothing was sent. The fingerprint sensor cannot be used now. Try again. " +
-            "If this keeps happening, enter the write code again and save."
-        WriteResult.MustReenter -> ENTER_WRITE_CODE
-        WriteResult.NoWriteCode -> NO_WRITE_CODE
-        WriteResult.SameAsReadKey -> "Nothing was sent. The write code is the same as the read key. Enter it again."
-        // "Check write code" never gives the results of the other writes.
-        else -> statusText(RelayStatus.NotARelay)
     }
 
     private fun noteOf(pc: Pc): String? = when {

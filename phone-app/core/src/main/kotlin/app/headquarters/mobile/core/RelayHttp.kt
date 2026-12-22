@@ -103,6 +103,9 @@ internal class RelayHttp(
 
     private val short = Limit(timeoutMillis, timeoutMillis)
 
+    /** A write starts a process on the PC that may wait for the store. */
+    private val write = Limit(writeMillis, writeMillis)
+
     /** Message pages can be large and slow to arrive. */
     private val page = Limit(LONG_MILLIS, timeoutMillis)
 
@@ -119,6 +122,7 @@ internal class RelayHttp(
             client.newBuilder()
                 .callTimeout(it.totalMillis, TimeUnit.MILLISECONDS)
                 .readTimeout(it.silenceMillis, TimeUnit.MILLISECONDS)
+                .writeTimeout(it.silenceMillis, TimeUnit.MILLISECONDS)
                 .build()
         }
     }
@@ -237,10 +241,12 @@ internal class RelayHttp(
     ): PostAnswer {
         val notARelay = PostAnswer.Failed(RelayStatus.NotARelay)
         val request = request(address, path, readKey) ?: return notARelay
+        val body = OneShot(json)
         val built = runCatching {
-            request.header("X-Write-Code", writeCode.bytes.decodeToString()).post(OneShot(json)).build()
+            request.header("X-Write-Code", writeCode.bytes.decodeToString()).post(body).build()
         }.getOrNull() ?: return notARelay
-        return exchange<PostAnswer>(built, { PostAnswer.Failed(it) }) { response ->
+        val limit = if (slow) write else short
+        return exchange<PostAnswer>(built, { PostAnswer.Failed(it, body.started) }, limit) { response ->
             when (response.code) {
                 401 -> PostAnswer.Failed(RelayStatus.KeyRejected)
                 429 -> PostAnswer.Failed(locked(response))
@@ -356,6 +362,10 @@ internal class RelayHttp(
     private class OneShot(json: String) : RequestBody() {
         private val bytes = json.encodeToByteArray()
 
+        /** Set before the first byte of the body: until then the relay cannot run anything. */
+        @Volatile var started = false
+            private set
+
         override fun contentType() = "application/json".toMediaType()
 
         override fun contentLength() = bytes.size.toLong()
@@ -363,6 +373,7 @@ internal class RelayHttp(
         override fun isOneShot() = true
 
         override fun writeTo(sink: BufferedSink) {
+            started = true
             sink.write(bytes)
         }
     }
