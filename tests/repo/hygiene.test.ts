@@ -7,7 +7,9 @@ import path from "node:path";
 import { test } from "node:test";
 import { root } from "../helpers/net.ts";
 
-const BINARY = /\.(png|jpe?g|gif|ico|woff2?|zip)$/i;
+const BINARY = /\.(png|jpe?g|gif|ico|woff2?|zip|jar)$/i;
+// cmd.exe needs CRLF in this one file (.gitattributes).
+const CRLF_FILES = new Set(["phone-app/gradlew.bat"]);
 const files = execFileSync("git", ["ls-files", "-z"], { cwd: root, encoding: "utf8" })
   .split("\0")
   .filter((f) => f && !BINARY.test(f) && fs.existsSync(path.join(root, f)));
@@ -40,7 +42,7 @@ test("AC19 tracked text files are UTF-8, have no BOM and no CR", () => {
       continue;
     }
     if (buf[0] === 0xef && buf[1] === 0xbb && buf[2] === 0xbf) bad.push(`${f}: BOM`);
-    if (buf.includes(0x0d)) bad.push(`${f}: CR`);
+    if (buf.includes(0x0d) && !CRLF_FILES.has(f)) bad.push(`${f}: CR`);
   }
   assert.deepEqual(bad, []);
 });

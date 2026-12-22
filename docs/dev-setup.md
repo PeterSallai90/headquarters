@@ -18,6 +18,11 @@ npm ci
 This installs exactly the versions in `package-lock.json`. Run it again only when the lockfile
 changes.
 
+## The phone app
+
+The Android app in `phone-app/` has its own tools (a JDK and the Android SDK). You only need them to
+build it: see [phone-app.md](phone-app.md).
+
 ## Run the app
 
 ```

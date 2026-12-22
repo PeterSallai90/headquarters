@@ -43,8 +43,9 @@ How to check: from the phone, only `https://<machine>.<tailnet>.ts.net` (port 44
    How to check: the app shows the PC as connected.
 2. Open `https://<machine>.<tailnet>.ts.net/messages` in the phone browser.
    How to check: you see 401 (`{"error":"unauthorized"}`). The relay answers; only the keys are missing. A 404 `{"error":"not found"}` on another path, such as the bare address, also proves the relay answers.
-3. In the app (#114 onward), enter the address, the read key and the write code.
-   How to check: the app shows the open questions list (an empty list is fine).
+3. In the app "Headquarters mobile", add the PC with its address, read key and write code
+   ([phone-app.md](phone-app.md)).
+   How to check: the list shows the PC as "connected".
 
 ## Never
 
