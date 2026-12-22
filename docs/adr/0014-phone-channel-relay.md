@@ -1,6 +1,6 @@
 # ADR 0014: Phone channel relay (HTTP)
 
-- Status: Proposed in the pull request of #112; accepted with it. Amended in #129, #118 and #120 (last sections).
+- Status: Proposed in the pull request of #112; accepted with it. Amended in #129, #118, #120 and #128 (last sections).
 - Date: 2026-12-21
 - Issues: #112 (HTTP relay), epic #109; builds on #110 (`tools/channel/relay.ts`), used by #113
   (`tailscale serve` check) and the phone app (#114)
@@ -218,3 +218,52 @@ C.
   The fix is to delete `machine.json` on the copy and restart its relay.
 - On a file system without hard links the relay cannot create the file and says so; a file made by hand works.
 - The drift check also covers `tools/channel/machine.ts`.
+
+## Amendment (#128): waiting tasks
+
+### Context
+
+`listen` skipped every task created before it started, so a task sent while a session was busy was only
+mentioned at the PC. Owner decision D30: the next listener takes waiting tasks of at most 24 hours, oldest
+first, and older ones are mentioned once. Now several listeners can start on a backlog together, and an
+instruction must not be carried out twice.
+
+### Options
+
+| Question | Option | For | Against |
+|---|---|---|---|
+| Choosing a task | A. Choose without the lock, check that one again under it (as before) | Small lock time | Listeners on one backlog all choose the same task; the losers wait a poll turn each time. |
+| | B. Look without the lock; if something fits, choose again under it | Each listener gets the oldest task still open; no list of lost tasks to keep | One more read under the lock. |
+| After a crash | A. Give the task out again | Nothing is lost | An instruction can be carried out twice. |
+| | B. Never again; the session confirms each task before it starts | At most once | The owner sends it again when no notice came. |
+| "Mentioned" | A. A file per session next to the store | Store unchanged | A second file with its own lock and cleanup. |
+| | B. A `seen` event with the session name | Same lock, cleanup and change feed; the event type exists | One line per task and session name. |
+
+### Decision
+
+B in all three.
+
+24. `listen` takes the oldest (by `created`, then store order) open incoming task that fits its account
+    (rule 23) and session and is at most 24 hours old. The limit is a constant, not a setting. A listener
+    without a session takes tasks from before its start only if they have no session. This replaces the rule
+    "created after the listener started".
+25. It looks without the lock, so an idle listener never locks. When something fits, it takes the store lock,
+    reads and chooses again, and appends `taken`. It then reads once more and prints the task only if the
+    first `taken` event is its own: a lock can be broken as stale during PC standby.
+26. `taken` is final: a task is handed out at most once, also when the listener or session dies right after.
+27. `listen` adds `"waited": true|false` to the message it prints (true: created before this listener
+    started). It is not stored and is not part of `list` or the HTTP output.
+28. `{"type":"seen","id","session","at"}` records that a session name was told about a task. `fold` sets
+    `seen` and collects the names in `seenBy`; names are compared like session names everywhere. A `seen`
+    event without `session` sets only `seen`. It changes no state, and `v` stays 2 (rule 7).
+29. The list of tasks to mention contains exactly the fitting open tasks that rule 24 calls too old, also
+    those without a valid time. The session tells first and records afterwards, so a crash repeats a mention
+    but never loses one.
+
+### Consequences
+
+- The first listener on the new version also takes tasks of the last 24 hours that were only mentioned
+  before. Tasks that were already dealt with must be deleted before the update.
+- A task without a session goes to whichever fitting listener looks first, whatever its project.
+- Open tasks older than 24 hours stay in the store until they are deleted (rule 9 keeps open ones).
+- An older relay process ignores the names and shows `seen` as before.
