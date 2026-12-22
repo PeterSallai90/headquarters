@@ -10,6 +10,11 @@ export const PERF_LIMITS = {
   pollAnswerMs: 2000, // a write answering a waiting poll (#112)
 } as const;
 
+/** Limits added after #130. */
+export const ADDED_PERF_LIMITS = {
+  listenBacklogMs: 2000, // one listen on 5,000 messages with 1,000 waiting tasks (#128)
+} as const;
+
 export interface Measurement {
   name: string;
   /** NaN when the measurement did not happen. */

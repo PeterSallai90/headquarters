@@ -343,9 +343,6 @@ describe("delete (AC7)", () => {
     await run(store, ["delete", deleted]);
     const open = await send(store, "open");
     assert.equal((await run(store, ["inbox", "open task", "--session", "tk"])).code, 0);
-    const l = await run(store, ["listen", "--session", "tk", "--timeout", "1"]);
-    // listen only sees messages created after it started, so take it with a concurrent inbox instead
-    assert.equal(l.code, 2);
     const lt = start(store, ["listen", "--session", "tk2", "--timeout", "5"]);
     await sleep(500);
     await run(store, ["inbox", "taken2", "--session", "tk2"]);
@@ -1485,5 +1482,427 @@ describe("#129 AC9: dry run", () => {
     const r = await w.done;
     assert.equal(r.code, 0, r.stderr);
     assert.deepEqual(JSON.parse(r.stdout), { id, answer: { text: "call it Kettő 🎉", from: "phone" } });
+  });
+});
+
+// ---------------------------------------------------------------------------------------------------------
+// #128: the next listener picks up waiting tasks of at most 24 hours; older ones are mentioned once.
+// ---------------------------------------------------------------------------------------------------------
+
+type Waiting = Full & { waited?: boolean; seenBy?: string[] };
+
+const HOUR = 3_600_000;
+const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
+const minutesAgo = (m: number) => ago(m * 60_000);
+const hoursAgo = (h: number) => ago(h * HOUR);
+const task = (id: string, at: string, extra: Ev = {}) => msgEv(id, at, { kind: "task", ...extra });
+const seenEv = (id: string, session?: string): Ev => ({ type: "seen", id, session, at: ago(0) });
+
+/** One look. Returns the printed task, or null when there was nothing (exit 2). */
+async function look(store: string, args: string[] = ["--session", "s"]): Promise<Waiting | null> {
+  const r = await run(store, ["listen", ...args, "--timeout", "0"]);
+  if (r.code === 2) {
+    assert.equal(r.stdout, "");
+    return null;
+  }
+  assert.equal(r.code, 0, r.stderr);
+  assert.equal(r.stdout.trim().split("\n").length, 1);
+  return JSON.parse(r.stdout) as Waiting;
+}
+const lookId = async (store: string, args?: string[]) => (await look(store, args))?.id ?? null;
+const takenEvents = (store: string) => events(store).filter((e) => e.type === "taken");
+
+/** Resolves when a listener on this store has written its presence file, so it has started. */
+async function listening(store: string): Promise<void> {
+  const dir = path.join(path.dirname(store), "presence");
+  for (let i = 0; i < 600; i++) {
+    if (fs.existsSync(dir) && fs.readdirSync(dir).some((f) => f.endsWith(".json"))) return;
+    await sleep(100);
+  }
+  assert.fail("the listener did not start");
+}
+
+async function unreported(store: string, session = "s", args: string[] = []): Promise<Waiting[]> {
+  return (await list(store, ["--open", "--unreported", "--session", session, ...args])) as Waiting[];
+}
+const unreportedIds = async (store: string, session = "s", args: string[] = []) =>
+  (await unreported(store, session, args)).map((m) => m.id);
+
+async function seen(store: string, session: string, idList: string[]) {
+  const r = await run(store, ["seen", "--session", session, ...idList]);
+  assert.equal(r.code, 0, r.stderr);
+  return { ...(JSON.parse(r.stdout) as { recorded: number }), stderr: r.stderr };
+}
+
+describe("#128 AC1: waiting tasks are taken", () => {
+  test("a task created 5 minutes before listen starts is taken by it, with waited: true", async () => {
+    const store = seed([task("early", minutesAgo(5), { session: "s" })]);
+    const m = await look(store);
+    assert.equal(m?.id, "early");
+    assert.equal(m?.state, "taken");
+    assert.equal(m?.waited, true);
+    assert.equal(takenEvents(store).length, 1);
+    const stored = (await full(store))[0] as Waiting;
+    assert.equal(stored.state, "taken");
+    assert.ok(!("waited" in stored), "waited is only part of the listen output");
+  });
+
+  test("three waiting tasks are taken by three calls, oldest first", async () => {
+    const store = seed([
+      task("middle", minutesAgo(20)),
+      task("newest", minutesAgo(10)),
+      task("oldest", minutesAgo(30)),
+    ]);
+    for (const id of ["oldest", "middle", "newest"]) assert.equal(await lookId(store), id);
+    assert.equal(await lookId(store), null);
+  });
+
+  test("a task that arrives while listen waits is printed with waited: false", async () => {
+    const store = newStore();
+    const l = start(store, ["listen", "--session", "s", "--timeout", "60"]);
+    await listening(store);
+    assert.equal((await run(store, ["inbox", "while waiting", "--session", "s"])).code, 0);
+    const r = await l.done;
+    assert.equal(r.code, 0, r.stderr);
+    assert.equal(JSON.parse(r.stdout).text, "while waiting");
+    assert.equal(JSON.parse(r.stdout).waited, false);
+  });
+});
+
+describe("#128 AC2: the 24 hour limit", () => {
+  test("a task 23 hours 59 minutes old is taken", async () => {
+    const store = seed([task("almost", ago(24 * HOUR - 60_000))]);
+    assert.equal(await lookId(store), "almost");
+  });
+
+  test("a task older than 24 hours, or without a valid time, is not taken and stays open", async () => {
+    const store = seed([task("too-old", ago(24 * HOUR + 60_000)), task("no-time", "not a time")]);
+    const before = bytes(store);
+    assert.equal(await lookId(store), null);
+    assert.equal(bytes(store), before);
+    assert.ok((await full(store)).every((m) => m.state === "open"));
+  });
+
+  test("an old task does not block a younger one", async () => {
+    const store = seed([task("too-old", hoursAgo(25)), task("young", hoursAgo(1))]);
+    assert.equal(await lookId(store), "young");
+    assert.equal(await lookId(store), null);
+  });
+});
+
+describe("#128 AC3: exactly once", () => {
+  test("20 listeners started together on 20 waiting tasks print every task exactly once", async () => {
+    const all = Array.from({ length: 20 }, (_, i) => `t${i}`);
+    const store = seed(all.map((id, i) => task(id, minutesAgo(40 - i), { session: "" })));
+    const results = await Promise.all(all.map((_, i) => look(store, ["--session", `job ${i}`])));
+    assert.deepEqual(results.map((m) => m?.id ?? "none").sort(), [...all].sort());
+    assert.deepEqual(
+      takenEvents(store)
+        .map((e) => e.id)
+        .sort(),
+      [...all].sort(),
+    );
+  });
+
+  test("5 listeners on one waiting task: one gets it", async () => {
+    const store = seed([task("only", minutesAgo(5), { session: "" })]);
+    const results = await Promise.all(Array.from({ length: 5 }, (_, i) => look(store, ["--session", `job ${i}`])));
+    assert.deepEqual(
+      results.filter(Boolean).map((m) => m?.id),
+      ["only"],
+    );
+    assert.equal(takenEvents(store).length, 1);
+  });
+
+  test("the choice is made again under the lock: a task taken meanwhile is skipped for the next one", async () => {
+    const store = seed([task("first", minutesAgo(10)), task("second", minutesAgo(5))]);
+    holdLock(store);
+    const l = start(store, ["listen", "--session", "s", "--timeout", "30"]);
+    try {
+      await listening(store);
+      await sleep(500);
+      fs.appendFileSync(store, `${JSON.stringify(takenEv("first", ago(0)))}\n`);
+    } finally {
+      freeLock(store);
+    }
+    const r = await l.done;
+    assert.equal(r.code, 0, r.stderr);
+    assert.equal(JSON.parse(r.stdout).id, "second");
+  });
+
+  test("another listener's taken event that comes first: the task is not printed", async () => {
+    const store = seed([task("raced", minutesAgo(5))]);
+    const hook = pathToFileURL(path.join(REPO, "tests", "tools", "fixtures", "taken-first.ts")).href;
+    const log = `${store}.hooklog`;
+    const child = spawn(process.execPath, ["--import", hook, RELAY, "listen", "--session", "s", "--timeout", "0"], {
+      env: childEnv(store, { HQ_TEST_HOOK_LOG: log }),
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    let stdout = "";
+    child.stdout.on("data", (d: Buffer) => {
+      stdout += d.toString("utf8");
+    });
+    const code = await new Promise<number | null>((res) => child.on("close", res));
+    assert.ok(fs.existsSync(log), "the listener did not try to take the waiting task");
+    assert.equal(stdout, "");
+    assert.equal(code, 2);
+  });
+});
+
+describe("#128 AC4: which tasks fit", () => {
+  test("--account P takes account P and no account, never account C", async () => {
+    const store = seed([
+      task("for-c", minutesAgo(30), { account: "C" }),
+      task("for-none", minutesAgo(20)),
+      task("for-p", minutesAgo(10), { account: "P" }),
+    ]);
+    const args = ["--session", "s", "--account", "P"];
+    assert.equal(await lookId(store, args), "for-none");
+    assert.equal(await lookId(store, args), "for-p");
+    assert.equal(await lookId(store, args), null);
+    assert.equal((await full(store)).find((m) => m.id === "for-c")?.state, "open");
+  });
+
+  test("another session name's task is not taken; the own name is compared loosely; no session fits", async () => {
+    const store = seed([
+      task("other", minutesAgo(30), { session: "Project L" }),
+      task("own", minutesAgo(20), { session: "  project   c (x)" }),
+      task("nobody", minutesAgo(10), { session: "" }),
+    ]);
+    const args = ["--session", "Project C"];
+    assert.equal(await lookId(store, args), "own");
+    assert.equal(await lookId(store, args), "nobody");
+    assert.equal(await lookId(store, args), null);
+  });
+
+  test("a listener without --session takes an older task only if it has no session", async () => {
+    const store = seed([task("has-session", minutesAgo(30)), task("free", minutesAgo(20), { session: "" })]);
+    assert.equal(await lookId(store, []), "free");
+    assert.equal(await lookId(store, []), null);
+    assert.equal(await lookId(store, ["--account", "P"]), null);
+  });
+
+  test("a listener without --session still takes a phone task for a session created after its start", async () => {
+    const store = seed([task("older", minutesAgo(30), { from: "phone" })]);
+    const l = start(store, ["listen", "--timeout", "4"]);
+    // without a session the listener also writes a presence file
+    await listening(store);
+    const r0 = await run(store, ["inbox", "newer", "--from", "phone", "--session", "s"], {
+      HQ_CHANNEL_TRUST_FROM: "1",
+    });
+    assert.equal(r0.code, 0, r0.stderr);
+    const r = await l.done;
+    assert.equal(r.code, 0, r.stderr);
+    assert.equal(JSON.parse(r.stdout).text, "newer");
+    assert.equal(JSON.parse(r.stdout).waited, false);
+  });
+});
+
+describe("#128 AC5: a task is handed out at most once", () => {
+  test("taken, answered and deleted tasks are never taken", async () => {
+    const store = seed([
+      task("taken", minutesAgo(50)),
+      takenEv("taken", minutesAgo(49)),
+      task("answered", minutesAgo(40)),
+      answerEv("answered", minutesAgo(39)),
+      task("deleted", minutesAgo(30)),
+      deletedEv("deleted", minutesAgo(29)),
+      task("open", minutesAgo(20)),
+    ]);
+    assert.equal(await lookId(store), "open");
+    assert.equal(await lookId(store), null);
+  });
+
+  test("after the taking listener was killed the task is not taken again", async () => {
+    const store = seed([task("once", minutesAgo(5))]);
+    const l = start(store, ["listen", "--session", "s", "--timeout", "30"]);
+    l.child.stdout.once("data", () => l.child.kill("SIGKILL"));
+    const r = await l.done;
+    assert.notEqual(r.stdout, "", "the waiting task was not taken");
+    assert.equal(JSON.parse(r.stdout).id, "once");
+    assert.equal(await lookId(store), null);
+    assert.equal((await full(store))[0].state, "taken");
+  });
+});
+
+describe("#128 AC6: a waiting machine task", () => {
+  test("is printed with from: machine", async () => {
+    const store = seed([task("m", hoursAgo(3), { from: "machine" })]);
+    const m = await look(store);
+    assert.equal(m?.from, "machine");
+    assert.equal(m?.waited, true);
+  });
+});
+
+describe("#128 AC7: tasks older than 24 hours are mentioned once per session name", () => {
+  const mixed = () =>
+    seed([
+      task("old-own", hoursAgo(30), { session: "Project C" }),
+      task("old-free", hoursAgo(26), { session: "" }),
+      task("old-other", hoursAgo(26), { session: "Project L" }),
+      task("old-c", hoursAgo(26), { session: "", account: "C" }),
+      task("old-p", hoursAgo(26), { session: "", account: "P" }),
+      task("young", hoursAgo(1), { session: "" }),
+      task("old-taken", hoursAgo(26), { session: "" }),
+      takenEv("old-taken", hoursAgo(25)),
+      msgEv("old-question", hoursAgo(26), { session: "Project C" }),
+      task("old-notime", "not a time", { session: "" }),
+    ]);
+
+  test("list --unreported prints the fitting open tasks older than 24 hours, in store order, read only", async () => {
+    const store = mixed();
+    const before = bytes(store);
+    assert.deepEqual(await unreportedIds(store, "Project C", ["--account", "C"]), [
+      "old-own",
+      "old-free",
+      "old-c",
+      "old-notime",
+    ]);
+    assert.equal(bytes(store), before);
+    const first = (await unreported(store, "Project C"))[0];
+    assert.equal(first.text, "old-own");
+    assert.equal(first.from, "machine");
+    assert.equal(first.state, "open");
+  });
+
+  test("once recorded by seen it is not listed again for that name, however it is written, after restarts", async () => {
+    const store = seed([task("a", hoursAgo(30), { session: "" }), task("b", hoursAgo(26), { session: "" })]);
+    assert.deepEqual(await unreportedIds(store, "Project C"), ["a", "b"]);
+    assert.equal((await seen(store, "Project C", ["a", "b"])).recorded, 2);
+    assert.deepEqual(await unreportedIds(store, "Project C"), []);
+    assert.deepEqual(await unreportedIds(store, "  project   c (laptop)"), []);
+    assert.equal(await lookId(store, ["--session", "Project C"]), null);
+    assert.equal((await run(store, ["delete", "--old"])).code, 0);
+    assert.deepEqual(await unreportedIds(store, "Project C"), []);
+  });
+
+  test("another session name is told its own once", async () => {
+    const store = seed([task("a", hoursAgo(30), { session: "" })]);
+    await seen(store, "Project C", ["a"]);
+    assert.deepEqual(await unreportedIds(store, "Other P"), ["a"]);
+    await seen(store, "Other P", ["a"]);
+    assert.deepEqual(await unreportedIds(store, "Other P"), []);
+    assert.deepEqual(((await full(store))[0] as Waiting).seenBy, ["Project C", "Other P"]);
+  });
+
+  test("seen writes one event per message with session name and time, and changes no state", async () => {
+    const store = seed([task("a", hoursAgo(30)), task("b", hoursAgo(26))]);
+    const t0 = Date.now();
+    assert.equal((await seen(store, "  s  ", ["a", "b", "a"])).recorded, 2);
+    const added = events(store).filter((e) => e.type === "seen");
+    assert.deepEqual(
+      added.map((e) => [e.id, e.session]),
+      [
+        ["a", "s"],
+        ["b", "s"],
+      ],
+    );
+    for (const e of added) {
+      assert.ok(Date.parse(e.at as string) >= t0 - 1000, `at: ${e.at}`);
+      assert.ok(!("v" in e));
+    }
+    const open = (await full(store, ["--open"])) as Waiting[];
+    assert.deepEqual(
+      open.map((m) => [m.id, m.state, m.seen, m.seenBy]),
+      [
+        ["a", "open", true, ["s"]],
+        ["b", "open", true, ["s"]],
+      ],
+    );
+  });
+
+  test("recording twice changes nothing", async () => {
+    const store = seed([task("a", hoursAgo(30))]);
+    await seen(store, "s", ["a"]);
+    const before = bytes(store);
+    assert.equal((await seen(store, "S", ["a"])).recorded, 0);
+    assert.equal(bytes(store), before);
+  });
+
+  test("two seen calls at the same time record each message once", async () => {
+    const store = seed([task("a", hoursAgo(30)), task("b", hoursAgo(30))]);
+    const [x, y] = await Promise.all([seen(store, "s", ["a", "b"]), seen(store, "s", ["a", "b"])]);
+    assert.equal(x.recorded + y.recorded, 2);
+    assert.equal(events(store).filter((e) => e.type === "seen").length, 2);
+  });
+
+  test("an unknown id is skipped with a note on stderr, the others are recorded", async () => {
+    const store = seed([task("a", hoursAgo(30))]);
+    const r = await seen(store, "s", ["nope", "a"]);
+    assert.equal(r.recorded, 1);
+    assert.match(r.stderr, /no message with id nope/);
+    assert.deepEqual(await unreportedIds(store), []);
+  });
+
+  test("a seen event without a session sets only seen", async () => {
+    const store = seed([task("a", hoursAgo(30)), seenEv("a")]);
+    const m = (await full(store))[0] as Waiting;
+    assert.equal(m.seen, true);
+    assert.deepEqual(m.seenBy, []);
+    assert.deepEqual(await unreportedIds(store), ["a"]);
+  });
+
+  for (const [name, args] of [
+    ["list --unreported without --session", ["list", "--open", "--unreported"]],
+    ["list --unreported with a blank --session", ["list", "--unreported", "--session", "  "]],
+    ["seen without --session", ["seen", "a"]],
+    ["seen with a blank --session", ["seen", "--session", " ", "a"]],
+    ["seen without an id", ["seen", "--session", "s"]],
+    ["--unreported with listen", ["listen", "--unreported", "--session", "s", "--timeout", "0"]],
+  ] as [string, string[]][]) {
+    test(`${name}: exit 1, nothing written`, async () => {
+      const store = seed([task("a", hoursAgo(30))]);
+      const before = bytes(store);
+      const r = await run(store, args);
+      assert.equal(r.code, 1, r.stdout);
+      assert.equal(r.stdout, "");
+      assert.doesNotMatch(r.stderr, /unknown (option|command)/);
+      assert.equal(bytes(store), before);
+    });
+  }
+});
+
+describe("#128 AC8: empty, missing and large stores", () => {
+  test("missing store: --unreported prints nothing and seen records nothing; no file or folder", async () => {
+    const store = newStore();
+    const l = await run(store, ["list", "--open", "--unreported", "--session", "s"]);
+    assert.equal(l.code, 0, l.stderr);
+    assert.equal(l.stdout, "");
+    assert.equal((await seen(store, "s", ["nope"])).recorded, 0);
+    assert.equal(fs.existsSync(path.dirname(store)), false);
+  });
+
+  test("empty store: --unreported prints nothing, exit 0", async () => {
+    const store = seed([]);
+    assert.deepEqual(await unreported(store), []);
+    assert.equal(bytes(store), "");
+  });
+
+  // The 2 s limit of one listen on this store is measured by npm run test:perf.
+  test("5,000 messages with 1,000 waiting tasks: one listen takes the oldest fresh one", async () => {
+    const evs: Ev[] = [];
+    for (let i = 0; i < 4000; i++) evs.push(noticeEv(`n${i}`, hoursAgo(2)));
+    for (let i = 0; i < 1000; i++) evs.push(task(`w${i}`, minutesAgo(1000 - i)));
+    const store = seed(evs);
+    assert.equal(await lookId(store), "w0");
+    assert.equal(takenEvents(store).length, 1);
+  });
+
+  test("1,000 old tasks are all listed, and 100 ids are recorded by one seen call", async () => {
+    const all = Array.from({ length: 1000 }, (_, i) => `o${i}`);
+    const store = seed(all.map((id) => task(id, hoursAgo(30))));
+    assert.deepEqual(await unreportedIds(store), all);
+    assert.equal((await seen(store, "s", all.slice(0, 100))).recorded, 100);
+    assert.deepEqual(await unreportedIds(store), all.slice(100));
+  });
+});
+
+describe("#128 AC9: --help", () => {
+  test("names --unreported and the seen command, and no longer only new tasks", async () => {
+    const r = await run(newStore(), ["--help"]);
+    assert.match(r.stderr, /--unreported/);
+    assert.match(r.stderr, /^\s+seen --session <name> <id>/m);
+    assert.match(r.stderr, /24 hours/);
+    assert.doesNotMatch(r.stderr, /Wait for a new incoming task/);
   });
 });

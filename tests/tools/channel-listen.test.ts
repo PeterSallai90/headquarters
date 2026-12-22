@@ -167,13 +167,18 @@ describe("AC3: authority rule in docs/channel-rules.md", () => {
 });
 
 describe("AC5: no session name", () => {
-  test("skill documents that without a session name only messages created after the start are seen", () => {
-    const s = skill();
+  // #128 replaced the rule "only messages created after the start".
+  test("skill documents that without a session name older tasks are taken only if they have no session", () => {
+    const s = skill().replace(/\s+/g, " ");
     assert.match(
       s,
-      /without a session name|no session name|--session is (omitted|missing)|if (you|the session) (has|have) no (session )?name/i,
+      /without a session name|no session name|--session is (omitted|missing)|if (you|the session) (has|have) no (session )?name|without `?--session/i,
     );
-    assert.match(s, /after (it|the listener|listen) (was )?started|created after/i);
+    const rule = s
+      .split(/(?<=\.) /)
+      .filter((x) => /\bonly\b/i.test(x) && /older|waiting|from before/i.test(x))
+      .some((x) => /no session|without a session/i.test(x) && /\btasks?\b/i.test(x));
+    assert.ok(rule, "no sentence says that only older tasks without a session are taken");
   });
 });
 
@@ -264,5 +269,73 @@ describe("#129 AC8 + AC9: skill, rules and ADR 0014", () => {
 
   test("ADR 0014 describes notices", () => {
     assert.match(read(path.join(REPO, "docs", "adr", "0014-phone-channel-relay.md")), /notice/i);
+  });
+});
+
+// #128: waiting tasks are picked up; tasks older than 24 hours are mentioned once.
+describe("#128 AC6 + AC9: skill and channel rules", () => {
+  const texts = () => [
+    ["skill", skill().replace(/\s+/g, " ")],
+    ["rules", rules().replace(/\s+/g, " ")],
+  ];
+
+  test("neither says that listen skips messages created before it started", () => {
+    for (const [name, t] of texts()) {
+      assert.doesNotMatch(t, /skips every message created before/i, name);
+      assert.doesNotMatch(t, /only messages created after it started/i, name);
+    }
+  });
+
+  test("both say the oldest waiting task of at most 24 hours is taken, and is not repeated after a crash", () => {
+    for (const [name, t] of texts()) {
+      assert.match(t, /oldest/i, `${name}: oldest first`);
+      assert.match(t, /24 hours/i, `${name}: age limit`);
+      assert.match(t, /(not|never) (\w+ )?(repeated|taken again|handed out again|given out again)/i, `${name}: once`);
+    }
+  });
+
+  test("both run list --unreported and then record with seen; nothing to tell means say nothing", () => {
+    for (const [name, t] of texts()) {
+      assert.match(t, /list [^`]{0,40}--unreported[^`]{0,40}--session/i, `${name}: list --unreported`);
+      assert.match(t, /seen --session/, `${name}: seen`);
+      assert.ok(t.indexOf("--unreported") < t.indexOf("seen --session"), `${name}: tell first, then record`);
+      assert.match(t, /say nothing|nothing to (say|tell)|silently/i, `${name}: nothing`);
+    }
+  });
+
+  test("both say how old tasks are told: 200 characters, the 10 newest with the total, not acted on", () => {
+    for (const [name, t] of texts()) {
+      assert.match(t, /\b200 characters/i, `${name}: quote length`);
+      assert.match(t, /\b10 newest/i, `${name}: 10 newest`);
+      assert.match(t, /total/i, `${name}: total`);
+      assert.match(t, /not (been )?acted on/i, `${name}: not acted on`);
+    }
+  });
+
+  test("both say every phone or voice task is answered with a notice before the work starts", () => {
+    for (const [name, t] of texts()) {
+      assert.match(
+        t,
+        /notice[^.]{0,160}before[^.]{0,60}(start|work)|before[^.]{0,60}(start|work)[^.]{0,160}notice/i,
+        name,
+      );
+      assert.match(t, /received/i, `${name}: received`);
+    }
+  });
+
+  test("both say a waited task names when it was sent and is never a yes to a later question", () => {
+    for (const [name, t] of texts()) {
+      assert.match(t, /when (it|the task) was sent/i, `${name}: sent time`);
+      assert.match(t, /(never|not)[^.]{0,40}["“]?yes["”]?[^.]{0,120}(after|later)/i, `${name}: no late yes`);
+      assert.match(t, /changed[^.]{0,120}ask|ask[^.]{0,120}changed/i, `${name}: ask if changed`);
+    }
+    assert.match(skill(), /waited/);
+  });
+
+  test("the skill says a waiting machine task is not acted on and passes --account to --unreported", () => {
+    const t = skill().replace(/\s+/g, " ");
+    assert.match(t, /(waited|waiting)[^.]{0,120}machine|machine[^.]{0,120}(waited|waiting)/i);
+    assert.match(t, /--unreported[^`]{0,40}--account/);
+    assert.match(t, /\b100\b/, "at most 100 ids per seen call");
   });
 });

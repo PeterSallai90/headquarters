@@ -17,8 +17,14 @@ Commands
   send --notice "<text>" --session <name>           Tell something that needs no answer. Prints {"id":"..."}.
   wait <id> [--timeout <seconds>]                   Wait for the answer. Prints {"id","answer":{"text","from"}}.
   listen [--session <name>] [--account C|P|L] [--timeout <seconds>]
-                                                    Wait for a new incoming task, take it, print the message.
+                                                    Take the oldest open incoming task that fits and is at most
+                                                    24 hours old, or wait for one; print the message.
   list [--open]                                     Print one message per line (JSON lines).
+  list --unreported --session <name> [--account C|P|L]
+                                                    Print the open tasks older than 24 hours that fit and were not
+                                                    yet told to this session name. Changes nothing.
+  seen --session <name> <id> [<id> ...]             Record that this session name was told about these messages.
+                                                    Prints {"recorded":<number>}.
   answer <id> "<text>" [--from phone|voice]         Record the answer (the first answer wins).
   answer --stdin [--from phone|voice] -- <id>       The same, the text is all of standard input.
   inbox "<text>" [--from phone|voice] [--session <name>] [--account C|P|L]
@@ -32,6 +38,12 @@ Commands
 
 --account X: takes tasks for account X and tasks without an account, never another account's. Without
 --account: tasks for any account.
+
+Waiting tasks: listen also takes tasks created before it started, oldest first, one per call. --session X
+takes tasks for X and tasks without a session. A listener without --session takes a task from before its start
+only if it has no session. A taken task is never handed out again, also when the listener dies. The printed
+message has "waited": true when it was created before the listener started. A task older than 24 hours is
+never taken; list --unreported and seen are for telling about it once.
 
 Kinds: a question (send) stays open until it is answered or deleted; a notice (send --notice) is closed from
 the start, so wait and answer refuse it; a task (inbox) is open until a listener takes it.
@@ -75,6 +87,7 @@ const TRIES = 5; // for reads and renames that collide on Windows
 const RETRY_MS = 50;
 const NOTICE_NO_ANSWER = "this is a notice; it takes no answer";
 const POLL_MS = 200;
+const MAX_WAIT_MS = 86_400_000; // 24 hours (D30)
 const ORIGINS = ["phone", "machine", "voice"];
 const ACCOUNTS = ["C", "P", "L"];
 
@@ -254,7 +267,7 @@ interface Args {
 }
 function parseArgs(argv: string[]): Args {
   const valued = new Set(["session", "choice", "timeout", "account", "from"]);
-  const known = new Set([...valued, "open", "old", "stdin", "notice"]);
+  const known = new Set([...valued, "open", "old", "stdin", "notice", "unreported"]);
   const a: Args = { pos: [], opt: new Map(), flags: new Set() };
   for (let i = 0; i < argv.length; i++) {
     const t = argv[i];
@@ -383,6 +396,11 @@ function incoming(m: Msg): boolean {
   return m.kind === "task" || (m.kind === undefined && m.from !== "machine");
 }
 
+// Which tasks fit: shared by listen and list --unreported, so the two cannot drift apart.
+const fitsSession = (m: Msg, key: string): boolean => m.session === "" || normSession(m.session) === key;
+// false for an invalid time: such a task is never taken, it is mentioned instead
+const fresh = (m: Msg, now: number): boolean => now - Date.parse(m.created) <= MAX_WAIT_MS;
+
 // Claims the session for this listener and writes its first beat. Returns the process id of the listener that
 // already has the session, or undefined. Check and beat happen under a lock of their own (not the store's), so
 // of several listeners started at once exactly one stays. No lock without a session name or for a single look.
@@ -440,30 +458,32 @@ async function cmdListen(a: Args, file: string): Promise<number> {
   const holder = claim(key, stale, writer, warn);
   if (holder !== undefined) throw new Fail(`this session is already listening (process ${holder})`);
 
-  const quiet = new Set<string>();
+  // The oldest open task this listener may take, or undefined.
+  const pick = (msgs: Map<string, Msg>): Msg | undefined => {
+    const now = Date.now();
+    let oldest: Msg | undefined;
+    for (const x of msgs.values()) {
+      if (x.state !== "open" || !incoming(x) || !fresh(x, now) || !fitsAccount(x, acc)) continue;
+      const fits =
+        key === null
+          ? x.session === "" || (Date.parse(x.created) >= startMs && (x.from === "phone" || x.from === "voice"))
+          : fitsSession(x, key);
+      if (fits && (!oldest || Date.parse(x.created) < Date.parse(oldest.created))) oldest = x;
+    }
+    return oldest;
+  };
   const probe = (): Msg | undefined => {
     writer?.tick();
-    const found = [...load(file).values()].find(
-      (x) =>
-        x.state === "open" &&
-        incoming(x) &&
-        Date.parse(x.created) >= startMs &&
-        fitsAccount(x, acc) &&
-        (key === null
-          ? x.from === "phone" || x.from === "voice" || x.session === ""
-          : x.session === "" || normSession(x.session) === key) &&
-        !quiet.has(x.id),
-    );
-    if (!found) return undefined;
-    const taken = withLock(file, () => {
-      const cur = load(file).get(found.id);
-      if (cur?.state !== "open") return null;
+    if (!pick(load(file))) return undefined; // without the lock: an idle listener never locks
+    return withLock(file, () => {
+      const cur = pick(load(file)); // again: another listener may have taken it meanwhile
+      if (!cur) return undefined;
       const by = `listener-${process.pid}`;
       append(file, [{ type: "taken", id: cur.id, by, at: nowIso() }]);
-      return { ...cur, state: "taken" as const, takenBy: by };
+      // the first taken event wins: our lock can be broken as stale (PC standby)
+      const after = load(file).get(cur.id);
+      return after?.takenBy === by ? after : undefined;
     });
-    if (!taken) quiet.add(found.id);
-    return taken ?? undefined;
   };
 
   const stop = (signal: NodeJS.Signals): void => {
@@ -479,13 +499,71 @@ async function cmdListen(a: Args, file: string): Promise<number> {
     for (const s of END_SIGNALS) process.off(s, stop);
   }
   if (!m) return 2;
-  out(m);
+  out({ ...m, waited: Date.parse(m.created) < startMs });
   return 0;
 }
 
+function sessionName(a: Args, what: string): string {
+  const session = one(a, "session")?.trim();
+  if (!session) throw new Fail(`${what} needs --session <name>`);
+  return session;
+}
+
+const toldTo = (m: Msg, key: string): boolean => m.seenBy.some((n) => normSession(n) === key);
+
+// Which messages list prints.
+function listFilter(a: Args): (m: Msg) => boolean {
+  if (!a.flags.has("unreported")) return (m) => !a.flags.has("open") || m.state === "open";
+  const key = normSession(sessionName(a, "list --unreported"));
+  const acc = account(a);
+  const now = Date.now();
+  return (m) =>
+    m.state === "open" &&
+    incoming(m) &&
+    fitsSession(m, key) &&
+    fitsAccount(m, acc) &&
+    !fresh(m, now) &&
+    !toldTo(m, key);
+}
+
 function cmdList(a: Args, file: string): number {
-  const all = [...load(file).values()].filter((m) => !a.flags.has("open") || m.state === "open");
+  const all = [...load(file).values()].filter(listFilter(a));
   if (all.length > 0) process.stdout.write(`${all.map((m) => JSON.stringify(m)).join("\n")}\n`);
+  return 0;
+}
+
+function cmdSeen(a: Args, file: string): number {
+  const session = sessionName(a, "seen");
+  const key = normSession(session);
+  const ids = [...new Set(a.pos.slice(1))];
+  if (ids.length === 0) throw new Fail("seen needs at least one id");
+  const look = (): { todo: string[]; unknown: string[] } => {
+    const msgs = load(file);
+    return {
+      todo: ids.filter((id) => {
+        const m = msgs.get(id);
+        return m !== undefined && !toldTo(m, key);
+      }),
+      unknown: ids.filter((id) => !msgs.has(id)),
+    };
+  };
+  // without the lock first: nothing to record means no lock, no folder and no write
+  let found = look();
+  let recorded = 0;
+  if (found.todo.length > 0) {
+    withLock(file, () => {
+      found = look(); // again: another call may have recorded them meanwhile
+      recorded = found.todo.length;
+      const at = nowIso();
+      if (recorded > 0)
+        append(
+          file,
+          found.todo.map((id) => ({ type: "seen", id, session, at })),
+        );
+    });
+  }
+  for (const id of found.unknown) process.stderr.write(`note: no message with id ${id}\n`);
+  out({ recorded });
   return 0;
 }
 
@@ -566,6 +644,7 @@ async function main(argv: string[]): Promise<number> {
     answer: cmdAnswer,
     inbox: cmdInbox,
     delete: cmdDelete,
+    seen: cmdSeen,
   };
   const fn = cmds[cmd];
   if (!fn) throw new Fail(`unknown command "${cmd}" (run with --help)`);
@@ -573,6 +652,7 @@ async function main(argv: string[]): Promise<number> {
     if (cmd !== "send") throw new Fail("--notice works only with send");
     if (a.opt.has("choice")) throw new Fail("a notice takes no answer: use --notice or --choice, not both");
   }
+  if (a.flags.has("unreported") && cmd !== "list") throw new Fail("--unreported works only with list");
   if (a.flags.has("stdin")) {
     if (cmd !== "inbox" && cmd !== "answer") throw new Fail("--stdin works only with inbox and answer");
     // refuse a positional text before reading, so a forgotten pipe never waits
