@@ -323,3 +323,88 @@ test("AC14 the documentation is linked, and the ADR for the second stack is in d
   assert.match(read("docs/channel-tailscale.md"), /phone-app\.md/);
   assert.match(read("docs/adr/0016-android-app-stack.md"), /Kotlin/);
 });
+
+// ---- #115: thread list and thread view ----
+
+const CORE = "phone-app/core/src/main/kotlin/app/headquarters/mobile/core";
+const UI = "phone-app/app/src/main/kotlin/app/headquarters/mobile/ui";
+
+test("#115 the screens have the texts of the requirements", () => {
+  const text = allSources()
+    .map((s) => s.text)
+    .join("\n");
+  for (const label of [
+    "Messages",
+    "PCs",
+    "Refresh",
+    "Show all",
+    "Question",
+    "No messages. Start /listen in a Claude session on a PC.",
+    "Any session",
+    "waiting",
+    "picked up",
+    "Answered from the phone",
+    "Answered by voice",
+    "Answered on the PC",
+    "Automated message",
+  ]) {
+    assert.ok(text.includes(`"${label}"`), `no text "${label}" in the sources`);
+  }
+  for (const part of ["Same PC as ", "shown from ", "stored keys and messages"]) {
+    assert.ok(text.includes(part), `no text "${part}" in the sources`);
+  }
+});
+
+const WRITING = /\bRelayWriter\b|\bWriteRequest\b|\bpost\(/;
+
+test("AC12 (#115) no message screen, model or sync can write to a PC", () => {
+  for (const file of ["MessageSync.kt", "MessagesModel.kt", "RelayReads.kt"]) {
+    assert.doesNotMatch(read(`${CORE}/${file}`), WRITING, file);
+  }
+  for (const file of ["ThreadList.kt", "ThreadScreen.kt"]) {
+    const text = read(`${UI}/${file}`);
+    assert.doesNotMatch(text, WRITING, file);
+    assert.doesNotMatch(text, /TextField/, file);
+  }
+  for (const bad of ["writer: RelayWriter", "WriteRequest.CheckWriteCode", "http.post("]) {
+    assert.match(bad, WRITING);
+  }
+});
+
+const LINKS = /LinkAnnotation|\bLinkify\b|fromHtml|ClickableText|LocalUriHandler/;
+
+test("AC7 (#115) message text is plain: no HTML and no links", () => {
+  assert.ok(fs.existsSync(path.join(root, `${UI}/ThreadScreen.kt`)), "no thread screen yet");
+  for (const s of allSources()) assert.doesNotMatch(s.text, LINKS, s.file);
+  for (const bad of ["LinkAnnotation.Url(x)", "Linkify.addLinks(v, 1)", "AnnotatedString.fromHtml(x)"]) {
+    assert.match(bad, LINKS);
+  }
+});
+
+test("AC8 (#115) the messages have a Keystore key of their own", () => {
+  const text = appText();
+  assert.match(text, /"message-cache"/);
+  // The stored read keys must stay readable.
+  assert.match(text, /"read-keys"/);
+  assert.match(text, /"read-key"/);
+});
+
+test("#115 the documentation describes the messages, what is stored and the checks by hand", () => {
+  const doc = read(DOC);
+  assert.doesNotMatch(doc, /comes\s+in a later step \(#115\)/);
+  for (const need of [
+    "Messages",
+    "Refresh",
+    "What is stored on the phone",
+    "Same PC as",
+    "Show all",
+    "Scroll test",
+    "--notice",
+    "inbox",
+    "--stdin",
+    "spawnSync",
+    "logcat",
+  ]) {
+    assert.ok(doc.includes(need), `${DOC} does not mention "${need}"`);
+  }
+});

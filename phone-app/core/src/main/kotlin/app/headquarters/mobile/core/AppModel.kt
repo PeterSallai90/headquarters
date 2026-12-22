@@ -73,6 +73,7 @@ class AppModel(
     private val checker: StatusChecker,
     private val writer: RelayWriter,
     private val scope: CoroutineScope,
+    private val sync: MessageSync,
 ) {
     private val shown = MutableStateFlow(AppState())
     private val rows = Any()

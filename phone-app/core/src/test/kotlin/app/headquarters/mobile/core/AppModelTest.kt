@@ -169,11 +169,13 @@ class AppModelTest {
     @Test
     fun `AC3 confirming removes the PC and deletes its secrets`() = test {
         val id = rig.add("first-pc", ADDRESS, name = "Desk")
+        val cached = rig.cacheFile(id).apply { parentFile!!.mkdirs(); writeText("cached messages") }
         val model = opened()
         model.edit(id)
         model.remove()
         model.confirmRemove()
         model.await("the empty list") { it.editor == null && it.pcs.isEmpty() }
+        until("the cache file to be deleted") { !cached.exists() }
         assertEquals("No PCs yet", model.state.value.emptyText)
         assertEquals(listOf(id), rig.vault.deleted.toList())
         assertFalse("first-pc" in rig.file.readText())

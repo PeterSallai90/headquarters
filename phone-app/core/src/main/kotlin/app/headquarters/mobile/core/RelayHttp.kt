@@ -46,7 +46,7 @@ internal sealed interface PostAnswer {
  * @param trust only for tests with their own certificate authority; null uses the system's authorities
  * @param timeoutMillis how long one request may take in total; only tests use another value
  */
-internal class RelayHttp(private val trust: X509TrustManager? = null, val timeoutMillis: Long = 10_000) {
+internal class RelayHttp(private val trust: X509TrustManager? = null, val timeoutMillis: Long = 10_000) : RelayReads {
     private val client: OkHttpClient by lazy {
         val builder = OkHttpClient.Builder()
             // One request is one request: nothing is followed or repeated.
@@ -95,6 +95,25 @@ internal class RelayHttp(private val trust: X509TrustManager? = null, val timeou
             }
         }
     }
+
+    override suspend fun info(address: String, key: Secret): ReadAnswer<String> = TODO()
+
+    override suspend fun presence(address: String, key: Secret): ReadAnswer<Set<String>> = TODO()
+
+    override suspend fun messages(
+        address: String,
+        key: Secret,
+        limit: Int,
+        offset: Int,
+        open: Boolean,
+    ): ReadAnswer<Page> = TODO()
+
+    override suspend fun changes(
+        address: String,
+        key: Secret,
+        after: String,
+        waitSeconds: Int,
+    ): ReadAnswer<Changes> = TODO()
 
     /** A write: sent at most once. */
     suspend fun post(address: String, readKey: Secret, writeCode: Secret, path: String, json: String): PostAnswer {

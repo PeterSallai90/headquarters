@@ -275,6 +275,11 @@ class Rig(
     val crashes = CopyOnWriteArrayList<Throwable>()
     private val scopes = mutableListOf<CoroutineScope>()
 
+    val cache = MessageCache(folder, box)
+
+    /** The file in which the messages of one PC are kept. */
+    fun cacheFile(id: PcId) = File(folder, "messages/${id.value}.bin")
+
     /** As after a restart of the app: nothing is kept but the file. */
     fun newChecker() = StatusChecker(PcStore(file), box, http) { time }
 
@@ -285,7 +290,10 @@ class Rig(
                 CoroutineExceptionHandler { _, e -> crashes.add(e) },
         )
         scopes.add(scope)
-        return AppModel(store, box, vault, newChecker(), writer, scope)
+        val checker = newChecker()
+        // Never shown here, so it sends nothing.
+        val sync = MessageSync(store, box, checker, cache, http, scope, Dispatchers.IO) { time }
+        return AppModel(store, box, vault, checker, writer, scope, sync)
     }
 
     /** Puts a PC into the stored list. */
