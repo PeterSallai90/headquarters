@@ -65,10 +65,12 @@ Use one of the two ways.
 1. On the phone: Settings, About phone, tap "Build number" seven times. Then in Settings, Developer
    options, switch on "USB debugging".
 2. Connect the cable and accept the question on the phone.
-3. In PowerShell, `adb` is in the folder `platform-tools` of the Android SDK (the folder named in
-   `phone-app\local.properties`). Run `adb devices`.
+3. `adb` is not on the PATH, so give its full path. `<SDK folder>` is the folder of the Android SDK,
+   the one named in `phone-app\local.properties`. In PowerShell, run
+   `& "<SDK folder>\platform-tools\adb.exe" devices`.
    How to check: one line ends in `device`.
-4. Run `adb install -r app-debug.apk` (with the full path to the file).
+4. Run `& "<SDK folder>\platform-tools\adb.exe" install -r app-debug.apk` (with the full path to the
+   file).
    How to check: it prints `Success`.
 5. Switch "USB debugging" off again.
 
@@ -140,6 +142,9 @@ Open a PC, tap "Check write code" and touch the sensor. The app sends one reques
 nothing on the PC and shows "Write code accepted" or "Write code rejected" (or one of the statuses
 above).
 
+The button cannot be tapped while you have typed a key that is not saved yet, because the check uses
+the stored one. While the check runs, the app shows "Checking the write code...".
+
 If your phone's face unlock is rated as strong as a fingerprint by Android, the same window may
 accept your face. A PIN or pattern is never accepted.
 
@@ -201,6 +206,11 @@ appear there). Each request is one line; a write shows as `POST /delete`.
    write code". Expected: "Write code rejected". Do this once only: 5 wrong tries lock the relay for
    10 minutes.
 5. Enter the right write code again and save.
+6. Tap "Check write code" and, while the window is open, turn the phone. Then use your fingerprint
+   or tap "Cancel".
+   Expected: no crash, and the log has no new `POST` line unless you used your fingerprint.
+7. Tap "Check write code" and, while the window is open, press Home. Then go back to the app.
+   Expected: no crash, and no new `POST` line.
 
 ### 6. Fingerprint missing or changed (criterion 12)
 
@@ -217,9 +227,12 @@ appear there). Each request is one line; a write shows as `POST /delete`.
 
 ### 7. Nothing private in the phone's log (criterion 9, optional)
 
-1. With "USB debugging" on: `adb logcat -c`, then use the app: check the connection and the write
-   code.
-2. Run `adb logcat -d | Select-String -SimpleMatch "<the first 8 characters of your read key>"`,
+1. Give the PC an unusual name in the app, for example "Zq7Desk", so that the search finds no
+   unrelated lines.
+2. With "USB debugging" on, run `& "<SDK folder>\platform-tools\adb.exe" logcat -c` (`<SDK folder>` as
+   under "With adb"). Then use the app: check the connection and the write code.
+3. Run
+   `& "<SDK folder>\platform-tools\adb.exe" logcat -d | Select-String -CaseSensitive -SimpleMatch "<the first 8 characters of your read key>"`,
    and the same for the write code, the PC's name and its address.
    Expected: no lines.
-3. Switch "USB debugging" off.
+4. Switch "USB debugging" off.

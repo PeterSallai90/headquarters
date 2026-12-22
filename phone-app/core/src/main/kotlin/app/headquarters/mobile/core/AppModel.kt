@@ -29,7 +29,19 @@ data class Editor(
     val confirmRemove: Boolean = false,
     /** The answer to "Check write code", or why saving did not work. */
     val result: String? = null,
-)
+    /** "Check write code" is running. */
+    val checking: Boolean = false,
+) {
+    /** A typed key is not stored yet, so a check would test the old one. */
+    val unsavedKeys: Boolean get() = readKey.isNotEmpty() || writeCode.isNotEmpty()
+
+    /** Typed keys never appear in a text made from this object. */
+    override fun toString(): String = "Editor(id=$id, name=$name, address=$address, " +
+        "readKey=${masked(readKey)}, writeCode=${masked(writeCode)}, errors=$errors, " +
+        "confirmRemove=$confirmRemove, result=$result, checking=$checking)"
+
+    private fun masked(key: String) = if (key.isEmpty()) "" else "***"
+}
 
 /**
  * @param emptyText set when there is no PC
@@ -140,7 +152,7 @@ class AppModel(
         try {
             store.remove(id)
         } catch (e: Exception) {
-            return change { it.copy(confirmRemove = false, result = REMOVE_FAILED) }
+            return change { it.copy(confirmRemove = false, result = REMOVE_FAILED, checking = false) }
         }
         runCatching { vault.delete(id) }
         checker.forget(id)
@@ -150,9 +162,10 @@ class AppModel(
     fun cancelRemove() = change { it.copy(confirmRemove = false) }
 
     fun checkWriteCode() {
-        val id = shown.value.editor?.id ?: return
-        if (work?.isActive == true) return
-        change { it.copy(result = null) }
+        val editor = shown.value.editor ?: return
+        val id = editor.id ?: return
+        if (work?.isActive == true || editor.unsavedKeys) return
+        change { it.copy(result = null, checking = true) }
         work = scope.launch {
             val text = try {
                 val result = writer.send(id, WriteRequest.CheckWriteCode)
@@ -168,7 +181,7 @@ class AppModel(
                 "That did not work. Try again."
             }
             refresh()
-            change { if (it.id == id) it.copy(result = text) else it }
+            change { if (it.id == id) it.copy(result = text, checking = false) else it }
         }
     }
 
@@ -274,7 +287,8 @@ class AppModel(
         WriteResult.Cancelled -> "Cancelled. Nothing was sent."
         WriteResult.TooManyAttempts -> "Too many tries. Nothing was sent. Wait a moment and try again."
         WriteResult.NoneEnrolled -> "Nothing was sent. Set up a fingerprint in the phone's settings first."
-        WriteResult.Unavailable -> "Nothing was sent. The fingerprint sensor cannot be used now. Try again."
+        WriteResult.Unavailable -> "Nothing was sent. The fingerprint sensor cannot be used now. Try again. " +
+            "If this keeps happening, enter the write code again and save."
         WriteResult.MustReenter -> ENTER_WRITE_CODE
         WriteResult.NoWriteCode -> NO_WRITE_CODE
         WriteResult.SameAsReadKey -> "Nothing was sent. The write code is the same as the read key. Enter it again."

@@ -46,12 +46,21 @@ fun PcScreen(editor: Editor, row: PcRow?, model: AppModel) {
         Input("Read key", editor, Field.ReadKey, editor.readKey, model, KeyboardType.Password, keep)
         Input("Write code (optional)", editor, Field.WriteCode, editor.writeCode, model, KeyboardType.Password, keep)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Button(onClick = model::save) { Text("Save") }
+            Button(onClick = model::save, enabled = !editor.checking) { Text("Save") }
             OutlinedButton(onClick = model::close) { Text("Cancel") }
         }
         if (stored) {
-            OutlinedButton(onClick = model::checkWriteCode, modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(
+                onClick = model::checkWriteCode,
+                enabled = !editor.checking && !editor.unsavedKeys,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
                 Text("Check write code")
+            }
+            if (editor.checking) {
+                Text("Checking the write code...")
+            } else if (editor.unsavedKeys) {
+                Text("Save your changes first, then check the write code.")
             }
         }
         editor.result?.let { Text(it, style = MaterialTheme.typography.titleMedium) }

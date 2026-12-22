@@ -98,6 +98,12 @@ A repository test also fails when `:app` uses another network API (`java.net`, s
 - **Fingerprints changed or all removed:** Android makes the key permanently unusable. The app then
   deletes that key and its ciphertext and shows "Enter the write code again"; the read key and the PC
   stay. With no fingerprint enrolled, a write code cannot be saved.
+- **Other key errors:** after a successful fingerprint, the stored write code is deleted only when it
+  can never be read: the decryption check fails (`AEADBadTagException`), the key is invalidated or the
+  key is gone. Any other error keeps it, and nothing is sent.
+- **A key that cannot be loaded or used any more** (`UnrecoverableKeyException`, or
+  `InvalidKeyException` twice in a row) is replaced at the next save. For the shared read key this makes
+  the read keys of the other PCs unreadable; they show "Enter the read key again".
 - **Limit:** Android has no way to ask for "fingerprint only". On a phone whose face unlock is rated
   "strong" (Class 3), the system may accept the face too. The only fingerprint-only interface
   (`FingerprintManager`) is deprecated. The owner accepted this on #114: a fingerprint or a face of

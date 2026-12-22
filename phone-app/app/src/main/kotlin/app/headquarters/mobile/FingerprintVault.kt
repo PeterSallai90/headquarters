@@ -16,6 +16,7 @@ import app.headquarters.mobile.core.Sealed
 import app.headquarters.mobile.core.Secret
 import app.headquarters.mobile.core.WriteCodeVault
 import java.security.InvalidAlgorithmParameterException
+import javax.crypto.AEADBadTagException
 import javax.crypto.Cipher
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
@@ -91,8 +92,14 @@ class FingerprintVault(private val context: Context, private val screen: () -> A
             is Unlock.Done -> try {
                 unlock.cipher.updateAAD(boundTo(pc))
                 OpenResult.Ok(Secret(unlock.cipher.doFinal(s.ct)))
-            } catch (e: Exception) {
+            } catch (e: AEADBadTagException) {
+                // The stored code does not belong to this key: it can never be read.
                 OpenResult.MustReenter
+            } catch (e: KeyPermanentlyInvalidatedException) {
+                OpenResult.MustReenter
+            } catch (e: Exception) {
+                // Any other error may pass: the stored code is kept, and nothing is sent.
+                OpenResult.Unavailable
             }
             Unlock.Cancelled -> OpenResult.Cancelled
             Unlock.TooManyAttempts -> OpenResult.TooManyAttempts
@@ -109,21 +116,7 @@ class FingerprintVault(private val context: Context, private val screen: () -> A
         }
     }
 
-    /** A key that Android has made unusable is replaced by a new one. */
-    private fun encryptCipher(pc: PcId): Cipher {
-        val cipher = Cipher.getInstance(TRANSFORMATION)
-        val existing = keyStore().getKey(alias(pc), null) as SecretKey?
-        if (existing != null) {
-            try {
-                cipher.init(Cipher.ENCRYPT_MODE, existing)
-                return cipher
-            } catch (e: KeyPermanentlyInvalidatedException) {
-                keyStore().deleteEntry(alias(pc))
-            }
-        }
-        cipher.init(Cipher.ENCRYPT_MODE, createKey(pc))
-        return cipher
-    }
+    private fun encryptCipher(pc: PcId): Cipher = encryptCipherFor(alias(pc)) { createKey(pc) }
 
     /** Null when the key is gone. */
     private fun decryptCipher(pc: PcId, s: Sealed): Cipher? {

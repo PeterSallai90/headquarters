@@ -1,12 +1,16 @@
 package app.headquarters.mobile
 
 import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyPermanentlyInvalidatedException
 import android.security.keystore.KeyProperties
+import android.security.keystore.UserNotAuthenticatedException
 import app.headquarters.mobile.core.PcId
 import app.headquarters.mobile.core.Sealed
 import app.headquarters.mobile.core.Secret
 import app.headquarters.mobile.core.SecretBox
+import java.security.InvalidKeyException
 import java.security.KeyStore
+import java.security.UnrecoverableKeyException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
@@ -32,13 +36,44 @@ internal fun newKey(alias: String, more: KeyGenParameterSpec.Builder.() -> Unit 
     }
 }
 
+/**
+ * A cipher ready to encrypt with the key under [alias]. A key that does not exist yet is made by
+ * [create], and so is a new one in place of a key that Android can no longer load or use, so that
+ * saving never fails for good. A key is only given up when it was invalidated or failed twice.
+ */
+internal fun encryptCipherFor(alias: String, create: () -> SecretKey): Cipher {
+    val cipher = Cipher.getInstance(TRANSFORMATION)
+    for (attempt in 1..2) {
+        try {
+            val existing = keyStore().getKey(alias, null) as SecretKey? ?: break
+            cipher.init(Cipher.ENCRYPT_MODE, existing)
+            return cipher
+        } catch (e: KeyPermanentlyInvalidatedException) {
+            break
+        } catch (e: UserNotAuthenticatedException) {
+            // Says nothing about the key itself: it is kept.
+            throw e
+        } catch (e: UnrecoverableKeyException) {
+            // Tried once more, then replaced.
+        } catch (e: InvalidKeyException) {
+            // Tried once more, then replaced.
+        }
+    }
+    cipher.init(Cipher.ENCRYPT_MODE, create())
+    return cipher
+}
+
 /** Read keys: one Android Keystore key without a fingerprint, so that reading works without one. */
 class KeystoreSecretBox : SecretBox {
     private val alias = "read-keys"
 
+    /**
+     * One save at a time, so that only one key is ever made. When the key has to be replaced, the read
+     * keys stored for other PCs can no longer be read: they show "Enter the read key again".
+     */
+    @Synchronized
     override fun seal(pc: PcId, plain: ByteArray): Sealed {
-        val cipher = Cipher.getInstance(TRANSFORMATION)
-        cipher.init(Cipher.ENCRYPT_MODE, key() ?: createKey())
+        val cipher = encryptCipherFor(alias) { newKey(alias) }
         cipher.updateAAD(boundTo(pc))
         val encrypted = cipher.doFinal(plain)
         return Sealed(cipher.iv, encrypted)
@@ -57,10 +92,6 @@ class KeystoreSecretBox : SecretBox {
     }
 
     private fun key(): SecretKey? = keyStore().getKey(alias, null) as SecretKey?
-
-    /** Only one key is ever made, also when two PCs are saved at once. */
-    @Synchronized
-    private fun createKey(): SecretKey = key() ?: newKey(alias)
 
     /** The PC and the kind of secret are part of the check, so entries cannot be swapped. */
     private fun boundTo(pc: PcId) = "read-key:${pc.value}".encodeToByteArray()
