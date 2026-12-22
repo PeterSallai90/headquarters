@@ -150,21 +150,26 @@ async function cleanup(): Promise<number> {
   const polling = (async () => {
     while (running) assert.equal((await request(port, c, "/messages?limit=1")).status, 200);
   })();
-  const t0 = performance.now();
-  const cleaning = new Promise<number | null>((resolve) => {
-    const child = spawn(process.execPath, [CLI, "delete", "--old"], { env: c.env, stdio: "ignore" });
-    children.add(child);
-    child.on("close", resolve);
-  });
-  const posts = await Promise.all(
-    Array.from({ length: 10 }, (_, i) => request(port, c, "/message", { text: `p${i}` })),
-  );
-  assert.equal(await cleaning, 0);
-  const took = performance.now() - t0;
-  running = false;
-  await polling;
-  for (const p of posts) assert.equal(p.status, 201);
-  return took;
+  // A failing poll is reported by the await below, not as an unhandled rejection while the cleanup still runs.
+  polling.catch(() => {});
+  try {
+    const t0 = performance.now();
+    const cleaning = new Promise<number | null>((resolve) => {
+      const child = spawn(process.execPath, [CLI, "delete", "--old"], { env: c.env, stdio: "ignore" });
+      children.add(child);
+      child.on("close", resolve);
+    });
+    const posts = await Promise.all(
+      Array.from({ length: 10 }, (_, i) => request(port, c, "/message", { text: `p${i}` })),
+    );
+    assert.equal(await cleaning, 0);
+    const took = performance.now() - t0;
+    for (const p of posts) assert.equal(p.status, 201);
+    return took;
+  } finally {
+    running = false;
+    await polling;
+  }
 }
 
 /** The 99th percentile of the event loop delay during an automatic backup of 5,000 files. */

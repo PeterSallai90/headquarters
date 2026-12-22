@@ -114,9 +114,9 @@ async function hashFile(file: string): Promise<string> {
 }
 
 /**
- * Every ignored file is looked at four times: in the backup, in the project before and after the git call, and
- * in the comparison. The progress counts these looks, so it moves during the whole review and reaches the
- * total only with the last one.
+ * An ignored file is looked at up to four times: in the backup, in the project before and after the git call,
+ * and in the comparison; a refused or unreadable one gets fewer looks and then counts as done. The progress
+ * counts these looks, so it moves during the whole review and reaches the total only with the last one.
  */
 const LOOKS = 4;
 
