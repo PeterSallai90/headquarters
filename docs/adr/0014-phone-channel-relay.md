@@ -1,6 +1,6 @@
 # ADR 0014: Phone channel relay (HTTP)
 
-- Status: Proposed in the pull request of #112; accepted with it. Amended in #129 and #118 (last sections).
+- Status: Proposed in the pull request of #112; accepted with it. Amended in #129, #118 and #120 (last sections).
 - Date: 2026-12-21
 - Issues: #112 (HTTP relay), epic #109; builds on #110 (`tools/channel/relay.ts`), used by #113
   (`tailscale serve` check) and the phone app (#114)
@@ -173,3 +173,48 @@ C.
 - Two listeners for one session are still possible when the folder is not writable, or within 30 s of
   rule 18 removing a live file.
 - The drift check also covers `tools/channel/presence.ts`.
+
+## Amendment (#120): PC identity and listener account
+
+### Context
+
+The phone merges the messages of several PCs and must know when two of its entries are the same PC. A PC
+needs an id that says nothing about it (no host, user or network name) and that survives restarts. The
+file that holds it can be created by two relays at once, and a crash or a full disk can stop a write
+halfway. Separately, a listener that names its account skipped messages without one.
+
+### Options for creating the file
+
+| Option | For | Against |
+|---|---|---|
+| A. Open exclusively, then write (as for the keys file) | One step | A second relay can read it empty; a crash in between leaves a broken file for ever. |
+| B. Temporary file, then rename | Never half-written | Rename replaces: the second relay overwrites an id the first one already uses. |
+| C. Temporary file, then a hard link to the final name | Never half-written, and the link fails if the name exists | Needs a file system with hard links (NTFS, ext4 and APFS have them; exFAT does not). |
+
+### Decision
+
+C.
+
+19. `machine.json` in the channel folder (`HQ_RELAY_MACHINE` overrides the path):
+    `{"id":"<random UUID, version 4>","label":""}`. Only the relay creates it, only when it is missing,
+    after the keys were accepted and before it listens. After creating it, or losing the race, the relay reads
+    the file again, so every relay reports what is on disk.
+20. The relay reads it once at start; a changed label shows after a restart. An existing file that cannot
+    be read or is not valid ends the relay with exit code 1. No code repairs, replaces or deletes it: a
+    new id would make the phone treat the PC as another one, so that step is the owner's. Unknown fields are
+    ignored and never sent.
+21. An invalid file is treated like invalid keys under autostart (ADR 0015): `install` refuses it before
+    it changes anything; the supervisor retries, gives up after 5 exits and the log says why. There is no
+    special exit code.
+22. `GET /info` returns `{"machine":{"id","label"}}` behind the read key. The id is not a secret and gives
+    no access. It is never logged.
+23. A listener with an account takes messages with that account or with none. A listener without an
+    account takes messages for any account, as before. The session rule applies as well in both cases.
+
+### Consequences
+
+- If neither listener names a session, a message without account and session goes to whichever looks first.
+- Copying the channel folder to another PC copies the id; the phone then shows both entries as one PC.
+  The fix is to delete `machine.json` on the copy and restart its relay.
+- On a file system without hard links the relay cannot create the file and says so; a file made by hand works.
+- The drift check also covers `tools/channel/machine.ts`.
