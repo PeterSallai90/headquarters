@@ -84,6 +84,11 @@ A repository test also fails when `:app` uses another network API (`java.net`, s
 - One JSON file in the app's private no-backup folder, replaced atomically. Names and addresses are
   plain there; keys are AES-256-GCM ciphertext. The PC's id and the kind of secret are
   authenticated with it, so entries cannot be swapped.
+- **Also stored per PC:** that the write code was lost, that the relay rejected the read key, and
+  until when the relay is locked (`lockedUntil`, milliseconds since 1970). So a restart of the app
+  neither forgets the message nor sends a request by itself.
+- **Requests:** TLS only, one request at a time per PC for the status, no redirects, no repeats, no
+  kept connections, HTTP/1.1 (as in the tests), and directly, without a proxy of the Wi-Fi network.
 - **Read keys:** one Android Keystore key without a fingerprint (reading must work without one).
 - **Write codes:** one Keystore key per PC, with `setUserAuthenticationRequired(true)`,
   `setUserAuthenticationParameters(0, AUTH_BIOMETRIC_STRONG)` (one authentication per use, no PIN or
