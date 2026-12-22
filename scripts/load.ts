@@ -32,24 +32,38 @@ function burn(seconds: number): void {
   slice();
 }
 
-function fail(message: string): never {
-  console.error(message);
-  process.exit(2);
+export interface LoadPlan {
+  workers: number;
+  seconds: number;
+  command: string[];
 }
 
-function main(args: string[]): void {
+/** What the arguments ask for, held to the limits; null for arguments that are not understood. */
+export function loadPlan(args: string[], processors: number): LoadPlan | null {
   const split = args.indexOf("--");
   const own = split < 0 ? args : args.slice(0, split);
   const command = split < 0 ? [] : args.slice(split + 1);
-  const limit = workerCount(os.availableParallelism());
+  const limit = workerCount(processors);
   let workers = limit;
   let seconds = MAX_SECONDS;
   for (let i = 0; i < own.length; i += 2) {
     const value = Number(own[i + 1]);
     if (own[i] === "--workers" && Number.isInteger(value) && value >= 1) workers = Math.min(value, limit);
     else if (own[i] === "--max-seconds" && value > 0) seconds = Math.min(value, MAX_SECONDS);
-    else fail("Usage: node scripts/load.ts [--workers N] [--max-seconds N] [-- command args...]");
+    else return null;
   }
+  return { workers, seconds, command };
+}
+
+function fail(message: string): never {
+  console.error(message);
+  process.exit(2);
+}
+
+function main(args: string[]): void {
+  const plan = loadPlan(args, os.availableParallelism());
+  if (!plan) fail("Usage: node scripts/load.ts [--workers N] [--max-seconds N] [-- command args...]");
+  const { workers, seconds, command } = plan;
 
   const busy: ChildProcess[] = [];
   const stopLoad = () => {

@@ -6,7 +6,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { describe, it } from "node:test";
-import { MAX_SECONDS, workerCount } from "../../scripts/load.ts";
+import { loadPlan, MAX_SECONDS, workerCount } from "../../scripts/load.ts";
 
 const SCRIPT = path.join(import.meta.dirname, "..", "..", "scripts", "load.ts");
 const opts = { timeout: 60_000 };
@@ -71,13 +71,19 @@ describe("#130 AC7 the load generator keeps its limits", () => {
     assert.equal(MAX_SECONDS, 1800);
   });
 
-  it("never starts more than the limit and never runs longer than it, whatever is asked", opts, async () => {
-    // A command that ends at once, so the full load lives only for an instant.
-    const s = await start(["--workers", "9999", "--max-seconds", "99999", "--", "node", "-e", ""]);
-    await s.exit;
-    assert.equal(s.pids.length, workerCount(os.availableParallelism()));
-    assert.match(s.output(), /at most 1800 s/);
-    await assertGone(s.pids);
+  // No processes here: this file also runs beside an active load, which already uses the whole limit.
+  it("never plans more than the limit or a longer run than it, whatever is asked", () => {
+    const most = { workers: 6, seconds: 1800, command: [] };
+    assert.deepEqual(loadPlan([], 8), most);
+    assert.deepEqual(loadPlan(["--workers", "9999", "--max-seconds", "99999"], 8), most);
+    assert.deepEqual(loadPlan(["--workers", "2", "--max-seconds", "5", "--", "node", "-v"], 8), {
+      workers: 2,
+      seconds: 5,
+      command: ["node", "-v"],
+    });
+    for (const bad of [["--workers", "0"], ["--max-seconds", "-1"], ["--forever"]]) {
+      assert.equal(loadPlan(bad, 8), null, bad.join(" "));
+    }
   });
 
   it("stops when the command ends and passes its exit code on", opts, async () => {

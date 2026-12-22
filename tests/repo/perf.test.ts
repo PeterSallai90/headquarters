@@ -1,6 +1,8 @@
-// #130 AC 6: the three wall-clock limits are measured by `npm run test:perf`, not by `npm run check`.
+// #130 AC 6 and 9: the wall-clock limits are measured by `npm run test:perf`, not by `npm run check`.
 // Interface for scripts/perf-report.ts:
-//   PERF_LIMITS = { registryLoadMs: 100, cleanupMs: 5000, eventLoopP99Ms: 300 }
+//   PERF_LIMITS = { registryLoadMs: 100, cleanupMs: 5000, eventLoopP99Ms: 300,
+//                   presenceMs: 1000, listMs: 2000, pollAnswerMs: 2000 }
+// (presence with 200 stale and 50 live files; list of 10,000 messages; a write answering a waiting poll)
 //   perfReport([{ name, value, limit }]) -> { ok: boolean, lines: string[] }   values and limits in ms
 // The command exits non-zero when `ok` is false.
 import assert from "node:assert/strict";
@@ -31,9 +33,16 @@ test("#130 AC6 the command is documented next to the other check commands", () =
   assert.match(text("docs/dev-setup.md"), /npm run test:perf/);
 });
 
-test("#130 AC6 the three limits keep their values", async () => {
+test("#130 AC6/AC9 the six limits keep their values", async () => {
   const { PERF_LIMITS } = await load();
-  assert.deepEqual(PERF_LIMITS, { registryLoadMs: 100, cleanupMs: 5000, eventLoopP99Ms: 300 });
+  assert.deepEqual(PERF_LIMITS, {
+    registryLoadMs: 100,
+    cleanupMs: 5000,
+    eventLoopP99Ms: 300,
+    presenceMs: 1000,
+    listMs: 2000,
+    pollAnswerMs: 2000,
+  });
 });
 
 test("#130 AC6 every measured value is printed with its limit", async () => {

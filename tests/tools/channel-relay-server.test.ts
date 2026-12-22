@@ -525,6 +525,19 @@ describe("AC5 /events", () => {
     assert.equal(ev.json.messages[0].id, w.json.id);
   });
 
+  // #130 AC 9: without a time limit. wait=25 is the longest the relay allows, so load cannot expire the poll
+  // first; an expired poll answers with an empty list.
+  test("#130 a waiting poll is answered by the write: it returns that message", async () => {
+    const e = newEnv();
+    seedMessages(e, 1);
+    const r = await startRelay(e);
+    const cur = (await get(r, e, "/events")).json.cursor;
+    const poll = get(r, e, `/events?after=${cur}&wait=25`);
+    await sleep(300);
+    const w = await post(r, e, "/message", { text: "wake up" });
+    assert.deepEqual(idsIn(await poll), [w.json.id]);
+  });
+
   test("the same cursor still works after a relay restart", async () => {
     const e = newEnv();
     seedMessages(e, 2);
