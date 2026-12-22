@@ -115,6 +115,14 @@ The copy of the skill does not update itself. **After an update of this reposito
 steps 16 and 17 on every PC, the first one too.** After an update of the relay, also restart it on that PC
 (steps 14 and 15).
 
+**Once, with the update that adds the shutdown signal (#140):** a session that still has the old skill would
+start its listener again and again from wrap-up time on. So on each PC, before wrap-up time:
+
+1. Stop the listening sessions.
+2. Get the newest version (step 16: `git pull`).
+3. Copy the skill again for each account that listens there (step 17).
+4. Type `/listen` again in each session.
+
 **Once, with the update that lets a listener pick up waiting tasks (#128):** a new listener takes open tasks of
 the last 24 hours, also ones you already had done at the PC. So on each PC, before the first `/listen` after
 that update:
