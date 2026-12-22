@@ -23,12 +23,18 @@ sealed interface WriteResult {
     data object SameAsReadKey : WriteResult
 }
 
-/** The only write path. It asks for the fingerprint on every call and keeps nothing. */
+/**
+ * The only write path. It asks for the fingerprint on every call and keeps nothing.
+ *
+ * What it records for the PC: a 401 sets [Pc.readKeyRejected]; a 429 sets [Pc.lockedUntil];
+ * [WriteResult.MustReenter] deletes the vault key and the stored code and sets [Pc.writeCodeLost].
+ */
 class RelayWriter internal constructor(
     private val store: PcStore,
     private val box: SecretBox,
     private val vault: WriteCodeVault,
     private val http: RelayHttp,
+    private val now: () -> Long = System::currentTimeMillis,
 ) {
     constructor(store: PcStore, box: SecretBox, vault: WriteCodeVault) : this(store, box, vault, RelayHttp())
 
