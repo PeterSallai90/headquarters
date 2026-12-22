@@ -169,13 +169,15 @@ private fun itemsOf(message: Message, expanded: Boolean, zone: ZoneId): List<Thr
 /**
  * Parts of at most [length] characters that joined give [text]: each ends at a line break, else at
  * a space, and never inside a surrogate pair. One long text in one piece does not scroll smoothly.
+ * A break counts only in the second half of a part, so that a heading is not all that "Show all"
+ * starts with.
  */
 internal fun splitText(text: String, length: Int): List<String> {
     val parts = mutableListOf<String>()
     var start = 0
     while (text.length - start > length) {
         val full = start + length
-        val within = full - 1 downTo start
+        val within = full - 1 downTo start + length / 2
         val end = within.firstOrNull { text[it] == '\n' }?.plus(1)
             ?: within.firstOrNull { text[it] == ' ' }?.plus(1)
             ?: if (text[full - 1].isHighSurrogate()) full - 1 else full

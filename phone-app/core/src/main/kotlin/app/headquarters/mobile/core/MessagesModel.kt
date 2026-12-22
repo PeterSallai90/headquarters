@@ -26,6 +26,9 @@ data class MessagesState(
     val thread: ThreadView?,
 )
 
+/** How the line at the top ends for a PC at its first check: that is no problem yet. */
+const val CHECKING = ": checking..."
+
 private const val NO_PCS = "No PCs yet"
 private const val NO_MESSAGES = "No messages. Start /listen in a Claude session on a PC."
 
@@ -101,7 +104,7 @@ class MessagesModel(
 
     /** The line at the top for a PC that is not read. */
     private fun noticeOf(pc: PcMessages): String? {
-        val status = pc.status ?: return "${pc.name}: checking..."
+        val status = pc.status ?: return "${pc.name}$CHECKING"
         if (status == RelayStatus.Connected) return null
         val from = pc.updatedAt?.let { ", shown from ${timeText(it, zone)}" }.orEmpty()
         return "${pc.name}: ${statusText(status)}$from"

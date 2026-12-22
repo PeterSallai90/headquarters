@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import app.headquarters.mobile.core.CHECKING
 import app.headquarters.mobile.core.MessagesModel
 import app.headquarters.mobile.core.MessagesState
 import app.headquarters.mobile.core.ThreadKey
@@ -47,7 +48,10 @@ fun ThreadList(state: MessagesState, place: LazyListState, messages: MessagesMod
             TextButton(onClick = messages::refresh) { Text("Refresh") }
             TextButton(onClick = messages::openPcs) { Text("PCs") }
         }
-        state.notices.forEach { Text(it, color = MaterialTheme.colorScheme.error) }
+        state.notices.forEach {
+            val color = if (it.endsWith(CHECKING)) Color.Unspecified else MaterialTheme.colorScheme.error
+            Text(it, color = color)
+        }
         state.emptyText?.let { Text(it) }
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = place) {
             items(state.threads, key = { keyText(it.key) }) { row ->
