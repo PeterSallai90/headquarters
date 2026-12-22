@@ -3,7 +3,7 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { completeLines, type Ev, fold, type Msg, storePath } from "./store.ts";
+import { completeLines, dropOld, fold, type Msg, storePath } from "./store.ts";
 
 const HELP = `Headquarters channel relay
 
@@ -11,6 +11,7 @@ Usage: node tools/channel/relay.ts <command> ...
 
 Commands
   send "<text>" --session <name> [--choice X ...]   Ask a question (max 6 choices). Prints {"id":"..."}.
+  send --notice "<text>" --session <name>           Tell something that needs no answer. Prints {"id":"..."}.
   wait <id> [--timeout <seconds>]                   Wait for the answer. Prints {"id","answer":{"text","from"}}.
   listen [--session <name>] [--account C|P|L] [--timeout <seconds>]
                                                     Wait for a new incoming task, take it, print the message.
@@ -22,7 +23,11 @@ Commands
   inbox --stdin [--from phone|voice] [--session <name>] [--account C|P|L]
                                                     The same, the text is all of standard input.
   delete <id>                                       Mark a message deleted.
-  delete --old                                      Remove answered/deleted messages older than 7 days.
+  delete --old                                      Remove answered, deleted, taken and notice messages that
+                                                    are older than 7 days. listen does the same when it starts.
+
+Kinds: a question (send) stays open until it is answered or deleted; a notice (send --notice) is closed from
+the start, so wait and answer refuse it; a task (inbox) is open until a listener takes it.
 
 Text from other people or machines: put it after a bare -- (for example: send --session s -- "<text>"),
 so that text starting with -- is never read as an option.
@@ -45,7 +50,10 @@ const MAX_TEXT_BYTES = 102_400;
 const MAX_CHOICES = 6;
 const STALE_LOCK_MS = 30_000;
 const LOCK_GIVE_UP_MS = 60_000;
-const OLD_MS = 7 * 86_400_000;
+const CLEANUP_LOCK_WAIT_MS = 5_000; // the cleanup of listen: listening matters more
+const TRIES = 5; // for reads and renames that collide on Windows
+const RETRY_MS = 50;
+const NOTICE_NO_ANSWER = "this is a notice; it takes no answer";
 const POLL_MS = 200;
 const ORIGINS = ["phone", "machine", "voice"];
 const ACCOUNTS = ["C", "P", "L"];
@@ -67,10 +75,23 @@ function normSession(s: string): string {
     .toLowerCase();
 }
 
+// Runs fn again after a short pause while it fails with one of these codes, TRIES times in total.
+function retry<T>(codes: string[], fn: () => T): T {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return fn();
+    } catch (e) {
+      if (attempt >= TRIES || !codes.includes((e as NodeJS.ErrnoException).code ?? "")) throw e;
+      sleepSync(RETRY_MS);
+    }
+  }
+}
+
 function readLines(file: string): string[] {
   let raw: Buffer;
   try {
-    raw = fs.readFileSync(file);
+    // on Windows a read can fail while the cleanup renames the new file over the old one
+    raw = retry(["EPERM", "EBUSY"], () => fs.readFileSync(file));
   } catch (e) {
     if ((e as NodeJS.ErrnoException).code === "ENOENT") return [];
     throw new Fail(`cannot read the store: ${(e as Error).message}`);
@@ -88,7 +109,7 @@ function load(file: string): Map<string, Msg> {
   return msgs;
 }
 
-function withLock<T>(file: string, fn: () => T): T {
+function withLock<T>(file: string, fn: () => T, giveUpMs = LOCK_GIVE_UP_MS): T {
   const lock = `${file}.lock`;
   try {
     fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -136,7 +157,7 @@ function withLock<T>(file: string, fn: () => T): T {
         }
         continue; // lock vanished (another process made progress)
       }
-      if (Date.now() - t0 > LOCK_GIVE_UP_MS) throw new Fail("the store is locked by another process; try again");
+      if (Date.now() - t0 > giveUpMs) throw new Fail("the store is locked by another process; try again");
       sleepSync(25 + Math.floor(Math.random() * 40));
     }
   }
@@ -171,6 +192,40 @@ function append(file: string, events: Record<string, unknown>[]): void {
   }
 }
 
+// Removes old finished messages (dropOld) and returns how many. It runs unattended next to other writers, so
+// it rewrites only when there is something to remove, and never over a store that changed since it was read.
+function cleanup(file: string, lockWaitMs: number): number {
+  // without the lock first: nothing to remove (also an empty or missing store) means no lock and no write
+  if (dropOld(readLines(file), Date.now()).removed === 0) return 0;
+  return withLock(
+    file,
+    () => {
+      const stamp = (): string => {
+        const st = fs.statSync(file, { throwIfNoEntry: false });
+        return st ? `${st.size}:${st.mtimeMs}` : "none";
+      };
+      const before = stamp();
+      const { keep, removed } = dropOld(readLines(file), Date.now());
+      if (removed === 0) return 0; // another process cleaned meanwhile
+      const tmp = path.join(path.dirname(file), `.${path.basename(file)}.${process.pid}.tmp`);
+      try {
+        // flush: the PC may be switched off right after
+        fs.writeFileSync(tmp, keep.length > 0 ? `${keep.join("\n")}\n` : "", { encoding: "utf8", flush: true });
+        retry(["EPERM", "EBUSY", "EACCES"], () => {
+          // our lock can be broken as stale (PC standby): then newer messages may be in the store
+          if (stamp() !== before) throw new Error("it changed during the cleanup; try again");
+          fs.renameSync(tmp, file);
+        });
+      } catch (e) {
+        fs.rmSync(tmp, { force: true });
+        throw new Fail(`cannot rewrite the store: ${(e as Error).message}`);
+      }
+      return removed;
+    },
+    lockWaitMs,
+  );
+}
+
 interface Args {
   stdinText?: string;
   pos: string[];
@@ -179,7 +234,7 @@ interface Args {
 }
 function parseArgs(argv: string[]): Args {
   const valued = new Set(["session", "choice", "timeout", "account", "from"]);
-  const known = new Set([...valued, "open", "old", "stdin"]);
+  const known = new Set([...valued, "open", "old", "stdin", "notice"]);
   const a: Args = { pos: [], opt: new Map(), flags: new Set() };
   for (let i = 0; i < argv.length; i++) {
     const t = argv[i];
@@ -241,9 +296,10 @@ const out = (v: unknown): void => {
   process.stdout.write(`${JSON.stringify(v)}\n`);
 };
 
-function newMessage(a: Args, text: string, kind: "question" | "task", session: string, choices: string[]) {
+function newMessage(a: Args, text: string, kind: "question" | "notice" | "task", session: string, choices: string[]) {
   return {
     type: "message",
+    v: 2, // the format of #129: tells a new question without choices from an old reply (store.ts)
     id: randomUUID(),
     session,
     account: account(a),
@@ -272,7 +328,7 @@ function cmdSend(a: Args, file: string): number {
   if (!session?.trim()) throw new Fail("send needs --session <name>");
   const choices = a.opt.get("choice") ?? [];
   if (choices.length > MAX_CHOICES) throw new Fail(`at most ${MAX_CHOICES} choices`);
-  const ev = newMessage(a, text, "question", session, choices);
+  const ev = newMessage(a, text, a.flags.has("notice") ? "notice" : "question", session, choices);
   withLock(file, () => {
     if (choices.length > 0) {
       const key = normSession(session);
@@ -294,6 +350,7 @@ function cmdWait(a: Args, file: string): number {
     const msg = load(file).get(id);
     if (!msg) throw new Fail(`no message with id ${id}`);
     if (msg.state === "deleted") throw new Fail("the message was deleted");
+    if (msg.state === "closed") throw new Fail(NOTICE_NO_ANSWER);
     return msg.answer ? msg : undefined;
   });
   if (!m?.answer) return 2;
@@ -311,6 +368,11 @@ function cmdListen(a: Args, file: string): number {
   const key = session === undefined ? null : normSession(session);
   const acc = account(a);
   timeoutMs(a);
+  try {
+    cleanup(file, CLEANUP_LOCK_WAIT_MS);
+  } catch (e) {
+    process.stderr.write(`warning: old messages were not removed: ${(e as Error).message}\n`);
+  }
   const quiet = new Set<string>();
   const m = poll(a, () => {
     const found = [...load(file).values()].find(
@@ -356,6 +418,7 @@ function cmdAnswer(a: Args, file: string): number {
     if (!m) throw new Fail(`no message with id ${id}`);
     if (m.state === "answered") throw new Fail("this message already has an answer; the first answer stays");
     if (m.state === "deleted") throw new Fail("this message was deleted");
+    if (m.state === "closed") throw new Fail(NOTICE_NO_ANSWER);
     append(file, [{ type: "answer", id, text, from, at: nowIso() }]);
   });
   out({ id });
@@ -372,41 +435,7 @@ function cmdInbox(a: Args, file: string): number {
 
 function cmdDelete(a: Args, file: string): number {
   if (a.flags.has("old")) {
-    let removed = 0;
-    withLock(file, () => {
-      const lines = readLines(file);
-      const { msgs } = fold(lines);
-      const last = new Map<string, number>();
-      for (const line of lines) {
-        try {
-          const ev = JSON.parse(line) as Ev;
-          const t = Date.parse(String(ev.created ?? ev.at ?? ""));
-          if (Number.isFinite(t)) last.set(ev.id, Math.max(last.get(ev.id) ?? 0, t));
-        } catch {}
-      }
-      const drop = new Set<string>();
-      for (const m of msgs.values())
-        if ((m.state === "answered" || m.state === "deleted") && Date.now() - (last.get(m.id) ?? Date.now()) > OLD_MS)
-          drop.add(m.id);
-      removed = drop.size;
-      if (removed === 0) return;
-      const keep = lines.filter((line) => {
-        try {
-          return !drop.has((JSON.parse(line) as Ev).id);
-        } catch {
-          return true;
-        }
-      });
-      const tmp = path.join(path.dirname(file), `.${path.basename(file)}.${process.pid}.tmp`);
-      try {
-        fs.writeFileSync(tmp, keep.length > 0 ? `${keep.join("\n")}\n` : "", "utf8");
-        fs.renameSync(tmp, file);
-      } catch (e) {
-        fs.rmSync(tmp, { force: true });
-        throw new Fail(`cannot rewrite the store: ${(e as Error).message}`);
-      }
-    });
-    out({ removed });
+    out({ removed: cleanup(file, LOCK_GIVE_UP_MS) });
     return 0;
   }
   const id = a.pos[1];
@@ -457,6 +486,10 @@ async function main(argv: string[]): Promise<number> {
   };
   const fn = cmds[cmd];
   if (!fn) throw new Fail(`unknown command "${cmd}" (run with --help)`);
+  if (a.flags.has("notice")) {
+    if (cmd !== "send") throw new Fail("--notice works only with send");
+    if (a.opt.has("choice")) throw new Fail("a notice takes no answer: use --notice or --choice, not both");
+  }
   if (a.flags.has("stdin")) {
     if (cmd !== "inbox" && cmd !== "answer") throw new Fail("--stdin works only with inbox and answer");
     // refuse a positional text before reading, so a forgotten pipe never waits

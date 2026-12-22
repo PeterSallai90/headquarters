@@ -16,7 +16,9 @@ export interface Msg {
   choices: string[];
   from: string;
   created: string;
-  state: "open" | "taken" | "answered" | "deleted";
+  // "closed": only notices. They take no answer.
+  state: "open" | "taken" | "answered" | "deleted" | "closed";
+  kind?: string; // question | notice | task; missing in the oldest stores
   answer: Answer | null;
   takenBy: string | null;
   seen: boolean;
@@ -40,23 +42,27 @@ export function completeLines(buf: Buffer): { lines: string[]; end: number; last
   return { lines, end: cut + 1, lastLine: lines.at(-1) ?? "" };
 }
 
-export function fold(lines: string[]): { msgs: Map<string, Msg>; corrupt: number } {
+// One line of the store as an event, or null when it is unreadable.
+function parseEvent(line: string): Ev | null {
+  try {
+    const ev = JSON.parse(line) as Ev;
+    return typeof ev === "object" && ev !== null && typeof ev.type === "string" && typeof ev.id === "string"
+      ? ev
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function foldEvents(events: Ev[]): Map<string, Msg> {
   const msgs = new Map<string, Msg>();
-  let corrupt = 0;
-  for (const line of lines) {
-    let ev: Ev;
-    try {
-      ev = JSON.parse(line);
-      if (typeof ev !== "object" || ev === null || typeof ev.type !== "string" || typeof ev.id !== "string")
-        throw new Error("shape");
-    } catch {
-      corrupt += 1;
-      continue;
-    }
+  // Questions without choices written before #129 (no "v"): they were replies, so they read as notices.
+  const oldReplies: Msg[] = [];
+  for (const ev of events) {
     if (ev.type === "message") {
       if (msgs.has(ev.id)) continue;
-      const { type: _t, ...rest } = ev;
-      msgs.set(ev.id, {
+      const { type: _t, v, ...rest } = ev;
+      const msg = {
         session: "",
         account: null,
         text: "",
@@ -64,16 +70,19 @@ export function fold(lines: string[]): { msgs: Map<string, Msg>; corrupt: number
         from: "machine",
         created: "",
         ...rest,
-        state: "open",
+        state: rest.kind === "notice" ? "closed" : "open",
         answer: null,
         takenBy: null,
         seen: false,
-      } as Msg);
+      } as Msg;
+      msgs.set(ev.id, msg);
+      const current = typeof v === "number" && v >= 2;
+      if (!current && msg.kind === "question" && !msg.choices?.length) oldReplies.push(msg);
       continue;
     }
     const m = msgs.get(ev.id);
     if (!m) continue;
-    if (ev.type === "answer" && m.state !== "answered" && m.state !== "deleted") {
+    if (ev.type === "answer" && m.state !== "answered" && m.state !== "deleted" && m.state !== "closed") {
       m.answer = { text: String(ev.text), from: String(ev.from), at: String(ev.at) };
       m.state = "answered";
     } else if (ev.type === "taken" && m.state === "open") {
@@ -85,5 +94,35 @@ export function fold(lines: string[]): { msgs: Map<string, Msg>; corrupt: number
       m.deletedAt = String(ev.at);
     }
   }
-  return { msgs, corrupt };
+  // Only after the last event: an answered or deleted one keeps its kind and state.
+  for (const m of oldReplies) {
+    if (m.state !== "open") continue;
+    m.kind = "notice";
+    m.state = "closed";
+  }
+  return msgs;
+}
+
+export function fold(lines: string[]): { msgs: Map<string, Msg>; corrupt: number } {
+  const events = lines.map(parseEvent).filter((ev) => ev !== null);
+  return { msgs: foldEvents(events), corrupt: lines.length - events.length };
+}
+
+const OLD_MS = 7 * 86_400_000;
+const FINISHED: ReadonlySet<Msg["state"]> = new Set(["answered", "deleted", "closed", "taken"]);
+
+// The lines that stay after removing every finished message whose newest event is older than 7 days (#129).
+// `removed` counts messages. Open ones, messages without a valid time and unreadable lines stay.
+export function dropOld(lines: string[], now: number): { keep: string[]; removed: number } {
+  const parsed = lines.map((line) => ({ line, ev: parseEvent(line) }));
+  const events = parsed.map((p) => p.ev).filter((ev) => ev !== null);
+  const newest = new Map<string, number>();
+  for (const ev of events) {
+    const t = Date.parse(String(ev.created ?? ev.at ?? ""));
+    if (Number.isFinite(t)) newest.set(ev.id, Math.max(newest.get(ev.id) ?? t, t));
+  }
+  const drop = new Set<string>();
+  for (const m of foldEvents(events).values())
+    if (FINISHED.has(m.state) && now - (newest.get(m.id) ?? now) > OLD_MS) drop.add(m.id);
+  return { keep: parsed.filter((p) => p.ev === null || !drop.has(p.ev.id)).map((p) => p.line), removed: drop.size };
 }

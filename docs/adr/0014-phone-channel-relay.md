@@ -1,6 +1,6 @@
 # ADR 0014: Phone channel relay (HTTP)
 
-- Status: Proposed in the pull request of #112; accepted with it.
+- Status: Proposed in the pull request of #112; accepted with it. Amended in #129 (last section).
 - Date: 2026-12-21
 - Issues: #112 (HTTP relay), epic #109; builds on #110 (`tools/channel/relay.ts`), used by #113
   (`tailscale serve` check) and the phone app (#114)
@@ -63,3 +63,51 @@ Writes C, reads B, cursor C.
 - The lockout lives in memory; a restart clears it (needs local access to the PC).
 - The drift check compares `tools/channel/relay-server.ts`, `tools/channel/store.ts` and the
   `--stdin` path of `tools/channel/relay.ts` with this ADR.
+
+## Amendment (#129): notices, stored version, automatic cleanup
+
+### Context
+
+Every session message was stored as an open `question`, so replies stayed open for ever, and nothing
+ran `delete --old`. #129 adds the kind `notice` and the state `closed`. A no-choice question written
+before #129 must read as a notice, one written after it must stay open; the two lines looked the same.
+
+### Options for telling old and new questions apart
+
+| Option | For | Against |
+|---|---|---|
+| A. Cut-off date | No new field | The date differs per PC and checkout; wrong after a clock change. |
+| B. A flag on questions only (`needsAnswer`) | Small | Says nothing about the format; the next change needs another flag. |
+| C. A version number `v` on every new message event | One rule for later changes too; old readers ignore it | One more field per message. |
+
+### Decision
+
+C.
+
+7. `message` events carry `"v": 2`. No `v` means version 1. A reader treats any number of 2 or more
+   as "2 rules apply" and ignores event types and fields it does not know, so additive changes (a new
+   event type, a new field on `seen`) do not raise `v`. It is raised only when the meaning of an
+   existing line changes. `fold` strips `v`; it is not part of the CLI or HTTP output.
+8. State is never stored; `fold` derives it. `kind: "notice"` is `closed`, or `deleted` after a
+   `deleted` event; an `answer` event on it is ignored. A version 1 `question` without choices that is
+   still `open` after all events reads as `kind: "notice"`, `state: "closed"`. No line is rewritten for this.
+9. Cleanup removes all lines of a message that is `answered`, `deleted`, `closed` or `taken` when its
+   newest event of any type is older than 7 days. `delete --old` runs it, and `listen` once at its start.
+   It reads without the lock first and stops if nothing is removable (no lock, no folder, no write).
+   Otherwise it takes the store lock, reads and decides again, writes a flushed temporary file, checks
+   that the store still has the size and time it had when read, and renames.
+10. In `listen` the cleanup waits at most 5 seconds for the lock, and any failure is one warning on
+    stderr. The store stays as it was and the next `listen` tries again.
+11. Cleanup touches the store file only. Other files in the channel folder are not messages and get
+    their own rule where they are introduced (#118).
+
+### Consequences
+
+- An older relay process keeps working until its restart. It shows notices and old no-choice questions
+  as `open` and answers 500 instead of 409 to an answer on a notice. It cannot damage the store, because
+  every write goes through the CLI file on disk.
+- An older checkout of the CLI writes questions without `v`; without choices they read as notices.
+- `/events` does not announce removals. A cursor whose line was kept continues without a gap; if its
+  line was removed the answer is `"reset": true`. A client that keeps messages drops removed ones only
+  when it reloads `/messages`.
+- Readers and the rename can collide on Windows, so the CLI retries both for a short time.

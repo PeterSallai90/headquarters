@@ -1003,3 +1003,196 @@ describe("round 2 review findings (#112)", () => {
     }
   });
 });
+
+// ---------------------------------------------------------------------------------------------------------
+// #129: notices over HTTP and /events cursors taken before a cleanup.
+// ---------------------------------------------------------------------------------------------------------
+
+const daysAgo = (d: number) => new Date(Date.now() - d * 86_400_000).toISOString();
+const stored = (id: string, d: number, extra: Record<string, unknown> = {}) => ({
+  type: "message",
+  v: 2,
+  id,
+  session: "s",
+  account: null,
+  text: id,
+  choices: [],
+  from: "machine",
+  created: daysAgo(d),
+  kind: "question",
+  ...extra,
+});
+function seedEvents(e: Env, evs: unknown[]) {
+  fs.mkdirSync(path.dirname(e.store), { recursive: true });
+  fs.writeFileSync(e.store, evs.map((x) => `${JSON.stringify(x)}\n`).join(""));
+}
+const cli = (e: Env, args: string[]) => {
+  const r = runCli(e, args);
+  assert.equal(r.status, 0, r.stderr);
+  return r.stdout;
+};
+const idsIn = (res: Res) => (res.json.messages as { id: string }[]).map((m) => m.id);
+
+describe("#129 notices over HTTP", () => {
+  test("AC1: a new notice arrives through /events, is in /messages, not in ?open=1; v is never sent", async () => {
+    const e = newEnv();
+    const r = await startRelay(e);
+    const cur = (await get(r, e, "/events")).json.cursor;
+    const id = JSON.parse(cli(e, ["send", "--notice", "done", "--session", "s"])).id;
+    const ev = await get(r, e, `/events?after=${cur}&wait=5`);
+    assert.equal(ev.status, 200);
+    assert.deepEqual(idsIn(ev), [id]);
+    for (const res of [ev, await get(r, e, "/messages")]) {
+      const m = res.json.messages[0];
+      assert.equal(m.kind, "notice");
+      assert.equal(m.state, "closed");
+      assert.deepEqual(m.choices, []);
+      assert.equal(m.answer, null);
+      assert.ok(!("v" in m), "v reaches HTTP");
+    }
+    assert.deepEqual(idsIn(await get(r, e, "/messages?open=1")), []);
+  });
+
+  test("POST /message stores v 2 and the message comes back without it", async () => {
+    const e = newEnv();
+    const r = await startRelay(e);
+    assert.equal((await post(r, e, "/message", { text: "task" })).status, 201);
+    assert.equal(storeLines(e)[0].v, 2);
+    assert.ok(!("v" in (await get(r, e, "/messages")).json.messages[0]));
+  });
+
+  test("AC3: POST /answer on a notice is 409 'not a question' and the store is unchanged", async () => {
+    const e = newEnv();
+    const old = stored("old", 0);
+    delete (old as Record<string, unknown>).v;
+    seedEvents(e, [stored("n", 0, { kind: "notice" }), old]);
+    const r = await startRelay(e);
+    const before = fs.readFileSync(e.store, "utf8");
+    for (const id of ["n", "old"]) {
+      const res = await post(r, e, "/answer", { id, text: "x" });
+      assert.equal(res.status, 409, id);
+      assert.deepEqual(res.json, { error: "not a question" });
+      assert.equal(fs.readFileSync(e.store, "utf8"), before);
+    }
+  });
+
+  test("answered and deleted messages keep 409 'already answered'; POST /delete works on a notice", async () => {
+    const e = newEnv();
+    seedEvents(e, [stored("a", 0), stored("n", 0, { kind: "notice" })]);
+    const r = await startRelay(e);
+    assert.equal((await post(r, e, "/answer", { id: "a", text: "1" })).status, 200);
+    assert.deepEqual((await post(r, e, "/answer", { id: "a", text: "2" })).json, { error: "already answered" });
+    assert.equal((await post(r, e, "/delete", { id: "n" })).status, 200);
+    const res = await post(r, e, "/answer", { id: "n", text: "3" });
+    assert.equal(res.status, 409);
+    assert.deepEqual(res.json, { error: "already answered" });
+  });
+
+  test("AC8: --help names notices", () => {
+    const e = newEnv();
+    const s = spawnSync(process.execPath, [SERVER, "--help"], {
+      env: guardedEnv(e.store, e.keysFile),
+      encoding: "utf8",
+    });
+    assert.match(s.stdout + s.stderr, /notice/i);
+  });
+});
+
+describe("#129 AC6: /events cursors taken before a cleanup", () => {
+  for (const [how, args, code] of [
+    ["delete --old", ["delete", "--old"], 0],
+    ["a listen start", ["listen", "--session", "nobody", "--timeout", "0"], 2],
+  ] as const) {
+    const clean = (e: Env) => {
+      const r = runCli(e, [...args]);
+      assert.equal(r.status, code, r.stderr);
+      assert.ok(!fs.readFileSync(e.store, "utf8").includes("gone"), "the cleanup did not remove the old notice");
+    };
+
+    test(`${how}: the cursor's line is kept, the poll continues without reset`, async () => {
+      const e = newEnv();
+      seedEvents(e, [stored("gone", 8, { kind: "notice" }), stored("kept", 8)]);
+      const r = await startRelay(e);
+      const cur = (await get(r, e, "/events")).json.cursor;
+      clean(e);
+      const w = await post(r, e, "/message", { text: "later" });
+      const ev = await get(r, e, `/events?after=${cur}&wait=2`);
+      assert.equal(ev.status, 200);
+      assert.equal(ev.json.reset, undefined);
+      assert.deepEqual(idsIn(ev), [w.json.id]);
+    });
+
+    test(`${how}: the cursor's line is removed, reset true, and the new cursor works`, async () => {
+      const e = newEnv();
+      seedEvents(e, [stored("kept", 8), stored("gone", 8, { kind: "notice" })]);
+      const r = await startRelay(e);
+      const cur = (await get(r, e, "/events")).json.cursor;
+      clean(e);
+      const ev = await get(r, e, `/events?after=${cur}&wait=2`);
+      assert.equal(ev.status, 200);
+      assert.equal(ev.json.reset, true);
+      assert.deepEqual(ev.json.messages, []);
+      assert.deepEqual(idsIn(await get(r, e, "/messages")), ["kept"]);
+      const w = await post(r, e, "/message", { text: "next" });
+      assert.deepEqual(idsIn(await get(r, e, `/events?after=${ev.json.cursor}&wait=2`)), [w.json.id]);
+    });
+
+    test(`${how}: the store is empty afterwards, a waiting poll answers reset true`, async () => {
+      const e = newEnv();
+      seedEvents(e, [stored("gone", 8, { kind: "notice" })]);
+      const r = await startRelay(e);
+      const cur = (await get(r, e, "/events")).json.cursor;
+      const waiting = get(r, e, `/events?after=${cur}&wait=10`);
+      await sleep(300);
+      clean(e);
+      const ev = await waiting;
+      assert.equal(ev.status, 200);
+      assert.equal(ev.json.reset, true);
+      assert.deepEqual(ev.json.messages, []);
+    });
+  }
+
+  test("5,000 messages, 4,000 removable, posts and polls during the cleanup: nothing lost, no error", async () => {
+    const e = newEnv();
+    const evs = [];
+    const keep: string[] = [];
+    for (let i = 0; i < 5000; i++) {
+      if (i % 5 === 0) keep.push(`m${i}`);
+      evs.push(stored(`m${i}`, 8, i % 5 === 0 ? {} : { kind: "notice" }));
+    }
+    seedEvents(e, evs);
+    const r = await startRelay(e);
+    const cur = (await get(r, e, "/events")).json.cursor;
+    let running = true;
+    const statuses: number[] = [];
+    const polling = (async () => {
+      while (running) statuses.push((await get(r, e, "/messages?limit=1")).status);
+    })();
+    const t0 = Date.now();
+    const cleaning = new Promise<number | null>((resolve) => {
+      const child = spawn(process.execPath, [CLI, "delete", "--old"], {
+        env: guardedEnv(e.store, e.keysFile),
+        stdio: "ignore",
+      });
+      child.on("close", resolve);
+    });
+    const posts = await Promise.all(Array.from({ length: 10 }, (_, i) => post(r, e, "/message", { text: `p${i}` })));
+    assert.equal(await cleaning, 0);
+    const took = Date.now() - t0;
+    running = false;
+    await polling;
+    assert.ok(took < 5000, `took ${took} ms`);
+    assert.deepEqual([...new Set(statuses)], [200]);
+    for (const p of posts) assert.equal(p.status, 201);
+    const ev = await get(r, e, `/events?after=${cur}&wait=0`);
+    assert.equal(ev.status, 200);
+    const all: string[] = [];
+    for (let offset: number | null = 0; offset !== null; ) {
+      const page: Res = await get(r, e, `/messages?limit=500&offset=${offset}`);
+      all.push(...idsIn(page));
+      offset = page.json.nextOffset;
+    }
+    assert.deepEqual(all.sort(), [...keep, ...posts.map((p) => p.json.id as string)].sort());
+    if (ev.json.reset !== true) assert.deepEqual(idsIn(ev).sort(), posts.map((p) => p.json.id as string).sort());
+  });
+});
