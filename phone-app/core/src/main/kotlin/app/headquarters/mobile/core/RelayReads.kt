@@ -19,10 +19,13 @@ internal sealed interface ReadAnswer<out T> {
 }
 
 /** One listening session; [key] is its [sessionKey]. */
-internal class Listener(val session: String, val key: String, val account: String?)
+internal data class Listener(val session: String, val key: String, val account: String?)
 
 /** An answer of `/presence`; [accounts] says for each account whether someone listens. */
-internal class Presence(val sessions: List<Listener>, val accounts: Map<String, Boolean>)
+internal data class Presence(val sessions: List<Listener>, val accounts: Map<String, Boolean>)
+
+/** The accounts a session can listen for. */
+internal val ACCOUNTS = listOf("C", "P", "L")
 
 /** What the phone reads from a relay. */
 internal interface RelayReads {

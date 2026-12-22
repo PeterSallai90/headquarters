@@ -31,7 +31,7 @@ data class MessagesState(
 const val CHECKING = ": checking..."
 
 private const val NO_PCS = "No PCs yet"
-private const val NO_MESSAGES = "No messages. Start /listen in a Claude session on a PC."
+private const val NO_MESSAGES = "No messages. Start /listen in a Claude session on a PC, or tap New message."
 
 /** Screen state and actions of "Messages" and of one thread. */
 class MessagesModel(
@@ -43,17 +43,24 @@ class MessagesModel(
     /** What the owner chose: the screen, and the messages after "Show all". */
     private class Chosen(val screen: Screen, val expanded: Set<String> = emptySet())
 
+    /** A thread that stays open without messages, as it was last shown. */
+    private data class Held(val title: String, val pcName: String)
+
     private val chosen = MutableStateFlow(Chosen(Screen.Messages))
+    private val held = MutableStateFlow<Map<ThreadKey, Held>>(emptyMap())
     private val shown = MutableStateFlow(MessagesState(Screen.Messages, emptyList(), emptyList(), null, false, null))
 
     val state: StateFlow<MessagesState> = shown.asStateFlow()
 
     init {
         scope.launch {
-            combine(sync.state, chosen, ::Pair).collect { (known, choice) ->
-                val next = withContext(work) { build(known, choice) }
-                // A thread whose last message went is closed.
-                if (choice.screen is Screen.OpenThread && next.thread == null && known.read) {
+            combine(sync.state, chosen, held, ::Triple).collect { (known, choice, kept) ->
+                val next = withContext(work) { build(known, choice, kept) }
+                // A thread whose last message went is closed, unless it was held meanwhile.
+                val screen = choice.screen
+                if (screen is Screen.OpenThread && next.thread == null && known.read &&
+                    (screen.key !in held.value || known.pcs.none { it.id == screen.key.pc })
+                ) {
                     chosen.compareAndSet(choice, Chosen(Screen.Messages))
                 } else {
                     shown.value = next
@@ -82,7 +89,19 @@ class MessagesModel(
 
     /** "New message". */
     fun openNewMessage() {
-        TODO("#138: the New message screen")
+        chosen.value = Chosen(Screen.NewMessage)
+    }
+
+    /** The screen as chosen now; [state] follows it a little later. */
+    internal val screen: Screen get() = chosen.value.screen
+
+    /** The thread holds typed text, a result or a write: it stays open when its last message goes. */
+    internal fun hold(key: ThreadKey, title: String, pcName: String) {
+        held.update { it + (key to Held(title, pcName)) }
+    }
+
+    internal fun release(key: ThreadKey) {
+        held.update { it - key }
     }
 
     /** Back to "Messages". */
@@ -93,7 +112,7 @@ class MessagesModel(
     /** "Show all" of one message. */
     fun showAll(message: String) = chosen.update { Chosen(it.screen, it.expanded + message) }
 
-    private fun build(known: SyncState, choice: Chosen): MessagesState {
+    private fun build(known: SyncState, choice: Chosen, kept: Map<ThreadKey, Held>): MessagesState {
         val noPcs = known.read && known.pcs.isEmpty()
         val rows = rowsOf(known.pcs, zone)
         val emptyText = when {
@@ -102,9 +121,16 @@ class MessagesModel(
             else -> null
         }
         val thread = (choice.screen as? Screen.OpenThread)?.let {
-            threadViewOf(known.pcs, it.key, choice.expanded, zone)
+            threadViewOf(known.pcs, it.key, choice.expanded, zone) ?: emptyThread(known, it.key, kept[it.key])
         }
         return MessagesState(choice.screen, known.pcs.mapNotNull(::noticeOf), rows, emptyText, noPcs, thread)
+    }
+
+    /** A held thread without messages, while its PC is listed. */
+    private fun emptyThread(known: SyncState, key: ThreadKey, was: Held?): ThreadView? {
+        if (was == null || known.pcs.none { it.id == key.pc }) return null
+        val session = was.title.takeIf { key.session.isNotEmpty() }?.let(::collapsed)
+        return ThreadView(key, was.title, was.pcName, emptyList(), sendTo = SendTo(session, key.account))
     }
 
     /** The line at the top for a PC that is not read. */

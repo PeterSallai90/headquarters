@@ -149,9 +149,23 @@ internal class RelayHttp(
     override suspend fun presence(address: String, key: Secret): ReadAnswer<Presence> =
         read(address, key, "presence", emptyList(), short) { answer ->
             val sessions = answer["sessions"] as? JsonArray ?: return@read notARelay()
-            val names = sessions.mapNotNull { (it as? JsonObject)?.get("session").string() }
-            ReadAnswer.Ok(Presence(names.map { Listener(it, sessionKey(it), null) }, emptyMap()))
+            val listeners = sessions.mapNotNull { (it as? JsonObject)?.let(::listenerOf) }
+            ReadAnswer.Ok(Presence(listeners, accountsOf(answer, listeners)))
         }
+
+    private fun listenerOf(json: JsonObject): Listener? {
+        val name = json["session"].string() ?: return null
+        return Listener(name, sessionKey(name), json["account"].string()?.takeIf { it.isNotEmpty() })
+    }
+
+    /** Whether each account listens; without the relay's word for it, what the listed sessions show. */
+    private fun accountsOf(answer: JsonObject, listeners: List<Listener>): Map<String, Boolean> {
+        val told = (answer["accounts"] as? JsonObject)?.mapNotNull { (account, state) ->
+            state.string()?.let { account to (it == "listening") }
+        }
+        if (!told.isNullOrEmpty()) return told.toMap()
+        return ACCOUNTS.associateWith { account -> listeners.any { it.account == account } }
+    }
 
     override suspend fun messages(
         address: String,
