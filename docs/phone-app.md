@@ -295,6 +295,20 @@ Open three PowerShell windows in the repository folder. In **each** of them run 
 $env:HQ_CHANNEL_STORE = "$env:TEMP\hq-scroll-test\store.jsonl"
 ```
 
+Then check it in **each** window, before you run anything else there and before any test message is
+written:
+
+```
+$env:HQ_CHANNEL_STORE
+```
+
+It must print a path that ends in `\hq-scroll-test\store.jsonl`. If a window prints nothing, run the
+first line there again: without the variable, the test messages go into your own message store. The
+same holds for a window that you open later.
+
+**If you stop the test half-way**, do steps 9 and 10 all the same: from step 3 until step 9 your
+phone reads the test store and gets none of this PC's real messages.
+
 1. Window 1, the second relay: `node tools/channel/relay-server.ts --port 8788`
    How to check: it prints `{"listening":"127.0.0.1:8788"}`.
 2. Window 2, the test data. First 500 notices (this takes a minute or two):
