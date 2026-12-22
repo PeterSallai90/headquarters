@@ -85,6 +85,7 @@ class AppModel(
 
     init {
         scope.launch { checker.statuses.collect { refresh() } }
+        scope.launch { sync.samePc.collect { refresh() } }
     }
 
     /** The list was opened: shows the stored PCs and checks them. */
@@ -157,7 +158,9 @@ class AppModel(
         }
         runCatching { vault.delete(id) }
         checker.forget(id)
+        sync.forget(id)
         leave()
+        sync.wake()
     }
 
     fun cancelRemove() = change { it.copy(confirmRemove = false) }
@@ -197,6 +200,7 @@ class AppModel(
                 // The rows keep what was known before.
             }
             refresh()
+            sync.wake()
         }
     }
 
@@ -241,8 +245,11 @@ class AppModel(
                 lockedUntil = kept?.lockedUntil ?: 0,
             ),
         )
+        // What was read from the old address does not belong to the new one.
+        if (latest != null && latest.address != pc.address) sync.forget(id)
         if (accessChanged) checker.forget(id)
         leave()
+        sync.wake()
     }
 
     private fun sealReadKey(id: PcId, key: String): Sealed {
@@ -284,7 +291,7 @@ class AppModel(
     private fun textOf(result: WriteResult): String = when (result) {
         WriteResult.Accepted -> "Write code accepted"
         WriteResult.CodeRejected -> "Write code rejected"
-        is WriteResult.Failed -> textOf(result.status)
+        is WriteResult.Failed -> statusText(result.status)
         WriteResult.Cancelled -> "Cancelled. Nothing was sent."
         WriteResult.TooManyAttempts -> "Too many tries. Nothing was sent. Wait a moment and try again."
         WriteResult.NoneEnrolled -> "Nothing was sent. Set up a fingerprint in the phone's settings first."
@@ -293,16 +300,6 @@ class AppModel(
         WriteResult.MustReenter -> ENTER_WRITE_CODE
         WriteResult.NoWriteCode -> NO_WRITE_CODE
         WriteResult.SameAsReadKey -> "Nothing was sent. The write code is the same as the read key. Enter it again."
-    }
-
-    private fun textOf(status: RelayStatus): String = when (status) {
-        RelayStatus.Connected -> "connected"
-        RelayStatus.Offline -> "offline"
-        RelayStatus.KeyRejected -> "key rejected"
-        is RelayStatus.Locked ->
-            "locked, try again in ${status.minutes} ${if (status.minutes == 1) "minute" else "minutes"}"
-        RelayStatus.CertificateError -> "certificate error"
-        RelayStatus.NotARelay -> "not a channel relay"
     }
 
     private fun noteOf(pc: Pc): String? = when {
@@ -315,8 +312,12 @@ class AppModel(
     private fun refresh(): Unit = synchronized(rows) {
         val stored = store.load()
         val statuses = checker.statuses.value
+        val samePc = sync.samePc.value
         val list = stored.pcs.map { pc ->
-            PcRow(pc.id, pc.name, statuses[pc.id]?.let(::textOf) ?: "checking...", noteOf(pc))
+            val first = samePc[pc.id]?.let { id -> stored.pcs.find { it.id == id } }
+            val notes = listOfNotNull(noteOf(pc), first?.let { "Same PC as ${it.name}" })
+            val status = statuses[pc.id]?.let(::statusText) ?: "checking..."
+            PcRow(pc.id, pc.name, status, notes.joinToString(" · ").ifEmpty { null })
         }
         shown.update {
             it.copy(
