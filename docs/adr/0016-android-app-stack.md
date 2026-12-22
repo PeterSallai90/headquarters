@@ -1,7 +1,7 @@
 # ADR 0016: Android app stack (`phone-app/`)
 
-- Status: Proposed in the pull request of #114; accepted with it. Two points wait for the owner's
-  answer on #114: the runtime libraries (section 2) and face unlock (section 4).
+- Status: Proposed in the pull request of #114; accepted with it. The owner approved the runtime
+  libraries (section 2) and strong face unlock (section 4) on #114.
 - Date: 2026-12-22
 - Issues: #114, epic #109; used by #115 (threads), #116 (notifications), #117 (self-update)
 - Elaborates: D22 (read key, write code behind the fingerprint), D23 (Kotlin for Android as a second
@@ -95,7 +95,8 @@ A repository test also fails when `:app` uses another network API (`java.net`, s
   stay. With no fingerprint enrolled, a write code cannot be saved.
 - **Limit:** Android has no way to ask for "fingerprint only". On a phone whose face unlock is rated
   "strong" (Class 3), the system may accept the face too. The only fingerprint-only interface
-  (`FingerprintManager`) is deprecated. Open question to the owner on #114.
+  (`FingerprintManager`) is deprecated. The owner accepted this on #114: a fingerprint or a face of
+  that strength, never a PIN or pattern.
 - `allowBackup="false"` plus data extraction rules that exclude everything, because phone-to-phone
   transfer has its own rules.
 
