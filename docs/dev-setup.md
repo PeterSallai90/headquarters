@@ -47,6 +47,16 @@ This runs the style check (Biome), the type check and all tests. It does not sto
 problem: it prints every failure first, then one line per part (`ok` or `FAIL`). Exit code 0
 means everything passed.
 
+The time limits are not part of `npm run check`, because a busy PC would fail them. Measure them on an
+otherwise idle PC:
+
+```
+npm run test:perf
+```
+
+It runs the measurements one at a time, prints each value with its limit and exits with an error when a
+limit is exceeded.
+
 ## Build and start the finished app
 
 ```
