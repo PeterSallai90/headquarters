@@ -1210,3 +1210,19 @@ describe("#129 AC6: /events cursors taken before a cleanup", () => {
     if (ev.json.reset !== true) assert.deepEqual(idsIn(ev).sort(), posts.map((p) => p.json.id as string).sort());
   });
 });
+
+describe("#128: seen reaches the phone as a change", () => {
+  test("/events returns the message with seen: true after relay seen", async () => {
+    const e = newEnv();
+    seedMessages(e, 2);
+    const r = await startRelay(e);
+    const cursor = (await get(r, e, "/events")).json.cursor;
+    const done = runCli(e, ["seen", "--session", "Project C", "m00001"]);
+    assert.equal(done.status, 0, done.stderr);
+    const ev = await get(r, e, `/events?after=${cursor}&wait=5`);
+    assert.deepEqual(
+      ev.json.messages.map((m: { id: string; seen: boolean; seenBy: string[] }) => [m.id, m.seen, m.seenBy]),
+      [["m00001", true, ["Project C"]]],
+    );
+  });
+});

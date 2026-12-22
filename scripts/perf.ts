@@ -11,7 +11,7 @@ import path from "node:path";
 import { monitorEventLoopDelay } from "node:perf_hooks";
 import { createRegistry } from "../src/server/registry.ts";
 import { isolateChannelHome } from "../tests/tools/helpers/temp-home.ts";
-import { type Measurement, PERF_LIMITS, perfReport } from "./perf-report.ts";
+import { ADDED_PERF_LIMITS, type Measurement, PERF_LIMITS, perfReport } from "./perf-report.ts";
 
 const REPO = path.resolve(import.meta.dirname, "..");
 const CLI = path.join(REPO, "tools", "channel", "relay.ts");
@@ -251,13 +251,36 @@ async function pollAnswer(): Promise<number> {
   return took;
 }
 
-const MEASUREMENTS: [keyof typeof PERF_LIMITS, string, () => Promise<number>][] = [
+/** One `listen` on 5,000 messages with 1,000 waiting tasks. */
+async function listenBacklog(): Promise<number> {
+  const c = channel();
+  const now = Date.now();
+  const lines = Array.from({ length: 5000 }, (_, i) =>
+    i < 4000
+      ? message(`n${i}`, now, "notice")
+      : JSON.stringify({ ...JSON.parse(message(`w${i}`, now - (5000 - i) * 1000, "notice")), kind: "task" }),
+  );
+  fs.writeFileSync(c.store, `${lines.join("\n")}\n`);
+  const t0 = performance.now();
+  const r = spawnSync(process.execPath, [CLI, "listen", "--session", "s", "--timeout", "0"], {
+    env: c.env,
+    encoding: "utf8",
+  });
+  const took = performance.now() - t0;
+  assert.equal(r.status, 0, r.stderr || "listen took no waiting task");
+  assert.equal(JSON.parse(r.stdout).id, "w4000");
+  return took;
+}
+
+const LIMITS = { ...PERF_LIMITS, ...ADDED_PERF_LIMITS };
+const MEASUREMENTS: [keyof typeof LIMITS, string, () => Promise<number>][] = [
   ["registryLoadMs", "load 100 projects (median of 3)", registryLoad],
   ["cleanupMs", "clean up 5,000 messages", cleanup],
   ["eventLoopP99Ms", "event loop p99 during a 5,000-file backup", eventLoopP99],
   ["presenceMs", "presence with 200 stale and 50 live listeners", presence],
   ["listMs", "list 10,000 messages", list],
   ["pollAnswerMs", "a write answers a waiting poll", pollAnswer],
+  ["listenBacklogMs", "listen with 1,000 waiting tasks among 5,000 messages", listenBacklog],
 ];
 
 async function main(): Promise<void> {
@@ -272,7 +295,7 @@ async function main(): Promise<void> {
     }
     for (const c of children) c.kill("SIGKILL");
     children.clear();
-    const result = { name, value, limit: PERF_LIMITS[key] };
+    const result = { name, value, limit: LIMITS[key] };
     console.log(perfReport([result]).lines[0]);
     results.push(result);
   }
