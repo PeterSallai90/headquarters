@@ -1,9 +1,8 @@
 # Headquarters mobile (the phone app)
 
-An Android app that connects to the channel relay on each of your PCs. It shows your message threads
-and lets you read them, shows whether each PC can be reached, and keeps each write code behind your
-fingerprint. Answering and writing messages from the phone comes in a later step (#138). The code is
-in `phone-app/`; the decisions behind it are in [ADR 0016](adr/0016-android-app-stack.md) and
+An Android app that connects to the channel relay on each of your PCs. It shows your message threads,
+lets you read them, answer questions, write new messages and delete messages, shows whether each PC
+can be reached, and keeps each write code behind your fingerprint. The code is in `phone-app/`; the decisions behind it are in [ADR 0016](adr/0016-android-app-stack.md) and
 [ADR 0017](adr/0017-phone-message-sync-and-cache.md).
 
 Names below in `<...>` are placeholders. Write real names and keys only on your own devices, never
@@ -139,11 +138,10 @@ session". The same name on two PCs gives two threads. The newest message is on t
 Tap a thread to read it: the oldest message is at the top, the newest at the bottom. Your own
 messages are on the right ("You"), a session's on the left. A message that a program created is
 called "Automated message". "waiting" means no session has taken your message yet, "picked up" that
-one has. The choices of a question and the answer are listed as text. A very long text is shortened;
-"Show all" opens the rest.
+one has. The choices of an open question are buttons; answers are listed as text. A very long text is
+shortened; "Show all" opens the rest.
 
-The app is read only: you cannot answer, write or delete from the phone yet. Text is shown exactly as
-written; links cannot be tapped.
+Text is shown exactly as written; links cannot be tapped.
 
 - **Refresh** loads everything again from each PC. Messages that the PC has removed as old disappear
   from the phone then, too.
@@ -152,6 +150,62 @@ written; links cannot be tapped.
 - **Same PC as <name>** in the list of PCs: two entries lead to the same PC. Its messages are listed
   once. Remove or correct one of the two.
 - The app reads only while it is open on the screen. It does not notify you (#116).
+
+## Answer, new message, delete
+
+Everything that changes something on a PC needs that PC's write code on the phone and asks for your
+fingerprint, **once for each message**. Nothing is shown as done before the PC says so. Nothing is
+ever sent a second time by itself.
+
+**In a thread**
+
+- A choice button answers its question with that choice. Text that you have typed stays in the field.
+- The line above the field says where your text goes: "Answer to: <start of the question>" or "New
+  message to <session>". The newest open question is chosen for you. Tap another open question to
+  answer that one, or tap "Send as new message". Once you have started typing, the target does not
+  change by itself. If your question is answered or deleted meanwhile, "Send" is switched off and the
+  app says why.
+- "Delete" on a message asks first, then removes that one message on the PC. For an open question it
+  warns: the session waiting for it gets no answer.
+
+**A new message** ("New message" on "Messages")
+
+Choose the PC, then the account: "C (company)", "P (personal)" or "L (local model)", each with a
+green dot when a session of it is listening, or "nobody listening". Then, if you like, one of the
+listening sessions; with exactly one it is chosen for you, otherwise "Any session". You can send also
+when nobody listens: the message is stored on the PC. A PC without the list of listeners shows no
+dots.
+
+**When "Send" or a button is switched off**, a line says why: nothing typed, "Too long" (more than
+about 100 KB), the PC's status from the table below, "No write code", "Enter the write code again",
+or a session name that the PC would not accept.
+
+**What the app says after you send**
+
+| Shown | What happened | What to do |
+|---|---|---|
+| Sent. | The new message is on the PC. | Nothing. |
+| Stored. Nobody is listening now. | The new message is on the PC; no session takes it at the moment. | Start `/listen` on the PC, or wait. |
+| Cancelled. Nothing was sent. | You closed the fingerprint window or left the app. | Send again if you want to. |
+| Already answered | The question was answered before yours; the app shows who did and what. | Nothing. |
+| This message was deleted | The message is gone on the PC. | Nothing. |
+| This message takes no answer. | It is not a question (any more). | Send your text as a new message. |
+| This message no longer exists on the PC | The PC has removed it. | Nothing. |
+| Write code rejected | The stored write code is wrong. | Open the PC and enter it again. Five wrong tries lock the relay for 10 minutes. |
+| PC is busy. Nothing was sent. Try again. | The PC could not write it in time. | Send again. |
+| The PC did not accept this text. | The relay refused the text. | Change the text. |
+| offline, key rejected, locked, certificate error, each with "Nothing was sent." | As in the table below. | As there. |
+| Not sure it arrived. Check the thread before you send again. | The connection broke after the app had started to send. | Look at the thread first, so that nothing is sent twice. |
+
+Unless the message was sent, your text stays in the field.
+
+**Limits**
+
+- A session reads the answer to a question only while it waits for it (`relay wait`, part of
+  `/listen`). A PC with an old copy of the `/listen` skill, or a wait that has ended (its time ran
+  out, or the session was closed), leaves your answer stored on the PC but unread. The phone cannot
+  see that.
+- What you type is kept in the app's memory only. It is lost when Android ends the app.
 
 ## What is stored on the phone
 
@@ -362,3 +416,39 @@ phone reads the test store and gets none of this PC's real messages.
 2. Run `& "<SDK folder>\platform-tools\adb.exe" logcat -d | Select-String -SimpleMatch "<a few words from one of your messages>"`.
    Expected: no lines.
 3. Switch "USB debugging" off.
+
+### 11. Answer, new message, delete (#138)
+
+Do checks 4 and 5 first: writing relies on the fingerprint and the stored keys. On the PC, have a
+`/listen` session running, with the current copy of the skill.
+
+1. On the phone, tap "New message", choose the PC and the account of that session and send a short
+   text. Touch the sensor.
+   Expected: "Sent.", the thread of the message opens, and the session receives it.
+2. Ask the session to send you a question with choices. Tap a choice.
+   Expected: the question shows as answered only after the fingerprint, and the session uses the
+   answer.
+3. Ask it for a question without choices. Type the answer and tap "Send".
+   Expected: the same.
+4. Send a text with Hungarian accents and an emoji. Expected: it arrives unchanged.
+5. Ask for one more question, then tap "Delete" on it.
+   Expected: the app asks first and says that the session gets no answer. After "Delete" and your
+   fingerprint the message is gone.
+6. Optional: with `logcat` as in check 10, search for a few of the words that you sent.
+   Expected: no lines.
+
+### 12. Keyboard, turning and leaving (#138)
+
+Keep a question open for these checks, and the relay's log as in check 5.
+
+1. Open its thread and type a long text, holding the phone upright, then sideways.
+   Expected: the keyboard covers neither the field nor "Send".
+2. Tap "Send" and, while the window is open, turn the phone. Then use your fingerprint.
+   Expected: no crash, and the answer is sent once.
+3. Ask for another question, type a text, tap "Send" and, while the window is open, press Home. Go
+   back to the app.
+   Expected: no `POST` line in the log, and your text is still in the field.
+4. Tap "Send" and, while the window is open, answer that question on the PC (ask the session to).
+   Expected: the window closes by itself and the app says "Already answered"; your text stays.
+5. Switch Tailscale off on the phone and tap "Refresh".
+   Expected: "Send" is switched off with "offline", and your text stays. Switch Tailscale on again.

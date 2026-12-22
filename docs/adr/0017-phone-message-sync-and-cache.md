@@ -60,8 +60,10 @@ A for the storage, B for the encryption, B for the sync.
 8. `MessageSync` in `:core` runs one loop per PC while it is switched on (#115: while the app is visible). A loop
    asks `/info`, then loads what is missing, then asks `/presence` and long-polls `/events` in turns.
    The relay counts every wrong key, so the status check and the loop share the first request to a PC (#138): while the
-   check or the loop's `/info` is running, the other one waits and takes over what it found out. A new address or
-   read key is tried by the status check first; the loop starts after it.
+   check or the loop's `/info` is running, the other one waits and takes over what it found out. A loop that takes over
+   a successful check still asks `/info` once, to learn which PC it is; that costs no attempt, because the key was just
+   accepted. After a rejected key or a lock it sends nothing. A new address or read key is tried by the status check
+   first; the loop starts after it.
 9. The messages may be ahead of the stored cursor, never behind it. A cursor is stored only together with the
    messages it covers; taking the same change twice has no effect. So a crash or a cancelled loop loses nothing.
    For the same reason a write that the relay confirmed is applied to the messages at once (#138); the relay's own
