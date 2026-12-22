@@ -11,6 +11,7 @@ import os from "node:os";
 import path from "node:path";
 import { after, before, describe, test } from "node:test";
 import { pathToFileURL } from "node:url";
+import "./helpers/quiet-night.ts";
 import { isolateChannelHome } from "./helpers/temp-home.ts";
 import { REPO } from "./helpers/temp-root.ts";
 

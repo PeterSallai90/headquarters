@@ -7,6 +7,7 @@ import os from "node:os";
 import path from "node:path";
 import { after, before, describe, test } from "node:test";
 import { pathToFileURL } from "node:url";
+import "./helpers/quiet-night.ts";
 
 const REPO = path.resolve(import.meta.dirname, "..", "..");
 const RELAY = path.join(REPO, "tools", "channel", "relay.ts");

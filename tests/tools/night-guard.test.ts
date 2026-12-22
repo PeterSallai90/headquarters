@@ -1,6 +1,6 @@
 // AC13: tools/night-guard/night-guard.ts. Run: node --test tests/tools/night-guard.test.ts
-// Only a temp copy is imported (the module runs main() on import); dates use the local-time
-// constructor, so results do not depend on the time zone.
+// Only a temp copy is imported; dates use the local-time constructor, so results do not depend on
+// the time zone.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -31,13 +31,7 @@ let defaults: Settings;
 
 before(async () => {
   t = makeTempRoot("night-guard");
-  const log = console.log;
-  console.log = () => {}; // the import runs main() once and prints a status line
-  try {
-    m = (await import(pathToFileURL(t.script).href)) as Mod;
-  } finally {
-    console.log = log;
-  }
+  m = (await import(pathToFileURL(t.script).href)) as Mod;
   defaults = m.loadSettings();
 });
 after(() => t.cleanup());

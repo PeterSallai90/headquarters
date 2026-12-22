@@ -13,6 +13,7 @@ import os from "node:os";
 import path from "node:path";
 import { after, afterEach, before, describe, test } from "node:test";
 import { pathToFileURL } from "node:url";
+import "./helpers/quiet-night.ts";
 import { isolateChannelHome } from "./helpers/temp-home.ts";
 
 const REPO = path.resolve(import.meta.dirname, "..", "..");
