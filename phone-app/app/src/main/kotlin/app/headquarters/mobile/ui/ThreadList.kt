@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -70,8 +71,13 @@ fun ThreadList(state: MessagesState, place: LazyListState, messages: MessagesMod
                 Text("Add PC")
             }
         } else {
-            Button(onClick = messages::openNewMessage, modifier = Modifier.fillMaxWidth()) {
-                Text("New message")
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = messages::openSessions, modifier = Modifier.weight(1f)) {
+                    Text("Sessions")
+                }
+                Button(onClick = messages::openNewMessage, modifier = Modifier.weight(1f)) {
+                    Text("New message")
+                }
             }
         }
     }
