@@ -30,6 +30,16 @@ export type Ev = Record<string, unknown> & { type: string; id: string };
 export const storePath = (): string =>
   process.env.HQ_CHANNEL_STORE || path.join(os.homedir(), ".headquarters", "channel", "store.jsonl");
 
+// Session names compare without case, extra spaces and a trailing part in brackets.
+export function normSession(s: string): string {
+  return s
+    .trim()
+    .replace(/\s*\([^)]*\)$/, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+}
+
 // The lines up to the last "\n" (an unterminated last line is a write in progress and is ignored), without
 // empty lines. `end` is the BYTE offset after the last "\n"; `lastLine` is the last non-empty line ("" if none).
 export function completeLines(buf: Buffer): { lines: string[]; end: number; lastLine: string } {

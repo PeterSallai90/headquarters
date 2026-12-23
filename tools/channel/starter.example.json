@@ -1,0 +1,9 @@
+{
+  "launcher": {
+    "program": "C:\\path\\to\\program.exe",
+    "args": ["C:\\path\\to\\launcher-script"]
+  },
+  "accounts": ["C", "P"],
+  "projects": [{ "id": "example-story", "name": "Example Story", "folder": "C:\\path\\to\\example-story" }],
+  "models": ["example-model"]
+}

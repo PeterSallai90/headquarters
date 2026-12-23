@@ -1,4 +1,4 @@
-// Keeps private files of the channel (keys #112, machine file #120) out of the repository.
+// Keeps private files of the channel (keys #112, machine file #120, starter settings #119) out of the repository.
 // node: modules only (D9).
 import fs from "node:fs";
 import path from "node:path";
@@ -6,7 +6,7 @@ import path from "node:path";
 const REPO_ROOT = path.resolve(import.meta.dirname, "..", "..");
 
 // Refuses a file that would live inside the repository (it would risk being committed).
-export function refuseInsideRepo(file: string, what: "keys file" | "machine file"): void {
+export function refuseInsideRepo(file: string, what: "keys file" | "machine file" | "starter settings file"): void {
   let dir = path.dirname(path.resolve(file));
   const rest: string[] = [];
   for (;;) {
