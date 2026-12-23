@@ -7,7 +7,8 @@ import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { cleanPresence, createReader, createWriter, heartbeatMs, presenceDir, staleMs } from "./presence.ts";
 import { shutdownWatch } from "./shutdown.ts";
-import { completeLines, dropOld, fold, type Msg, storePath } from "./store.ts";
+import { markHeard } from "./starter-records.ts";
+import { completeLines, dropOld, fold, type Msg, normSession, storePath } from "./store.ts";
 
 const HELP = `Headquarters channel relay
 
@@ -63,6 +64,9 @@ watch a counter move; the time written in the file is never read, so a changed c
 Settings for tests only: HQ_CHANNEL_HEARTBEAT_SECONDS (default 30) and HQ_CHANNEL_STALE_SECONDS (default 90,
 must be greater than the heartbeat).
 
+Channel starter: a session started from the phone takes its session name, account and the full relay command
+from its start message (docs/channel-starter.md). The first run of its listener is noted next to the store.
+
 --stdin (inbox and answer only): the text is all of standard input, strict UTF-8, at most 100 KB; it cannot
 be combined with a text on the command line. Use it for long text (a Windows command line is limited) and
 so the text never shows in the process list.
@@ -104,15 +108,6 @@ const nowIso = (): string => new Date().toISOString();
 const sleepSync = (ms: number): void => {
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 };
-
-function normSession(s: string): string {
-  return s
-    .trim()
-    .replace(/\s*\([^)]*\)$/, "")
-    .replace(/\s+/g, " ")
-    .trim()
-    .toLowerCase();
-}
 
 // Runs fn again after a short pause while it fails with one of these codes, TRIES times in total.
 function retry<T>(codes: string[], fn: () => T): T {
@@ -475,6 +470,8 @@ async function cmdListen(a: Args, file: string): Promise<number> {
   const writer = single ? null : createWriter(presenceDir(), who, heartbeat, warn);
   const holder = claim(key, stale, writer, warn);
   if (holder !== undefined) throw new Fail(`this session is already listening (process ${holder})`);
+  // a session the channel starter opened has listened now (#119)
+  if (writer && session !== undefined && acc !== null) markHeard(session, acc);
 
   // The oldest open task this listener may take, or undefined.
   const pick = (msgs: Map<string, Msg>): Msg | undefined => {

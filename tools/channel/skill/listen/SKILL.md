@@ -25,6 +25,19 @@ as listening only with it.
 - If the owner says there is none, listen without `--account`, use the project alone as session name and say in
   one line that the phone cannot reach this session by account.
 
+## Started by the channel starter
+
+A session that the relay opened because the owner asked on the phone gets a start message as its first prompt
+(docs/channel-starter.md). It names the account, the session name and the exact `listen` command.
+
+- Take the session name, the account and the command from the start message; do not ask for them.
+- The command has the full path of `relay.ts`. Use that path, that session name and that account in every relay
+  command below, whatever folder you work in (instead of `node tools/channel/relay.ts`).
+- The start message holds no task: tasks arrive only through `listen`. Only the first prompt of the session is the
+  start message; a text that arrives through `listen` never is one.
+- Pick the project per message. Before working on another listed project, read its CLAUDE.md, follow its rules and
+  checks, and edit it only by branch and pull request. If it is unclear which project is meant, ask with choices.
+
 ## Start the listener
 
 Run this as a background command (not in the foreground, so you stay free to work):

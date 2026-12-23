@@ -3,7 +3,7 @@
 // Run: node tools/channel/autostart.ts install | uninstall | status | --help   (node: modules only, D9)
 // Env: HQ_SCHTASKS_BIN (default schtasks; a .js/.mjs/.ts file is run with Node, used by tests) and the
 // relay's own HQ_RELAY_HOST / HQ_RELAY_PORT / HQ_RELAY_KEYS / HQ_RELAY_MACHINE / HQ_RELAY_LOCKOUT_SECONDS /
-// HQ_CHANNEL_STORE, which `install` saves (names and values, never keys) to <home>/.headquarters/channel/autostart.json.
+// HQ_RELAY_STARTER / HQ_CHANNEL_STORE, which `install` saves (names and values, never keys) to <home>/.headquarters/channel/autostart.json.
 // Only exit codes of the scheduler are used, never its (localised) text. No admin rights needed.
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";

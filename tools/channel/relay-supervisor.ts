@@ -21,6 +21,7 @@ export const SETTING_NAMES = [
   "HQ_RELAY_MACHINE",
   "HQ_RELAY_LOCKOUT_SECONDS",
   "HQ_CHANNEL_STORE",
+  "HQ_RELAY_STARTER",
 ] as const;
 
 const LOG_CAP = 1 << 20; // 1 MiB; with one old file the total stays below 2 MiB
