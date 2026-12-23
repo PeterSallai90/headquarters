@@ -21,3 +21,6 @@
 - **Backup (Headquarters):** a dated copy, in the backup folder the owner chose, of a managed project's
   gitignored files plus its AI-team files, docs and settings files. Nothing is written to the project.
   Restore is a separate feature.
+- **Exam practice:** the section of the phone app for learning for a certification exam, without a PC or
+  internet: knowledge cards and, later, a quiz. Its items are written by the team and are not real exam
+  questions.

@@ -261,6 +261,38 @@ time and state. Sessions that you started by hand on the PC are not listed.
 The other texts (write code, key, offline, locked, busy, cancelled) are the ones of
 [Answer, new message, delete](#answer-new-message-delete).
 
+## Exam practice
+
+Knowledge cards for the exam "Claude Certified Associate - Foundations". The section needs no PC, no
+fingerprint and no internet. The cards are practice items written by the team, not real exam questions. This
+first version has a few example cards only; the full set comes later.
+
+**Open it:** on the first screen tap "Exam practice", then "Cards".
+
+**Cards**
+
+1. Tick the domains (all are ticked at the start).
+2. Choose the number of cards: "All", or "Own number". A smaller number is shared between the ticked domains
+   by their weight in the exam. A number above what exists gives all there are, and the screen says so.
+3. Tap "Start". Read the front and answer in your head.
+4. Tap the card to turn it. You see the answer, the skill and the link to the official page it is based on.
+5. Tap "Knew it", "Unsure" or "Didn't know". The next card follows.
+
+At the end you see how many cards got each of the three answers, with percentages, also per domain when you
+chose more than one, and the weak skills (less than 70 % "Knew it"). There is no score and no pass or fail
+prediction.
+
+Turning the phone or switching to another app keeps the round, the card and its side. Leaving a round asks
+first. When Android ends the app in the background to free memory, the running round is lost; the answers
+you gave stay stored.
+
+**Source links** open in the phone's browser and need internet. Without it the browser shows its own error;
+go back to the app and your round is still there.
+
+**What is stored:** the last answer for each card, with its time, in the app's private storage that is not
+part of any backup. Nothing is sent anywhere. An update of the app keeps the results; uninstalling the app
+deletes them. No screen shows stored results yet.
+
 ## What is stored on the phone
 
 - For each PC: its name, address and keys. The read key is encrypted with an Android Keystore key;
@@ -539,3 +571,34 @@ Keep the relay's log open as in check 5.
 4. Tap "Start fresh", confirm, touch the sensor and at once close the app in the list of recent apps.
    Open it again and go to "Sessions".
    Expected: no further `POST` line, and the list shows what really runs.
+
+### 15. Exam practice without internet (#167)
+
+1. Switch airplane mode on. Open the app and tap "Exam practice" (also works before any PC is added).
+   Expected: no fingerprint; "Cards" works to the result.
+2. During a round turn a card, tap "Open the source" and come back.
+   Expected: the browser shows that there is no internet; the app shows the same card and side.
+3. Turn the phone, switch to another app and back, then change the font size in Android's settings.
+   Expected: the round, the card and its side are kept. Long texts scroll, each side starts at the top, and
+   the three buttons show on the back only.
+4. Press Back during a round.
+   Expected: the app asks "Leave" or "Keep going".
+5. Answer some cards, close the app, install a newer build.
+   Expected: the app starts and the section works. The update keeps the results. No screen shows stored
+   results yet, so seeing them is a developer check, not one for the owner: with the debug build,
+   `adb shell run-as <app id> cat no_backup/exam-practice/claude-associate-foundations.json` shows the same
+   entries before and after the update. Uninstalling the app deletes the results.
+
+### 16. Exam practice with 1000 cards (#167, criterion 17)
+
+On the PC, in the repository:
+
+    node tools/phone-app/make-exam-content.ts --out phone-app/build/exam-content --cards 1000 --questions 1000
+
+then in `phone-app/`:
+
+    gradlew.bat assembleDebug -PciBuild -PexamContent=build/exam-content
+
+`-PciBuild` makes a separate app, so your own app and its results are not touched. Put it on the phone, open
+"Exam practice" and start a round with all cards.
+Expected: each of the two steps takes less than 2 seconds. Uninstall this test app afterwards.
