@@ -351,6 +351,52 @@ afterEach(async () => {
 });
 after(() => fs.rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }));
 
+// ---- the starter itself, with processes that end only when the test says so ----
+interface FakeProcesses {
+  running: boolean; // what every process says until the test ends it
+  looksLeft: number; // how often a session process can still be found
+  ended: number[];
+}
+interface FakedStarter {
+  start(body: Record<string, unknown>): Promise<{ status: number; id?: string }>;
+  stop(id: string): Promise<unknown>;
+  startFresh(id: string): Promise<{ status: number; id?: string }>;
+  list(): { sessions: { id: string }[] };
+}
+async function withFakeProcesses(
+  script: (fake: FakeProcesses, starter: FakedStarter, w: World, id: string) => Promise<void>,
+): Promise<void> {
+  const w = newWorld();
+  const fake: FakeProcesses = { running: true, looksLeft: Number.POSITIVE_INFINITY, ended: [] };
+  const before_ = process.env.HQ_CHANNEL_STORE;
+  process.env.HQ_CHANNEL_STORE = w.store;
+  try {
+    const file = path.join(tools.dir, "tools", "channel", "starter.ts");
+    const { createStarter } = await import(pathToFileURL(file).href);
+    const starter = createStarter({
+      settingsFile: w.settingsFile,
+      live: () => [],
+      announce: async () => {},
+      log: () => {},
+      processes: {
+        openProcess: (pid: number) => {
+          if (pid !== process.pid && fake.looksLeft-- <= 0) return null;
+          return { start: "1", startedAtMs: Date.now(), running: () => fake.running, close: () => {} };
+        },
+        endTree: async (pid: number) => {
+          fake.ended.push(pid);
+        },
+      },
+    }) as FakedStarter;
+    const first = await starter.start(GOOD);
+    assert.equal(first.status, 201);
+    await script(fake, starter, w, first.id as string);
+  } finally {
+    if (before_ === undefined) delete process.env.HQ_CHANNEL_STORE;
+    else process.env.HQ_CHANNEL_STORE = before_;
+  }
+}
+
 describe("#119 contract: GET /starter and a successful start", () => {
   test("GET /starter lists projects (id and name only), accounts, models and no session", async () => {
     const w = newWorld();
@@ -633,15 +679,17 @@ describe("#119 AC5: stop ends only a started session with matching process id an
     await started(r, w);
   });
 
+  // Not over HTTP: there the first request can be over before the second arrives, and 404 is then right.
   test("two stop requests at once both get 200", async () => {
-    const w = newWorld();
-    const r = await startRelay(w);
-    const id = await started(r, w);
-    const both = await Promise.all([stopReq(r, w, id), stopReq(r, w, id)]);
-    assert.deepEqual(
-      both.map((x) => x.status),
-      [200, 200],
-    );
+    await withFakeProcesses(async (fake, starter, _w, id) => {
+      const both = [starter.stop(id), starter.stop(id)];
+      fake.running = false; // the session ends only now, with both stops under way
+      assert.deepEqual(await Promise.all(both), [
+        { status: 200, id },
+        { status: 200, id },
+      ]);
+      assert.equal(fake.ended.length, 1, "the session was ended once");
+    });
   });
 
   test("unknown id, a second stop and a session that already ended give 404", async () => {
@@ -1391,18 +1439,24 @@ describe("#139 AC11, AC13, AC14: nothing is started without an ended session, an
     await untouched(r, w, id);
   });
 
+  // Not over HTTP, for the same reason as "two stop requests at once".
   test("two requests at once: one stop, one start, the same answer; the old id gives 404 after it", async () => {
-    const w = newWorld();
-    const r = await startRelay(w);
-    const id = await started(r, w);
-    setMode(w, "ok", { delayMs: 1000 });
-    const both = await Promise.all([freshReq(r, w, id), freshReq(r, w, id)]);
-    const next = await freshOk(both[0], id);
-    assert.equal(await freshOk(both[1], id), next);
-    assert.equal(calls(w).length, 2);
-    freshRefused(await freshReq(r, w, id), 404, { error: "not found", stopped: false });
-    assert.equal(calls(w).length, 2);
-    assert.ok(alive(sessionPids(w)[1]), "the new session runs");
+    await withFakeProcesses(async (fake, starter, w, id) => {
+      const both = [starter.startFresh(id), starter.startFresh(id)];
+      fake.running = false;
+      const [one, two] = await Promise.all(both);
+      assert.equal(one.status, 201, JSON.stringify(one));
+      assert.notEqual(one.id, id);
+      assert.deepEqual(two, one);
+      assert.equal(fake.ended.length, 1, "one stop");
+      assert.equal(calls(w).length, 2, "one start");
+      assert.deepEqual(await starter.startFresh(id), { status: 404, error: "not found", stopped: false });
+      assert.equal(calls(w).length, 2);
+      assert.deepEqual(
+        starter.list().sessions.map((x) => x.id),
+        [one.id],
+      );
+    });
   });
 
   test("the launcher fails after the stop: 502 with stopped true, the account is free, no retry", async () => {
@@ -1435,46 +1489,6 @@ describe("#139 AC11, AC13, AC14: nothing is started without an ended session, an
     assert.equal(calls(w).length, 1);
   });
 
-  // The two cases need a process that cannot be ended, or that goes between two looks: a fake one.
-  async function withFakeProcesses(
-    script: (
-      fake: { looksLeft: number; ended: number[] },
-      starter: FakedStarter,
-      w: World,
-      id: string,
-    ) => Promise<void>,
-  ): Promise<void> {
-    const w = newWorld();
-    const fake = { looksLeft: Number.POSITIVE_INFINITY, ended: [] as number[] };
-    const before_ = process.env.HQ_CHANNEL_STORE;
-    process.env.HQ_CHANNEL_STORE = w.store;
-    try {
-      const file = path.join(tools.dir, "tools", "channel", "starter.ts");
-      const { createStarter } = await import(pathToFileURL(file).href);
-      const starter = createStarter({
-        settingsFile: w.settingsFile,
-        live: () => [],
-        announce: async () => {},
-        log: () => {},
-        processes: {
-          openProcess: (pid: number) => {
-            if (pid !== process.pid && fake.looksLeft-- <= 0) return null;
-            return { start: "1", startedAtMs: Date.now(), running: () => true, close: () => {} };
-          },
-          endTree: async (pid: number) => {
-            fake.ended.push(pid);
-          },
-        },
-      }) as FakedStarter;
-      const first = await starter.start(GOOD);
-      assert.equal(first.status, 201);
-      await script(fake, starter, w, first.id as string);
-    } finally {
-      if (before_ === undefined) delete process.env.HQ_CHANNEL_STORE;
-      else process.env.HQ_CHANNEL_STORE = before_;
-    }
-  }
-
   test("the stop fails: 500 not stopped, stopped false, nothing is started, the session stays", async () => {
     await withFakeProcesses(async (fake, starter, w, id) => {
       assert.deepEqual(await starter.startFresh(id), { status: 500, error: "not stopped", stopped: false });
@@ -1496,9 +1510,3 @@ describe("#139 AC11, AC13, AC14: nothing is started without an ended session, an
     });
   });
 });
-
-interface FakedStarter {
-  start(body: Record<string, unknown>): Promise<{ status: number; id?: string }>;
-  startFresh(id: string): Promise<unknown>;
-  list(): { sessions: { id: string }[] };
-}
