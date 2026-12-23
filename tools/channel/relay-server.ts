@@ -14,12 +14,15 @@ import { defaultMachineFile, loadOrCreateMachine } from "./machine.ts";
 import { refuseInsideRepo } from "./outside-repo.ts";
 import { createReader, heartbeatMs, presenceDir, staleMs } from "./presence.ts";
 import { changesSince, makeCursor, parseCursor } from "./relay-events.ts";
+import { createStarter, LAUNCH_SECONDS, STARTING_SECONDS } from "./starter.ts";
+import { defaultStarterFile, readStarterSettings } from "./starter-settings.ts";
 import { completeLines, fold, type Msg, storePath } from "./store.ts";
 
 const HELP = `Headquarters channel relay, HTTP part
 
 Start:   node tools/channel/relay-server.ts [--port <0..65535>]
 Keys:    node tools/channel/relay-server.ts --make-keys    (once; prints the two secrets once)
+Starter: node tools/channel/relay-server.ts --check-starter (checks the starter settings; no relay needed)
 Help:    node tools/channel/relay-server.ts --help
 
 The relay listens on this PC only (127.0.0.1, ::1 or localhost); any other host exits 1. The phone reaches
@@ -33,6 +36,10 @@ Settings (environment variables; a variable that is set but empty or invalid exi
   HQ_RELAY_MACHINE          machine file, default <home>/.headquarters/channel/machine.json (never in the
                             repository)
   HQ_RELAY_LOCKOUT_SECONDS  length of the lockout, 1..86400, default 600
+  HQ_RELAY_STARTER          starter settings, default <home>/.headquarters/channel/starter.json (never in the
+                            repository); read on every request
+  HQ_RELAY_STARTING_SECONDS, HQ_RELAY_LAUNCH_SECONDS
+                            starter times in whole seconds, default 180 and 30; for tests only
   HQ_CHANNEL_STORE          the message store (see relay.ts), default <home>/.headquarters/channel/store.jsonl
   HQ_CHANNEL_HEARTBEAT_SECONDS, HQ_CHANNEL_STALE_SECONDS
                             presence times (see relay.ts), default 30 and 90; for tests only
@@ -61,6 +68,16 @@ Endpoints (JSON in and out, UTF-8; other paths 404, wrong method 405)
   GET  /presence                                  who is listening: {"sessions":[{"session","account",
                                                   "state"}],"accounts":{"C","P","L"}}
   GET  /info                                      which PC this is: {"machine":{"id","label"}}
+  GET  /starter                                   what can be started: {"configured","projects":[{"id","name"}],
+                                                  "accounts","models","sessions":[{"id","project","account",
+                                                  "state","started"}]}
+  POST /start    {"project","account","model"?}   start a listener session. 201 {"id","state":"starting"}
+  POST /stop     {"id"}                           end a session the starter started. 200 {"id"}
+Starter (set-up and launcher: docs/channel-starter.md): one session per account. "state" is starting, listening,
+busy (it listened before) or started, not listening (180 seconds without a listener). /start: 400 project not
+listed, account not on this PC or model not valid; 409 already listening, already starting, or "after wrap-up
+time" with "shutdown" (the night guard's rule); 502 starter not set up, project folder missing or launcher
+failed. /stop: 404 when there is no such started session; it works at any time.
 Presence: each running "relay.ts listen" writes a heartbeat every 30 seconds. A state is "listening" while
 such a listener runs and beat within the last 90 seconds, else "stored, nobody listening". "sessions" lists
 the listening ones that have a session name; one listener per session name (a second one is refused as
@@ -69,7 +86,7 @@ Each message has a "kind" and a "state". Only a question that is open takes an a
 report from a session) has kind "notice" and state "closed". A task is the owner's or a machine's message.
 Send text as raw UTF-8 in the JSON (not as \\uXXXX escapes): the body limit is 128 KB, the text limit 100 KB.
 Errors are {"error":"<short text>"}: 400 invalid, 401 read key, 403 write code, 404, 405, 409, 413 too large,
-429 locked, 500, 503 busy.
+429 locked, 500, 502 starter, 503 busy.
 
 Lockout: a wrong read key or a wrong write code is a failed attempt (a missing header is not).
 5 failed attempts within 10 minutes lock the relay for 10 minutes: every request gets 429 with Retry-After,
@@ -104,15 +121,18 @@ const ERRORS: Record<number, string> = {
   413: "too large",
   429: "locked",
   500: "internal error",
+  502: "launcher failed",
   503: "busy",
 };
 
 class Reject extends Error {
   status: number;
-  // message: a fixed text of this file, never the CLI's error text (ADR 0014)
-  constructor(status: number, message = ERRORS[status] ?? "internal error") {
+  more: Record<string, string>; // further fields of the answer
+  // message: a fixed text of this file or of starter.ts, never the CLI's error text (ADR 0014)
+  constructor(status: number, message = ERRORS[status] ?? "internal error", more: Record<string, string> = {}) {
     super(message);
     this.status = status;
+    this.more = more;
   }
 }
 
@@ -221,6 +241,9 @@ export interface RelayOptions {
   lockoutSeconds: number;
   staleSeconds?: number; // a listener that did not beat for this long is not listening
   log?: (line: string) => void;
+  starterFile?: string; // without it the starter is not configured, so no caller reads the home folder by accident
+  startingSeconds?: number;
+  launchSeconds?: number;
 }
 
 export function createRelay(opts: RelayOptions) {
@@ -396,6 +419,20 @@ export function createRelay(opts: RelayOptions) {
     throw new Reject(500);
   }
 
+  // ---- the channel starter (#119, ADR 0018) ----
+  const starter = createStarter({
+    settingsFile: opts.starterFile,
+    startingSeconds: opts.startingSeconds,
+    launchSeconds: opts.launchSeconds,
+    live: () => presence.live(presenceDir()),
+    // without --from, so the notice is "from machine"
+    announce: async (session, account, text) => {
+      const args = ["send", "--notice", "--session", session, "--account", account, "--", text];
+      if ((await runCli(args, null)).code !== 0) throw new Error("cli");
+    },
+    log,
+  });
+
   // ---- request body ----
   function readBody(req: http.IncomingMessage): Promise<Buffer> {
     return new Promise((resolve, reject) => {
@@ -510,6 +547,9 @@ export function createRelay(opts: RelayOptions) {
     "/delete": "POST",
     "/presence": "GET",
     "/info": "GET",
+    "/starter": "GET",
+    "/start": "POST",
+    "/stop": "POST",
   };
 
   function getPresence(req: http.IncomingMessage, res: http.ServerResponse): void {
@@ -607,6 +647,18 @@ export function createRelay(opts: RelayOptions) {
     send(req, res, 200, { id: await write("delete", ["--", id], null, id) });
   }
 
+  async function postStart(req: http.IncomingMessage, res: http.ServerResponse, o: Record<string, unknown>) {
+    const r = await starter.start(o);
+    if (r.status === 201) return send(req, res, 201, { id: r.id, state: "starting" });
+    throw new Reject(r.status, r.error, r.shutdown === undefined ? {} : { shutdown: r.shutdown });
+  }
+
+  async function postStop(req: http.IncomingMessage, res: http.ServerResponse, o: Record<string, unknown>) {
+    const r = await starter.stop(idField(o));
+    if (r.status === 200) return send(req, res, 200, { id: r.id });
+    throw new Reject(r.status, r.error);
+  }
+
   async function handle(req: http.IncomingMessage, res: http.ServerResponse, route: string): Promise<void> {
     // 1. locked
     const now = Date.now();
@@ -637,9 +689,12 @@ export function createRelay(opts: RelayOptions) {
     if (route === "/events") return getEvents(req, res, url.searchParams);
     if (route === "/presence") return getPresence(req, res);
     if (route === "/info") return send(req, res, 200, { machine });
+    if (route === "/starter") return send(req, res, 200, starter.list());
     const body = parseJsonObject(await readBody(req));
     if (route === "/message") return postMessage(req, res, body);
     if (route === "/answer") return postAnswer(req, res, body);
+    if (route === "/start") return postStart(req, res, body);
+    if (route === "/stop") return postStop(req, res, body);
     return postDelete(req, res, body);
   }
 
@@ -663,7 +718,7 @@ export function createRelay(opts: RelayOptions) {
     res.once("finish", logIt);
     res.once("close", logIt);
     handle(req, res, route).catch((e: unknown) => {
-      if (e instanceof Reject) fail(req, res, e.status, undefined, e.message);
+      if (e instanceof Reject) send(req, res, e.status, { error: e.message, ...e.more });
       else fail(req, res, 500);
     });
   });
@@ -715,6 +770,7 @@ function envValue(name: string): string | undefined {
 async function main(argv: string[]): Promise<void> {
   let port: string | undefined;
   let makeKeysMode = false;
+  let checkStarterMode = false;
   for (let i = 0; i < argv.length; i++) {
     const t = argv[i];
     if (t === "--help" || t === "-h" || t === "help") {
@@ -722,6 +778,7 @@ async function main(argv: string[]): Promise<void> {
       return;
     }
     if (t === "--make-keys") makeKeysMode = true;
+    else if (t === "--check-starter") checkStarterMode = true;
     else if (t === "--port") {
       i += 1;
       if (i >= argv.length) usageError("--port needs a number");
@@ -733,6 +790,25 @@ async function main(argv: string[]): Promise<void> {
   const keysEnv = envValue("HQ_RELAY_KEYS");
   if (keysEnv === "") usageError("HQ_RELAY_KEYS is set but empty");
   const keysFile = keysEnv ?? defaultKeysFile();
+
+  const starterEnv = envValue("HQ_RELAY_STARTER");
+  if (starterEnv === "") usageError("HQ_RELAY_STARTER is set but empty");
+  const starterFile = starterEnv ?? defaultStarterFile();
+
+  if (checkStarterMode) {
+    const r = readStarterSettings(starterFile, CLI);
+    if (!r.settings) {
+      process.stderr.write(`The starter is not set up: ${r.reason}.\n`);
+      process.exitCode = 1;
+      return;
+    }
+    const { projects, accounts, models } = r.settings;
+    process.stdout.write(
+      `The starter settings are valid. Projects: ${projects.length}, accounts: ${accounts.length}, ` +
+        `models: ${models.length}.\n`,
+    );
+    return;
+  }
 
   if (makeKeysMode) {
     try {
@@ -761,6 +837,15 @@ async function main(argv: string[]): Promise<void> {
   const machineEnv = envValue("HQ_RELAY_MACHINE");
   if (machineEnv === "") usageError("HQ_RELAY_MACHINE is set but empty");
 
+  const seconds = (name: string, fallback: number): number => {
+    const v = envValue(name) ?? String(fallback);
+    if (!/^\d{1,5}$/.test(v) || Number(v) < 1 || Number(v) > 86_400)
+      usageError(`${name} must be a whole number from 1 to 86400`);
+    return Number(v);
+  };
+  const startingSeconds = seconds("HQ_RELAY_STARTING_SECONDS", STARTING_SECONDS);
+  const launchSeconds = seconds("HQ_RELAY_LAUNCH_SECONDS", LAUNCH_SECONDS);
+
   try {
     heartbeatMs(); // the relay does not beat, but an invalid setting is refused here too
     const relay = createRelay({
@@ -770,6 +855,9 @@ async function main(argv: string[]): Promise<void> {
       machineFile: machineEnv ?? defaultMachineFile(),
       lockoutSeconds: Number(lockText),
       staleSeconds: staleMs() / 1000,
+      starterFile,
+      startingSeconds,
+      launchSeconds,
     });
     const a = await relay.listen();
     process.stdout.write(`${JSON.stringify({ listening: `${a.host === "::1" ? "[::1]" : a.host}:${a.port}` })}\n`);
