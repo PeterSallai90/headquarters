@@ -3,9 +3,9 @@
   "cards": [
     {
       "id": "configuration-lifecycle-and-degradation-c001",
-      "front": "Outputs from a project that worked well have become worse. What do you check before you rewrite the instructions?",
-      "back": "Find out what changed: an uploaded file that is out of date, a remembered detail that is no longer true, or a new version of a Skill or model.\n\nThen fix that part and test again.",
-      "source": "https://academy.claude.com/courses/claude-101/introduction-to-projects"
+      "front": "A team Skill that worked well now does worse in its tests. How does the symptom show what to change?",
+      "back": "Starts less reliably when it should: update its description or instructions.\nClashes with other Skills: merge overlapping ones or narrow the descriptions.\nOutput stays poor: rewrite the instructions or add validation steps.\n\nKeeps failing despite updates: retire it.",
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise"
     },
     {
       "id": "configuration-lifecycle-and-degradation-c002",

@@ -4,8 +4,8 @@
     {
       "id": "review-depth-and-escalation-c001",
       "front": "What decides how carefully you must review something Claude helped you make?",
-      "back": "How much is at stake, and what your context expects: expectations for checking differ between personal, study and work settings.\n\nCritical information must always be validated, above all when the stakes are high.",
-      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+      "back": "How much is at stake. Always validate critical information, above all for high-stakes decisions.\n\nTechniques that reduce made-up statements help a lot, but they do not remove them completely.",
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
     },
     {
       "id": "review-depth-and-escalation-c002",
