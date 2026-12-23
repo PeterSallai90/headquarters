@@ -1,0 +1,35 @@
+{
+  "skill": "capability-selection",
+  "cards": [
+    {
+      "id": "capability-selection-c001",
+      "front": "You will work on the same subject for weeks with the same documents. Why use a Project instead of separate chats?",
+      "back": "A project is its own workspace with its own chats and knowledge. The documents and instructions you add there are available in all its chats, so you do not explain the background each time.",
+      "source": "https://support.claude.com/en/articles/9517075-what-are-projects"
+    },
+    {
+      "id": "capability-selection-c002",
+      "front": "When do you choose Research instead of a simple web search?",
+      "back": "Research suits broad questions that need many searches that build on each other, several sources and a report with citations.\n\nA web search is enough for a quick, factual question, and it lets you steer more closely.",
+      "source": "https://support.claude.com/en/articles/11095361-when-should-i-use-web-search-extended-thinking-and-research"
+    },
+    {
+      "id": "capability-selection-c003",
+      "front": "What does a Skill give you that a Project does not?",
+      "back": "A Skill holds how you do a particular task, such as the steps, rules and format, and can be used wherever that task comes up.\n\nA Project holds the context of one piece of work: its files, instructions and history. The two work well together.",
+      "source": "https://academy.claude.com/courses/claude-101/working-with-skills"
+    },
+    {
+      "id": "capability-selection-c004",
+      "front": "When is a connector the right capability for a task?",
+      "back": "When the information lives in another service, such as Drive, Gmail or a team tool, and Claude needs to search it or act there.\n\nA connector brings the information in. A Skill can then describe how to use it.",
+      "source": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities"
+    },
+    {
+      "id": "capability-selection-c005",
+      "front": "You need deeper thinking on a logic problem and no current information. Which fits, and why?",
+      "back": "Thinking (extended thinking), without web search or research. It lets Claude work through the problem and try more than one angle before answering.\n\nSearching the web adds little when the question needs no recent facts.",
+      "source": "https://support.claude.com/en/articles/11095361-when-should-i-use-web-search-extended-thinking-and-research"
+    }
+  ]
+}

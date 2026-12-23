@@ -1,0 +1,35 @@
+{
+  "skill": "model-and-effort-selection",
+  "cards": [
+    {
+      "id": "model-and-effort-selection-c001",
+      "front": "Which three things should you weigh before you choose a Claude model?",
+      "back": "The capabilities the task needs, how fast the answer must come, and what you can spend.\n\nThe best choice is the one that meets the quality you need at an acceptable speed and cost, not always the strongest model.",
+      "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    },
+    {
+      "id": "model-and-effort-selection-c002",
+      "front": "For which work is it sensible to start with a faster, cheaper model?",
+      "back": "Simple, high-volume or cost-sensitive work, quick-response uses and early prototypes.\n\nTest it on your real cases and move up only if you find a concrete gap in what it can do.",
+      "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    },
+    {
+      "id": "model-and-effort-selection-c003",
+      "front": "When should you start with a highly capable model and optimise later?",
+      "back": "When intelligence and accuracy matter most: complex reasoning, work that needs a nuanced understanding, or long demanding tasks.\n\nOnce the results are good, try a lower effort level or a more efficient model.",
+      "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    },
+    {
+      "id": "model-and-effort-selection-c004",
+      "front": "What does a higher effort level change, and what does it cost?",
+      "back": "Claude spends more work on the answer, so it can be more thorough. It also takes longer and uses more of your usage.\n\nLow or medium suits routine tasks. Keep the higher levels for hard ones.",
+      "source": "https://support.claude.com/en/articles/8664678-change-the-model-effort-and-thinking-settings"
+    },
+    {
+      "id": "model-and-effort-selection-c005",
+      "front": "A colleague wants to move to another model because \"it should be better\". How do you decide on evidence?",
+      "back": "Build a small test set from your real tasks, including edge cases. Run your actual prompts on both models and compare accuracy, quality and edge cases.\n\nThen weigh the gain against speed and cost.",
+      "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    }
+  ]
+}

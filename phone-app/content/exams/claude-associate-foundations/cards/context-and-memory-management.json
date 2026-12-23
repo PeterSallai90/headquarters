@@ -2,10 +2,34 @@
   "skill": "context-and-memory-management",
   "cards": [
     {
-      "id": "context-and-memory-management-c901",
+      "id": "context-and-memory-management-c001",
       "front": "What is Claude's context window, and is filling it with more material always better?",
-      "back": "It is all the text Claude can take into account while it writes an answer, including the answer itself. It works like a working memory and is separate from what the model learned in training.\n\nMore is not automatically better: as a conversation grows very long, accuracy and recall can get worse. Give Claude what the task needs.",
+      "back": "It is all the text Claude can take into account while it writes, including the answer itself, like a working memory.\n\nMore is not automatically better: as it grows, accuracy and recall can get worse. Give Claude what the task needs.",
       "source": "https://platform.claude.com/docs/en/build-with-claude/context-windows"
+    },
+    {
+      "id": "context-and-memory-management-c002",
+      "front": "A chat has become very long and Claude seems to lose track of earlier points. What can you do?",
+      "back": "Sum up the decisions and facts that still matter and give them again, or start a fresh chat with that summary and the needed files.\n\nThe model can only work with what is in its context.",
+      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/working-memory"
+    },
+    {
+      "id": "context-and-memory-management-c003",
+      "front": "What should a summary keep when you carry long work over into a fresh session?",
+      "back": "The information that later steps depend on: decisions made, open problems and important details.\n\nDrop repeated or used-up material. Be careful: cutting too hard can lose a detail whose value shows only later.",
+      "source": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    },
+    {
+      "id": "context-and-memory-management-c004",
+      "front": "How can you stop Claude from using or saving memory for one chat that you still want to keep in your history?",
+      "back": "Turn memory off for that chat before you send the first message.\n\nAn incognito chat is different: it also stays out of your chat history.",
+      "source": "https://support.claude.com/en/articles/12260368-use-incognito-chats"
+    },
+    {
+      "id": "context-and-memory-management-c005",
+      "front": "Claude remembers something about you that is wrong or out of date. What should you do?",
+      "back": "Correct the memory: review what Claude has saved, then edit or delete the entry, or tell Claude what has changed.\n\nReview memory from time to time, because old details can steer later answers in the wrong direction.",
+      "source": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context"
     }
   ]
 }
