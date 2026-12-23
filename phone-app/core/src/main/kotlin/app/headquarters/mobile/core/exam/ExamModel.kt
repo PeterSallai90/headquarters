@@ -264,12 +264,10 @@ class ExamModel(
     private fun store(examId: String, cardId: String, rating: Rating, at: Long) {
         scope.launch {
             val stored = withContext(writes) { runCatching { results.rate(examId, cardId, rating, at) }.isSuccess }
-            if (!stored) {
-                unstored = true
-                val screen = shown.value.screen
-                if (screen is ExamScreen.Card || screen is ExamScreen.Result) {
-                    shown.value = shown.value.copy(notice = NOT_STORED)
-                }
+            unstored = !stored
+            val screen = shown.value.screen
+            if (screen is ExamScreen.Card || screen is ExamScreen.Result) {
+                shown.value = shown.value.copy(notice = NOT_STORED.takeIf { unstored })
             }
         }
     }

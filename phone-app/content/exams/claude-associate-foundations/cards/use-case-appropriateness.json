@@ -4,7 +4,7 @@
     {
       "id": "use-case-appropriateness-c901",
       "front": "Claude is to help with advice that affects someone's health, legal rights or money. What does Anthropic's Usage Policy require?",
-      "back": "These are high-risk uses. A qualified person stays accountable for what is delivered or decided, and the person affected is told that AI was involved.\n\nLocal laws apply as well and can require more.",
+      "back": "These are high-risk uses. A qualified person with authority to change the recommendation must review it before it is delivered or used for a decision, and stays accountable. The person affected is told that AI was involved.\n\nLocal laws apply as well and can require more.",
       "source": "https://www.anthropic.com/legal/aup"
     }
   ]

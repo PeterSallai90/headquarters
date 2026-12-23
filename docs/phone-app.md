@@ -585,9 +585,8 @@ Keep the relay's log open as in check 5.
    Expected: the app asks "Leave" or "Keep going".
 5. Answer some cards, close the app, install a newer build.
    Expected: the app starts and the section works. The update keeps the results. No screen shows stored
-   results yet, so seeing them is a developer check, not one for the owner: with the debug build,
-   `adb shell run-as <app id> cat no_backup/exam-practice/claude-associate-foundations.json` shows the same
-   entries before and after the update. Uninstalling the app deletes the results.
+   results yet, so this cannot be checked here; check them by hand once a later issue (#173) shows them
+   on a screen. Uninstalling the app deletes the results.
 
 ### 16. Exam practice with 1000 cards (#167, criterion 17)
 

@@ -5,9 +5,13 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -29,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.headquarters.mobile.core.exam.ExamModel
 import app.headquarters.mobile.core.exam.ExamScreen
@@ -112,9 +117,19 @@ internal fun CardPage(card: ExamScreen.Card, notice: String?, confirmLeave: Bool
             }
         }
         if (card.turned) {
-            Rating.entries.forEach { rating ->
-                Button(onClick = { exam.rate(card.cardId, rating) }, modifier = Modifier.fillMaxWidth()) {
-                    Text(rating.label)
+            // Side by side, so the answer keeps its height in landscape. A long label wraps.
+            Row(
+                Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Rating.entries.forEach { rating ->
+                    Button(
+                        onClick = { exam.rate(card.cardId, rating) },
+                        modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 48.dp),
+                        contentPadding = PaddingValues(8.dp),
+                    ) {
+                        Text(rating.label, textAlign = TextAlign.Center)
+                    }
                 }
             }
         }
