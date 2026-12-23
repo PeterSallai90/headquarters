@@ -16,7 +16,7 @@
     {
       "id": "use-case-appropriateness-c003",
       "front": "A manager wants Claude to secretly track employees' online activity. How do you classify this request?",
-      "back": "Inappropriate. The Usage Policy forbids tracking a person's activities or communications without their consent.\n\nNo review step makes it acceptable. Say why and record the reason.",
+      "back": "Inappropriate. The Usage Policy forbids tracking a person's activities or communications without their consent.\n\nNo review step makes it acceptable. State the reason clearly.",
       "source": "https://www.anthropic.com/legal/aup"
     },
     {

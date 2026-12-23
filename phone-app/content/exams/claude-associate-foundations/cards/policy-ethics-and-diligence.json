@@ -28,7 +28,7 @@
     {
       "id": "policy-ethics-and-diligence-c005",
       "front": "Your AI policy gives no clear answer for a situation. What should you do?",
-      "back": "Use ethical judgment rather than assume that everything not forbidden is fine. Name the concerns, such as privacy, bias or openness, and turn them into clear commitments.\n\nThen raise the gap with whoever owns the policy.",
+      "back": "Use ethical judgment rather than assume that everything not forbidden is fine. Name the concerns, such as privacy, bias or openness, and turn them into clear commitments.\n\nIf you stay unsure, pause and ask a colleague or check the guidance.",
       "source": "https://academy.claude.com/courses/ai-fluency-for-k-12-educators/ethics-responsible-use"
     }
   ]
