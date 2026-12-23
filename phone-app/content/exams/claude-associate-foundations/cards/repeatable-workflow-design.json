@@ -1,0 +1,35 @@
+{
+  "skill": "repeatable-workflow-design",
+  "cards": [
+    {
+      "id": "repeatable-workflow-design-c001",
+      "front": "You explain the same report rules to Claude every week. What should you do?",
+      "back": "Save the method as a Skill: the steps, rules and format, with a clear description of when to use it.\n\nThen test it in a new conversation and check that the result follows your method.",
+      "source": "https://academy.claude.com/courses/claude-101/working-with-skills"
+    },
+    {
+      "id": "repeatable-workflow-design-c002",
+      "front": "Why does the description of a custom Skill matter so much?",
+      "back": "Claude reads the description to decide when to use the Skill.\n\nIt should say both what the Skill does and when to use it. A vague description means the Skill is not picked when it is needed.",
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview"
+    },
+    {
+      "id": "repeatable-workflow-design-c003",
+      "front": "How much work should one custom Skill cover?",
+      "back": "One workflow. Keep each Skill focused and create separate Skills for different workflows: several focused Skills work better together than one large one.",
+      "source": "https://support.claude.com/en/articles/12512198-how-to-create-custom-skills"
+    },
+    {
+      "id": "repeatable-workflow-design-c004",
+      "front": "A colleague will take over your recurring workflow. What should the team record about its Skill?",
+      "back": "Who owns it and is responsible for keeping it up to date, which version is in use, what it depends on and when it was last tested.\n\nSomeone who did not build it can then run and maintain it.",
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise"
+    },
+    {
+      "id": "repeatable-workflow-design-c005",
+      "front": "In a repeated process, when is a fixed step in code better than asking the model again each time?",
+      "back": "When the step is fragile and must run exactly the same way, for example a calculation or a data check.\n\nA Skill can include a script for it. Leave room for judgment where several approaches are fine.",
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices"
+    }
+  ]
+}

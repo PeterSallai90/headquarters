@@ -1,0 +1,35 @@
+{
+  "skill": "output-adaptation-and-format",
+  "cards": [
+    {
+      "id": "output-adaptation-and-format-c001",
+      "front": "When is an artifact a better choice than an answer inside the chat?",
+      "back": "When the content is substantial and stands on its own, and you are likely to edit, improve, reuse or share it: a document, a slide deck, a dashboard or a small tool.\n\nA short explanation or a quick reply belongs in the chat.",
+      "source": "https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them"
+    },
+    {
+      "id": "output-adaptation-and-format-c002",
+      "front": "Your totals must be exact. Why ask Claude to use code execution instead of just answering?",
+      "back": "With code execution Claude writes and runs a program that does the calculation on your data.\n\nWithout it, the model produces the number as text, and exact numerical precision is one of its weak spots.",
+      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/steerability"
+    },
+    {
+      "id": "output-adaptation-and-format-c003",
+      "front": "How do you get Claude to write flowing text instead of bullet points?",
+      "back": "Say what you want, not only what you do not want, for example \"write in connected paragraphs\".\n\nThe style of your own prompt also has an effect: fewer lists and symbols in the prompt tend to give fewer of them in the answer.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "output-adaptation-and-format-c004",
+      "front": "Another program will read Claude's answer. What should your request contain?",
+      "back": "The exact format, defined precisely: for example the field names of a JSON object or a fixed template.\n\nAn example of the wanted output helps too. For a strict schema, the developer platform offers structured outputs.",
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency"
+    },
+    {
+      "id": "output-adaptation-and-format-c005",
+      "front": "The same findings go to your team and to an executive. What should you tell Claude when you adapt the text?",
+      "back": "Who reads it, what they need to do with it, and the wanted format, length and tone.\n\nAudience and style are part of describing the product. Then check that the new version still meets what the reader needs.",
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-description"
+    }
+  ]
+}

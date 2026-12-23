@@ -2,9 +2,33 @@
   "skill": "prompt-construction",
   "cards": [
     {
-      "id": "prompt-construction-c901",
-      "front": "Your prompt says \"never use bullet points\". What can you add so that Claude follows the intention better, and why does it help?",
-      "back": "Add the reason for the rule. When Claude knows why something matters, it understands your goal and can give a more fitting answer, also in cases the rule did not mention.\n\nExample: \"Write in full sentences, because the text will be read aloud.\"",
+      "id": "prompt-construction-c001",
+      "front": "What is a quick test of whether your prompt is clear enough?",
+      "back": "Show it to a colleague who knows little about the task and ask them to follow it. If they would be confused, Claude probably will be too.\n\nClaude is like a capable new employee: it does not know your norms or your workflows unless you tell it.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "prompt-construction-c002",
+      "front": "Why does it help to tell Claude the reason behind an instruction?",
+      "back": "The reason shows Claude what you want to achieve, so it can follow the purpose and apply it to similar cases the rule did not mention.\n\nExample: \"Never use ellipses, because the answer is read aloud by a speech engine\" is stronger than the bare rule.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "prompt-construction-c003",
+      "front": "What are the three parts of \"Description\" in the AI Fluency framework?",
+      "back": "Product description: what you want Claude to create, such as format, audience and style.\n\nProcess description: how Claude should approach the task.\n\nPerformance description: how Claude should behave while you work together, for example concise or challenging.",
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-description"
+    },
+    {
+      "id": "prompt-construction-c004",
+      "front": "Your prompt mixes instructions, background and a long document. How can you keep Claude from confusing them, and where should the long document go?",
+      "back": "Wrap each kind of content in its own tag, for example <instructions>, <context> and <document>. This reduces misreading.\n\nWith long documents, put the material near the top and your question and instructions after it.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "prompt-construction-c005",
+      "front": "When you add examples to a prompt, what makes them good examples?",
+      "back": "They are relevant (close to your real case), diverse (they cover edge cases, so Claude does not copy an accidental pattern) and clearly marked (for example in <example> tags), so Claude does not read them as instructions.\n\nExamples are a strong way to steer format, tone and structure.",
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
     }
   ]

@@ -1,0 +1,35 @@
+{
+  "skill": "connector-and-knowledge-management",
+  "cards": [
+    {
+      "id": "connector-and-knowledge-management-c001",
+      "front": "When Claude uses a connector, what can it reach?",
+      "back": "What your own account in that service may access: it takes over your permissions.\n\nAn exception to remember: a custom connector with a shared login reaches whatever that login can reach.",
+      "source": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities"
+    },
+    {
+      "id": "connector-and-knowledge-management-c002",
+      "front": "You added a Google Doc from Drive to a chat on the web and then changed it in Drive. Which version does Claude have?",
+      "back": "The chat keeps the copy from the moment you added it. Add the document again, or, with Drive connected, ask Claude to read the current version.",
+      "source": "https://support.claude.com/en/articles/10166901-use-google-workspace-connectors"
+    },
+    {
+      "id": "connector-and-knowledge-management-c003",
+      "front": "How is a Google Doc added to a project different from a file you uploaded there?",
+      "back": "A Google Doc added from Drive syncs with Drive, so changes arrive, though in large projects this can take a few hours.\n\nAn uploaded file is a copy: when it changes, you replace it yourself.",
+      "source": "https://support.claude.com/en/articles/10166901-use-google-workspace-connectors"
+    },
+    {
+      "id": "connector-and-knowledge-management-c004",
+      "front": "Why should you remove files you no longer use from a project?",
+      "back": "Project files take up room in what Claude has to work with. Removing unused ones leaves more space for what matters and helps with usage limits.",
+      "source": "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work"
+    },
+    {
+      "id": "connector-and-knowledge-management-c005",
+      "front": "Which habit helps Claude find the right passage in a large project?",
+      "back": "Give files clear, descriptive names, keep related material together and name the document when you ask about it.\n\nIn large projects Claude searches the knowledge and loads only the relevant parts.",
+      "source": "https://support.claude.com/en/articles/11473015-retrieval-augmented-generation-rag-for-projects"
+    }
+  ]
+}

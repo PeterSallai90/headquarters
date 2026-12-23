@@ -1,0 +1,35 @@
+{
+  "skill": "delegation-and-workflow-redesign",
+  "cards": [
+    {
+      "id": "delegation-and-workflow-redesign-c006",
+      "front": "You redesign a workflow. How do you decide for each step whether AI does it, a person reviews it or a person keeps it?",
+      "back": "AI-executed: standard answers, documented information and clear processes.\n\nHuman-reviewed: AI drafts or prepares, and you check before anything happens.\n\nHuman-retained: high-stakes decisions, emotional situations and complex judgment calls.",
+      "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/workflow-augmentation"
+    },
+    {
+      "id": "delegation-and-workflow-redesign-c002",
+      "front": "What are the three parts of Delegation?",
+      "back": "Problem awareness: knowing your goal and the work needed.\n\nPlatform awareness: knowing what the AI system can and cannot do.\n\nTask delegation: dividing the work between you and AI to use the strengths of both.",
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-delegation"
+    },
+    {
+      "id": "delegation-and-workflow-redesign-c003",
+      "front": "How does reversibility change what you let an AI do without approval?",
+      "back": "A step that stays local and can easily be undone may run on its own. A step that is hard to reverse, affects others or destroys something should wait for a person to approve it.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "delegation-and-workflow-redesign-c004",
+      "front": "An instruction in your prompt says that payments need approval. Why is that not enough as a safeguard for moving money?",
+      "back": "An instruction guides Claude but does not enforce anything.\n\nMake a person approve every call to a tool that can move money, or give Claude only a tool that prepares a request for someone else to release.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "delegation-and-workflow-redesign-c005",
+      "front": "A team hands more and more work to AI. What should people keep, and when has too much been handed over?",
+      "back": "People keep critical thinking, judgment, creativity and ethical oversight.\n\nToo much has been handed over when work that needs these is left to AI alone. The most effective use combines human and AI strengths.",
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/capabilities-limitations"
+    }
+  ]
+}

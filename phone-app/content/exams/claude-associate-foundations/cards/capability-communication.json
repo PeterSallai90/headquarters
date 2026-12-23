@@ -1,0 +1,35 @@
+{
+  "skill": "capability-communication",
+  "cards": [
+    {
+      "id": "capability-communication-c001",
+      "front": "A manager asks whether Claude \"knows\" your company's latest figures. What is an honest answer?",
+      "back": "Not on its own. Its knowledge stops at a training cutoff and does not include your private data.\n\nIt can work with information you give it or that it reaches through tools such as search or connectors.",
+      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/knowledge"
+    },
+    {
+      "id": "capability-communication-c002",
+      "front": "How do you explain hallucination to someone who is new to AI?",
+      "back": "Claude can write things that look correct and sound convincing but are wrong, including made-up quotes. Its knowledge can also be out of date.\n\nSo do not use it as your only source of truth, and check important advice carefully.",
+      "source": "https://support.claude.com/en/articles/8525154-claude-is-providing-incorrect-or-misleading-responses-what-s-going-on"
+    },
+    {
+      "id": "capability-communication-c003",
+      "front": "A team wants to announce that AI will run a process with no errors. How do you correct this?",
+      "back": "Say that no technique removes mistakes entirely. Explain which checks you use to reduce them, who reviews the critical results and what Claude is not relied on for.",
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    },
+    {
+      "id": "capability-communication-c004",
+      "front": "How do you explain Claude's abilities to stakeholders without understating them?",
+      "back": "Name its real strengths for the case, such as handling many kinds of language tasks, keeping a conversation going and using connected tools.\n\nThen name the limits that matter for this use, and the human role.",
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/capabilities-limitations"
+    },
+    {
+      "id": "capability-communication-c005",
+      "front": "What helps you give stakeholders a realistic expectation before a rollout?",
+      "back": "Try the tool on your own real tasks, in a field where you can spot errors. Note what it did well, where it failed and which results need checking.\n\nReport both, not only the best examples.",
+      "source": "https://academy.claude.com/courses/ai-fluency-for-small-businesses/ai-capabilities-and-limits"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "skill": "persistent-instruction-design",
+  "cards": [
+    {
+      "id": "persistent-instruction-design-c001",
+      "front": "Instructions for Claude, project instructions and the prompt: what belongs in each?",
+      "back": "Account-wide instructions: your general preferences for all conversations.\n\nProject instructions: context and rules for one kind of work.\n\nThe prompt: the details of the task at hand.",
+      "source": "https://support.claude.com/en/articles/10185728-use-claude-s-personalization-features"
+    },
+    {
+      "id": "persistent-instruction-design-c002",
+      "front": "Why should you keep project instructions short and focused?",
+      "back": "They are there for general context, key guidelines and Claude's role, and they take space in every chat of the project.\n\nPut instructions for one particular task into that chat.",
+      "source": "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work"
+    },
+    {
+      "id": "persistent-instruction-design-c003",
+      "front": "How do you get the same report structure from different people in a team?",
+      "back": "Define the exact format in the shared instructions, for example a template with named sections, and add an example of a good result.\n\nThen test it with different inputs.",
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency"
+    },
+    {
+      "id": "persistent-instruction-design-c004",
+      "front": "Before you save instructions for a repeated task, which cases should you think through?",
+      "back": "Not only the typical request but also the edge cases: unusual, incomplete or difficult inputs. Say how Claude should handle them.\n\nThen try such cases before others rely on the instructions.",
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    },
+    {
+      "id": "persistent-instruction-design-c005",
+      "front": "An instruction says \"NEVER do X!\" and Claude now applies it too widely. What is a better way to write it?",
+      "back": "State it calmly and say when it applies and why.\n\nSome newer models respond strongly to instructions, so forceful wording written to push older models can make them overreact. A reason helps Claude judge borderline cases.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    }
+  ]
+}
