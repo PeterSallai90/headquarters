@@ -47,7 +47,8 @@ test("#167 AC17 the tool writes 1000 cards and 1000 questions that fit the forma
     for (const file of jsonFiles(root)) {
       const data = JSON.parse(fs.readFileSync(file, "utf8"));
       cards.push(...(data.cards ?? []));
-      questions.push(...(data.questions ?? []));
+      // In exam.json "questions" is the number of questions in an exam, not a list.
+      if (path.basename(file) !== "exam.json") questions.push(...(data.questions ?? []));
     }
     assert.equal(cards.length, 1000);
     assert.equal(questions.length, 1000);

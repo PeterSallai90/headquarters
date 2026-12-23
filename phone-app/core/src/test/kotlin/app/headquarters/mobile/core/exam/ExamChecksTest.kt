@@ -90,6 +90,16 @@ class ExamChecksTest {
     }
 
     @Test
+    fun `AC6 a tag such as document is accepted as plain text`() {
+        val f = valid()
+        val text = "Put the report between <document> and </document> tags."
+        f.cardFile(skill, listOf(card(skill, 1).with("back", str(text))))
+        val exam = f.load()
+        assertEquals(emptyList<String>(), problemsOf(exam))
+        assertEquals(text, exam.cards.single { it.id == cardId(skill, 1) }.back)
+    }
+
+    @Test
     fun `AC6 a wrong number of options or of correct options fails`() {
         rejectedQuestion("3 options") { it.with("options", options(1, 3)) }
         rejectedQuestion("5 options for one answer") { it.with("options", options(1, 5)) }

@@ -347,4 +347,18 @@ class ExamModelTest {
         play()
         assertEquals(18, result.total)
     }
+
+    @Test
+    fun `AC16 the could not be stored text goes away after the next successful store`() = examTest {
+        folder.writeText("in the way")
+        setUp()
+        start()
+        rate(Rating.Knew)
+        assertEquals("This result could not be stored.", state.notice)
+        assertTrue(folder.delete())
+        val second = card.cardId
+        rate(Rating.Knew)
+        assertEquals(setOf(second), stored().keys)
+        assertNull(state.notice)
+    }
 }

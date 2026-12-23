@@ -43,6 +43,18 @@ class ExamResultTest {
     }
 
     @Test
+    fun `AC12 with one domain chosen the weak skills are still shown`() = examTest {
+        setUp()
+        only(3)
+        start()
+        play { Rating.DidntKnow }
+        assertEquals(
+            listOf(Triple("Name of skill-3-1", 0, 3)),
+            result.weakSkills.map { Triple(it.name, it.known, it.total) },
+        )
+    }
+
+    @Test
     fun `AC12 with several domains the result is also given per domain, in exam order`() = examTest {
         setUp()
         only(1, 2)
