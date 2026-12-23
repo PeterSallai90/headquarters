@@ -1,0 +1,62 @@
+{
+  "skill": "project-configuration",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "project-configuration-q001",
+      "scenario": "A bid manager sets up a Project for tenders. She has three things to place: the company's past winning bids, the rule that every answer uses British spelling, and a fixed multi-step method for scoring a new tender that other teams also use. Where should they go?",
+      "select": 1,
+      "options": [
+        {
+          "text": "All three in the project instructions, so that Claude reads them in every chat of the project.",
+          "correct": false,
+          "reason": "Long material and a method crowd the instructions, and other teams cannot use the method."
+        },
+        {
+          "text": "Bids in knowledge, spelling rule in instructions, scoring method in a Skill.",
+          "correct": true,
+          "reason": "Knowledge holds material, instructions say how to work here, and a Skill carries a method that can be used wherever the task comes up."
+        },
+        {
+          "text": "All three as files in the project knowledge, so that they are in one place for everyone.",
+          "correct": false,
+          "reason": "A standing rule belongs in the instructions, and the method would stay locked in this project."
+        },
+        {
+          "text": "Bids in instructions, spelling rule in a Skill, scoring method typed into each new chat.",
+          "correct": false,
+          "reason": "This puts material and rules in the wrong places and leaves the method to be repeated by hand."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/claude-101/working-with-skills"
+    },
+    {
+      "id": "project-configuration-q002",
+      "scenario": "An agency consultant serves two competing clients and uses memory. She must keep their work from mixing. Which setup helps most?",
+      "select": 1,
+      "options": [
+        {
+          "text": "One Project for both clients, with a clear instruction never to mix up the two of them.",
+          "correct": false,
+          "reason": "Both clients' files and memory sit together; an instruction does not separate them."
+        },
+        {
+          "text": "No Projects: ordinary chats, each with the client's name written at the start of the chat.",
+          "correct": false,
+          "reason": "Account memory may then carry details from one client's chats to the other's."
+        },
+        {
+          "text": "One Project per client, with both clients' style guides added to each for comparison.",
+          "correct": false,
+          "reason": "This places one client's material in the other's workspace."
+        },
+        {
+          "text": "One Project per client, each with only its files and with account memory turned off.",
+          "correct": true,
+          "reason": "Each project has its own files and memory. Turning off account memory keeps general chats from feeding into it."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects"
+    }
+  ]
+}

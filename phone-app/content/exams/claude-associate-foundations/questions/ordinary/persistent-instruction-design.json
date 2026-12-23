@@ -1,0 +1,95 @@
+{
+  "skill": "persistent-instruction-design",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "persistent-instruction-design-q001",
+      "scenario": "A lawyer's assistant wants British English in all her chats, a formal memo layout only for one matter's work, and today's question about a clause. Where does each belong?",
+      "select": 1,
+      "options": [
+        {
+          "text": "All three in the account instructions, so that none of them ever has to be typed again.",
+          "correct": false,
+          "reason": "The memo layout and today's question would then affect unrelated chats."
+        },
+        {
+          "text": "Account instructions for spelling, project instructions for layout, the prompt for today.",
+          "correct": true,
+          "reason": "Each sits at the level where it applies: all conversations, one kind of work, or the task at hand."
+        },
+        {
+          "text": "All three in the project instructions, updated each day with the new clause question.",
+          "correct": false,
+          "reason": "Daily task detail does not belong in standing instructions, and spelling is wanted everywhere."
+        },
+        {
+          "text": "All three in each prompt, so that Claude always has the full picture in front of it.",
+          "correct": false,
+          "reason": "Repeating standing preferences is easy to forget and gives uneven results."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/10185728-use-claude-s-personalization-features"
+    },
+    {
+      "id": "persistent-instruction-design-q002",
+      "scenario": "Six support agents use one Project for complaint replies. Replies differ in structure, and Claude improvises when an order number is missing. What should the project instructions gain? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "A sentence saying that all replies must be consistent and of high quality.",
+          "correct": false,
+          "reason": "This names the wish but defines no structure or behaviour."
+        },
+        {
+          "text": "The full text of every complaint the team has received in the last year.",
+          "correct": false,
+          "reason": "This adds a great deal of material without saying what to do."
+        },
+        {
+          "text": "A different set of rules for each of the six agents, matching their own style.",
+          "correct": false,
+          "reason": "That would keep the replies different."
+        },
+        {
+          "text": "A fixed reply structure with named parts and an example of a good reply.",
+          "correct": true,
+          "reason": "A defined format with an example makes the replies uniform across people."
+        },
+        {
+          "text": "What to do when information is missing, such as asking for the order number.",
+          "correct": true,
+          "reason": "Saying how to handle incomplete inputs stops Claude from improvising."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency"
+    },
+    {
+      "id": "persistent-instruction-design-q003",
+      "scenario": "A Project instruction reads \"ALWAYS add a legal disclaimer!\" Claude now adds one even to internal meeting notes. The disclaimer is only needed on advice sent to customers. How should it be rewritten?",
+      "select": 1,
+      "options": [
+        {
+          "text": "\"NEVER add a disclaimer unless you are completely sure that it is really needed!\"",
+          "correct": false,
+          "reason": "This is as forceful and as vague in the other direction."
+        },
+        {
+          "text": "State calmly that customer advice gets a disclaimer because readers may act on it.",
+          "correct": true,
+          "reason": "Saying when the rule applies and why lets Claude judge other cases, without forceful wording that leads to overuse."
+        },
+        {
+          "text": "Delete the rule, so that staff add the disclaimer by hand when they remember to do so.",
+          "correct": false,
+          "reason": "Customer advice may then go out without it."
+        },
+        {
+          "text": "Keep the rule and add \"but not too often\" at the end of the same sentence.",
+          "correct": false,
+          "reason": "Claude cannot tell which cases are meant."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    }
+  ]
+}

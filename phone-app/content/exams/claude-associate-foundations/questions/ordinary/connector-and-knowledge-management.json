@@ -1,0 +1,95 @@
+{
+  "skill": "connector-and-knowledge-management",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "connector-and-knowledge-management-q001",
+      "scenario": "A product team keeps a price sheet in Google Docs that changes weekly. A Project uses an uploaded PDF copy of it, and drafts often quote old prices. What is the best change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Add an instruction that tells Claude to use only the newest prices in every draft.",
+          "correct": false,
+          "reason": "Claude cannot know newer prices than the ones in the file it has."
+        },
+        {
+          "text": "Upload each new PDF as it comes and keep the older ones in the project for reference.",
+          "correct": false,
+          "reason": "Several versions make it unclear which price is valid."
+        },
+        {
+          "text": "Replace the PDF with the Google Doc added from Drive, which syncs when it changes.",
+          "correct": true,
+          "reason": "An uploaded file is a fixed copy. A Doc added from Drive keeps the project's knowledge current."
+        },
+        {
+          "text": "Ask staff to type the current prices into each chat before they request a draft.",
+          "correct": false,
+          "reason": "This invites typing errors and is easily forgotten."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/10166901-use-google-workspace-connectors"
+    },
+    {
+      "id": "connector-and-knowledge-management-q002",
+      "scenario": "A research group's Project has grown to hundreds of files: final reports, old drafts, duplicates and files named \"scan1\" to \"scan90\". Answers often draw on the wrong version. What should the owner do? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Remove outdated drafts and duplicates so that only the current material is left.",
+          "correct": true,
+          "reason": "Old and repeated files compete with the right ones when Claude searches the knowledge."
+        },
+        {
+          "text": "Add an index chat that lists every file and hope other chats in the project use it.",
+          "correct": false,
+          "reason": "Chats do not share context with each other, so the list would not reach them."
+        },
+        {
+          "text": "Upload the final reports a second time so that they count for more than the drafts.",
+          "correct": false,
+          "reason": "Duplicates add noise and do not mark which version is right."
+        },
+        {
+          "text": "Switch to a higher effort level so that Claude reads all of the files more carefully.",
+          "correct": false,
+          "reason": "Effort does not tell Claude which of two versions is current."
+        },
+        {
+          "text": "Give the files descriptive names and name the document in questions about it.",
+          "correct": true,
+          "reason": "Clear names help Claude find the right passage in a large project."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/11473015-retrieval-augmented-generation-rag-for-projects"
+    },
+    {
+      "id": "connector-and-knowledge-management-q003",
+      "scenario": "An operations lead wants to connect the team's file service so that staff can ask about contracts. Some folders hold salaries and are open to managers only. What should she expect and check?",
+      "select": 1,
+      "options": [
+        {
+          "text": "The connector gives every user the same view, so salary folders must be moved elsewhere.",
+          "correct": false,
+          "reason": "With individual sign-in it takes each person's permissions, not one shared view."
+        },
+        {
+          "text": "An instruction in the Project to avoid salary files is enough to protect the salary folders.",
+          "correct": false,
+          "reason": "An instruction is not an access control."
+        },
+        {
+          "text": "The connector follows each user's permissions, so check that the folder rights are right.",
+          "correct": true,
+          "reason": "Claude can reach what the user's own account can reach. Wrong folder rights would show through."
+        },
+        {
+          "text": "Nothing needs checking, because connectors can never show any file that is sensitive.",
+          "correct": false,
+          "reason": "A connector shows sensitive files to anyone whose account may open them."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities"
+    }
+  ]
+}

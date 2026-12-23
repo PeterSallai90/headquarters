@@ -1,0 +1,62 @@
+{
+  "skill": "configuration-lifecycle-and-degradation",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "configuration-lifecycle-and-degradation-q001",
+      "scenario": "A Project for newsletters worked well for a year. Since a company reorganisation, drafts name teams that no longer exist. Nobody edited the instructions. What should the owner check first?",
+      "select": 1,
+      "options": [
+        {
+          "text": "The instructions, by rewriting all of them in much stricter and more detailed language.",
+          "correct": false,
+          "reason": "The instructions did not change and are unlikely to hold the team names."
+        },
+        {
+          "text": "The model, by switching to a more capable one and generating the drafts once more.",
+          "correct": false,
+          "reason": "A stronger model reads the same outdated material."
+        },
+        {
+          "text": "The prompts, by asking writers to say in each chat that there was a reorganisation.",
+          "correct": false,
+          "reason": "This works around the stale source and leaves it in place."
+        },
+        {
+          "text": "The knowledge files and memory for the old team names, and replace what is outdated.",
+          "correct": true,
+          "reason": "The symptom is old facts. Stale files and remembered details are the layers that carry facts."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/claude-101/introduction-to-projects"
+    },
+    {
+      "id": "configuration-lifecycle-and-degradation-q002",
+      "scenario": "A team updated its invoice-check Skill on Monday. Since then it misses errors it used to catch, on the same kind of invoices. What is the sensible response?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Keep the new version and ask staff to check every invoice twice until it improves.",
+          "correct": false,
+          "reason": "This adds work and leaves a known faulty version in use."
+        },
+        {
+          "text": "Go back to the last good version, then fix and test the new one before release.",
+          "correct": true,
+          "reason": "The fault appeared with the new version. Rolling back restores the work while the cause is fixed."
+        },
+        {
+          "text": "Delete both versions of the Skill and write a new one from the start this week.",
+          "correct": false,
+          "reason": "A good earlier version exists, and a rushed rewrite is untested."
+        },
+        {
+          "text": "Raise the effort level for the team so that the new version performs like the old one.",
+          "correct": false,
+          "reason": "More effort does not remove a fault in the Skill's instructions."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise"
+    }
+  ]
+}
