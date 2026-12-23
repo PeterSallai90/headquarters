@@ -128,8 +128,13 @@ describe("#119 AC1: the model pattern is fixed in code", () => {
 
 describe("#119 AC11: help, skill, rules, set-up document, example and autostart", () => {
   const read = (...p: string[]): string => fs.readFileSync(path.join(REPO, ...p), "utf8");
-  const help = (script: string): string =>
-    spawnSync(process.execPath, [path.join(REPO, "tools", "channel", script), "--help"], { encoding: "utf8" }).stdout;
+  // relay.ts writes its help to stderr, relay-server.ts to stdout
+  const help = (script: string): string => {
+    const r = spawnSync(process.execPath, [path.join(REPO, "tools", "channel", script), "--help"], {
+      encoding: "utf8",
+    });
+    return r.stdout + r.stderr;
+  };
 
   test("relay-server --help describes the starter", () => {
     const text = help("relay-server.ts");
