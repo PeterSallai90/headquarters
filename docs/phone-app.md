@@ -265,8 +265,8 @@ The other texts (write code, key, offline, locked, busy, cancelled) are the ones
 
 Knowledge cards and a quiz for the exam "Claude Certified Associate - Foundations". The section needs no PC,
 no fingerprint and no internet (only the source links open a web page). All items are practice items written
-by the team, not real exam questions. The quiz questions are not written yet: until they are, "Quiz" says
-"No question available for this choice."
+by the team, not real exam questions. The quiz questions are not written yet. When there is no question for
+the chosen domains, "Quiz" says "No question available for this choice."
 
 **Open it:** on the first screen tap "Exam practice", then "Cards" or "Quiz".
 
@@ -314,9 +314,9 @@ app in the background to free memory, the running quiz is lost.
 **Source links** open in the phone's browser and need internet. Without it the browser shows its own error;
 go back to the app and your round or quiz is still there.
 
-**What is stored:** the last answer for each card and the last result (right or not) for each question, with its time, in the app's private
-storage that is not part of any backup. Nothing is sent anywhere. An update of the app keeps the results; uninstalling the app
-deletes them. No screen shows stored results yet.
+**What is stored:** the last answer for each card and the last result (right or not) for each question, with
+its time, in the app's private storage that is not part of any backup. Nothing is sent anywhere. An update of
+the app keeps the results; uninstalling the app deletes them. No screen shows stored results yet.
 
 ## What is stored on the phone
 
@@ -629,12 +629,13 @@ Expected: each of the two steps takes less than 2 seconds. Uninstall this test a
 
 ### 17. Exam practice quiz (#169)
 
-The shipped app has no quiz questions yet, so these checks use the test app with invented questions from
-check 16. Build it as described there and put it on the phone.
+These checks use the test app with invented questions from check 16, so your own results are not touched.
+Build it as described there and put it on the phone.
 
-1. In your own app, open "Exam practice", then "Quiz".
-   Expected: "No question available for this choice." and "Start" cannot be tapped.
-2. Switch airplane mode on. In the test app open "Quiz", tap "Start", tick an answer and tap "Check".
+1. In your own app, open "Exam practice", then "Quiz", and untick all domains.
+   Expected: "Tick at least one domain." and "Start" cannot be tapped.
+2. Switch airplane mode on. In the test app open "Quiz", tap "Start", tick as many answers
+   as the question asks for and tap "Check".
    Expected: no fingerprint; the right and wrong answers, their reasons and the link show. "Next" continues.
 3. Tap "Open the source" and come back.
    Expected: the browser shows that there is no internet; the app shows the same question and explanation.
@@ -645,4 +646,5 @@ check 16. Build it as described there and put it on the phone.
 6. Finish a quiz and tap "Review". Expected: every question with your choice and the explanation; "Back"
    returns to the result.
 7. Start a quiz with "Own number" 9999. Expected: it starts in less than 2 seconds with all questions, and
-   long explanations and options scroll to their end. Uninstall the test app afterwards.
+   long explanations and options scroll to their end. The long questions are the ones where the question, the
+   answers and the reasons repeat "A long sentence about an invented task." Uninstall the test app afterwards.
