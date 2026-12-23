@@ -1,8 +1,11 @@
 # Start a listener session from the phone (channel starter)
 
-Issue #119, ADR 0018. The relay of a PC can open a Claude Code session in one of your projects, so that a
-session is waiting when you write. It can also close the sessions it opened. The phone screen for it comes
-later (#139).
+Issues #119 and #139, ADR 0018. The relay of a PC can open a Claude Code session in one of your projects, so
+that a session is waiting when you write. It can also close the sessions it opened, and start one of them
+fresh. On the phone this is the screen "Sessions" ([phone-app.md](phone-app.md#sessions)).
+
+After an update of this repository restart the relay once (step 7 of "Set up"): it reads its program only when
+it starts. Until then the phone says "Update the channel on this PC to use Start fresh."
 
 The starter starts only what a settings file on that PC lists. The file is yours: the relay reads it and never
 writes it. It is separate from the projects in Headquarters, so adding a project there never widens what the
@@ -110,6 +113,23 @@ Use your own port instead of 8787 if you changed it.
 
    How to check: the window and its listener are gone, and the list of sessions is empty.
 
+## Start fresh
+
+"Start fresh" ends a session the starter opened and starts a new one with the same project, account and model,
+so that it begins with an empty context. The session name and therefore the thread on the phone stay. The route
+takes only the id of the session:
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8787/start-fresh -Method Post -Headers $h -ContentType application/json -Body '{"id":"<id>"}'
+```
+
+The relay looks for every reason to refuse the new start **before** it ends anything: the starter is not set
+up, the project, account or model is not listed any more, the project folder is missing, it is after wrap-up
+time, or another listener (with another session name) has the account. Then the running session stays. An
+error answer says with `"stopped"` whether the old session was ended: `true` means that it is gone and the new
+one did not start. Nothing is tried a second time. If the phone loses the connection, the PC finishes the
+action, and the list shows the result.
+
 ## Good to know
 
 - One session per account. A start is refused while that account is listening (also a listener you started by
@@ -119,11 +139,12 @@ Use your own port instead of 8787 if you changed it.
   `started, not listening` (it runs but never listened, for example because it waits at a question on the PC;
   look at the window, or stop it).
 - On a night before a work day nothing is started from the night guard's wrap-up time on. Stopping always works.
-- Refused answers: `project not listed`, `account not on this PC`, `model not valid`, `already listening`,
+- Refused answers: `project not listed`, `account not on this PC`, `model not valid`, `model not offered` and
+  `not stopped` (both only "Start fresh"), `already listening`,
   `already starting`, `after wrap-up time`, `starter not set up` (run the check of step 5 of "Set up"; if it says
   the settings are valid, look at the relay log), `project folder missing`, `launcher failed`.
 - The log `<home>\.headquarters\channel\starter.log` has one line per start and stop (time, project id, account,
-  model, result), without keys or message text. For `launcher failed` it says why: `exit code`, `timeout`,
+  model, result), without keys or message text; a refused "Start fresh" has a line that begins with `fresh`. For `launcher failed` it says why: `exit code`, `timeout`,
   `no pid`, `process not new` or `not started`. Every successful start and stop is also announced as a notice on
   the phone.
 - If the relay itself ends while the launcher runs (at most 30 seconds), a window can stay open that the phone

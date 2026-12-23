@@ -68,16 +68,22 @@ Endpoints (JSON in and out, UTF-8; other paths 404, wrong method 405)
   GET  /presence                                  who is listening: {"sessions":[{"session","account",
                                                   "state"}],"accounts":{"C","P","L"}}
   GET  /info                                      which PC this is: {"machine":{"id","label"}}
-  GET  /starter                                   what can be started: {"configured","projects":[{"id","name"}],
-                                                  "accounts","models","sessions":[{"id","project","account",
+  GET  /starter                                   what can be started: {"configured","startFresh",
+                                                  "projects":[{"id","name"}],"accounts","models",
+                                                  "sessions":[{"id","project","session","account","model",
                                                   "state","started"}]}
   POST /start    {"project","account","model"?}   start a listener session. 201 {"id","state":"starting"}
   POST /stop     {"id"}                           end a session the starter started. 200 {"id"}
+  POST /start-fresh {"id"}                        end it and start one with the same project, account and
+                                                  model. 201 {"id","state":"starting","stopped":true}
 Starter (set-up and launcher: docs/channel-starter.md): one session per account. "state" is starting, listening,
 busy (it listened before) or started, not listening (180 seconds without a listener). /start: 400 project not
 listed, account not on this PC or model not valid; 409 already listening, already starting, or "after wrap-up
 time" with "shutdown" (the night guard's rule); 502 starter not set up, project folder missing or launcher
 failed. /stop: 404 when there is no such started session; it works at any time.
+/start-fresh: what /start would refuse (and a model that is no longer offered) is refused before the session
+is ended. Every error has "stopped": true when the old session was ended all the same. 404 not found, 500 not
+stopped; the other errors are those of /start.
 Presence: each running "relay.ts listen" writes a heartbeat every 30 seconds. A state is "listening" while
 such a listener runs and beat within the last 90 seconds, else "stored, nobody listening". "sessions" lists
 the listening ones that have a session name; one listener per session name (a second one is refused as
@@ -127,9 +133,9 @@ const ERRORS: Record<number, string> = {
 
 class Reject extends Error {
   status: number;
-  more: Record<string, string>; // further fields of the answer
+  more: Record<string, string | boolean>; // further fields of the answer
   // message: a fixed text of this file or of starter.ts, never the CLI's error text (ADR 0014)
-  constructor(status: number, message = ERRORS[status] ?? "internal error", more: Record<string, string> = {}) {
+  constructor(status: number, message = ERRORS[status] ?? "internal error", more: Reject["more"] = {}) {
     super(message);
     this.status = status;
     this.more = more;
@@ -550,6 +556,7 @@ export function createRelay(opts: RelayOptions) {
     "/starter": "GET",
     "/start": "POST",
     "/stop": "POST",
+    "/start-fresh": "POST",
   };
 
   function getPresence(req: http.IncomingMessage, res: http.ServerResponse): void {
@@ -659,6 +666,13 @@ export function createRelay(opts: RelayOptions) {
     throw new Reject(r.status, r.error);
   }
 
+  async function postStartFresh(req: http.IncomingMessage, res: http.ServerResponse, o: Record<string, unknown>) {
+    const r = await starter.startFresh(idField(o));
+    if (r.status === 201) return send(req, res, 201, { id: r.id, state: "starting", stopped: true });
+    const { status, error, stopped, shutdown } = r;
+    throw new Reject(status, error, shutdown === undefined ? { stopped } : { stopped, shutdown });
+  }
+
   async function handle(req: http.IncomingMessage, res: http.ServerResponse, route: string): Promise<void> {
     // 1. locked
     const now = Date.now();
@@ -695,6 +709,7 @@ export function createRelay(opts: RelayOptions) {
     if (route === "/answer") return postAnswer(req, res, body);
     if (route === "/start") return postStart(req, res, body);
     if (route === "/stop") return postStop(req, res, body);
+    if (route === "/start-fresh") return postStartFresh(req, res, body);
     return postDelete(req, res, body);
   }
 

@@ -1,6 +1,6 @@
 package app.headquarters.mobile.core
 
-/** The words of both screens for what a write did and why one is not possible. */
+/** The words of the screens for what a write did and why one is not possible. */
 internal const val TOO_LONG = "Too long"
 internal const val NO_WRITE_CODE = "No write code"
 internal const val ENTER_WRITE_CODE = "Enter the write code again"
@@ -12,6 +12,24 @@ internal const val DELETED = "This message was deleted"
 internal const val NO_ANSWER_TAKEN = "This message takes no answer."
 internal const val SENT = "Sent."
 internal const val STORED = "Stored. Nobody is listening now."
+internal const val ASKING = "Waiting for your fingerprint..."
+internal const val SENDING = "Sending..."
+
+internal val ACCOUNT_LABELS = mapOf("C" to "C (company)", "P" to "P (personal)", "L" to "L (local model)")
+
+/** Why nothing can be written to this PC. Before its first answer it can be tried. */
+internal fun deviceProblem(pc: PcMessages?): String? {
+    if (pc == null) return null
+    val status = pc.status
+    return if (status != null && status != RelayStatus.Connected) statusText(status) else codeProblem(pc)
+}
+
+/** Why the write code of this PC cannot be used. */
+internal fun codeProblem(pc: PcMessages): String? = when (pc.writeCode) {
+    CodeState.None -> NO_WRITE_CODE
+    CodeState.Lost -> ENTER_WRITE_CODE
+    CodeState.Has -> null
+}
 
 private const val TEXT_LIMIT_BYTES = 102_400
 private const val BODY_LIMIT_BYTES = 131_072
@@ -36,6 +54,8 @@ internal fun textOf(result: WriteResult): String = when (result) {
     WriteResult.Busy -> "PC is busy. Nothing was sent. Try again."
     WriteResult.Refused -> "The PC did not accept this text."
     WriteResult.Unsure -> UNSURE
+    is WriteResult.StartRefused -> refusalText(result.why)
+    WriteResult.StopFailed -> STOP_FAILED
 }
 
 /** Why [text] cannot be sent as [request], or null. */

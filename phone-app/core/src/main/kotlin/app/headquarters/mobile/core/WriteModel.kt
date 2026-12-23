@@ -70,15 +70,11 @@ data class WriteState(
     val buttonsBlocked: String? = null,
 )
 
-private const val ASKING = "Waiting for your fingerprint..."
-private const val SENDING = "Sending..."
 private const val NO_ANSWER_WARNING = "The session waiting for it gets no answer."
 private const val BAD_SESSION = "This session name cannot be used."
 
 /** A longer paste is dropped, so that the field never holds more than can be sent by far. */
 private const val PASTE_LIMIT = 131_072
-
-private val ACCOUNT_LABELS = mapOf("C" to "C (company)", "P" to "P (personal)", "L" to "L (local model)")
 
 /**
  * Writing: drafts, targets, the one write under way and its result (#138).
@@ -271,6 +267,17 @@ class WriteModel(
         if (current != null) return
         form.said = null
         form.session = name
+        form.follows = false
+        update()
+    }
+
+    /** "New message" with this PC, account and session chosen (#139). Typed text stays. */
+    internal fun writeTo(pc: PcId, account: String, session: String) {
+        if (current != null) return
+        form.said = null
+        form.pc = pc
+        form.account = account
+        form.session = session
         form.follows = false
         update()
     }
@@ -634,17 +641,7 @@ class WriteModel(
 
     private fun busy(): String? = current?.let { if (it.sending) SENDING else ASKING }
 
-    /** Why nothing can be written to this PC. Before its first answer it can be tried. */
-    private fun deviceProblem(id: PcId): String? {
-        val pc = sync.state.value.pcs.find { it.id == id } ?: return null
-        val status = pc.status
-        return when {
-            status != null && status != RelayStatus.Connected -> statusText(status)
-            pc.writeCode == CodeState.None -> NO_WRITE_CODE
-            pc.writeCode == CodeState.Lost -> ENTER_WRITE_CODE
-            else -> null
-        }
-    }
+    private fun deviceProblem(id: PcId): String? = deviceProblem(sync.state.value.pcs.find { it.id == id })
 
     private fun draftProblem(text: String, tooLong: Boolean, request: WriteRequest): String? =
         if (tooLong) TOO_LONG else textProblem(request, text)

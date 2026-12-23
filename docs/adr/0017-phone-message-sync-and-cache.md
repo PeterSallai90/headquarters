@@ -1,6 +1,7 @@
 # ADR 0017: Message sync and encrypted cache on the phone
 
-- Status: Proposed in the pull request of #115; accepted with it. Amended in #138 (rules 8, 9, 15 and 17)
+- Status: Proposed in the pull request of #115; accepted with it. Amended in #138 (rules 8, 9, 15 and 17) and #139
+  (rules 15 and 18)
 - Date: 2026-12-22
 - Issues: #115 (thread list and thread view), epic #109; used by #116 (notifications) and #138 (writing)
 - Elaborates: ADR 0014 (the relay and its cursor), ADR 0016 (`:core` and `:app`, Keystore, one use of OkHttp)
@@ -81,6 +82,7 @@ A for the storage, B for the encryption, B for the sync.
 15. Reading and writing stay apart: `MessageSync` and `MessagesModel` do not know `RelayWriter`, and the interface
     they use for the relay has only `GET` calls. Writing is in `WriteModel` (#138), which tells the sync what was confirmed
     and asks it to read a PC again. Screens call `WriteModel`, never `RelayWriter`.
+    `SessionsModel` (#139) does the same for sessions.
 
 ### Privacy of text in memory
 
@@ -88,6 +90,13 @@ A for the storage, B for the encryption, B for the sync.
     object, test failure or exception text can show them by accident. Typed text and the texts in `WriteRequest` are
     `PrivateText` as well (#138).
 17. A thread stays open without messages while it holds typed text or the result of a write (#138).
+
+### Sessions (#139)
+
+18. `GET /starter` is read by `SessionsModel`, not by the loops: when the screen opens or the app comes back to it, with
+    "Refresh", after a write, and every 5 s while a session is starting and the screen is visible. It is sent only to a
+    PC that the sync has as connected, so a wrong key is never tried a second time. A failed read marks the list as
+    old and makes the sync look at the PC again. The lists are kept in memory only.
 
 ## Consequences
 

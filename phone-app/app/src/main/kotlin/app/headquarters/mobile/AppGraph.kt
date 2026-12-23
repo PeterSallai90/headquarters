@@ -8,6 +8,7 @@ import app.headquarters.mobile.core.MessageSync
 import app.headquarters.mobile.core.MessagesModel
 import app.headquarters.mobile.core.PcStore
 import app.headquarters.mobile.core.RelayWriter
+import app.headquarters.mobile.core.SessionsModel
 import app.headquarters.mobile.core.StatusChecker
 import app.headquarters.mobile.core.WriteModel
 import app.headquarters.mobile.ui.Places
@@ -23,7 +24,13 @@ import kotlinx.coroutines.SupervisorJob
  * one write path. Used from the main thread only.
  */
 object AppGraph {
-    class Parts(val model: AppModel, val messages: MessagesModel, val writes: WriteModel, val places: Places)
+    class Parts(
+        val model: AppModel,
+        val messages: MessagesModel,
+        val writes: WriteModel,
+        val sessions: SessionsModel,
+        val places: Places,
+    )
 
     private var parts: Parts? = null
 
@@ -50,7 +57,7 @@ object AppGraph {
         val cache = MessageCache(context.noBackupFilesDir, KeystoreSecretBox("message-cache", "message-cache"))
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         val sync = MessageSync(store, box, checker, cache, scope, Dispatchers.IO)
-        // One for both screen models: never two fingerprint windows at a time.
+        // One for all screen models: never two fingerprint windows at a time.
         val writer = RelayWriter(store, box, vault)
         val model = AppModel(
             store = store,
@@ -63,6 +70,7 @@ object AppGraph {
         )
         val messages = MessagesModel(sync, scope, Dispatchers.IO, ZoneId.systemDefault())
         val writes = WriteModel(sync, messages, writer, checker, scope)
-        return Parts(model, messages, writes, Places())
+        val sessions = SessionsModel(sync, messages, writes, writer, checker, store, box, scope)
+        return Parts(model, messages, writes, sessions, Places())
     }
 }

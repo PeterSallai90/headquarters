@@ -374,7 +374,7 @@ test("AC12 (#115) no message screen, model or sync can write to a PC", () => {
 
 // ---- #138: answer, new message, delete ----
 
-const WRITERS = ["RelayWriter.kt", "AppModel.kt", "WriteModel.kt", "AppGraph.kt"];
+const WRITERS = ["RelayWriter.kt", "AppModel.kt", "WriteModel.kt", "SessionsModel.kt", "AppGraph.kt"];
 const POSTING = /\.post\(/;
 const SAVED_STATE = /rememberSaveable|rememberTextFieldState|SavedStateHandle/;
 
@@ -485,4 +485,54 @@ test("#115 the documentation describes the messages, what is stored and the chec
   ]) {
     assert.ok(doc.includes(need), `${DOC} does not mention "${need}"`);
   }
+});
+
+// ---- #139: start and stop a session, Start fresh ----
+
+test("#139 the screens have the texts of the requirements", () => {
+  const text = allSources()
+    .map((s) => s.text)
+    .join("\n");
+  for (const label of [
+    "Sessions",
+    "Start a session",
+    "Start",
+    "Stop",
+    "Start fresh",
+    "Start again",
+    "Open thread",
+    "Default",
+  ]) {
+    assert.ok(text.includes(`"${label}"`), `no text "${label}" in the sources`);
+  }
+});
+
+test("#139 the parser and the two screens cannot write, and the screens are there", () => {
+  for (const file of [`${CORE}/Starter.kt`, `${UI}/SessionsScreen.kt`, `${UI}/StartSessionScreen.kt`]) {
+    assert.doesNotMatch(read(file), WRITING, file);
+  }
+  for (const file of [`${UI}/SessionsScreen.kt`, `${UI}/StartSessionScreen.kt`]) {
+    assert.doesNotMatch(read(file), /TextField/, `${file}: only listed values can be chosen`);
+  }
+  assert.match(read("phone-app/app/src/main/kotlin/app/headquarters/mobile/MainActivity.kt"), /sessions\.leave\(\)/);
+});
+
+test("#139 the documents describe sessions, Start fresh and the decision", () => {
+  const doc = read(DOC).replace(/\s+/g, " ");
+  for (const need of [
+    "Sessions",
+    "Start fresh",
+    "Update the channel on this PC to use Start fresh.",
+    "Not started fresh. The running session was not stopped.",
+    "The old session was stopped, but the new one did not start.",
+    "### 13.",
+    "### 14.",
+  ]) {
+    assert.ok(doc.includes(need), `${DOC} does not mention "${need}"`);
+  }
+  const starter = read("docs/channel-starter.md");
+  assert.match(starter, /\/start-fresh/);
+  assert.doesNotMatch(starter, /comes later \(#139\)/);
+  assert.match(read("docs/glossary.md"), /Start fresh/);
+  assert.match(read("docs/decisions.md"), /Start fresh/);
 });

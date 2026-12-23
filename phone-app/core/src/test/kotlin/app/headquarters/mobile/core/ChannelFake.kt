@@ -46,8 +46,11 @@ data class Read(
     val wait: Int = 0,
 )
 
-/** One write as the fake saw it. [path] is "answer", "message" or "delete". */
-internal data class Written(val path: String, val json: String, val writeCode: String, val slow: Boolean) {
+/** One write as the fake saw it. [path] is "answer", "message", "delete", "start", "stop" or "start-fresh". */
+internal data class Written(val path: String, val json: String, val writeCode: String, val time: WriteTime) {
+    /** Not the short time limit of the write code check. */
+    val slow: Boolean get() = time != WriteTime.Check
+
     private val body: JsonObject get() = Json.parseToJsonElement(json).jsonObject
 
     /** A field of the body; null when it is left out. */
@@ -55,6 +58,35 @@ internal data class Written(val path: String, val json: String, val writeCode: S
 
     val fields: Set<String> get() = body.keys
 }
+
+/** A made-up project of the starter (#139). */
+internal val STORY = StarterProject("example-story", "Example Story")
+internal val GAME = StarterProject("example-game", "Example Game")
+
+/** A started session as GET /starter lists it. */
+internal fun started(
+    id: String,
+    project: String = STORY.id,
+    account: String = "C",
+    model: String? = null,
+    state: SessionState = SessionState.Listening,
+    session: String? = (if (project == GAME.id) GAME.name else STORY.name) + " " + account,
+) = StartedSession(
+    id = id, project = project, session = session, account = account, model = model, state = state,
+    started = created(0),
+)
+
+internal fun offer(
+    sessions: List<StartedSession> = emptyList(),
+    projects: List<StarterProject> = listOf(STORY, GAME),
+    accounts: List<String> = listOf("C", "P"),
+    models: List<String> = listOf("example-model"),
+    configured: Boolean = true,
+    startFresh: Boolean = true,
+) = Starter(
+    configured = configured, startFresh = startFresh, projects = projects, accounts = accounts, models = models,
+    sessions = sessions,
+)
 
 private fun notFound() = PostAnswer.Http(404, """{"error":"not found"}""")
 
@@ -98,6 +130,29 @@ internal class ChannelFake(var machineId: String? = "11111111-2222-3333-4444-555
     var accountStates: Map<String, Boolean>? = null
 
     var writeCode = WRITE_CODE
+
+    /** What GET /starter answers (#139); null: the relay does not have the call. */
+    var starter: Starter? = null
+
+    private var sessionNumber = 0
+
+    /** Changes the state of one started session, as the PC would. */
+    fun sessionState(id: String, state: SessionState) = sessions { all ->
+        all.map { if (it.id == id) started(it.id, it.project, it.account, it.model, state, it.session) else it }
+    }
+
+    fun endSession(id: String) = sessions { all -> all.filterNot { it.id == id } }
+
+    private fun sessions(edit: (List<StartedSession>) -> List<StartedSession>) {
+        val s = checkNotNull(starter)
+        starter = offer(edit(s.sessions), s.projects, s.accounts, s.models, s.configured, s.startFresh)
+    }
+
+    /** The answer is what the PC knew when it was asked, also when it arrives late. */
+    suspend fun readStarter(): ReadAnswer<Starter> {
+        val now = starter
+        return answer(Read("starter")) { now?.let { ReadAnswer.Ok(it) } ?: ReadAnswer.Missing }
+    }
 
     val writes = mutableListOf<Written>()
 
@@ -189,8 +244,8 @@ internal class ChannelFake(var machineId: String? = "11111111-2222-3333-4444-555
         }
     }
 
-    suspend fun write(path: String, code: String, json: String, slow: Boolean): PostAnswer {
-        val written = Written(path, json, code, slow)
+    suspend fun write(path: String, code: String, json: String, time: WriteTime): PostAnswer {
+        val written = Written(path, json, code, time)
         writes.add(written)
         holdWrite(written)?.await()
         failWrite(written)?.let { return it }
@@ -199,7 +254,13 @@ internal class ChannelFake(var machineId: String? = "11111111-2222-3333-4444-555
         return lostReply(written) ?: reply
     }
 
-    /** The rules of the real relay for the three writes. */
+    private fun begin(project: String, account: String, model: String?): String {
+        val id = "new${++sessionNumber}"
+        sessions { it + started(id, project, account, model, SessionState.Starting) }
+        return id
+    }
+
+    /** The rules of the real relay for the writes. */
     private fun apply(written: Written): PostAnswer {
         if (written.writeCode != writeCode) return PostAnswer.Http(403, """{"error":"forbidden"}""")
         val id = written.field("id")
@@ -231,6 +292,26 @@ internal class ChannelFake(var machineId: String? = "11111111-2222-3333-4444-555
             } else {
                 delete(known.id)
                 PostAnswer.Http(200, """{"id":"$id"}""")
+            }
+            "start" -> {
+                val new = begin(written.field("project")!!, written.field("account")!!, written.field("model"))
+                PostAnswer.Http(201, """{"id":"$new","state":"starting"}""")
+            }
+            "stop" -> if (starter?.sessions?.any { it.id == id } != true) {
+                notFound()
+            } else {
+                endSession(id!!)
+                PostAnswer.Http(200, """{"id":"$id"}""")
+            }
+            "start-fresh" -> {
+                val old = starter?.sessions?.find { it.id == id }
+                if (old == null) {
+                    PostAnswer.Http(404, """{"error":"not found","stopped":false}""")
+                } else {
+                    endSession(old.id)
+                    val new = begin(old.project, old.account, old.model)
+                    PostAnswer.Http(201, """{"id":"$new","state":"starting","stopped":true}""")
+                }
             }
             else -> notFound()
         }
@@ -334,8 +415,10 @@ internal class FakeNet(private val relays: Map<String, ChannelFake>) : RelayRead
         writeCode: Secret,
         path: String,
         json: String,
-        slow: Boolean,
-    ) = relays.getValue(address).write(path, writeCode.bytes.decodeToString(), json, slow)
+        time: WriteTime,
+    ) = relays.getValue(address).write(path, writeCode.bytes.decodeToString(), json, time)
+
+    override suspend fun starter(address: String, key: Secret) = relays.getValue(address).readStarter()
 
     override suspend fun events(address: String, readKey: Secret) = relays.getValue(address).check()
 

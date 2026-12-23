@@ -1,8 +1,9 @@
 # Headquarters mobile (the phone app)
 
 An Android app that connects to the channel relay on each of your PCs. It shows your message threads,
-lets you read them, answer questions, write new messages and delete messages, shows whether each PC
-can be reached, and keeps each write code behind your fingerprint. The code is in `phone-app/`; the decisions behind it are in [ADR 0016](adr/0016-android-app-stack.md) and
+lets you read them, answer questions, write new messages and delete messages, starts and stops
+sessions on a PC, shows whether each PC can be reached, and keeps each write code behind your
+fingerprint. The code is in `phone-app/`; the decisions behind it are in [ADR 0016](adr/0016-android-app-stack.md) and
 [ADR 0017](adr/0017-phone-message-sync-and-cache.md).
 
 Names below in `<...>` are placeholders. Write real names and keys only on your own devices, never
@@ -154,7 +155,7 @@ Text is shown exactly as written; links cannot be tapped.
 ## Answer, new message, delete
 
 Everything that changes something on a PC needs that PC's write code on the phone and asks for your
-fingerprint, **once for each message**. Nothing is shown as done before the PC says so. Nothing is
+fingerprint, **once for each message**, and once for each start, stop or "Start fresh". Nothing is shown as done before the PC says so. Nothing is
 ever sent a second time by itself.
 
 **In a thread**
@@ -206,6 +207,59 @@ Unless the message was sent, your text stays in the field.
   out, or the session was closed), leaves your answer stored on the PC but unread. The phone cannot
   see that.
 - What you type is kept in the app's memory only. It is lost when Android ends the app.
+
+## Sessions
+
+"Sessions" on "Messages" opens a session on one of your PCs from the phone, so that it is waiting when
+you write, and closes it again. Each PC has to be set up for this once
+([channel-starter.md](channel-starter.md)).
+
+For each PC the screen lists the sessions that were started from a phone, with project, account, start
+time and state. Sessions that you started by hand on the PC are not listed.
+
+| State | Meaning |
+|---|---|
+| Starting... | The window is open, the session does not listen yet. The screen looks again every 5 seconds. |
+| Listening. You can write to it. | "Open thread" opens its thread, or "New message" to it while there is none. |
+| Not listening right now. It may be working. | It listened before and is busy now. |
+| Open on the PC, but not listening. It may be waiting at a question on the PC. | Look at the window on the PC, or stop it. |
+
+- **Start a session:** choose the PC, the project, the account and the model ("Default" or one the PC
+  offers), tap "Start" and use your fingerprint. A message that you send while it is starting is picked
+  up when it listens.
+- **Stop** asks first, then for your fingerprint. The window on the PC closes; unsaved work in it can be
+  lost.
+- **Start fresh** stops a session and starts a new one with the same project, account and model, to get
+  an empty context: one question, one fingerprint. The thread stays the same, and messages still waiting
+  in it are picked up by the new session. It cannot be tapped while the session is starting.
+- **Refresh** reads the lists again. A list marked "old" is what was read before; its buttons are
+  switched off until the PC answers again.
+
+**What the app says**
+
+| Shown | What happened | What to do |
+|---|---|---|
+| Starting... A message you send now is picked up when it listens. | The PC opened the session. | Wait for "Listening". |
+| Stopped. | The session is closed. | Nothing. |
+| Old session stopped. Starting a new one... | "Start fresh" worked. | Wait for "Listening". |
+| Not started fresh. The running session was not stopped. | The new start would be refused; the reason follows. | Act on the reason. |
+| The old session was stopped, but the new one did not start. | The reason follows. | "Start again" fills in the same choice; tap "Start". |
+| Could not stop the session. Nothing new was started. | The PC could not end it. | Look at the PC. |
+| This session has already ended, or cannot be stopped from the phone. | It is gone meanwhile. After "Start fresh" the line ends with "Nothing new was started." | Nothing. |
+| Starting sessions is not set up on this PC. | No or invalid settings file on the PC. | Set it up. |
+| This PC's channel is too old to start sessions. | The relay has no starter. | Update and restart the relay. |
+| Update the channel on this PC to use Start fresh. | The relay is older than "Start fresh". | Update and restart the relay. |
+| This PC offers nothing to start. | The settings list no project or no account. | Edit the settings file. |
+| This choice is no longer offered. Check and try again. | The settings changed meanwhile. | Choose again. |
+| A session is already listening for this account on this PC. | One session per account. | Stop it first, or use its thread. |
+| A session for this account is already starting. | Another start is under way. | Wait. |
+| Too late today: the PC shuts down at <time>. No new sessions. | It is after wrap-up time. | Start it tomorrow. |
+| The project folder is missing on the PC. | The listed folder is gone. | Correct the settings file. |
+| The PC could not open the session. | The launcher failed. | Look at `starter.log` on the PC. |
+| Not sure it worked. Check the list before you try again. | No clear answer came. | Look at the list first. |
+
+The other texts (write code, key, offline, locked, busy, cancelled) are the ones of
+[Answer, new message, delete](#answer-new-message-delete).
 
 ## What is stored on the phone
 
@@ -452,3 +506,36 @@ Keep a question open for these checks, and the relay's log as in check 5.
    Expected: the window closes by itself and the app says "Already answered"; your text stays.
 5. Switch Tailscale off on the phone and tap "Refresh".
    Expected: "Send" is switched off with "offline", and your text stays. Switch Tailscale on again.
+
+### 13. Start, Start fresh and stop a session (#139, criteria 8 and 16)
+
+The PC needs its starter set up ([channel-starter.md](channel-starter.md)) and its relay restarted after
+the update.
+
+1. On the phone tap "Sessions", then "Start a session". Choose the PC, a project, an account and
+   "Default", tap "Start" and touch the sensor.
+   Expected: a window opens on the PC, the list shows "Starting..." and then "Listening. You can write
+   to it." without a tap.
+2. Tap "Open thread" (or "New message") and send "Remember the word apple." Wait for the answer.
+3. Back in "Sessions" tap "Start fresh".
+   Expected: a question that names the project, the account, the model and the PC.
+4. Tap "Start fresh" and touch the sensor (only once).
+   Expected: the old window closes, a new one opens, the state reaches "Listening".
+5. In the same thread ask which word it should remember.
+   Expected: the new session answers and does not know it.
+6. Tap "Stop", confirm and touch the sensor.
+   Expected: "Stopped.", and the window on the PC is closed.
+
+### 14. Turning and leaving during a start or "Start fresh" (#139, criteria 9 and 17)
+
+Keep the relay's log open as in check 5.
+
+1. Tap "Start" and, while the fingerprint window is open, turn the phone. Then use your fingerprint.
+   Expected: no crash, one `POST /start` line in the log, one window on the PC.
+2. Tap "Start fresh", confirm and, while the window is open, press Home. Go back to the app.
+   Expected: no `POST` line, and the session is still listed.
+3. Tap "Start fresh", confirm, touch the sensor and at once turn the phone.
+   Expected: one `POST /start-fresh` line, one window closes and one opens.
+4. Tap "Start fresh", confirm, touch the sensor and at once close the app in the list of recent apps.
+   Open it again and go to "Sessions".
+   Expected: no further `POST` line, and the list shows what really runs.

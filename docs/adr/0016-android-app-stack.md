@@ -2,7 +2,8 @@
 
 - Status: Proposed in the pull request of #114; accepted with it. The owner approved the runtime
   libraries (section 2) and strong face unlock (section 4) on #114. Amended in #115 (sections 3 and 4:
-  reading messages, see ADR 0017) and #138 (sections 3 and 4: answer, new message, delete).
+  reading messages, see ADR 0017), #138 (sections 3 and 4: answer, new message, delete) and #139
+  (sections 3 and 4: sessions).
 - Date: 2026-12-22
 - Issues: #114, epic #109; used by #115 (threads), #138 (writing), #116 (notifications), #117 (self-update)
 - Elaborates: D22 (read key, write code behind the fingerprint), D23 (Kotlin for Android as a second
@@ -73,8 +74,8 @@ compiler, not by agreement:
 
 1. The HTTP client class is `internal` to `:core`, and OkHttp is an `implementation` dependency of
    `:core`, so `:app` cannot call either.
-2. `WriteRequest` is a sealed type in `:core`: check the write code, answer, new message, delete (#138). A new kind
-   of write is a new subtype.
+2. `WriteRequest` is a sealed type in `:core`: check the write code, answer, new message, delete (#138),
+   start, stop and Start fresh of a session (#139). A new kind of write is a new subtype.
 3. A decrypted write code travels as `Secret`. `:app` can create one, but only `:core` can read it.
 4. `RelayWriter` asks the vault for the code on every call and keeps nothing; there is no function that
    takes a write code from a caller.
@@ -90,8 +91,12 @@ Rules for every write (#138):
    itself refused (400, 401, 403, 404, 409, 413, 429, 503). Everything else after
    the start of the body (no answer, broken connection, 500, any unexpected answer) is "not sure it arrived".
 7. **Done** is shown only after 200 or 201 with the expected id. A write is never repeated by the app.
-8. The screens write through one class, `WriteModel`. It has at most one write under way. Typed text is kept in memory
-   only, never in Android's saved state or a file.
+8. The screens write through two classes: `WriteModel` for messages and `SessionsModel` for sessions (#139). Each has at
+   most one write under way. Typed text is kept in memory only, never in Android's saved state or a file.
+9. **One window, not one request (#139).** `RelayWriter` shows one fingerprint window at a time. The request that follows
+   does not hold back the next window, because a start can take a minute and the owner may write a message meanwhile.
+10. **Start fresh is one write (#139).** The app sends one request and the PC stops and starts (ADR 0018, rules 14 to
+    19). The app never sends two requests after one fingerprint.
 
 ### 4. Storage and fingerprint
 
@@ -105,7 +110,8 @@ Rules for every write (#138):
   kept connections, HTTP/1.1 (as in the tests), and directly, without a proxy of the Wi-Fi network.
   The time limit is 10 s. Only `/messages` and the waiting `/events` (#115) may take up to 60 s in total;
   they end after 10 s without data, `/events` after 35 s (the relay waits 25 s). An answer, new message or delete
-  (#138) may take 30 s, because the relay starts a process that may wait for the store. "No repeats" is about
+  (#138) and a stop may take 30 s, because the relay starts a process that may wait for the store; a start may take
+  50 s and a Start fresh 75 s (#139), because the PC opens a window. "No repeats" is about
   OkHttp: the sync asks again by its own rules (ADR 0017).
 - **Messages (#115):** one encrypted file per PC, see ADR 0017.
 - **Read keys:** one Android Keystore key without a fingerprint (reading must work without one).

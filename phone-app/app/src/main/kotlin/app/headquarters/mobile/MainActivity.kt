@@ -19,7 +19,7 @@ class MainActivity : ComponentActivity() {
         window.decorView.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
         AppGraph.attach(this)
         parts = AppGraph.parts(this)
-        setContent { App(parts.model, parts.messages, parts.writes, parts.places) }
+        setContent { App(parts.model, parts.messages, parts.writes, parts.sessions, parts.places) }
     }
 
     /** The messages are read while the app is visible, and only then. */
@@ -32,6 +32,7 @@ class MainActivity : ComponentActivity() {
         // A write that still waits for the fingerprint is given up. Turning the phone does not come
         // here (the manifest keeps the activity), so it gives up nothing.
         parts.writes.leave()
+        parts.sessions.leave()
         // Turning the phone does not stop the reading.
         if (!isChangingConfigurations) parts.messages.hide()
         super.onStop()

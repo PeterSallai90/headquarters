@@ -34,6 +34,9 @@ internal interface RelayReads {
 
     suspend fun presence(address: String, key: Secret): ReadAnswer<Presence>
 
+    /** What can be started on the PC and what was (#139); [ReadAnswer.Missing] when its channel is too old. */
+    suspend fun starter(address: String, key: Secret): ReadAnswer<Starter>
+
     suspend fun messages(address: String, key: Secret, limit: Int, offset: Int, open: Boolean): ReadAnswer<Page>
 
     suspend fun changes(address: String, key: Secret, after: String, waitSeconds: Int): ReadAnswer<Changes>

@@ -10,6 +10,7 @@ import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { after, afterEach, before, describe, test } from "node:test";
+import { pathToFileURL } from "node:url";
 import "./helpers/quiet-night.ts";
 import { isolateChannelHome } from "./helpers/temp-home.ts";
 import { REPO } from "./helpers/temp-root.ts";
@@ -266,6 +267,7 @@ async function started(r: Relay, w: World, body: unknown = GOOD): Promise<string
   return res.json.id as string;
 }
 const stopReq = (r: Relay, w: World, id: unknown) => post(r, w, "/stop", { id });
+const freshReq = (r: Relay, w: World, id: unknown) => post(r, w, "/start-fresh", { id });
 
 interface Session {
   id: string;
@@ -273,12 +275,15 @@ interface Session {
   account: string;
   state: string;
   started: string;
+  session: string;
+  model: string | null;
 }
 async function listing(r: Relay, w: World) {
   const res = await get(r, w, "/starter");
   assert.equal(res.status, 200, res.text);
   return res.json as {
     configured: boolean;
+    startFresh: boolean;
     projects: { id: string; name: string }[];
     accounts: string[];
     models: string[];
@@ -346,12 +351,59 @@ afterEach(async () => {
 });
 after(() => fs.rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }));
 
+// ---- the starter itself, with processes that end only when the test says so ----
+interface FakeProcesses {
+  running: boolean; // what every process says until the test ends it
+  looksLeft: number; // how often a session process can still be found
+  ended: number[];
+}
+interface FakedStarter {
+  start(body: Record<string, unknown>): Promise<{ status: number; id?: string }>;
+  stop(id: string): Promise<unknown>;
+  startFresh(id: string): Promise<{ status: number; id?: string }>;
+  list(): { sessions: { id: string }[] };
+}
+async function withFakeProcesses(
+  script: (fake: FakeProcesses, starter: FakedStarter, w: World, id: string) => Promise<void>,
+): Promise<void> {
+  const w = newWorld();
+  const fake: FakeProcesses = { running: true, looksLeft: Number.POSITIVE_INFINITY, ended: [] };
+  const before_ = process.env.HQ_CHANNEL_STORE;
+  process.env.HQ_CHANNEL_STORE = w.store;
+  try {
+    const file = path.join(tools.dir, "tools", "channel", "starter.ts");
+    const { createStarter } = await import(pathToFileURL(file).href);
+    const starter = createStarter({
+      settingsFile: w.settingsFile,
+      live: () => [],
+      announce: async () => {},
+      log: () => {},
+      processes: {
+        openProcess: (pid: number) => {
+          if (pid !== process.pid && fake.looksLeft-- <= 0) return null;
+          return { start: "1", startedAtMs: Date.now(), running: () => fake.running, close: () => {} };
+        },
+        endTree: async (pid: number) => {
+          fake.ended.push(pid);
+        },
+      },
+    }) as FakedStarter;
+    const first = await starter.start(GOOD);
+    assert.equal(first.status, 201);
+    await script(fake, starter, w, first.id as string);
+  } finally {
+    if (before_ === undefined) delete process.env.HQ_CHANNEL_STORE;
+    else process.env.HQ_CHANNEL_STORE = before_;
+  }
+}
+
 describe("#119 contract: GET /starter and a successful start", () => {
   test("GET /starter lists projects (id and name only), accounts, models and no session", async () => {
     const w = newWorld();
     const r = await startRelay(w);
     assert.deepEqual(await listing(r, w), {
       configured: true,
+      startFresh: true,
       projects: [
         { id: "example-story", name: "Example Story" },
         { id: "example-game", name: "Example Game" },
@@ -376,7 +428,7 @@ describe("#119 contract: GET /starter and a successful start", () => {
     assert.equal(p.folder, w.settings.projects[0].folder);
     const [s, ...more] = await sessions(r, w);
     assert.deepEqual(more, []);
-    assert.deepEqual(Object.keys(s).sort(), ["account", "id", "project", "started", "state"]);
+    assert.deepEqual(Object.keys(s).sort(), ["account", "id", "model", "project", "session", "started", "state"]);
     assert.deepEqual([s.id, s.project, s.account, s.state], [id, "example-story", "C", "starting"]);
     assert.ok(Math.abs(Date.parse(s.started) - before_) < 60_000, `started is an ISO time: ${s.started}`);
     assert.ok(alive(sessionPids(w)[0]), "the session runs");
@@ -627,15 +679,17 @@ describe("#119 AC5: stop ends only a started session with matching process id an
     await started(r, w);
   });
 
+  // Not over HTTP: there the first request can be over before the second arrives, and 404 is then right.
   test("two stop requests at once both get 200", async () => {
-    const w = newWorld();
-    const r = await startRelay(w);
-    const id = await started(r, w);
-    const both = await Promise.all([stopReq(r, w, id), stopReq(r, w, id)]);
-    assert.deepEqual(
-      both.map((x) => x.status),
-      [200, 200],
-    );
+    await withFakeProcesses(async (fake, starter, _w, id) => {
+      const both = [starter.stop(id), starter.stop(id)];
+      fake.running = false; // the session ends only now, with both stops under way
+      assert.deepEqual(await Promise.all(both), [
+        { status: 200, id },
+        { status: 200, id },
+      ]);
+      assert.equal(fake.ended.length, 1, "the session was ended once");
+    });
   });
 
   test("unknown id, a second stop and a session that already ended give 404", async () => {
@@ -753,7 +807,7 @@ describe("#119 AC6: every start and stop is in the log and announced as a notice
 describe("#119 AC7: no or invalid settings, missing folder and launcher failures", () => {
   async function notConfigured(r: Relay, w: World): Promise<void> {
     const l = await listing(r, w);
-    assert.deepEqual(l, { configured: false, projects: [], accounts: [], models: [], sessions: [] });
+    assert.deepEqual(l, { configured: false, startFresh: true, projects: [], accounts: [], models: [], sessions: [] });
     refused(await startReq(r, w), 502, "starter not set up");
     assert.equal(calls(w).length, 0);
   }
@@ -829,7 +883,14 @@ describe("#119 AC7: no or invalid settings, missing folder and launcher failures
     const l = await listing(r, w);
     assert.deepEqual([l.configured, l.projects[0].name, l.models], [true, name, []]);
     save(w, { ...w.settings, accounts: [], projects: [] });
-    assert.deepEqual(await listing(r, w), { configured: true, projects: [], accounts: [], models: [], sessions: [] });
+    assert.deepEqual(await listing(r, w), {
+      configured: true,
+      startFresh: true,
+      projects: [],
+      accounts: [],
+      models: [],
+      sessions: [],
+    });
   });
 
   test("a settings file inside the repository is refused", async () => {
@@ -1032,7 +1093,7 @@ describe("#119 AC9: keys and lockout as on other routes; nothing private in answ
     const body = JSON.stringify(GOOD);
     assert.equal((await req(r, "GET", "/starter", {})).status, 401);
     assert.equal((await req(r, "GET", "/starter", { authorization: "Bearer wrong-wrong-wrong-key" })).status, 401);
-    for (const url of ["/start", "/stop"]) {
+    for (const url of ["/start", "/stop", "/start-fresh"]) {
       assert.equal((await req(r, "POST", url, {}, body)).status, 401, url);
       assert.equal((await req(r, "POST", url, rh(w), body)).status, 403, url);
       assert.equal(
@@ -1055,7 +1116,13 @@ describe("#119 AC9: keys and lockout as on other routes; nothing private in answ
         (await req(r, "POST", "/start", { ...rh(w), "x-write-code": "wrong-wrong-wrong-code" }, "{}")).status,
         403,
       );
-    for (const res of [await get(r, w, "/starter"), await startReq(r, w), await stopReq(r, w, "x")]) {
+    const locked = [
+      await get(r, w, "/starter"),
+      await startReq(r, w),
+      await stopReq(r, w, "x"),
+      await freshReq(r, w, "x"),
+    ];
+    for (const res of locked) {
       assert.equal(res.status, 429, res.text);
       assert.ok(Number(res.headers["retry-after"]) > 0);
     }
@@ -1161,5 +1228,285 @@ describe("#119 AC11: the start message and its listen command", () => {
     const p = (await get(r, w, "/presence")).json;
     assert.equal(p.accounts.P, "listening");
     assert.deepEqual(p.sessions, [{ session: "Zoë's Story P", account: "P", state: "listening" }]);
+  });
+});
+
+// ---- #139: Start fresh ----
+
+const STARTED_WITH_MODEL = { ...GOOD, model: "example-model" };
+// 2027-03-08 is a Monday before a work day: after the wrap-up time of 23:15.
+const LATE = "2027-03-08T23:40";
+
+// The old session is still the one that runs, and the launcher was run for it only.
+async function untouched(r: Relay, w: World, id: string): Promise<void> {
+  const [pid] = sessionPids(w);
+  await sleep(300);
+  assert.ok(alive(pid), "the old session still runs");
+  assert.equal(calls(w).length, 1, "the launcher was not run again");
+  assert.deepEqual(
+    (await sessions(r, w)).map((s) => s.id),
+    [id],
+  );
+}
+function freshRefused(res: Res, status: number, body: Record<string, unknown>): void {
+  assert.equal(res.status, status, res.text);
+  assert.deepEqual(res.json, body);
+}
+async function freshOk(res: Res, old: string): Promise<string> {
+  assert.equal(res.status, 201, res.text);
+  assert.deepEqual(res.json, { id: res.json.id, state: "starting", stopped: true });
+  assert.match(res.json.id, /^[A-Za-z0-9-]{1,64}$/);
+  assert.notEqual(res.json.id, old);
+  return res.json.id as string;
+}
+
+describe("#139: GET /starter tells the session name, the model and that Start fresh exists", () => {
+  test("startFresh is true; each session has its session name and model, null for Default", async () => {
+    const w = newWorld();
+    const r = await startRelay(w);
+    assert.equal((await listing(r, w)).startFresh, true);
+    await started(r, w, STARTED_WITH_MODEL);
+    await started(r, w, { project: "example-game", account: "P" });
+    assert.deepEqual(
+      (await sessions(r, w)).map((s) => [s.account, s.session, s.model]),
+      [
+        ["C", "Example Story C", "example-model"],
+        ["P", "Example Game P", null],
+      ],
+    );
+  });
+
+  test("startFresh is true also when starting is not set up", async () => {
+    const w = newWorld();
+    save(w, "{");
+    const r = await startRelay(w);
+    const l = await listing(r, w);
+    assert.deepEqual([l.configured, l.startFresh], [false, true]);
+  });
+
+  test("relay-server --help describes POST /start-fresh", () => {
+    const help = spawnSync(process.execPath, [path.join(REPO, "tools", "channel", "relay-server.ts"), "--help"], {
+      encoding: "utf8",
+    });
+    assert.match(help.stdout + help.stderr, /POST\s+\/start-fresh/);
+  });
+});
+
+describe("#139 AC10: Start fresh ends exactly that session and starts one with the same choice", () => {
+  for (const [what, body, model] of [
+    ["a model", STARTED_WITH_MODEL, "example-model"],
+    ["Default", GOOD, null],
+  ] as const) {
+    test(`started with ${what}: same project, account and model; the other account keeps running`, async () => {
+      const w = newWorld();
+      const r = await startRelay(w);
+      const id = await started(r, w, body);
+      const other = await started(r, w, { project: "example-game", account: "P" });
+      const [oldPid, otherPid] = sessionPids(w);
+      const next = await freshOk(await freshReq(r, w, id), id);
+      await gone(oldPid, "the old session");
+      assert.ok(alive(otherPid), "the session of the other account runs");
+      assert.equal(calls(w).length, 3, "exactly one start");
+      const p = payload(w);
+      assert.deepEqual([p.account, p.model, p.folder], ["C", model, w.settings.projects[0].folder]);
+      const list = await sessions(r, w);
+      assert.deepEqual(list.map((s) => s.id).sort(), [next, other].sort());
+      const s = list.find((x) => x.id === next) as Session;
+      assert.deepEqual(
+        [s.project, s.account, s.session, s.model, s.state],
+        ["example-story", "C", "Example Story C", model, "starting"],
+      );
+      await until("stopped and started notices", async () => {
+        const texts = (await messages(r, w)).map((m) => m.text);
+        return texts.filter((t) => t.includes("account C")).length >= 3;
+      });
+    });
+  }
+
+  test("a session from before a relay restart is started fresh from the record", async () => {
+    const w = newWorld();
+    const first = await startRelay(w);
+    const id = await started(first, w, STARTED_WITH_MODEL);
+    await first.stop();
+    const second = await startRelay(w);
+    await freshOk(await freshReq(second, w, id), id);
+    await gone(sessionPids(w)[0], "the old session");
+    assert.equal(payload(w).model, "example-model");
+  });
+
+  test("a listener of the old session that ends a moment after it does not block the new one", async () => {
+    const w = newWorld();
+    const r = await startRelay(w);
+    const id = await started(r, w);
+    const listener = listenFromMessage(w);
+    await waitState(r, w, id, "listening");
+    const answer = freshReq(r, w, id);
+    await sleep(1500);
+    await end(listener.child);
+    await freshOk(await answer, id);
+    assert.equal(calls(w).length, 2);
+  });
+});
+
+describe("#139 AC12: a start that would be refused leaves the running session alone", () => {
+  test("after wrap-up time: 409 with the shutdown time", async () => {
+    const w = newWorld();
+    const early = await startRelay(w);
+    const id = await started(early, w);
+    await early.stop();
+    const late = await startRelay(w, { NIGHT_GUARD_NOW: LATE });
+    const res = await freshReq(late, w, id);
+    freshRefused(res, 409, { error: "after wrap-up time", shutdown: "23:55", stopped: false });
+    await untouched(late, w, id);
+  });
+
+  const cases: [string, (w: World) => void, number, string][] = [
+    ["the settings are invalid", (w) => save(w, "{"), 502, "starter not set up"],
+    ["the settings are gone", (w) => fs.rmSync(w.settingsFile), 502, "starter not set up"],
+    [
+      "the project is no longer listed",
+      (w) => save(w, { ...w.settings, projects: [w.settings.projects[1]] }),
+      400,
+      "project not listed",
+    ],
+    [
+      "the account is no longer offered",
+      (w) => save(w, { ...w.settings, accounts: ["P"] }),
+      400,
+      "account not on this PC",
+    ],
+    ["the model is no longer offered", (w) => save(w, { ...w.settings, models: [] }), 400, "model not offered"],
+    [
+      "the project folder is missing",
+      (w) => fs.rmSync(w.settings.projects[0].folder, { recursive: true }),
+      502,
+      "project folder missing",
+    ],
+  ];
+  for (const [what, change, status, error] of cases) {
+    test(`${what}: ${status} ${error}, stopped false`, async () => {
+      const w = newWorld();
+      const r = await startRelay(w);
+      const id = await started(r, w, STARTED_WITH_MODEL);
+      change(w);
+      freshRefused(await freshReq(r, w, id), status, { error, stopped: false });
+      await untouched(r, w, id);
+      assert.match(readLog(w), new RegExp(`fresh project=.*result=refused: ${error}`));
+    });
+  }
+
+  test("a listener with another session name has the account: 409 already listening, stopped false", async () => {
+    const w = newWorld();
+    const r = await startRelay(w);
+    const id = await started(r, w);
+    listen(w, tools.cli, ["--session", "Work by hand", "--account", "C", "--timeout", "90"]);
+    await until("the other listener", async () =>
+      (await get(r, w, "/presence")).json.sessions.some((s: { session: string }) => s.session === "Work by hand"),
+    );
+    freshRefused(await freshReq(r, w, id), 409, { error: "already listening", stopped: false });
+    await untouched(r, w, id);
+  });
+});
+
+describe("#139 AC11, AC13, AC14: nothing is started without an ended session, and nothing twice", () => {
+  test("an unknown id, an ended session and a session without a process id: 404, nothing starts", async () => {
+    const w = newWorld();
+    const r = await startRelay(w);
+    const notFound = { error: "not found", stopped: false };
+    for (const id of [crypto.randomUUID(), "nope", "", "../C", "C"])
+      freshRefused(await freshReq(r, w, id), 404, notFound);
+    assert.equal(calls(w).length, 0);
+    const id = await started(r, w);
+    const [pid] = sessionPids(w);
+    fs.writeFileSync(path.join(w.control, `quit-${pid}`), "");
+    await gone(pid, "the session");
+    freshRefused(await freshReq(r, w, id), 404, notFound);
+    assert.equal(calls(w).length, 1);
+    setMode(w, "ok", { delayMs: 3000 });
+    const first = startReq(r, w);
+    await until("the launcher runs", () => calls(w).length === 2);
+    const [s] = await sessions(r, w);
+    freshRefused(await freshReq(r, w, s.id), 404, notFound);
+    assert.equal((await first).status, 201);
+    assert.equal(calls(w).length, 2);
+  });
+
+  test("a body without a text id: 400, nothing is ended", async () => {
+    const w = newWorld();
+    const r = await startRelay(w);
+    const id = await started(r, w);
+    for (const body of [{}, { id: 5 }, "[]"]) assert.equal((await post(r, w, "/start-fresh", body)).status, 400);
+    await untouched(r, w, id);
+  });
+
+  // Not over HTTP, for the same reason as "two stop requests at once".
+  test("two requests at once: one stop, one start, the same answer; the old id gives 404 after it", async () => {
+    await withFakeProcesses(async (fake, starter, w, id) => {
+      const both = [starter.startFresh(id), starter.startFresh(id)];
+      fake.running = false;
+      const [one, two] = await Promise.all(both);
+      assert.equal(one.status, 201, JSON.stringify(one));
+      assert.notEqual(one.id, id);
+      assert.deepEqual(two, one);
+      assert.equal(fake.ended.length, 1, "one stop");
+      assert.equal(calls(w).length, 2, "one start");
+      assert.deepEqual(await starter.startFresh(id), { status: 404, error: "not found", stopped: false });
+      assert.equal(calls(w).length, 2);
+      assert.deepEqual(
+        starter.list().sessions.map((x) => x.id),
+        [one.id],
+      );
+    });
+  });
+
+  test("the launcher fails after the stop: 502 with stopped true, the account is free, no retry", async () => {
+    const w = newWorld();
+    const r = await startRelay(w);
+    const id = await started(r, w);
+    const [pid] = sessionPids(w);
+    setMode(w, "exit1");
+    freshRefused(await freshReq(r, w, id), 502, { error: "launcher failed", stopped: true });
+    await gone(pid, "the old session");
+    assert.equal(calls(w).length, 2);
+    assert.deepEqual(await sessions(r, w), []);
+    setMode(w, "ok");
+    await started(r, w);
+  });
+
+  test("a listener of the old session name outlives it: 409 already listening, stopped true", async () => {
+    const w = newWorld();
+    const r = await startRelay(w);
+    const id = await started(r, w);
+    const [pid] = sessionPids(w);
+    // started by the test, so it is not in the session's process tree
+    listenFromMessage(w);
+    await waitState(r, w, id, "listening");
+    const t0 = Date.now();
+    freshRefused(await freshReq(r, w, id), 409, { error: "already listening", stopped: true });
+    assert.ok(Date.now() - t0 >= 4000, "the relay waits for the listener to go");
+    assert.ok(Date.now() - t0 < 20_000, "but not for long");
+    await gone(pid, "the old session");
+    assert.equal(calls(w).length, 1);
+  });
+
+  test("the stop fails: 500 not stopped, stopped false, nothing is started, the session stays", async () => {
+    await withFakeProcesses(async (fake, starter, w, id) => {
+      assert.deepEqual(await starter.startFresh(id), { status: 500, error: "not stopped", stopped: false });
+      assert.equal(fake.ended.length, 1);
+      assert.equal(calls(w).length, 1);
+      assert.deepEqual(
+        starter.list().sessions.map((s) => s.id),
+        [id],
+      );
+    });
+  });
+
+  test("the session goes between the checks and the stop: 404, stopped false, nothing is started", async () => {
+    await withFakeProcesses(async (fake, starter, w, id) => {
+      fake.looksLeft = 1;
+      assert.deepEqual(await starter.startFresh(id), { status: 404, error: "not found", stopped: false });
+      assert.deepEqual(fake.ended, []);
+      assert.equal(calls(w).length, 1);
+    });
   });
 });

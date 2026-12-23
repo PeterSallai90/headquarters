@@ -55,12 +55,16 @@ internal sealed interface PostAnswer {
  *
  * @param trust only for tests with their own certificate authority; null uses the system's authorities
  * @param timeoutMillis how long one request may take in total; only tests use another value
- * @param writeMillis the time limit of an answer, new message or delete; only tests use another value
+ * @param writeMillis the time limit of an answer, new message, delete or stop; only tests use another value
+ * @param startMillis the time limit of a start; the PC may take 30 s
+ * @param startFreshMillis the time limit of "Start fresh", which stops and starts
  */
 internal class RelayHttp(
     private val trust: X509TrustManager? = null,
     val timeoutMillis: Long = 10_000,
     private val writeMillis: Long = 30_000,
+    val startMillis: Long = 50_000,
+    val startFreshMillis: Long = 75_000,
 ) : RelayReads, RelayWrites, RelayCheck {
     private val client: OkHttpClient by lazy {
         val builder = OkHttpClient.Builder()
@@ -105,6 +109,11 @@ internal class RelayHttp(
 
     /** A write starts a process on the PC that may wait for the store. */
     private val write = Limit(writeMillis, writeMillis)
+
+    /** The PC answers a start when its launcher has ended: nothing comes before that. */
+    private val start = Limit(startMillis, startMillis)
+
+    private val startFresh = Limit(startFreshMillis, startFreshMillis)
 
     /** Message pages can be large and slow to arrive. */
     private val page = Limit(LONG_MILLIS, timeoutMillis)
@@ -152,6 +161,9 @@ internal class RelayHttp(
             val listeners = sessions.mapNotNull { (it as? JsonObject)?.let(::listenerOf) }
             ReadAnswer.Ok(Presence(listeners, accountsOf(answer, listeners)))
         }
+
+    override suspend fun starter(address: String, key: Secret): ReadAnswer<Starter> =
+        read(address, key, "starter", emptyList(), short) { ReadAnswer.Ok(starterOf(it)) }
 
     private fun listenerOf(json: JsonObject): Listener? {
         val name = json["session"].string() ?: return null
@@ -251,7 +263,7 @@ internal class RelayHttp(
         writeCode: Secret,
         path: String,
         json: String,
-        slow: Boolean,
+        time: WriteTime,
     ): PostAnswer {
         val notARelay = PostAnswer.Failed(RelayStatus.NotARelay)
         val request = request(address, path, readKey) ?: return notARelay
@@ -259,7 +271,12 @@ internal class RelayHttp(
         val built = runCatching {
             request.header("X-Write-Code", writeCode.bytes.decodeToString()).post(body).build()
         }.getOrNull() ?: return notARelay
-        val limit = if (slow) write else short
+        val limit = when (time) {
+            WriteTime.Check -> short
+            WriteTime.Message -> write
+            WriteTime.Start -> start
+            WriteTime.StartFresh -> startFresh
+        }
         return exchange<PostAnswer>(built, { PostAnswer.Failed(it, body.started) }, limit) { response ->
             when (response.code) {
                 401 -> PostAnswer.Failed(RelayStatus.KeyRejected)

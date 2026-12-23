@@ -1,15 +1,18 @@
 package app.headquarters.mobile.core
 
+/** How long a write may take: what the PC does for it differs. */
+internal enum class WriteTime { Check, Message, Start, StartFresh }
+
 /** The one call that changes something on a relay, so that tests run without sockets. */
 internal interface RelayWrites {
-    /** Sent at most once. [slow] gives it the long time limit of an answer, new message or delete. */
+    /** Sent at most once. [time] chooses its time limit. */
     suspend fun post(
         address: String,
         readKey: Secret,
         writeCode: Secret,
         path: String,
         json: String,
-        slow: Boolean = false,
+        time: WriteTime = WriteTime.Check,
     ): PostAnswer
 }
 

@@ -1,5 +1,5 @@
-// The channel starter (#119, ADR 0018): lists what the phone may start, runs the owner's launcher and stops
-// what it started. It knows nothing about HTTP; the relay (relay-server.ts) holds one per process. It has no
+// The channel starter (#119, ADR 0018): lists what the phone may start, runs the owner's launcher, stops what
+// it started and starts such a session fresh (#139). It knows nothing about HTTP; the relay (relay-server.ts) holds one per process. It has no
 // timer: states are worked out when a request asks. node: modules and files in tools/ only (D9).
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
@@ -39,7 +39,9 @@ export type State = "listening" | "busy" | "starting" | "started, not listening"
 export interface SessionView {
   id: string;
   project: string;
+  session: string;
   account: Account;
+  model: string | null;
   state: State;
   started: string;
 }
@@ -47,6 +49,10 @@ export type StartResult =
   | { status: 201; id: string }
   | { status: 400 | 409 | 500 | 502; error: string; shutdown?: string };
 export type StopResult = { status: 200; id: string } | { status: 404 | 500; error: string };
+// "stopped": whether the old session was ended before the refusal or the failure.
+export type FreshResult =
+  | { status: 201; id: string }
+  | { status: 400 | 404 | 409 | 500 | 502; error: string; stopped: boolean; shutdown?: string };
 
 export interface StarterDeps {
   settingsFile: string | undefined; // without one the starter is not configured
@@ -64,6 +70,17 @@ interface Who {
   model?: string;
 }
 type Launched = { pid: number; detail?: never } | { pid?: never; detail: string };
+type Refusal = { status: 400 | 409 | 502; error: string; shutdown?: string };
+type Checked = { who: Who } & (
+  | { refusal: Refusal }
+  | {
+      refusal?: never;
+      settings: StarterSettings;
+      project: StarterSettings["projects"][number];
+      account: Account;
+      model: string | null;
+    }
+);
 
 const delay = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const isFolder = (folder: string): boolean => {
@@ -113,6 +130,7 @@ export function createStarter(deps: StarterDeps) {
   const launchMs = (deps.launchSeconds ?? LAUNCH_SECONDS) * 1000;
   const inFlight = new Set<string>(); // ids whose launcher runs in this process
   const stops = new Map<string, Promise<StopResult>>();
+  const freshRuns = new Map<string, Promise<FreshResult>>();
   const stamp = (text: string): void => deps.log(`${new Date().toISOString()} ${text}`);
 
   let lastReason = "";
@@ -126,7 +144,7 @@ export function createStarter(deps: StarterDeps) {
   }
 
   // starter.log holds checked values only; a value that was not accepted is "-".
-  function note(action: "start" | "stop", who: Who, result: string): void {
+  function note(action: "start" | "stop" | "fresh", who: Who, result: string): void {
     const file = path.join(path.dirname(storePath()), "starter.log");
     try {
       fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -196,11 +214,14 @@ export function createStarter(deps: StarterDeps) {
       projects: s?.projects.map(({ id, name }) => ({ id, name })) ?? [],
       accounts: s?.accounts ?? [],
       models: s?.models ?? [],
+      startFresh: true, // this relay has POST /start-fresh, set up or not
       sessions: look().map(
         ({ record, state }): SessionView => ({
           id: record.id,
           project: record.project,
+          session: record.session,
           account: record.account,
+          model: record.model,
           state,
           started: record.createdAt,
         }),
@@ -303,29 +324,45 @@ export function createStarter(deps: StarterDeps) {
     return { status: 201, id: record.id };
   }
 
-  async function start(body: Record<string, unknown>): Promise<StartResult> {
-    const due = await nightWatch();
-    // From here to the written record there is no await: that is what lets only one of parallel requests start.
+  // Every reason to refuse a start, in this order. "old" is the session that a fresh one is to replace: it and
+  // its listener do not take the account, and its model has to be offered still. No await in here.
+  function check(want: Record<string, unknown>, due: () => string | null, old?: StarterRecord): Checked {
     const s = settings();
-    const project = s?.projects.find((p) => p.id === body.project);
-    const account = s?.accounts.find((a) => a === body.account);
-    const model = typeof body.model === "string" && MODEL_RE.test(body.model) ? body.model : null;
+    const project = s?.projects.find((p) => p.id === want.project);
+    const account = s?.accounts.find((a) => a === want.account);
+    const model = typeof want.model === "string" && MODEL_RE.test(want.model) ? want.model : null;
     const who: Who = { project: project?.id, account, model: model ?? undefined };
-    const refuse = (status: 400 | 409 | 502, error: string, shutdown?: string): StartResult => {
-      note("start", who, `refused: ${error}`);
-      return shutdown === undefined ? { status, error } : { status, error, shutdown };
-    };
+    const refuse = (status: Refusal["status"], error: string, shutdown?: string): Checked => ({
+      who,
+      refusal: shutdown === undefined ? { status, error } : { status, error, shutdown },
+    });
     if (!s) return refuse(502, "starter not set up");
     if (!project) return refuse(400, "project not listed");
     if (!account) return refuse(400, "account not on this PC");
-    if (Object.hasOwn(body, "model") && model === null) return refuse(400, "model not valid");
+    if (Object.hasOwn(want, "model") && model === null) return refuse(400, "model not valid");
+    if (old && model !== null && !s.models.includes(model)) return refuse(400, "model not offered");
     const shutdown = due();
     if (shutdown !== null) return refuse(409, "after wrap-up time", shutdown);
     if (!canRead()) return refuse(502, "starter not set up");
-    const mine = look().find((x) => x.record.account === account);
+    const mine = look().find((x) => x.record.account === account && x.record.id !== old?.id);
     if (mine?.state === "starting") return refuse(409, "already starting");
-    if (mine || deps.live().some((l) => l.account === account)) return refuse(409, "already listening");
+    const oldName = old && normSession(old.session);
+    if (mine || deps.live().some((l) => l.account === account && normSession(l.session) !== oldName))
+      return refuse(409, "already listening");
     if (!isFolder(project.folder)) return refuse(502, "project folder missing");
+    return { who, settings: s, project, account, model };
+  }
+
+  async function start(body: Record<string, unknown>): Promise<StartResult> {
+    const due = await nightWatch();
+    // From here to the written record there is no await: that is what lets only one of parallel requests start.
+    const checked = check(body, due);
+    const { who } = checked;
+    if (checked.refusal) {
+      note("start", who, `refused: ${checked.refusal.error}`);
+      return checked.refusal;
+    }
+    const { settings: s, project, account, model } = checked;
 
     const record: StarterRecord = {
       v: 1,
@@ -405,5 +442,40 @@ export function createStarter(deps: StarterDeps) {
     return result;
   }
 
-  return { list, start, stop };
+  // Start fresh (ADR 0018, #139): every reason to refuse the new start is looked for before the old session is
+  // ended, and nothing is started unless it was ended. An unexpected error is not caught: then it is not known.
+  async function replace(id: string | null): Promise<FreshResult> {
+    const due = await nightWatch();
+    const old = look().find((x) => x.record.id === id && x.record.pid !== null)?.record;
+    const refuse = (status: 400 | 404 | 409 | 500 | 502, error: string, shutdown?: string): FreshResult => {
+      note("fresh", old ? whoOf(old) : {}, `refused: ${error}`);
+      const result = { status, error, stopped: false };
+      return shutdown === undefined ? result : { ...result, shutdown };
+    };
+    if (!old) return refuse(404, "not found");
+    const { project, account, model } = old;
+    const want = model === null ? { project, account } : { project, account, model };
+    const { refusal } = check(want, due, old);
+    if (refusal) return refuse(refusal.status, refusal.error, refusal.shutdown);
+    const ended = await stop(old.id);
+    if (ended.status === 404) return refuse(404, "not found");
+    if (ended.status !== 200) return refuse(500, "not stopped");
+    // a child of the ended window can live a moment longer: its listener gets time to go
+    const t0 = performance.now();
+    while (deps.live().some((l) => l.account === account) && performance.now() - t0 < STOP_WAIT_MS) await delay(50);
+    const started = await start(want);
+    return started.status === 201 ? started : { ...started, stopped: true };
+  }
+
+  // A second request for the same session while the first runs gets the same result.
+  function startFresh(id: string | null): Promise<FreshResult> {
+    const key = id ?? "";
+    const running = freshRuns.get(key);
+    if (running) return running;
+    const result = replace(id).finally(() => freshRuns.delete(key));
+    freshRuns.set(key, result);
+    return result;
+  }
+
+  return { list, start, stop, startFresh };
 }
