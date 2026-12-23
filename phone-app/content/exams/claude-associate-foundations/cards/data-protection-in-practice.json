@@ -2,10 +2,34 @@
   "skill": "data-protection-in-practice",
   "cards": [
     {
-      "id": "data-protection-in-practice-c901",
+      "id": "data-protection-in-practice-c001",
       "front": "You use a personal Claude account and have allowed your chats to be used to improve Claude. Does that include Incognito chats?",
       "back": "No. Incognito chats are not used to improve Claude, even when that setting is on.\n\nThis is about the consumer plans. Work accounts and the API have their own terms.",
       "source": "https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training"
+    },
+    {
+      "id": "data-protection-in-practice-c002",
+      "front": "Are chats from a work plan such as Team or Enterprise used to train Claude's models?",
+      "back": "By default, no. That changes if someone sends feedback, for example with the thumbs buttons, or if the organisation chooses to share data.\n\nYour organisation's own policy on what you may enter still applies.",
+      "source": "https://privacy.claude.com/en/articles/7996868-is-my-data-used-for-model-training"
+    },
+    {
+      "id": "data-protection-in-practice-c003",
+      "front": "You want Claude to find patterns in a customer list. What should you do with the data first?",
+      "back": "Ask what the goal really needs. Names, contact details and other identifying fields are often not needed, so remove or replace them before you upload.\n\nCheck that your organisation's rules allow the rest.",
+      "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/understanding-privacy-and-data"
+    },
+    {
+      "id": "data-protection-in-practice-c004",
+      "front": "Does an Incognito chat on a work plan mean that nothing is kept or visible to your organisation?",
+      "back": "No. It stays out of your chat history and memory, but it is still retained for a time, and on Team and Enterprise plans it is included in the organisation's data exports.",
+      "source": "https://support.claude.com/en/articles/12260368-use-incognito-chats"
+    },
+    {
+      "id": "data-protection-in-practice-c005",
+      "front": "Why think carefully before you let code execution work on sensitive files with network access switched on?",
+      "back": "Hidden instructions in a file or web page could trick Claude into sending data out.\n\nLimit network access to what is needed or switch it off, watch what Claude does, and remember that connectors can still send data.",
+      "source": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude"
     }
   ]
 }

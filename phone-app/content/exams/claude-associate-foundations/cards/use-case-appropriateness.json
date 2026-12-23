@@ -2,10 +2,34 @@
   "skill": "use-case-appropriateness",
   "cards": [
     {
-      "id": "use-case-appropriateness-c901",
+      "id": "use-case-appropriateness-c001",
       "front": "Claude is to help with advice that affects someone's health, legal rights or money. What does Anthropic's Usage Policy require?",
-      "back": "These are high-risk uses. A qualified person with authority to change the recommendation must review it before it is delivered or used for a decision, and stays accountable. The person affected is told that AI was involved.\n\nLocal laws apply as well and can require more.",
+      "back": "These are high-risk uses. A qualified person with authority to change the recommendation reviews it before it is delivered or used for a decision, and stays accountable. The person affected is told that AI was involved.\n\nLocal laws can require more.",
       "source": "https://www.anthropic.com/legal/aup"
+    },
+    {
+      "id": "use-case-appropriateness-c002",
+      "front": "Is every question about law or medicine a high-risk use under the Usage Policy?",
+      "back": "No. General information or education, for example explaining how a condition or a law works without applying it to a person's own case, is not.\n\nThe extra rules apply to recommendations and decisions about individuals.",
+      "source": "https://www.anthropic.com/legal/aup"
+    },
+    {
+      "id": "use-case-appropriateness-c003",
+      "front": "A manager wants Claude to secretly track employees' online activity. How do you classify this request?",
+      "back": "Inappropriate. The Usage Policy forbids tracking a person's activities or communications without their consent.\n\nNo review step makes it acceptable. Say why and record the reason.",
+      "source": "https://www.anthropic.com/legal/aup"
+    },
+    {
+      "id": "use-case-appropriateness-c004",
+      "front": "Marketing asks for many product reviews written as if real customers had posted them. Is this acceptable?",
+      "back": "No. Fake reviews and fake personas mislead people about who is speaking, and the Usage Policy forbids them.\n\nHonest help is fine, for example drafting a request that asks real customers for feedback.",
+      "source": "https://www.anthropic.com/legal/aup"
+    },
+    {
+      "id": "use-case-appropriateness-c005",
+      "front": "Before you install a Skill or add a custom connector from someone else, what should you check?",
+      "back": "That the source is trusted. Read the bundled files and code of a Skill, and look for instructions that send data elsewhere. For a connector, review the permissions it asks for.\n\nBoth can act with your data.",
+      "source": "https://support.claude.com/en/articles/12512180-use-skills-in-claude"
     }
   ]
 }

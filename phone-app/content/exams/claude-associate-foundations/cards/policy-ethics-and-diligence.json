@@ -1,0 +1,35 @@
+{
+  "skill": "policy-ethics-and-diligence",
+  "cards": [
+    {
+      "id": "policy-ethics-and-diligence-c001",
+      "front": "What are the three kinds of Diligence in the AI Fluency framework?",
+      "back": "Creation: choosing AI systems and ways of working with care.\n\nTransparency: being honest about the AI's role with everyone who needs to know.\n\nDeployment: taking responsibility for the output you use or share.",
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    },
+    {
+      "id": "policy-ethics-and-diligence-c002",
+      "front": "When should you say that AI helped with your work?",
+      "back": "Be open with everyone who needs to know. What is expected differs between personal, study and work settings, so check the rules of your context.\n\nIn high-risk advice or decisions, the Usage Policy requires telling the person affected.",
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    },
+    {
+      "id": "policy-ethics-and-diligence-c003",
+      "front": "Why can Claude's picture of what is \"normal\" be skewed, and what should you do about it?",
+      "back": "What it knows comes from its training data, which covers some groups and topics much better than others, so bias can be inherited.\n\nState your real audience and context, and check the output for one-sided defaults.",
+      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/knowledge"
+    },
+    {
+      "id": "policy-ethics-and-diligence-c004",
+      "front": "A team uses AI to rank job applicants. Which concerns should you raise?",
+      "back": "Employment decisions are high-risk: a qualified person must review them meaningfully and applicants must be told that AI was used. Discrimination based on protected attributes is forbidden.\n\nLaws may require more.",
+      "source": "https://www.anthropic.com/legal/aup"
+    },
+    {
+      "id": "policy-ethics-and-diligence-c005",
+      "front": "Your AI policy gives no clear answer for a situation. What should you do?",
+      "back": "Use ethical judgment rather than assume that everything not forbidden is fine. Name the concerns, such as privacy, bias or openness, and turn them into clear commitments.\n\nThen raise the gap with whoever owns the policy.",
+      "source": "https://academy.claude.com/courses/ai-fluency-for-k-12-educators/ethics-responsible-use"
+    }
+  ]
+}
