@@ -1,6 +1,6 @@
 # ADR 0018: Channel session starter
 
-- Status: Proposed in the pull request of #119; accepted with it.
+- Status: Proposed in the pull request of #119; accepted with it. Amended in #139 (last section).
 - Date: 2026-12-23
 - Issues: #119, epic #109; used by the phone screen #139
 - Elaborates: D22 and D24, ADR 0014 (relay, presence rules 12 to 18, shutdown rules 30 to 35), ADR 0015
@@ -102,3 +102,51 @@ B in all four.
 - `listen` from a checkout older than #119 leaves no mark; the start message always names this checkout.
 - The drift check compares `tools/channel/starter*.ts`, `tools/channel/start-message.ts`,
   `tools/channel/processes.ts` and the starter routes of `tools/channel/relay-server.ts` with this ADR.
+
+## Amendment (#139): Start fresh
+
+### Context
+
+The owner wants to replace a started session by a new one with a clean context, with one confirmation and one
+fingerprint. D22 puts the write code behind the fingerprint, and ADR 0016 opens it for one request only. The phone
+also cannot know a session's model, or whether the PC would refuse the new start.
+
+### Options
+
+| Option | For | Against |
+|---|---|---|
+| A. The app sends `/stop` and `/start` after one fingerprint | No new route | The write code stays open for a second request, against "one fingerprint per write"; a lost connection in between leaves nothing running; the refusals are known only after the stop. |
+| B. One route: the relay checks, stops and starts | One write, one fingerprint; the checks come before the stop; finishes also when the phone is gone | A new route. |
+| C. As B, and the phone sends project, account and model | No look into the record | The phone's old list decides what starts. |
+
+### Decision
+
+B. The security model stays as it is: whoever may call the route may already call `/stop` and `/start`, and
+nothing can be started that `/start` would refuse.
+
+14. **Route.** `POST /start-fresh {"id"}`, with the keys, lockout and limits of the other writes. The id is the only
+    value taken from the request. Project, account and model come from the record (rule 7) and are looked up in the
+    settings again.
+15. **Checks first.** Before anything is ended, the relay makes the checks of `/start`, with two differences: a
+    model must still be in the offered list, and only the session to be replaced (its record, and listeners with its
+    session name) does not count as taking the account. A refusal leaves the session running.
+16. **Then stop, then start.** The start follows only after a stop with the result "ended" (rule 11), and makes all
+    checks of `/start` again. In between the relay waits at most 5 seconds until no listener has the account,
+    because a child of the ended window can live a moment longer. Nothing is repeated and nothing is undone.
+17. **Answers.** 201 `{"id","state":"starting","stopped":true}`. A refusal or failure whose outcome is certain has
+    `"stopped": true` or `false` beside `error`: whether the old session was ended. An answer without `stopped`
+    says nothing about it.
+18. **Twice.** A second request for the same id while the first runs gets the same answer. Later the id is unknown:
+    404, and nothing is ended or started.
+19. **List.** `GET /starter` has `"startFresh": true`, by which the phone knows that the route exists, and for each
+    session `session` (the session name) and `model` (`null` for none), both from the record.
+
+### Consequences
+
+- A model that was started without being in the offered list cannot be started fresh.
+- If the project was renamed in the settings, the new session gets the new name, and so another thread.
+- Another phone can take the account between stop and start. The answer is then `already starting` with
+  `"stopped": true`, and there is still one session.
+- A listener that outlives its session (see "Consequences" above, #154) makes the start fail with `already
+  listening` after the stop.
+- If the relay ends between stop and start, the old session is gone and no new one is started.
