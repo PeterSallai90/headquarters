@@ -63,6 +63,19 @@ test("#167 AC17 the tool writes 1000 cards and 1000 questions that fit the forma
       cards.some((c) => (c.back ?? "").length > 2000),
       "no very long text",
     );
+    // So that the quiz screens have to scroll too: long options and reasons, with one and with two answers.
+    const longQuestions = questions.filter((q) =>
+      q.options?.every((o) => o.text.length >= 300 && o.reason.length >= 300),
+    );
+    assert.ok(
+      longQuestions.length >= questions.length / 10,
+      `every tenth question needs long option texts and reasons, got ${longQuestions.length} of ${questions.length}`,
+    );
+    assert.deepEqual(
+      [...new Set(longQuestions.map((q) => q.select))].sort(),
+      [1, 2],
+      "one-answer and two-answer questions among the long ones",
+    );
   } finally {
     fs.rmSync(out, { recursive: true, force: true });
   }

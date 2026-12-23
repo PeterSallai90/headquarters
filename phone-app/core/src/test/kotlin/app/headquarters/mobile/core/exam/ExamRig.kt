@@ -77,6 +77,74 @@ internal class ExamRig(private val test: TestScope, val content: Fixture, seed: 
         return seen
     }
 
+    // ---- Quiz (#169) ----
+
+    val quizSetup: ExamScreen.QuizSetup get() = screen as ExamScreen.QuizSetup
+    val question: ExamScreen.Question get() = screen as ExamScreen.Question
+    val quizResult: ExamScreen.QuizResult get() = screen as ExamScreen.QuizResult
+    val review: ExamScreen.Review get() = screen as ExamScreen.Review
+
+    /** Opens the section (once) and the setup of "Quiz". */
+    fun setUpQuiz() {
+        act { open() }
+        act { openQuiz(Fixture.EXAM) }
+    }
+
+    fun tick(index: Int) {
+        val id = question.questionId
+        act { toggleOption(id, index) }
+    }
+
+    /** Ticks exactly the options of a fixture question that are right: "Choice 1" (and "Choice 2"). */
+    fun tickRight() {
+        for (i in 0 until question.options.size) {
+            if (question.options[i].text in rightTexts()) tick(i)
+        }
+    }
+
+    /** Ticks the stated number of options, at least one of them wrong. */
+    fun tickWrong() {
+        val wrongFirst = question.options.indices.sortedBy { question.options[it].text in rightTexts() }
+        wrongFirst.take(question.select).forEach { tick(it) }
+    }
+
+    fun rightTexts() = (1..question.select).map { "Choice $it" }.toSet()
+
+    fun check() {
+        val id = question.questionId
+        act { check(id) }
+    }
+
+    fun showAnswer() {
+        val id = question.questionId
+        act { showAnswer(id) }
+    }
+
+    fun next() {
+        val id = question.questionId
+        act { next(id) }
+    }
+
+    /** Answers the current question and goes on. */
+    fun answer(right: Boolean = true) {
+        if (right) tickRight() else tickWrong()
+        check()
+        next()
+    }
+
+    /** Answers every question of the running quiz and returns the ids in the order shown. */
+    fun playQuiz(right: (String) -> Boolean = { true }): List<String> {
+        val seen = mutableListOf<String>()
+        while (screen is ExamScreen.Question) {
+            assertTrue("the quiz does not end", seen.size < 5_000)
+            seen += question.questionId
+            answer(right(question.questionId))
+        }
+        return seen
+    }
+
+    fun storedQuestions() = ResultStore(folder).load(Fixture.EXAM).questions
+
     override fun close() {
         scope.cancel()
         root.deleteRecursively()

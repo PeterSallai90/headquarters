@@ -47,7 +47,9 @@ write("exams/exams.json", `${JSON.stringify({ exams: [id] })}\n`);
 write(`exams/${id}/exam.json`, examText);
 
 const source = "https://platform.claude.com/docs/en/build-with-claude/overview";
-const long = "A long sentence about an invented task. ".repeat(60).trim();
+const sentence = "A long sentence about an invented task. ";
+const long = sentence.repeat(60).trim();
+const longAnswer = sentence.repeat(8).trim();
 const number = (n: number): string => String(n).padStart(3, "0");
 
 /** How many of [total] items the skill at [index] gets. */
@@ -66,14 +68,17 @@ skills.forEach((skill, index) => {
 
   const questionList = Array.from({ length: share(questions, index) }, (_, i) => {
     const select = i % 5 === 4 ? 2 : 1;
+    // One question in ten is long all over: two in every twenty, one with one answer and one with two.
+    const isLong = i % 20 === 0 || i % 20 === 4;
+    const more = isLong ? ` ${longAnswer}` : "";
     return {
       id: `${skill}-q${number(i + 1)}`,
-      scenario: i % 10 === 0 ? `Test question ${i + 1} of ${skill}. ${long}` : `Test question ${i + 1} of ${skill}?`,
+      scenario: isLong ? `Test question ${i + 1} of ${skill}. ${long}` : `Test question ${i + 1} of ${skill}?`,
       select,
       options: Array.from({ length: select === 1 ? 4 : 5 }, (_, n) => ({
-        text: `Test choice ${n + 1}`,
+        text: `Test choice ${n + 1}${more}`,
         correct: n < select,
-        reason: `Test reason ${n + 1}.`,
+        reason: `Test reason ${n + 1}.${more}`,
       })),
       source,
     };

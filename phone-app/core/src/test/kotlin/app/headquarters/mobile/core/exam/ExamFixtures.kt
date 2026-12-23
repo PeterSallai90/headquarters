@@ -25,6 +25,24 @@ import kotlinx.serialization.json.JsonPrimitive
  *   Card(cardId, position from 1, total, front, back, skill: String, source: SourceLink, turned),
  *   Result(total, ratings: rating, count, percent (all three, in the order of Rating);
  *     domains: name, ratings; weakSkills: name, known, total).
+ *
+ * Added for the quiz in Practice mode (#169):
+ * ResultStore.load(examId) also gives questions: Map<String, QuestionResult> and
+ *   mocksTaken: Map<String, Long>. ResultStore.answer(examId, questionId, right: Boolean, at).
+ * ExamModel actions: openQuiz(examId), toggleDomain(domainId), usePreset(10, 20 or 40),
+ *   useOwnNumber(), setNumber(text), start(), toggleOption(questionId, index in the shown order),
+ *   check(questionId), showAnswer(questionId), next(questionId), review(), back(), leave(),
+ *   keepGoing(), done(). Actions for a question that is not the current one are ignored.
+ * ExamScreen.QuizSetup(domains: id, name, ticked; preset: Int? (null: own number), number,
+ *     available, roundSize, note, startEnabled),
+ *   Question(questionId, position from 1, total, scenario, select, options: text, ticked,
+ *     correct: Boolean?, reason: String?; checkEnabled, explained, right: Boolean?, source: SourceLink?)
+ *     where correct, reason, right and source are null until the question is explained,
+ *   QuizResult(total, correct, percent, domains: name, correct, total, percent (empty with one
+ *     domain); weakSkills: name, known, total),
+ *   Review(questions: questionId, scenario, options as on Question (always explained), right, source).
+ * Notes of QuizSetup: see QuizSetupTest. The screens are in ui/QuizScreens.kt.
+ * #170 adds a mode and an end time to the round and the setup; nothing here depends on their absence.
  */
 
 internal const val SOURCE = "https://platform.claude.com/docs/en/build-with-claude/overview"
@@ -138,5 +156,15 @@ internal fun fixture(perDomain: List<Int> = List(6) { 3 }, skillsPerDomain: Int 
     return f
 }
 
-/** The number of the domain (1 to 6) in the id of a fixture card. */
+/** One exam with [perDomain] ordinary questions in each of six domains, all in the first skill. */
+internal fun quizFixture(perDomain: List<Int> = List(6) { 10 }, select: Int = 1): Fixture {
+    val f = fixture(List(6) { 0 })
+    sixDomains().forEachIndexed { i, d ->
+        val skill = d.skills.first()
+        if (perDomain[i] > 0) f.questionFile(skill, (1..perDomain[i]).map { question(skill, it, select) })
+    }
+    return f
+}
+
+/** The number of the domain (1 to 6) in the id of a fixture card or question. */
 internal fun domainOf(cardId: String): Int = cardId.split('-')[1].toInt()

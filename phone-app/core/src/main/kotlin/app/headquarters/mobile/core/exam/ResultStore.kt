@@ -13,12 +13,17 @@ import kotlinx.serialization.json.Json
 @Serializable
 data class CardResult(val rating: Rating, val at: Long)
 
-/** The last result of a question: "right" or "wrong". Read and kept; the quiz writes it. */
+/** The last result of a question: "right" or "wrong". */
 @Serializable
 data class QuestionResult(val result: String, val at: Long)
 
 /** [damaged] is true when the file could not be read and was renamed to "<name>.bad". */
-class StoredResults(val cards: Map<String, CardResult>, val damaged: Boolean)
+class StoredResults(
+    val cards: Map<String, CardResult>,
+    val questions: Map<String, QuestionResult>,
+    val mocksTaken: Map<String, Long>,
+    val damaged: Boolean,
+)
 
 /**
  * The last results, one JSON file per exam in [folder], replaced atomically on every change. Results
@@ -33,13 +38,20 @@ class ResultStore(private val folder: File) {
 
     fun load(examId: String): StoredResults = synchronized(LOCK) {
         val results = read(examId)
-        StoredResults(results.cards, examId in damaged)
+        StoredResults(results.cards, results.questions, results.mocksTaken, examId in damaged)
     }
 
     /** Throws when the rating cannot be written. */
     fun rate(examId: String, cardId: String, rating: Rating, at: Long): Unit = synchronized(LOCK) {
         val results = read(examId)
         write(examId, results.copy(cards = results.cards + (cardId to CardResult(rating, at))))
+    }
+
+    /** Throws when the result cannot be written. */
+    fun answer(examId: String, questionId: String, right: Boolean, at: Long): Unit = synchronized(LOCK) {
+        val results = read(examId)
+        val result = QuestionResult(if (right) "right" else "wrong", at)
+        write(examId, results.copy(questions = results.questions + (questionId to result)))
     }
 
     private fun file(examId: String): File {
