@@ -16,14 +16,22 @@ import app.headquarters.mobile.core.MessagesModel
 import app.headquarters.mobile.core.Screen
 import app.headquarters.mobile.core.SessionsModel
 import app.headquarters.mobile.core.WriteModel
+import app.headquarters.mobile.core.exam.ExamModel
 import kotlinx.coroutines.Dispatchers
 
 /**
- * Messages, one thread, a new message, the sessions, the list of PCs or one PC's screen. Every text is shown as
- * plain text.
+ * Messages, one thread, a new message, the sessions, the list of PCs, one PC's screen or "Exam
+ * practice". Every text is shown as plain text.
  */
 @Composable
-fun App(model: AppModel, messages: MessagesModel, writes: WriteModel, sessions: SessionsModel, places: Places) {
+fun App(
+    model: AppModel,
+    messages: MessagesModel,
+    writes: WriteModel,
+    sessions: SessionsModel,
+    places: Places,
+    exam: ExamModel,
+) {
     // Immediate: a text field must see what was typed without a frame's delay.
     val state by model.state.collectAsState(Dispatchers.Main.immediate)
     val shown by messages.state.collectAsState(Dispatchers.Main.immediate)
@@ -39,6 +47,7 @@ fun App(model: AppModel, messages: MessagesModel, writes: WriteModel, sessions: 
             SideEffect { if (screen !is Screen.OpenThread) places.closeThreads() }
             when {
                 editor != null -> PcScreen(editor, state.pcs.find { it.id == editor.id }, model)
+                screen == Screen.Exam -> ExamScreen(exam, onBack = messages::back)
                 screen == Screen.Pcs -> PcList(state, model, onBack = messages::back)
                 screen == Screen.NewMessage && form != null -> NewMessageScreen(form, write.busy, messages, writes)
                 screen == Screen.Sessions -> SessionsScreen(session, messages, sessions)
@@ -48,7 +57,15 @@ fun App(model: AppModel, messages: MessagesModel, writes: WriteModel, sessions: 
 
                 screen is Screen.OpenThread && thread != null ->
                     ThreadScreen(thread, places.thread(thread), write, messages, writes)
-                else -> ThreadList(shown, places.threadList, messages) {
+                else -> ThreadList(
+                    shown,
+                    places.threadList,
+                    messages,
+                    onExam = {
+                        messages.openExam()
+                        exam.open()
+                    },
+                ) {
                     messages.openPcs()
                     model.addPc()
                 }

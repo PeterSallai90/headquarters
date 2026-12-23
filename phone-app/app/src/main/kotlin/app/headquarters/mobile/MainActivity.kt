@@ -19,7 +19,7 @@ class MainActivity : ComponentActivity() {
         window.decorView.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
         AppGraph.attach(this)
         parts = AppGraph.parts(this)
-        setContent { App(parts.model, parts.messages, parts.writes, parts.sessions, parts.places) }
+        setContent { App(parts.model, parts.messages, parts.writes, parts.sessions, parts.places, parts.exam) }
     }
 
     /** The messages are read while the app is visible, and only then. */

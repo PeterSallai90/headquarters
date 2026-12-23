@@ -11,6 +11,9 @@ import app.headquarters.mobile.core.RelayWriter
 import app.headquarters.mobile.core.SessionsModel
 import app.headquarters.mobile.core.StatusChecker
 import app.headquarters.mobile.core.WriteModel
+import app.headquarters.mobile.core.exam.ExamContent
+import app.headquarters.mobile.core.exam.ExamModel
+import app.headquarters.mobile.core.exam.ResultStore
 import app.headquarters.mobile.ui.Places
 import java.io.File
 import java.lang.ref.WeakReference
@@ -30,6 +33,7 @@ object AppGraph {
         val writes: WriteModel,
         val sessions: SessionsModel,
         val places: Places,
+        val exam: ExamModel,
     )
 
     private var parts: Parts? = null
@@ -71,6 +75,9 @@ object AppGraph {
         val messages = MessagesModel(sync, scope, Dispatchers.IO, ZoneId.systemDefault())
         val writes = WriteModel(sync, messages, writer, checker, scope)
         val sessions = SessionsModel(sync, messages, writes, writer, checker, store, box, scope)
-        return Parts(model, messages, writes, sessions, Places())
+        // Also in the no-backup folder: the results of "Exam practice" stay on the phone.
+        val results = ResultStore(File(context.noBackupFilesDir, "exam-practice"))
+        val exam = ExamModel(ExamContent(), results, scope, Dispatchers.IO, now = System::currentTimeMillis)
+        return Parts(model, messages, writes, sessions, Places(), exam)
     }
 }
