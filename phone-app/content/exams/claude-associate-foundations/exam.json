@@ -1,0 +1,135 @@
+{
+  "id": "claude-associate-foundations",
+  "name": "Claude Certified Associate - Foundations",
+  "questions": 70,
+  "minutes": 120,
+  "mocks": 2,
+  "domains": [
+    {
+      "id": "task-definition-and-prompting",
+      "name": "Task Definition and Prompting",
+      "weight": 15,
+      "skills": [
+        {
+          "id": "prompt-construction",
+          "name": "Prompt Construction"
+        },
+        {
+          "id": "task-decomposition-and-sequencing",
+          "name": "Task Decomposition and Sequencing"
+        },
+        {
+          "id": "prompt-diagnosis-and-iteration",
+          "name": "Prompt Diagnosis and Iteration"
+        }
+      ]
+    },
+    {
+      "id": "output-evaluation-and-quality-control",
+      "name": "Output Evaluation and Quality Control",
+      "weight": 20,
+      "skills": [
+        {
+          "id": "output-evaluation-and-fitness",
+          "name": "Output Evaluation and Fitness for Purpose"
+        },
+        {
+          "id": "hallucination-detection-and-verification",
+          "name": "Hallucination Detection and Verification"
+        },
+        {
+          "id": "review-depth-and-escalation",
+          "name": "Review Depth and Escalation"
+        },
+        {
+          "id": "output-adaptation-and-format",
+          "name": "Output Adaptation and Format Selection"
+        }
+      ]
+    },
+    {
+      "id": "capability-model-and-context-selection",
+      "name": "Capability, Model, and Context Selection",
+      "weight": 15,
+      "skills": [
+        {
+          "id": "capability-selection",
+          "name": "Capability Selection"
+        },
+        {
+          "id": "model-and-effort-selection",
+          "name": "Model and Effort Selection"
+        },
+        {
+          "id": "context-and-memory-management",
+          "name": "Context and Memory Management"
+        }
+      ]
+    },
+    {
+      "id": "workflow-design-and-integration",
+      "name": "Workflow Design and Integration",
+      "weight": 18,
+      "skills": [
+        {
+          "id": "end-to-end-deliverable-workflows",
+          "name": "End-to-End Deliverable Workflows"
+        },
+        {
+          "id": "delegation-and-workflow-redesign",
+          "name": "Delegation and Workflow Redesign"
+        },
+        {
+          "id": "repeatable-workflow-design",
+          "name": "Repeatable Workflow Design"
+        },
+        {
+          "id": "capability-communication",
+          "name": "Capability Communication"
+        }
+      ]
+    },
+    {
+      "id": "configuration-and-knowledge-management",
+      "name": "Configuration and Knowledge Management",
+      "weight": 15,
+      "skills": [
+        {
+          "id": "project-configuration",
+          "name": "Project Configuration"
+        },
+        {
+          "id": "connector-and-knowledge-management",
+          "name": "Connector and Knowledge Management"
+        },
+        {
+          "id": "persistent-instruction-design",
+          "name": "Persistent-Instruction Design"
+        },
+        {
+          "id": "configuration-lifecycle-and-degradation",
+          "name": "Configuration Lifecycle and Degradation"
+        }
+      ]
+    },
+    {
+      "id": "responsible-use-data-protection-and-governance",
+      "name": "Responsible Use, Data Protection, and Governance",
+      "weight": 17,
+      "skills": [
+        {
+          "id": "use-case-appropriateness",
+          "name": "Use-Case Appropriateness"
+        },
+        {
+          "id": "data-protection-in-practice",
+          "name": "Data Protection in Practice"
+        },
+        {
+          "id": "policy-ethics-and-diligence",
+          "name": "Policy, Ethics, and Diligence"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "skill": "end-to-end-deliverable-workflows",
+  "cards": [
+    {
+      "id": "end-to-end-deliverable-workflows-c901",
+      "front": "When is it still worth splitting a piece of work into a chain of separate prompts?",
+      "back": "When you want to look at the result of a step before the next one starts, or when the steps must run in a fixed order.\n\nExample: first a draft, then a review of the draft against your criteria, then a new version based on the review.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "skill": "context-and-memory-management",
+  "cards": [
+    {
+      "id": "context-and-memory-management-c901",
+      "front": "What is Claude's context window, and is filling it with more material always better?",
+      "back": "It is all the text Claude can take into account while it writes an answer, including the answer itself. It works like a working memory and is separate from what the model learned in training.\n\nMore is not automatically better: as a conversation grows very long, accuracy and recall can get worse. Give Claude what the task needs.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/context-windows"
+    }
+  ]
+}

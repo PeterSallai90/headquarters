@@ -1,0 +1,11 @@
+{
+  "skill": "hallucination-detection-and-verification",
+  "cards": [
+    {
+      "id": "hallucination-detection-and-verification-c901",
+      "front": "You want answers about a long document to stay close to what the document really says. What can you ask Claude to do first?",
+      "back": "Ask it to pull out the exact sentences that matter, word for word, and then to do the task from those quotes only.\n\nYou can check each quote in the document, and a claim without a matching quote stands out.",
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    }
+  ]
+}
