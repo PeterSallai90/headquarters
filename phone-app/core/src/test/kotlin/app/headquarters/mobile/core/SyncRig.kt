@@ -42,6 +42,8 @@ internal class SyncRig(private val test: TestScope) : Closeable {
         private set
     lateinit var checker: StatusChecker
         private set
+    lateinit var sessions: SessionsModel
+        private set
 
     /** The scope of the current models. */
     val scope: CoroutineScope get() = scopes.last()
@@ -74,6 +76,7 @@ internal class SyncRig(private val test: TestScope) : Closeable {
         model = MessagesModel(sync, scope, dispatcher, ZoneOffset.UTC)
         val writer = RelayWriter(store, box, vault, net, dispatcher) { now() }
         writes = WriteModel(sync, model, writer, checker, scope) { now() }
+        sessions = SessionsModel(sync, model, writes, writer, checker, store, box, net, scope, dispatcher) { now() }
         return model
     }
 
