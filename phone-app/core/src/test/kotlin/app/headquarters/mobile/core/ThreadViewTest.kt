@@ -55,6 +55,11 @@ class ThreadViewTest {
             listOf("Yes", "No, later"),
             view.items.filterIsInstance<ThreadItem.Choice>().map { it.text.value },
         )
+        assertTrue(view.items.filterIsInstance<ThreadItem.Choice>().all { it.open })
+        one.change("q") { it.with(state = "answered", answer = Answer(PrivateText("Yes"), "phone", created(4))) }
+        until("the choices to close", 5_000) {
+            state.thread!!.items.filterIsInstance<ThreadItem.Choice>().none { it.open }
+        }
     }
 
     @Test

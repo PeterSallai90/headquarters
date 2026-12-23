@@ -6,7 +6,7 @@ package app.headquarters.mobile.core
  */
 fun sessionKey(name: String): String {
     val trimmed = name.trim(::isSpace)
-    return collapse(withoutTrailingBracket(trimmed)).lowercase()
+    return collapsed(withoutTrailingBracket(trimmed)).lowercase()
 }
 
 /**
@@ -27,7 +27,7 @@ private fun withoutTrailingBracket(name: String): String {
 }
 
 /** Each run of white space becomes one space; none stays at the ends. */
-private fun collapse(name: String): String = buildString {
+internal fun collapsed(name: String): String = buildString {
     var space = false
     for (c in name) {
         if (isSpace(c)) {

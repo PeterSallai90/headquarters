@@ -1,6 +1,6 @@
 # ADR 0017: Message sync and encrypted cache on the phone
 
-- Status: Proposed in the pull request of #115; accepted with it
+- Status: Proposed in the pull request of #115; accepted with it. Amended in #138 (rules 8, 9, 15 and 17)
 - Date: 2026-12-22
 - Issues: #115 (thread list and thread view), epic #109; used by #116 (notifications) and #138 (writing)
 - Elaborates: ADR 0014 (the relay and its cursor), ADR 0016 (`:core` and `:app`, Keystore, one use of OkHttp)
@@ -59,8 +59,15 @@ A for the storage, B for the encryption, B for the sync.
 
 8. `MessageSync` in `:core` runs one loop per PC while it is switched on (#115: while the app is visible). A loop
    asks `/info`, then loads what is missing, then asks `/presence` and long-polls `/events` in turns.
+   The relay counts every wrong key, so the status check and the loop share the first request to a PC (#138): while the
+   check or the loop's `/info` is running, the other one waits and takes over what it found out. A loop that takes over
+   a successful check still asks `/info` once, to learn which PC it is; that costs no attempt, because the key was just
+   accepted. After a rejected key or a lock it sends nothing. A new address or read key is tried by the status check
+   first; the loop starts after it.
 9. The messages may be ahead of the stored cursor, never behind it. A cursor is stored only together with the
    messages it covers; taking the same change twice has no effect. So a crash or a cancelled loop loses nothing.
+   For the same reason a write that the relay confirmed is applied to the messages at once (#138); the relay's own
+   version replaces it with the next change.
 10. A full load takes the cursor of the first `/messages` page (it belongs to the same snapshot as that page) and
     keeps it for the next `/events`. The file is replaced only when the load is complete.
 11. A full load is made without a stored cursor, after `"reset": true`, when the relay refuses the cursor (400), when
@@ -71,13 +78,16 @@ A for the storage, B for the encryption, B for the sync.
     failures are repeated after 5 s, doubled up to 60 s.
 14. The PC id from `/info` is part of the cache header. Of several entries with one id only the first in the stored
     list is synced and shown. A relay without `/info` or `/presence` (404) works without these features.
-15. Reading and writing stay apart: `MessageSync` and the message screens do not know `RelayWriter`, and the interface
-    they use for the relay has only `GET` calls.
+15. Reading and writing stay apart: `MessageSync` and `MessagesModel` do not know `RelayWriter`, and the interface
+    they use for the relay has only `GET` calls. Writing is in `WriteModel` (#138), which tells the sync what was confirmed
+    and asks it to read a PC again. Screens call `WriteModel`, never `RelayWriter`.
 
 ### Privacy of text in memory
 
 16. Message texts, choices, answers and previews are of the type `PrivateText`, whose `toString` is `***`. So no state
-    object, test failure or exception text can show them by accident.
+    object, test failure or exception text can show them by accident. Typed text and the texts in `WriteRequest` are
+    `PrivateText` as well (#138).
+17. A thread stays open without messages while it holds typed text or the result of a write (#138).
 
 ## Consequences
 

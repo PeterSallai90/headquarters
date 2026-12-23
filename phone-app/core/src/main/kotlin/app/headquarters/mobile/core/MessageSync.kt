@@ -17,12 +17,17 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
+/** Whether a write code is stored for a PC. */
+internal enum class CodeState { Has, None, Lost }
+
 /** What the sync knows about one PC. [messages] are oldest first. */
 internal class PcMessages(
     val id: PcId,
     val name: String,
     val messages: List<Message>,
-    val listening: Set<String>,
+    /** Who listens; null when that is unknown. */
+    val presence: Presence?,
+    val writeCode: CodeState,
     /** Null before the first answer. */
     val status: RelayStatus?,
     /** When the messages were last up to date; null: never. */
@@ -56,7 +61,7 @@ private class Ended : Exception()
 
 /**
  * Keeps the messages of every stored PC up to date (ADR 0017): one loop per PC while the app is
- * visible. It only reads from the PCs.
+ * visible. It only reads from the PCs; what a write changed is told to it.
  *
  * Confined to the one thread of [scope] (the main thread in the app), so it needs no locks of its
  * own; files, Keystore and list are touched in [work].
@@ -83,6 +88,7 @@ class MessageSync internal constructor(
     /** What is kept of one PC in memory. */
     private class Entry(val id: PcId, var address: String) {
         var name = ""
+        var writeCode = CodeState.None
         var job: Job? = null
 
         /** Ends a wait early. */
@@ -110,7 +116,7 @@ class MessageSync internal constructor(
         /** Load everything again. */
         var full = false
 
-        var listening: Set<String> = emptySet()
+        var presence: Presence? = null
         var status: RelayStatus? = null
 
         /** To be saved now, and to be saved when the loop ends. */
@@ -123,7 +129,7 @@ class MessageSync internal constructor(
             firstPage = null
             cursor = null
             updatedAt = null
-            listening = emptySet()
+            presence = null
             changed = false
             touched = false
         }
@@ -171,7 +177,7 @@ class MessageSync internal constructor(
         visible = false
         entries.values.forEach {
             it.job?.cancel()
-            it.listening = emptySet()
+            it.presence = null
         }
         publish()
     }
@@ -196,7 +202,7 @@ class MessageSync internal constructor(
         if (!visible) return
         entries[id]?.let {
             it.job?.cancel()
-            it.listening = emptySet()
+            it.presence = null
         }
         val mine = Any()
         trying[id] = mine
@@ -228,6 +234,56 @@ class MessageSync internal constructor(
         }
     }
 
+    /** The app is visible. */
+    internal val isVisible: Boolean get() = visible
+
+    /** False once the PC was removed or its address changed, until it is read again. */
+    internal fun has(id: PcId): Boolean = id in entries
+
+    /** The newest known version of a message. */
+    internal fun find(pc: PcId, id: String): Message? =
+        entries[pc]?.let { entry -> (entry.firstPage ?: entry.messages).find { it.id == id } }
+
+    /** The relay took the answer. A version of the relay that came first stays. */
+    internal fun answered(pc: PcId, id: String, answer: Answer) {
+        if (find(pc, id)?.isOpenQuestion != true) return
+        applied(pc) { all ->
+            all.map { if (it.id == id && it.isOpenQuestion) it.copy(state = "answered", answer = answer) else it }
+        }
+    }
+
+    /** The relay stored a new message. A version of the relay that came first stays. */
+    internal fun added(pc: PcId, message: Message) {
+        if (find(pc, message.id) != null) return
+        applied(pc) { all -> if (all.any { it.id == message.id }) all else keep(byTime(all + message)) }
+    }
+
+    /** The message is not on the PC any more. */
+    internal fun removed(pc: PcId, id: String) = applied(pc) { all -> all.filterNot { it.id == id } }
+
+    /**
+     * Applies what a write changed, without moving the cursor: the messages may be ahead of it, so the
+     * relay's own version comes with the next change (ADR 0017, rule 9).
+     */
+    private fun applied(pc: PcId, change: (List<Message>) -> List<Message>) {
+        val entry = entries[pc] ?: return
+        entry.messages = change(entry.messages)
+        entry.firstPage = entry.firstPage?.let(change)
+        entry.changed = true
+        publish()
+    }
+
+    /**
+     * Reads this PC again at once: its loop starts anew, because a poll on a dead connection lasts long.
+     * As with every start, nothing is sent to a PC that rejected the key or is locked.
+     */
+    internal fun reload(id: PcId) {
+        if (!visible) return
+        val entry = entries[id] ?: return
+        entry.job?.cancel()
+        start(entry, manual = false)
+    }
+
     private fun lockOf(id: PcId): Mutex = locks.getOrPut(id) { Mutex() }
 
     /** Brings the loops in line with the stored list. */
@@ -246,6 +302,11 @@ class MessageSync internal constructor(
                 for (pc in stored) {
                     val entry = entries.getOrPut(pc.id) { Entry(pc.id, pc.address) }
                     entry.name = pc.name
+                    entry.writeCode = when {
+                        pc.writeCodeLost -> CodeState.Lost
+                        pc.writeCode == null -> CodeState.None
+                        else -> CodeState.Has
+                    }
                     if (!entry.loaded) load(entry)
                 }
                 // Everything that was kept is shown before the first request.
@@ -336,12 +397,34 @@ class MessageSync internal constructor(
     }
 
     private suspend fun identify(entry: Entry, run: Run) {
-        when (val answer = ask(entry, run) { address, key -> relay.info(address, key) }) {
+        when (val answer = ask(entry, run) { pc, key -> firstInfo(pc, key) }) {
             is ReadAnswer.Ok -> learned(entry, answer.value)
             // A relay without /info.
             ReadAnswer.Missing -> unidentified(entry)
             else -> backOff(entry, run, RelayStatus.NotARelay)
         }
+    }
+
+    /** The first request of a loop, shared with the status check (ADR 0017, rule 8). */
+    private suspend fun firstInfo(pc: Pc, key: Secret): ReadAnswer<String> {
+        val first = checker.first(pc, send = { relay.info(pc.address, key) }, statusOf = ::statusOf)
+        return when (first) {
+            is First.Sent -> first.answer
+            // The check was let in: the key was just accepted, so asking who the PC is costs no attempt.
+            is First.Taken -> if (first.status == RelayStatus.Connected) {
+                relay.info(pc.address, key)
+            } else {
+                ReadAnswer.Failed(first.status)
+            }
+        }
+    }
+
+    /** What an answer of /info says about the PC; an old relay without it says nothing. */
+    private fun statusOf(answer: ReadAnswer<String>): RelayStatus? = when (answer) {
+        is ReadAnswer.Ok -> RelayStatus.Connected
+        is ReadAnswer.Failed -> answer.status
+        ReadAnswer.Missing -> null
+        ReadAnswer.BadCursor, ReadAnswer.TooLarge -> RelayStatus.NotARelay
     }
 
     /** Who the PC is, is unknown: a kept id goes, also from the file, and no PC counts as the same. */
@@ -427,7 +510,7 @@ class MessageSync internal constructor(
             while (offset != null) {
                 val at: Int = offset
                 val size = limit
-                when (val answer = ask(entry, run) { address, key -> relay.messages(address, key, size, at, open) }) {
+                when (val answer = ask(entry, run) { pc, key -> relay.messages(pc.address, key, size, at, open) }) {
                     ReadAnswer.TooLarge -> if (limit > 1) {
                         limit /= 2
                     } else {
@@ -475,7 +558,7 @@ class MessageSync internal constructor(
     /** Takes the changes since the cursor. False when the cursor is no good any more. */
     private suspend fun update(entry: Entry, run: Run, wait: Int): Boolean {
         val cursor = checkNotNull(entry.cursor)
-        return when (val answer = ask(entry, run) { address, key -> relay.changes(address, key, cursor, wait) }) {
+        return when (val answer = ask(entry, run) { pc, key -> relay.changes(pc.address, key, cursor, wait) }) {
             is ReadAnswer.Ok -> {
                 val changes = answer.value
                 if (!changes.reset) {
@@ -507,14 +590,14 @@ class MessageSync internal constructor(
     }
 
     private suspend fun presence(entry: Entry, run: Run) {
-        val listening = when (val answer = ask(entry, run) { address, key -> relay.presence(address, key) }) {
+        val presence = when (val answer = ask(entry, run) { pc, key -> relay.presence(pc.address, key) }) {
             is ReadAnswer.Ok -> answer.value
             // A relay without /presence: no dots.
-            ReadAnswer.Missing -> emptySet()
+            ReadAnswer.Missing -> null
             else -> backOff(entry, run, RelayStatus.NotARelay)
         }
-        if (listening != entry.listening) {
-            entry.listening = listening
+        if (presence != entry.presence) {
+            entry.presence = presence
             publish()
         }
     }
@@ -526,7 +609,7 @@ class MessageSync internal constructor(
     private suspend fun <T> ask(
         entry: Entry,
         run: Run,
-        call: suspend (address: String, key: Secret) -> ReadAnswer<T>,
+        call: suspend (pc: Pc, key: Secret) -> ReadAnswer<T>,
     ): ReadAnswer<T> {
         val pc = stored(entry)
         if (!run.manual) {
@@ -541,7 +624,7 @@ class MessageSync internal constructor(
         val key = withContext(work) { runCatching { box.open(pc.id, pc.readKey) }.getOrNull() }
             ?: end(entry, RelayStatus.KeyRejected)
         val answer = try {
-            call(pc.address, key)
+            call(pc, key)
         } finally {
             key.bytes.fill(0)
         }
@@ -581,7 +664,7 @@ class MessageSync internal constructor(
 
     private fun show(entry: Entry, status: RelayStatus) {
         entry.status = status
-        entry.listening = emptySet()
+        entry.presence = null
         publish()
     }
 
@@ -625,7 +708,8 @@ class MessageSync internal constructor(
         val hidden = duplicates.value
         val pcs = order.mapNotNull { id ->
             entries[id]?.takeUnless { id in hidden }?.let {
-                PcMessages(it.id, it.name, it.firstPage ?: it.messages, it.listening, it.status, it.updatedAt)
+                val messages = it.firstPage ?: it.messages
+                PcMessages(it.id, it.name, messages, it.presence, it.writeCode, it.status, it.updatedAt)
             }
         }
         known.value = SyncState(listRead, pcs)

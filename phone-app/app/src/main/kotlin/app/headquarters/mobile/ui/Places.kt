@@ -14,7 +14,10 @@ class Places {
 
     /** A thread is opened at its newest message. */
     fun thread(view: ThreadView): ThreadPlace =
-        threads.getOrPut(view.key) { ThreadPlace(LazyListState(firstVisibleItemIndex = view.items.lastIndex)) }
+        threads.getOrPut(view.key) {
+            // A thread that is held open may have no message.
+            ThreadPlace(LazyListState(firstVisibleItemIndex = maxOf(view.items.lastIndex, 0)))
+        }
 
     fun closeThreads() = threads.clear()
 }

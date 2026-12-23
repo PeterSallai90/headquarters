@@ -36,6 +36,12 @@ import app.headquarters.mobile.core.ThreadRow
 
 private val LISTENING = Color(0xFF43A047)
 
+/** The green dot: somebody listens. */
+@Composable
+internal fun ListeningDot() {
+    Box(Modifier.size(10.dp).background(LISTENING, CircleShape).semantics { contentDescription = "Listening" })
+}
+
 /** The start screen: one row per thread. */
 @Composable
 fun ThreadList(state: MessagesState, place: LazyListState, messages: MessagesModel, onAddPc: () -> Unit) {
@@ -63,6 +69,10 @@ fun ThreadList(state: MessagesState, place: LazyListState, messages: MessagesMod
             Button(onClick = onAddPc, modifier = Modifier.fillMaxWidth()) {
                 Text("Add PC")
             }
+        } else {
+            Button(onClick = messages::openNewMessage, modifier = Modifier.fillMaxWidth()) {
+                Text("New message")
+            }
         }
     }
 }
@@ -82,12 +92,7 @@ private fun Thread(row: ThreadRow, onClick: () -> Unit) {
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false),
             )
-            if (row.listening) {
-                Box(
-                    Modifier.size(10.dp).background(LISTENING, CircleShape)
-                        .semantics { contentDescription = "Listening" },
-                )
-            }
+            if (row.listening) ListeningDot()
         }
         Text(
             listOfNotNull(row.pcName, row.time.ifEmpty { null }, "old".takeIf { row.old }).joinToString(" · "),

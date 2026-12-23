@@ -46,7 +46,8 @@ internal sealed interface PostAnswer {
     /** An HTTP answer other than 401 and 429; [body] is null when it is too long. */
     class Http(val code: Int, val body: String?) : PostAnswer
 
-    class Failed(val status: RelayStatus) : PostAnswer
+    /** [sent]: the body was started, so the relay may have run it. */
+    class Failed(val status: RelayStatus, val sent: Boolean = false) : PostAnswer
 }
 
 /**
@@ -54,8 +55,13 @@ internal sealed interface PostAnswer {
  *
  * @param trust only for tests with their own certificate authority; null uses the system's authorities
  * @param timeoutMillis how long one request may take in total; only tests use another value
+ * @param writeMillis the time limit of an answer, new message or delete; only tests use another value
  */
-internal class RelayHttp(private val trust: X509TrustManager? = null, val timeoutMillis: Long = 10_000) : RelayReads {
+internal class RelayHttp(
+    private val trust: X509TrustManager? = null,
+    val timeoutMillis: Long = 10_000,
+    private val writeMillis: Long = 30_000,
+) : RelayReads, RelayWrites, RelayCheck {
     private val client: OkHttpClient by lazy {
         val builder = OkHttpClient.Builder()
             // One request is one request: nothing is followed or repeated.
@@ -97,6 +103,9 @@ internal class RelayHttp(private val trust: X509TrustManager? = null, val timeou
 
     private val short = Limit(timeoutMillis, timeoutMillis)
 
+    /** A write starts a process on the PC that may wait for the store. */
+    private val write = Limit(writeMillis, writeMillis)
+
     /** Message pages can be large and slow to arrive. */
     private val page = Limit(LONG_MILLIS, timeoutMillis)
 
@@ -113,12 +122,13 @@ internal class RelayHttp(private val trust: X509TrustManager? = null, val timeou
             client.newBuilder()
                 .callTimeout(it.totalMillis, TimeUnit.MILLISECONDS)
                 .readTimeout(it.silenceMillis, TimeUnit.MILLISECONDS)
+                .writeTimeout(it.silenceMillis, TimeUnit.MILLISECONDS)
                 .build()
         }
     }
 
     /** The status check: the relay answers at once and moves no message text. */
-    suspend fun events(address: String, readKey: Secret): RelayStatus {
+    override suspend fun events(address: String, readKey: Secret): RelayStatus {
         val request = request(address, "events", readKey) ?: return RelayStatus.NotARelay
         return exchange(request.get().build(), { it }) { response ->
             when (response.code) {
@@ -136,12 +146,26 @@ internal class RelayHttp(private val trust: X509TrustManager? = null, val timeou
             if (id != null && UUID.matches(id)) ReadAnswer.Ok(id.lowercase()) else ReadAnswer.Missing
         }
 
-    override suspend fun presence(address: String, key: Secret): ReadAnswer<Set<String>> =
+    override suspend fun presence(address: String, key: Secret): ReadAnswer<Presence> =
         read(address, key, "presence", emptyList(), short) { answer ->
             val sessions = answer["sessions"] as? JsonArray ?: return@read notARelay()
-            val names = sessions.mapNotNull { (it as? JsonObject)?.get("session").string() }
-            ReadAnswer.Ok(names.map(::sessionKey).toSet())
+            val listeners = sessions.mapNotNull { (it as? JsonObject)?.let(::listenerOf) }
+            ReadAnswer.Ok(Presence(listeners, accountsOf(answer, listeners)))
         }
+
+    private fun listenerOf(json: JsonObject): Listener? {
+        val name = json["session"].string() ?: return null
+        return Listener(name, sessionKey(name), json["account"].string()?.takeIf { it.isNotEmpty() })
+    }
+
+    /** Whether each account listens; without the relay's word for it, what the listed sessions show. */
+    private fun accountsOf(answer: JsonObject, listeners: List<Listener>): Map<String, Boolean> {
+        val told = (answer["accounts"] as? JsonObject)?.mapNotNull { (account, state) ->
+            state.string()?.let { account to (it == "listening") }
+        }
+        if (!told.isNullOrEmpty()) return told.toMap()
+        return ACCOUNTS.associateWith { account -> listeners.any { it.account == account } }
+    }
 
     override suspend fun messages(
         address: String,
@@ -221,13 +245,22 @@ internal class RelayHttp(private val trust: X509TrustManager? = null, val timeou
         (answer["messages"] as? JsonArray)?.mapNotNull { (it as? JsonObject)?.let(::messageOf) }
 
     /** A write: sent at most once. */
-    suspend fun post(address: String, readKey: Secret, writeCode: Secret, path: String, json: String): PostAnswer {
+    override suspend fun post(
+        address: String,
+        readKey: Secret,
+        writeCode: Secret,
+        path: String,
+        json: String,
+        slow: Boolean,
+    ): PostAnswer {
         val notARelay = PostAnswer.Failed(RelayStatus.NotARelay)
         val request = request(address, path, readKey) ?: return notARelay
+        val body = OneShot(json)
         val built = runCatching {
-            request.header("X-Write-Code", writeCode.bytes.decodeToString()).post(OneShot(json)).build()
+            request.header("X-Write-Code", writeCode.bytes.decodeToString()).post(body).build()
         }.getOrNull() ?: return notARelay
-        return exchange<PostAnswer>(built, { PostAnswer.Failed(it) }) { response ->
+        val limit = if (slow) write else short
+        return exchange<PostAnswer>(built, { PostAnswer.Failed(it, body.started) }, limit) { response ->
             when (response.code) {
                 401 -> PostAnswer.Failed(RelayStatus.KeyRejected)
                 429 -> PostAnswer.Failed(locked(response))
@@ -343,6 +376,10 @@ internal class RelayHttp(private val trust: X509TrustManager? = null, val timeou
     private class OneShot(json: String) : RequestBody() {
         private val bytes = json.encodeToByteArray()
 
+        /** Set before the first byte of the body: until then the relay cannot run anything. */
+        @Volatile var started = false
+            private set
+
         override fun contentType() = "application/json".toMediaType()
 
         override fun contentLength() = bytes.size.toLong()
@@ -350,6 +387,7 @@ internal class RelayHttp(private val trust: X509TrustManager? = null, val timeou
         override fun isOneShot() = true
 
         override fun writeTo(sink: BufferedSink) {
+            started = true
             sink.write(bytes)
         }
     }

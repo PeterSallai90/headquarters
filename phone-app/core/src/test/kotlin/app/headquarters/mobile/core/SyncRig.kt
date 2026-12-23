@@ -20,7 +20,7 @@ const val TWO = "https://pc.tailnet.ts.net"
 const val START = 1_800_000_000_000L
 
 /**
- * Sync and screen model against fake relays, all on the test's virtual time. Nothing here opens a
+ * Sync, screen models and writer against fake relays, all on the test's virtual time. Nothing here opens a
  * socket, so a run does not depend on the clock of the PC.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -38,14 +38,25 @@ internal class SyncRig(private val test: TestScope) : Closeable {
         private set
     lateinit var model: MessagesModel
         private set
+    lateinit var writes: WriteModel
+        private set
+    lateinit var checker: StatusChecker
+        private set
+
+    /** The scope of the current models. */
+    val scope: CoroutineScope get() = scopes.last()
+
+    /** The fingerprint prompt; its [FakeVault.gate] holds the window open. */
+    val vault = FakeVault()
 
     fun cacheFile(id: PcId) = File(folder, "messages/${id.value}.bin")
 
     fun now() = START + test.testScheduler.currentTime
 
-    fun add(id: String, address: String, name: String): PcId {
+    fun add(id: String, address: String, name: String, writeCode: String? = null): PcId {
         val pc = PcId(id)
-        store.save(Pc(pc, name, address, box.seal(pc, READ_KEY.encodeToByteArray()), null))
+        val sealed = writeCode?.let { vault.sealed(pc, it) }
+        store.save(Pc(pc, name, address, box.seal(pc, READ_KEY.encodeToByteArray()), sealed))
         return pc
     }
 
@@ -58,23 +69,19 @@ internal class SyncRig(private val test: TestScope) : Closeable {
         val dispatcher = StandardTestDispatcher(test.testScheduler)
         val scope = CoroutineScope(dispatcher + SupervisorJob(test.backgroundScope.coroutineContext.job))
         scopes.add(scope)
-        val checker = StatusChecker(store, box, RelayHttp()) { now() }
+        checker = StatusChecker(store, box, net, dispatcher) { now() }
         sync = MessageSync(store, box, checker, cache, net, scope, dispatcher) { now() }
-        model = MessagesModel(store, sync, scope, dispatcher, ZoneOffset.UTC)
+        model = MessagesModel(sync, scope, dispatcher, ZoneOffset.UTC)
+        val writer = RelayWriter(store, box, vault, net, dispatcher) { now() }
+        writes = WriteModel(sync, model, writer, checker, scope) { now() }
         return model
     }
 
     /** [start] and make the app visible. */
     fun shown(): MessagesModel = start().also { it.show() }
 
-    /** Runs everything that is due now, also after a short step to a real thread. */
-    fun settle() {
-        repeat(5) {
-            test.testScheduler.runCurrent()
-            Thread.sleep(1)
-        }
-        test.testScheduler.runCurrent()
-    }
+    /** Runs everything that is due now. Virtual time does not move. */
+    fun settle() = test.testScheduler.runCurrent()
 
     /** Moves virtual time on. */
     fun pass(millis: Long) {
