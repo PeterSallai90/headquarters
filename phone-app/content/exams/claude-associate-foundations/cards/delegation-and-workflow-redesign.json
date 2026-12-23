@@ -1,0 +1,35 @@
+{
+  "skill": "delegation-and-workflow-redesign",
+  "cards": [
+    {
+      "id": "delegation-and-workflow-redesign-c001",
+      "front": "What does \"Delegation\" mean in the AI Fluency framework?",
+      "back": "Deciding with care what you do yourself, what you do together with AI and what AI does on its own.\n\nThe aim is not to automate everything but to get the best cooperation for the goal.",
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-delegation"
+    },
+    {
+      "id": "delegation-and-workflow-redesign-c002",
+      "front": "What are the three parts of Delegation?",
+      "back": "Problem awareness: knowing your goal and the work needed.\n\nPlatform awareness: knowing what the AI system can and cannot do.\n\nTask delegation: dividing the work between you and AI to use the strengths of both.",
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-delegation"
+    },
+    {
+      "id": "delegation-and-workflow-redesign-c003",
+      "front": "How does reversibility change what you let an AI do without approval?",
+      "back": "A step that stays local and can easily be undone may run on its own. A step that is hard to reverse, affects others or destroys something should wait for a person to approve it.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "delegation-and-workflow-redesign-c004",
+      "front": "An instruction in your prompt says that payments need approval. Why is that not enough as a safeguard for moving money?",
+      "back": "An instruction guides Claude but does not enforce anything.\n\nMake a person approve every call to a tool that can move money, or give Claude only a tool that prepares a request for someone else to release.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "delegation-and-workflow-redesign-c005",
+      "front": "What are the signs that a team has handed too much to AI?",
+      "back": "Nobody with the needed expertise checks the output, decisions that call for human judgment are made without it, or no one can say who is accountable.\n\nPeople should keep critical thinking, judgment and ethical oversight.",
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/capabilities-limitations"
+    }
+  ]
+}

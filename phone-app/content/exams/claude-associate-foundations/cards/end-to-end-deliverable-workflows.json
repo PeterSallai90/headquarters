@@ -2,10 +2,34 @@
   "skill": "end-to-end-deliverable-workflows",
   "cards": [
     {
-      "id": "end-to-end-deliverable-workflows-c901",
-      "front": "When is it still worth splitting a piece of work into a chain of separate prompts?",
-      "back": "When you want to look at the result of a step before the next one starts, or when the steps must run in a fixed order.\n\nExample: first a draft, then a review of the draft against your criteria, then a new version based on the review.",
-      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+      "id": "end-to-end-deliverable-workflows-c001",
+      "front": "Your goal for a planning deliverable is still vague. How can Claude help before any research starts?",
+      "back": "Describe the idea and ask Claude to question you until you have a clear picture of the result: what success looks like and what would make it valuable.\n\nThen list the tasks and decide who does which.",
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/project-planning-and-delegation"
+    },
+    {
+      "id": "end-to-end-deliverable-workflows-c002",
+      "front": "Before you ask Claude to research a business question, what belongs in your request?",
+      "back": "What your business does, what you are trying to achieve, what exactly you need to know, and the region and time frame.\n\nWithout this context the research stays general and may mix rules that do not apply to you.",
+      "source": "https://academy.claude.com/courses/ai-fluency-for-small-businesses/researching-with-ai"
+    },
+    {
+      "id": "end-to-end-deliverable-workflows-c003",
+      "front": "How do you make a research result something you can trace and check?",
+      "back": "Use a capability that cites its sources, such as Research, then open the sources behind the important claims.\n\nThe original page may hold context that the summary left out, and the answer is only as good as its sources.",
+      "source": "https://support.claude.com/en/articles/8525154-claude-is-providing-incorrect-or-misleading-responses-what-s-going-on"
+    },
+    {
+      "id": "end-to-end-deliverable-workflows-c004",
+      "front": "Your deliverable needs figures worked out from a spreadsheet. How should that step be done?",
+      "back": "Upload the file and have Claude analyse it with code execution, so the figures come from a program run on your data.\n\nThen check the columns it used and the assumptions it made before you build recommendations on them.",
+      "source": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude"
+    },
+    {
+      "id": "end-to-end-deliverable-workflows-c005",
+      "front": "Turning research into an action plan, what remains your job?",
+      "back": "Judging the findings against your own knowledge of the business and making the decision.\n\nAI speeds up the research and the drafting, but it does not replace your expertise, and you own the final plan.",
+      "source": "https://academy.claude.com/courses/ai-fluency-for-small-businesses/researching-with-ai"
     }
   ]
 }
