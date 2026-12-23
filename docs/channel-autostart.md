@@ -44,6 +44,6 @@ Do this on each PC that runs a relay.
 - After changes: run `install` again after moving the repository folder, after Node moves to another
   folder (an upgrade can do that), or after changing the port, the host, or the keys or store
   location (`HQ_RELAY_PORT`, `HQ_RELAY_HOST`, `HQ_RELAY_KEYS`, `HQ_RELAY_MACHINE`,
-  `HQ_CHANNEL_STORE`, `HQ_RELAY_LOCKOUT_SECONDS`). Set them in the same terminal first; `install` saves them (values
+  `HQ_CHANNEL_STORE`, `HQ_RELAY_LOCKOUT_SECONDS`, `HQ_RELAY_STARTER`). Set them in the same terminal first; `install` saves them (values
   are a port, a host or file paths, never keys) to `<home>/.headquarters/channel/autostart.json`.
 - If `install` says the port is used by another program, pick another `HQ_RELAY_PORT` and repeat.

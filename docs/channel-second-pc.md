@@ -133,6 +133,12 @@ that update:
    How to check: `list --open` shows only tasks that still have to be done.
 3. Copy the skill again for each account (step 17).
 
+## Optional: start sessions from the phone
+
+To let the phone start a listener session on this PC, follow [channel-starter.md](channel-starter.md). Each PC
+has its own starter settings file. **Once, with the update that adds the channel starter (#119):** get the newest
+version (step 16), copy the skill again for each account (step 17) and restart the relay (steps 14 and 15).
+
 ## Team work with Claude Code
 
 Only for team work. The channel does not need these steps.

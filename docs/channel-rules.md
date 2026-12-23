@@ -20,6 +20,9 @@ relay CLI is `tools/channel/relay.ts`.
 - Pass `--account` with the letter in the session name: `listen` then takes messages for that account or without
   one, never another account's, and the phone shows the account as listening. Never guess the letter; when the
   account is unclear, ask the owner once before starting the listener. If there is none, listen without it.
+- A session opened by the channel starter (docs/channel-starter.md) takes its session name, account and the
+  full relay command from its start message, the first prompt of the session, and uses them in every relay
+  command, whatever folder it works in. The start message holds no task.
 - On a message: act, reply with `relay send --notice` under the same session name, restart the listener.
 - Replies, "started", results and "ready for shutdown" use `send --notice`: they are notices, closed from the
   start, so nothing waits for the owner.
