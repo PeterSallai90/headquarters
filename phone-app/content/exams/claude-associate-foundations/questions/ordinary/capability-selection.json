@@ -1,0 +1,123 @@
+{
+  "skill": "capability-selection",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "capability-selection-q001",
+      "scenario": "A regional manager writes a weekly store report over several months. Each time she attaches the same price list and style notes to a new chat and explains the background again. What should she set up?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A Project that holds the files and instructions for this report.",
+          "correct": true,
+          "reason": "A project keeps knowledge and instructions available to all its chats, so the background need not be given again."
+        },
+        {
+          "text": "One very long chat in which she writes every weekly report from now until the end of the year.",
+          "correct": false,
+          "reason": "A chat that grows for months fills the context with old reports and gets harder to steer."
+        },
+        {
+          "text": "A memory entry that asks Claude to remember all the prices and style notes for later chats.",
+          "correct": false,
+          "reason": "Memory is not the place to keep reference documents exactly and under her control."
+        },
+        {
+          "text": "An artifact that contains last week's report, which she copies and edits by hand each week.",
+          "correct": false,
+          "reason": "This reuses the text but gives Claude neither the price list nor the style notes."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/9517075-what-are-projects"
+    },
+    {
+      "id": "capability-selection-q002",
+      "scenario": "A strategy analyst must compare how five competitors changed their service offers this year. She needs a report that shows where each statement comes from. Which capability fits best?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A single chat answer from what Claude already knows about the five companies and their offers.",
+          "correct": false,
+          "reason": "Its knowledge stops at a cutoff and gives no sources she can open."
+        },
+        {
+          "text": "A Project with her own notes, without search, so that the answer stays close to her views.",
+          "correct": false,
+          "reason": "Her notes do not contain what competitors changed, so the report would have gaps."
+        },
+        {
+          "text": "Research, which runs many searches that build on each other and cites sources.",
+          "correct": true,
+          "reason": "The question is broad, needs several sources and a report with citations, which is what Research is for."
+        },
+        {
+          "text": "Code execution on a spreadsheet of company names to work out which offers have changed.",
+          "correct": false,
+          "reason": "Code can compute on data she has, but the facts must first be found."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/11095361-when-should-i-use-web-search-extended-thinking-and-research"
+    },
+    {
+      "id": "capability-selection-q003",
+      "scenario": "A logistics planner has 30,000 rows of delivery times and wants the average delay per depot and a chart. Which capability should she use?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Upload the file and let Claude analyse it with code execution.",
+          "correct": true,
+          "reason": "The figures must be computed from all rows; a program does that and can draw the chart."
+        },
+        {
+          "text": "Paste a sample of fifty rows into the chat and ask Claude to estimate the averages from it.",
+          "correct": false,
+          "reason": "An estimate from a sample does not give the averages per depot that she asked for."
+        },
+        {
+          "text": "Use web search to find typical delivery delays for depots in the same sort of business.",
+          "correct": false,
+          "reason": "Public averages say nothing about her own depots."
+        },
+        {
+          "text": "Put the file in a Project and ask Claude to read through it and tell her what it notices.",
+          "correct": false,
+          "reason": "Reading for impressions does not calculate anything exactly."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude"
+    },
+    {
+      "id": "capability-selection-q004",
+      "scenario": "A project coordinator wants Claude to answer \"what did we agree with this supplier?\" The agreements sit in the team's Drive and in her email, and they change often. Select two things that serve this need.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Upload a copy of the folder once and use that copy for all later questions.",
+          "correct": false,
+          "reason": "A one-time copy goes out of date as soon as the agreements change."
+        },
+        {
+          "text": "Rely on Claude's memory of earlier chats about the supplier for the terms.",
+          "correct": false,
+          "reason": "Memory is no record of agreements and may miss changes made elsewhere."
+        },
+        {
+          "text": "Connect Drive and Gmail so that Claude can search the current sources when asked.",
+          "correct": true,
+          "reason": "Connectors bring in information that lives in other services, as it is at the time of the question."
+        },
+        {
+          "text": "Turn on web search so that Claude can look for the supplier's terms online.",
+          "correct": false,
+          "reason": "Private agreements are not on the web."
+        },
+        {
+          "text": "Ask Claude to cite the email or document behind each agreement, and open it.",
+          "correct": true,
+          "reason": "With the source named, she can check that it is the latest agreement and not an older one."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities"
+    }
+  ]
+}

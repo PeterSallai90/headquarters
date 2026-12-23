@@ -1,0 +1,123 @@
+{
+  "skill": "model-and-effort-selection",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "model-and-effort-selection-q001",
+      "scenario": "An operations lead will have Claude sort 4,000 short customer messages a day into six categories. The categories are clear and cost matters. How should she choose the model?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Start with the most capable model, because wrong categories would annoy the customers.",
+          "correct": false,
+          "reason": "This pays for capability that a clear sorting task may not need, without checking that it does."
+        },
+        {
+          "text": "Choose the newest model at the highest effort, so that no later change of model is needed.",
+          "correct": false,
+          "reason": "Newest and highest is the costliest choice and is not tied to the task."
+        },
+        {
+          "text": "Start with a fast, low-cost model, test it on real messages and move up only if it falls short.",
+          "correct": true,
+          "reason": "Simple, high-volume, cost-sensitive work suits a faster model, and a test on real cases shows whether it is enough."
+        },
+        {
+          "text": "Ask a colleague which model she likes best and use that one for all of the messages.",
+          "correct": false,
+          "reason": "Another person's preference says nothing about quality on these messages."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    },
+    {
+      "id": "model-and-effort-selection-q002",
+      "scenario": "A legal operations specialist asks Claude to compare two long contracts with many clauses that refer to each other. A missed difference could be costly, and there is no hurry. Which choice is most sensible?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A highly capable model, with the result checked by someone who knows contracts.",
+          "correct": true,
+          "reason": "Complex reasoning where accuracy matters justifies the stronger model, and the stakes still require review."
+        },
+        {
+          "text": "The fastest model, because it can run the comparison several times in the same period.",
+          "correct": false,
+          "reason": "Repeating a weaker analysis does not make it see cross-references better."
+        },
+        {
+          "text": "The cheapest model, because a lawyer will look at the contracts in any case later on.",
+          "correct": false,
+          "reason": "A weak first pass can miss differences that the reviewer then does not look for."
+        },
+        {
+          "text": "A highly capable model, after which no person needs to check, since it is the strongest one.",
+          "correct": false,
+          "reason": "A stronger model still makes mistakes, and the cost of one here is high."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    },
+    {
+      "id": "model-and-effort-selection-q003",
+      "scenario": "A communications assistant uses a capable model at the highest effort to shorten short internal notices. She keeps reaching her usage limit before the afternoon. The shortened notices are simple. What should she do first?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Keep the setting and send all the notices together at the start of each working day.",
+          "correct": false,
+          "reason": "The same heavy setting still spends the same usage, only earlier."
+        },
+        {
+          "text": "Ask Claude in each prompt to use as little of her usage limit as it possibly can.",
+          "correct": false,
+          "reason": "The effort setting governs how much work is spent; a request in the text is not that control."
+        },
+        {
+          "text": "Lower the effort for these routine edits and see whether the quality stays good.",
+          "correct": true,
+          "reason": "Higher effort takes more time and usage. Routine tasks usually do well at low or medium."
+        },
+        {
+          "text": "Stop using Claude for the notices and shorten all of them by hand from now on.",
+          "correct": false,
+          "reason": "This gives up a useful task although one setting can be changed."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/8664678-change-the-model-effort-and-thinking-settings"
+    },
+    {
+      "id": "model-and-effort-selection-q004",
+      "scenario": "A team lead wants to move a working report workflow to a different model because a colleague says it is \"clearly better\". The reports go to clients. What should she do before switching? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Compare accuracy and quality together with speed and cost against what she needs.",
+          "correct": true,
+          "reason": "A better choice must meet the quality needed at an acceptable speed and cost."
+        },
+        {
+          "text": "Run both models on real examples from the workflow, including difficult cases.",
+          "correct": true,
+          "reason": "Only her own tasks show whether the other model is better for this work."
+        },
+        {
+          "text": "Switch for a week and go back if a client complains about a report.",
+          "correct": false,
+          "reason": "This tests on clients, and many faults are never reported."
+        },
+        {
+          "text": "Ask the new model whether it would do the reports better than the old one.",
+          "correct": false,
+          "reason": "A model's claim about itself is not a measurement."
+        },
+        {
+          "text": "Choose it if its first answer to a new question reads more fluently.",
+          "correct": false,
+          "reason": "One fluent answer says little about accuracy on the real reports."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    }
+  ]
+}
