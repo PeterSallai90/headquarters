@@ -4,28 +4,28 @@
   "questions": [
     {
       "id": "hallucination-detection-and-verification-q001",
-      "scenario": "A consultant asks Claude for background on a small regional industry. The answer includes a precise growth figure, a named study and a publication year, but he gave no sources and did not turn on search. The client slide is due today. What should he do with the figure?",
+      "scenario": "A museum researcher gets a note from Claude with three references, each with author and year. She looks up the first and cannot find that it exists. The note will be printed in an exhibition catalogue. What should she do?",
       "select": 1,
       "options": [
         {
-          "text": "Find the named study and confirm the figure there, and leave it out if he cannot.",
+          "text": "Check all three: that each exists and says what the note claims, and use only those that do.",
           "correct": true,
-          "reason": "Precise specifics on a niche topic without a source are where made-up content gathers. Only the source itself can confirm them."
+          "reason": "One reference that cannot be found casts doubt on the others, and an existing source may still not support the claim."
         },
         {
-          "text": "Use it, because a named study and a year show that Claude took it from a real publication.",
+          "text": "Delete the first reference and print the note with the other two, which were not found to be wrong.",
           "correct": false,
-          "reason": "Claude can produce a convincing study name and year that do not exist or do not say this."
+          "reason": "Not yet checked is not the same as correct."
         },
         {
-          "text": "Ask Claude in the same chat whether the study and the figure are real, and use it if so.",
+          "text": "Ask Claude for a different reference to replace the first one and put it straight into the note.",
           "correct": false,
-          "reason": "The same source is judging itself; a confident yes is not independent confirmation."
+          "reason": "The replacement can be just as invented and would also go out unchecked."
         },
         {
-          "text": "Round the figure and write \"about\" in front of it, so that a small error does not matter.",
+          "text": "Keep all three and add a line saying that one of the sources could not be located by the museum.",
           "correct": false,
-          "reason": "Rounding hides the doubt. The figure may be wholly invented, not slightly wrong."
+          "reason": "This prints a claim that may be false and leaves the other two unverified."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/next-token-prediction"

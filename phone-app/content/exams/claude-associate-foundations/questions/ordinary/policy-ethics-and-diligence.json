@@ -1,0 +1,118 @@
+{
+  "skill": "policy-ethics-and-diligence",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "policy-ethics-and-diligence-q001",
+      "scenario": "A consultant used Claude to draft much of a report. The client contract asks suppliers to say when AI is used. A colleague says the report was edited, so there is nothing to tell. What should the consultant do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Say nothing, because after editing the report counts as the consultant's own work.",
+          "correct": false,
+          "reason": "The contract asks for the information."
+        },
+        {
+          "text": "Add a note that AI may have made errors, so that the client should check the figures.",
+          "correct": false,
+          "reason": "This shifts checking to the client; the consultant remains responsible."
+        },
+        {
+          "text": "Mention AI only if the client asks about it directly at some later meeting or call.",
+          "correct": false,
+          "reason": "Waiting to be asked does not meet a duty to say."
+        },
+        {
+          "text": "Tell the client how AI was used, as agreed, and stand behind the checked content.",
+          "correct": true,
+          "reason": "Transparency means being honest about the AI's role with those who need to know, and editing does not remove that."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    },
+    {
+      "id": "policy-ethics-and-diligence-q002",
+      "scenario": "An office's AI policy forbids entering personal data but says nothing about meeting recordings turned into text. Several staff, trained on the policy, each ask whether transcripts are allowed. What kind of problem is this, and what helps?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A training gap: run the same training again so that staff remember the policy better.",
+          "correct": false,
+          "reason": "Repeating training cannot supply a rule that does not exist."
+        },
+        {
+          "text": "A policy gap: decide the rule for transcripts and add it to the policy now.",
+          "correct": true,
+          "reason": "Trained staff ask because the policy gives no answer, so the policy itself must be completed."
+        },
+        {
+          "text": "A discipline problem: remind staff that asking such questions delays their work.",
+          "correct": false,
+          "reason": "Asking is good practice, and discouraging it leads to hidden use."
+        },
+        {
+          "text": "No problem yet: wait for the yearly review and let each person decide until then.",
+          "correct": false,
+          "reason": "Meanwhile sensitive text may be handled in different ways."
+        }
+      ],
+      "source": "https://academy.claude.com/tutorials/claude-for-nonprofits-data-handling-and-your-ai-use-policy"
+    },
+    {
+      "id": "policy-ethics-and-diligence-q003",
+      "scenario": "A recruiter notices that Claude's shortlist summaries describe candidates with career breaks more negatively. The policy does not mention this. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Keep using the summaries, since the policy does not forbid this kind of wording.",
+          "correct": false,
+          "reason": "Not forbidden does not mean fine when people may be treated unfairly."
+        },
+        {
+          "text": "Delete the career dates from the summaries after Claude has written them each time.",
+          "correct": false,
+          "reason": "The negative wording may remain, and the cause is not addressed."
+        },
+        {
+          "text": "Ask Claude to confirm that it is not biased and record the answer in the file.",
+          "correct": false,
+          "reason": "Such a confirmation does not check the summaries."
+        },
+        {
+          "text": "Stop relying on them, check against job criteria and raise the bias with the policy owner.",
+          "correct": true,
+          "reason": "An unclear policy does not make it acceptable. The risk of bias should be named, handled and turned into a clear rule."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-for-k-12-educators/ethics-responsible-use"
+    },
+    {
+      "id": "policy-ethics-and-diligence-q004",
+      "scenario": "A team lead finds that staff send Claude's replies to members of the public without reading them. The policy clearly requires review, and staff say they did not know how to review quickly. What is the best corrective action?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Write a longer policy that repeats the review rule in several different sections.",
+          "correct": false,
+          "reason": "The rule was already clear; more text does not teach the skill."
+        },
+        {
+          "text": "Train staff on how to review, with a short checklist, and check early replies.",
+          "correct": true,
+          "reason": "The rule exists but people cannot apply it, which is a training gap. Practice and checking close it."
+        },
+        {
+          "text": "Stop all use of Claude in the team for good, because the rule has been broken once.",
+          "correct": false,
+          "reason": "This removes the value without closing the gap."
+        },
+        {
+          "text": "Add a line to every reply saying that it was not checked by any member of staff.",
+          "correct": false,
+          "reason": "This admits the lapse to the public and leaves it in place."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/workflow-augmentation"
+    }
+  ]
+}

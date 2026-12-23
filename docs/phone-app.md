@@ -265,7 +265,7 @@ The other texts (write code, key, offline, locked, busy, cancelled) are the ones
 
 Knowledge cards and a quiz for the exam "Claude Certified Associate - Foundations". The section needs no PC,
 no fingerprint and no internet (only the source links open a web page). All items are practice items written
-by the team, not real exam questions. The quiz questions are not written yet. When there is no question for
+by the team, not real exam questions. When there is no question for
 the chosen domains, "Quiz" says "No question available for this choice."
 
 **Open it:** on the first screen tap "Exam practice", then "Cards" or "Quiz".

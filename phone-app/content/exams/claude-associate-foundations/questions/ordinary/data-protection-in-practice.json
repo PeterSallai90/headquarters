@@ -1,0 +1,123 @@
+{
+  "skill": "data-protection-in-practice",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "data-protection-in-practice-q001",
+      "scenario": "A clinic administrator wants a spreadsheet formula that flags patients with three missed appointments. Policy forbids entering patient data into AI tools. She has the appointment export open. How can she still get help from Claude?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Paste the real rows with the patient names removed and ask Claude for the formula.",
+          "correct": false,
+          "reason": "The rows are still patient data, which the policy forbids entering."
+        },
+        {
+          "text": "Upload the export and tell Claude to return only the formula and never to repeat any patient.",
+          "correct": false,
+          "reason": "What is uploaded is disclosed, whatever comes back."
+        },
+        {
+          "text": "Give up the idea, because any help with a task about patients breaks the policy.",
+          "correct": false,
+          "reason": "The policy covers the data, and the formula can be built without it."
+        },
+        {
+          "text": "Describe the columns with a few made-up rows, then apply the formula to the real file herself.",
+          "correct": true,
+          "reason": "Claude needs the structure and the rule, not the patients. Splitting the task keeps the real data out."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/understanding-privacy-and-data"
+    },
+    {
+      "id": "data-protection-in-practice-q002",
+      "scenario": "An HR officer on a company plan believes that an incognito chat is private from everyone and wants to paste a confidential grievance into it. What should a colleague tell her? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "It is safe, because nothing typed into an incognito chat is ever stored anywhere.",
+          "correct": false,
+          "reason": "This is not true: such chats are retained for a period."
+        },
+        {
+          "text": "The chat is still retained for a time and can appear in the company's data export.",
+          "correct": true,
+          "reason": "Incognito keeps it out of history and memory, not out of retention or organisational exports."
+        },
+        {
+          "text": "Incognito does not decide what may be shared; the company's data rules still apply.",
+          "correct": true,
+          "reason": "Whether a grievance may be entered at all is a matter of policy and classification."
+        },
+        {
+          "text": "It is safe if she closes the chat window immediately after reading the answer.",
+          "correct": false,
+          "reason": "Closing does not end retention, and the data has been disclosed."
+        },
+        {
+          "text": "Incognito chats are used to train models, so she should use a normal chat instead.",
+          "correct": false,
+          "reason": "Incognito chats are not used for training, and a normal chat keeps more."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/12260368-use-incognito-chats"
+    },
+    {
+      "id": "data-protection-in-practice-q003",
+      "scenario": "A finance controller wants to analyse a confidential payroll file with code execution. Network access is on, and the file arrived from an outside agency. What is the main precaution?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Rename the columns so that the file does not look like it has anything to do with pay.",
+          "correct": false,
+          "reason": "The values stay readable and the risk of sending data out remains."
+        },
+        {
+          "text": "Ask Claude in the prompt to promise that it will not send any of the data anywhere.",
+          "correct": false,
+          "reason": "A promise in text is not a technical limit."
+        },
+        {
+          "text": "Split the file into several parts and upload them one after the other in the same chat.",
+          "correct": false,
+          "reason": "All the data is still there, with the same network access."
+        },
+        {
+          "text": "Turn network access off or limit it, and watch what Claude does with the file.",
+          "correct": true,
+          "reason": "Hidden instructions in a file could try to send data out. Limiting network access closes that route."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude"
+    },
+    {
+      "id": "data-protection-in-practice-q004",
+      "scenario": "A team member on a company Team plan says she may enter client contracts freely, because business chats are not used to train models by default. What is the correct view?",
+      "select": 1,
+      "options": [
+        {
+          "text": "She is right: if the data is not used for training, there is no other data risk at all.",
+          "correct": false,
+          "reason": "Sharing, retention and access still matter."
+        },
+        {
+          "text": "The training default does not answer whether policy and contracts allow this data.",
+          "correct": true,
+          "reason": "Training use is only one question. Classification, client terms and company rules still decide what may be entered."
+        },
+        {
+          "text": "She may enter them if she gives each answer a thumbs up so that the chat is kept.",
+          "correct": false,
+          "reason": "Feedback can allow the chat to be used, which works against what she relies on."
+        },
+        {
+          "text": "No client data may ever be used with any AI tool, whatever the company policy says.",
+          "correct": false,
+          "reason": "Many organisations allow some use under rules; the policy decides."
+        }
+      ],
+      "source": "https://privacy.claude.com/en/articles/7996868-is-my-data-used-for-model-training"
+    }
+  ]
+}

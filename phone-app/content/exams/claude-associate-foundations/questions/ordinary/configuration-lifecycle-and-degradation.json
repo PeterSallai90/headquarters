@@ -4,28 +4,28 @@
   "questions": [
     {
       "id": "configuration-lifecycle-and-degradation-q001",
-      "scenario": "A Project for newsletters worked well for a year. Since a company reorganisation, drafts name teams that no longer exist. Nobody edited the instructions. What should the owner check first?",
+      "scenario": "A council clerk's Project turns meeting notes into one-page minutes. Since last week the minutes run to six pages in a new layout. The only change she knows of: a colleague added a large annual report to the project knowledge. What should she do?",
       "select": 1,
       "options": [
         {
-          "text": "The instructions, by rewriting all of them in much stricter and more detailed language.",
+          "text": "Add \"keep it to one page\" to the instructions and leave the report where it is in the Project.",
           "correct": false,
-          "reason": "The instructions did not change and are unlikely to hold the team names."
+          "reason": "This may hide the length, but the unrelated file still steers content and layout."
         },
         {
-          "text": "The model, by switching to a more capable one and generating the drafts once more.",
+          "text": "Delete every knowledge file and every memory, then set the whole Project up again from the start.",
           "correct": false,
-          "reason": "A stronger model reads the same outdated material."
+          "reason": "This throws away what worked before the cause has been found."
         },
         {
-          "text": "The prompts, by asking writers to say in each chat that there was a reorganisation.",
+          "text": "Ask the clerks to cut each set of minutes down by hand until the problem disappears by itself.",
           "correct": false,
-          "reason": "This works around the stale source and leaves it in place."
+          "reason": "Nothing suggests it will disappear while the file stays."
         },
         {
-          "text": "The knowledge files and memory for the old team names, and replace what is outdated.",
+          "text": "Test the same notes with the report taken out, and move it elsewhere if that restores the minutes.",
           "correct": true,
-          "reason": "The symptom is old facts. Stale files and remembered details are the layers that carry facts."
+          "reason": "The change in quality began with a change in the knowledge. Testing that one layer shows whether it is the cause."
         }
       ],
       "source": "https://academy.claude.com/courses/claude-101/introduction-to-projects"

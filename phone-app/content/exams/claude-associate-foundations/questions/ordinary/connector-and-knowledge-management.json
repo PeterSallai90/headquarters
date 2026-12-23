@@ -4,7 +4,7 @@
   "questions": [
     {
       "id": "connector-and-knowledge-management-q001",
-      "scenario": "A product team keeps a price sheet in Google Docs that changes weekly. A Project uses an uploaded PDF copy of it, and drafts often quote old prices. What is the best change?",
+      "scenario": "A product manager keeps a price list as a Google Doc that changes weekly. Her private Project holds an uploaded PDF copy of it, and drafts often quote old prices. What is the best change?",
       "select": 1,
       "options": [
         {
@@ -23,7 +23,7 @@
           "reason": "An uploaded file is a fixed copy. A Doc added from Drive keeps the project's knowledge current."
         },
         {
-          "text": "Ask staff to type the current prices into each chat before they request a draft.",
+          "text": "Type the current prices into each chat before she requests a new draft from Claude.",
           "correct": false,
           "reason": "This invites typing errors and is easily forgotten."
         }
@@ -43,7 +43,7 @@
         {
           "text": "Add an index chat that lists every file and hope other chats in the project use it.",
           "correct": false,
-          "reason": "Chats do not share context with each other, so the list would not reach them."
+          "reason": "A list made in one chat is not reliably known in the others; it would have to be in the project knowledge."
         },
         {
           "text": "Upload the final reports a second time so that they count for more than the drafts.",
