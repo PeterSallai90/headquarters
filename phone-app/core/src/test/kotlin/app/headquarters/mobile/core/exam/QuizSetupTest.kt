@@ -2,7 +2,6 @@ package app.headquarters.mobile.core.exam
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -253,7 +252,7 @@ class QuizSetupTest {
         assertTrue(screen is ExamScreen.Home)
         setUpQuiz()
         assertEquals(10, quizSetup.preset)
-        assertNotEquals(10, quizSetup.available)
+        assertEquals(60, quizSetup.available)
         assertTrue(quizSetup.domains.all { it.ticked })
     }
 }
