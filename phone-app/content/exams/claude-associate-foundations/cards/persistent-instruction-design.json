@@ -21,9 +21,9 @@
     },
     {
       "id": "persistent-instruction-design-c004",
-      "front": "What should persistent instructions say about unusual inputs, such as missing data?",
-      "back": "What to do in that case, for example to say that the information is missing and not to estimate it.\n\nThinking ahead about such cases keeps the outputs uniform and reduces made-up content.",
-      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+      "front": "Before you save instructions for a repeated task, which cases should you think through?",
+      "back": "Not only the typical request but also the edge cases: unusual, incomplete or difficult inputs. Say how Claude should handle them.\n\nThen try such cases before others rely on the instructions.",
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
     },
     {
       "id": "persistent-instruction-design-c005",
