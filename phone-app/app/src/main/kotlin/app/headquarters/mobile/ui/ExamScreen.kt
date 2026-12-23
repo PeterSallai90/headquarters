@@ -39,6 +39,7 @@ fun ExamScreen(exam: ExamModel, onBack: () -> Unit) {
             screen.exams.forEach { entry ->
                 Heading(entry.name)
                 Button(onClick = { exam.openCards(entry.id) }, modifier = Modifier.fillMaxWidth()) { Text("Cards") }
+                Button(onClick = { exam.openQuiz(entry.id) }, modifier = Modifier.fillMaxWidth()) { Text("Quiz") }
                 Text(
                     "These are practice items written by the team, not real exam questions.",
                     style = MaterialTheme.typography.bodySmall,
@@ -48,6 +49,10 @@ fun ExamScreen(exam: ExamModel, onBack: () -> Unit) {
         is ExamScreen.Setup -> CardSetup(screen, state.notice, exam)
         is ExamScreen.Card -> CardPage(screen, state.notice, state.confirmLeave, exam)
         is ExamScreen.Result -> CardResultPage(screen, state.notice, exam)
+        is ExamScreen.QuizSetup -> QuizSetupPage(screen, state.notice, exam)
+        is ExamScreen.Question -> QuestionPage(screen, state.notice, state.confirmLeave, exam)
+        is ExamScreen.QuizResult -> QuizResultPage(screen, state.notice, exam)
+        is ExamScreen.Review -> ReviewPage(screen, state.notice, exam)
     }
 }
 

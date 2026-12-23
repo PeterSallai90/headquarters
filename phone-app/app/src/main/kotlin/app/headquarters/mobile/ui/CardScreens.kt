@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import app.headquarters.mobile.core.exam.DomainChoice
 import app.headquarters.mobile.core.exam.ExamModel
 import app.headquarters.mobile.core.exam.ExamScreen
 import app.headquarters.mobile.core.exam.Rating
@@ -46,18 +47,7 @@ internal fun CardSetup(setup: ExamScreen.Setup, notice: String?, exam: ExamModel
     Page("Cards", exam::back) {
         Notice(notice)
         Heading("Domains")
-        setup.domains.forEach { domain ->
-            Row(
-                Modifier.fillMaxWidth()
-                    .toggleable(value = domain.ticked, role = Role.Checkbox) { exam.toggleDomain(domain.id) }
-                    .heightIn(min = 48.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Checkbox(checked = domain.ticked, onCheckedChange = null)
-                Text(domain.name)
-            }
-        }
+        DomainTicks(setup.domains, exam::toggleDomain)
         Heading("Number of cards")
         Option("All (${setup.available})", selected = setup.allCards, enabled = true, onClick = exam::useAll)
         Option("Own number", selected = !setup.allCards, enabled = true, onClick = exam::useOwnNumber)
@@ -74,6 +64,23 @@ internal fun CardSetup(setup: ExamScreen.Setup, notice: String?, exam: ExamModel
         setup.note?.let { Text(it) }
         Button(onClick = exam::start, enabled = setup.startEnabled, modifier = Modifier.fillMaxWidth()) {
             Text("Start")
+        }
+    }
+}
+
+/** One ticked row per domain. */
+@Composable
+internal fun DomainTicks(domains: List<DomainChoice>, onToggle: (String) -> Unit) {
+    domains.forEach { domain ->
+        Row(
+            Modifier.fillMaxWidth()
+                .toggleable(value = domain.ticked, role = Role.Checkbox) { onToggle(domain.id) }
+                .heightIn(min = 48.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Checkbox(checked = domain.ticked, onCheckedChange = null)
+            Text(domain.name)
         }
     }
 }
