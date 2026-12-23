@@ -1,0 +1,90 @@
+{
+  "skill": "output-adaptation-and-format",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "output-adaptation-and-format-q001",
+      "scenario": "A charity treasurer has a list of 900 donations and needs totals by campaign for the auditors. Claude gives totals in a chat answer. How should the totals be produced?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Upload the list and have Claude calculate with code, then spot-check against the records.",
+          "correct": true,
+          "reason": "A program run on the data gives exact and repeatable sums, and a check confirms that the right rows went in."
+        },
+        {
+          "text": "Ask Claude to add the donations in the chat again, slowly and step by step, to be sure.",
+          "correct": false,
+          "reason": "Figures written as text are not a reliable calculation, even when done step by step."
+        },
+        {
+          "text": "Ask Claude to present the same totals in a neat table that the auditors can read easily.",
+          "correct": false,
+          "reason": "A table changes the look, not how the numbers were obtained."
+        },
+        {
+          "text": "Round all totals to the nearest thousand so that small calculation errors do not show.",
+          "correct": false,
+          "reason": "Auditors need exact figures, and rounding hides errors instead of removing them."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude"
+    },
+    {
+      "id": "output-adaptation-and-format-q002",
+      "scenario": "A training lead builds a two-page onboarding guide with Claude. She will revise it over several days and share it with new hires. The text is growing inside the chat and is hard to follow between her comments. Which form fits best?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A longer chat answer that repeats the whole guide after each comment that she makes.",
+          "correct": false,
+          "reason": "Repeating it in the chat keeps the document buried among the messages."
+        },
+        {
+          "text": "A list of short bullet points in the chat that new hires can copy into their own notes.",
+          "correct": false,
+          "reason": "Bullets lose the guide and give new hires extra work."
+        },
+        {
+          "text": "An artifact, where the guide stands on its own and can be edited and shared.",
+          "correct": true,
+          "reason": "Substantial content that will be revised and reused is what an artifact is for."
+        },
+        {
+          "text": "A table with one row for each change she asked for, without the full text of the guide.",
+          "correct": false,
+          "reason": "A change list may help her, but it is not the guide the new hires need."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them"
+    },
+    {
+      "id": "output-adaptation-and-format-q003",
+      "scenario": "An engineer has a detailed technical report from Claude about a server outage. The managing director must decide by tomorrow whether to pay for a backup system. What should the engineer ask Claude to do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Rewrite it for the director: the decision, cost, risk and recommendation on one page. Then check it.",
+          "correct": true,
+          "reason": "Naming the reader, the purpose and the form adapts the content to the decision, and the check guards against lost or changed facts."
+        },
+        {
+          "text": "Make the technical report shorter by removing every second paragraph from it throughout.",
+          "correct": false,
+          "reason": "Cutting by position ignores what the director needs and can remove the key facts."
+        },
+        {
+          "text": "Add a glossary of the technical terms at the end of the full report and send the whole report.",
+          "correct": false,
+          "reason": "The director still has to search a technical report for the decision."
+        },
+        {
+          "text": "Put the report into slides with the same headings and text, so that it looks more executive.",
+          "correct": false,
+          "reason": "A new format with the same content does not serve a different reader."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-description"
+    }
+  ]
+}

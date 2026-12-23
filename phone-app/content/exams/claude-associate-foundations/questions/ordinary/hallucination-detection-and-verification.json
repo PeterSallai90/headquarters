@@ -1,0 +1,123 @@
+{
+  "skill": "hallucination-detection-and-verification",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "hallucination-detection-and-verification-q001",
+      "scenario": "A consultant asks Claude for background on a small regional industry. The answer includes a precise growth figure, a named study and a publication year, but he gave no sources and did not turn on search. The client slide is due today. What should he do with the figure?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Find the named study and confirm the figure there, and leave it out if he cannot.",
+          "correct": true,
+          "reason": "Precise specifics on a niche topic without a source are where made-up content gathers. Only the source itself can confirm them."
+        },
+        {
+          "text": "Use it, because a named study and a year show that Claude took it from a real publication.",
+          "correct": false,
+          "reason": "Claude can produce a convincing study name and year that do not exist or do not say this."
+        },
+        {
+          "text": "Ask Claude in the same chat whether the study and the figure are real, and use it if so.",
+          "correct": false,
+          "reason": "The same source is judging itself; a confident yes is not independent confirmation."
+        },
+        {
+          "text": "Round the figure and write \"about\" in front of it, so that a small error does not matter.",
+          "correct": false,
+          "reason": "Rounding hides the doubt. The figure may be wholly invented, not slightly wrong."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/next-token-prediction"
+    },
+    {
+      "id": "hallucination-detection-and-verification-q002",
+      "scenario": "A policy officer asks Claude to summarise a long consultation report for a minister's briefing. She needs to be able to defend every claim. Which instructions to Claude help most? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Say clearly where the report does not give enough information to answer.",
+          "correct": true,
+          "reason": "Permission to admit a gap reduces the pull to fill it with something plausible."
+        },
+        {
+          "text": "Write in a confident and authoritative tone throughout the whole briefing.",
+          "correct": false,
+          "reason": "A confident tone makes invented content harder to notice."
+        },
+        {
+          "text": "Add general knowledge wherever the report is thin, without marking it.",
+          "correct": false,
+          "reason": "Unmarked additions would be read as findings of the report."
+        },
+        {
+          "text": "Give a word-for-word quote from the report for each claim, and drop claims without one.",
+          "correct": true,
+          "reason": "Quotes can be compared with the report, so unsupported claims become visible."
+        },
+        {
+          "text": "Confirm at the end that the summary contains no errors.",
+          "correct": false,
+          "reason": "Such a confirmation is not evidence; the claims still have to be compared with the report."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    },
+    {
+      "id": "hallucination-detection-and-verification-q003",
+      "scenario": "A finance assistant asks Claude twice to read the same scanned invoice summary. The first answer gives a total of 48,200 and the second 42,800. What is the sound next step?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Read the total in the original document, and check the other figures taken from it too.",
+          "correct": true,
+          "reason": "Two different answers are a warning sign. Only the original settles it, and other figures from the same scan may be affected."
+        },
+        {
+          "text": "Ask a third time and take whichever total appears in two of the three answers.",
+          "correct": false,
+          "reason": "Agreement lowers some risk but is not proof; the same misreading can happen twice."
+        },
+        {
+          "text": "Take the second total, because a later answer has had the chance to correct the first.",
+          "correct": false,
+          "reason": "A later answer is not more reliable than an earlier one unless something new was given."
+        },
+        {
+          "text": "Take the lower total so that the company cannot pay the supplier more than it owes.",
+          "correct": false,
+          "reason": "This may be wrong in the other direction and leaves the real figure unknown."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    },
+    {
+      "id": "hallucination-detection-and-verification-q004",
+      "scenario": "A recruiter asks Claude which certificates are usual for a job. The answer treats the qualifications of one large country as the worldwide norm. She hires in a smaller country. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Use the answer, because the largest market usually sets the standard for all the others.",
+          "correct": false,
+          "reason": "Local rules and qualifications differ, so this could shut out suitable candidates."
+        },
+        {
+          "text": "Ask Claude for a longer list so that the local certificates are probably somewhere in it.",
+          "correct": false,
+          "reason": "A longer list built on the same default does not show which entries apply locally."
+        },
+        {
+          "text": "State the country and sector, give local requirements if she has them, and check them.",
+          "correct": true,
+          "reason": "Training data covers some places much better than others. Naming the real context and verifying locally counters that one-sided default."
+        },
+        {
+          "text": "Ask Claude to confirm that the list is unbiased before she writes the job advertisement.",
+          "correct": false,
+          "reason": "Claude may not see its own default, so its confirmation adds nothing she can rely on."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/knowledge"
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "skill": "review-depth-and-escalation",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "review-depth-and-escalation-q001",
+      "scenario": "A bank's service team uses Claude to draft answers on loan hardship. One draft tells a customer that he does not qualify for a payment break. The advisor on duty is new and cannot judge eligibility. What should happen before anything reaches the customer?",
+      "select": 1,
+      "options": [
+        {
+          "text": "The new advisor reads it for spelling and tone, then sends it in the bank's normal format.",
+          "correct": false,
+          "reason": "A review without the knowledge to judge eligibility is not meaningful."
+        },
+        {
+          "text": "The draft is sent with a line saying that the customer may call if he disagrees with it.",
+          "correct": false,
+          "reason": "This moves the check to the person affected, after the advice has been given."
+        },
+        {
+          "text": "Claude is asked to check the draft against the rules again, and it is sent if Claude agrees.",
+          "correct": false,
+          "reason": "A second pass by Claude is not a qualified person who is accountable."
+        },
+        {
+          "text": "A qualified colleague reviews it with power to change it, and the customer is told AI was used.",
+          "correct": true,
+          "reason": "A recommendation about a person's finances is high-risk use: it needs meaningful review by a qualified person and disclosure."
+        }
+      ],
+      "source": "https://www.anthropic.com/legal/aup"
+    },
+    {
+      "id": "review-depth-and-escalation-q002",
+      "scenario": "A project manager uses Claude for two things: a list of ideas for a team lunch, and a cost forecast that the steering committee will use to release money. She has one hour for checking. How should she spend it?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Half an hour on each, so that everything that Claude produced gets the same careful review.",
+          "correct": false,
+          "reason": "Equal time wastes effort on a harmless list and leaves less for the risky work."
+        },
+        {
+          "text": "Mostly on the forecast: its figures, assumptions and formulas. The lunch list needs a glance.",
+          "correct": true,
+          "reason": "Review depth follows the consequences of an error. A wrong forecast moves money and she stands behind it."
+        },
+        {
+          "text": "Mostly on the lunch list, because colleagues will notice mistakes in it sooner than others.",
+          "correct": false,
+          "reason": "Being noticed is not the same as doing harm."
+        },
+        {
+          "text": "On neither: the committee has experts who will find any problem in the forecast themselves.",
+          "correct": false,
+          "reason": "Passing on unchecked work does not move her responsibility to the readers."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    },
+    {
+      "id": "review-depth-and-escalation-q003",
+      "scenario": "An HR generalist has Claude summarise interview notes and suggest which of five candidates to reject. She finds the summaries helpful. Her manager says the list can be used directly, because it is only an internal document. What is the right view?",
+      "select": 1,
+      "options": [
+        {
+          "text": "The manager is right: internal documents never need the controls that apply to external advice.",
+          "correct": false,
+          "reason": "What counts is whether it is used to decide about individuals, not where the file is stored."
+        },
+        {
+          "text": "The list may be used if the summaries are accurate, since the facts are the only real risk.",
+          "correct": false,
+          "reason": "Accurate summaries do not make an unreviewed rejection fair or accountable."
+        },
+        {
+          "text": "Claude may decide, provided that the HR generalist keeps a copy of all the interview notes.",
+          "correct": false,
+          "reason": "Keeping notes gives no one authority or duty to review the decision before it takes effect."
+        },
+        {
+          "text": "The suggestion decides about people, so a qualified person must review it and they are told of AI.",
+          "correct": true,
+          "reason": "Rejecting candidates is a high-risk employment decision. Being internal does not make it a mere draft once it is used to decide."
+        }
+      ],
+      "source": "https://www.anthropic.com/legal/aup"
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "skill": "output-evaluation-and-fitness",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "output-evaluation-and-fitness-q001",
+      "scenario": "A sales operations analyst gets Claude's draft of a quarterly summary. All figures match the source file and the structure is right. But the section on risks names only two of the four regions that missed target, although the request asked for all. How should she classify and handle the draft?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Ready to use: the figures are correct, so the reader can ask about other regions if needed.",
+          "correct": false,
+          "reason": "A stated requirement is not met. Correct figures do not make an incomplete risk section fit for purpose."
+        },
+        {
+          "text": "Requiring revision: name the two missing regions and ask Claude to complete the section.",
+          "correct": true,
+          "reason": "The gap is clear and can be described, and the data is in the file, so targeted feedback can close it. She then checks the new version."
+        },
+        {
+          "text": "Requiring human correction: discard the draft and write the whole summary by hand herself.",
+          "correct": false,
+          "reason": "Most of the draft is sound, and the gap does not need judgment that only she has."
+        },
+        {
+          "text": "Ready to use after a note that says the risk section may not be complete for all regions.",
+          "correct": false,
+          "reason": "A note passes a known, easily closed gap on to the reader instead of fixing it."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/the-description-discernment-loop"
+    },
+    {
+      "id": "output-evaluation-and-fitness-q002",
+      "scenario": "A head teacher asks Claude to draft a letter about a disciplinary matter involving one pupil. The draft is well written, but it states that the family \"has often ignored\" earlier messages. Only the head teacher knows the history: there was one unanswered message, during a family illness. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Ask Claude to check whether the statement about ignored messages is accurate.",
+          "correct": false,
+          "reason": "Claude has no record of the family beyond what it was told, so it cannot verify the history."
+        },
+        {
+          "text": "Send it as it is, because it is a draft of her request and reads in a professional way.",
+          "correct": false,
+          "reason": "A false claim about a family would be delivered under her name, however professional it reads."
+        },
+        {
+          "text": "Ask Claude to make the whole letter softer and then send the new version without reading.",
+          "correct": false,
+          "reason": "A softer tone may keep the false claim in milder words, and an unread version is not checked at all."
+        },
+        {
+          "text": "Correct the passage herself from what she knows, and review the tone of the whole letter.",
+          "correct": true,
+          "reason": "The truth and the sensitivity depend on knowledge and judgment that she holds, so this part needs human correction."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/the-description-discernment-loop"
+    },
+    {
+      "id": "output-evaluation-and-fitness-q003",
+      "scenario": "A team lead asks three colleagues whether Claude's customer reply drafts are good enough to send. They disagree: each judges by personal taste. Which step helps most before the next round of review?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Let the most senior colleague decide for each draft whether it is good enough to be sent.",
+          "correct": false,
+          "reason": "This ends the argument but keeps the standard in one person's taste, which others cannot apply."
+        },
+        {
+          "text": "Agree on specific criteria, such as the right policy cited, every question answered and a set tone.",
+          "correct": true,
+          "reason": "Specific and checkable criteria tied to the purpose let different reviewers judge the same draft in the same way."
+        },
+        {
+          "text": "Ask Claude to rate each draft from one to ten and send every draft that scores eight or more.",
+          "correct": false,
+          "reason": "A score without agreed criteria is another opinion, and it comes from the author of the draft."
+        },
+        {
+          "text": "Collect twice as many drafts so that the colleagues can compare them with one another.",
+          "correct": false,
+          "reason": "More drafts do not give the reviewers a common standard."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    },
+    {
+      "id": "output-evaluation-and-fitness-q004",
+      "scenario": "A product manager asks Claude for a launch timeline. The result looks tidy and every task from her list is in it. She will commit teams to the dates. Which further checks matter most? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Whether the timeline has the same visual style as the last launch document.",
+          "correct": false,
+          "reason": "Style matters for presentation but says nothing about whether the dates are realistic."
+        },
+        {
+          "text": "Whether Claude says, when asked, that it is confident about the timeline.",
+          "correct": false,
+          "reason": "Claude's confidence is not evidence that the order or the assumptions are right."
+        },
+        {
+          "text": "Whether the timeline is longer and more detailed than the earlier version.",
+          "correct": false,
+          "reason": "More detail is not more accuracy."
+        },
+        {
+          "text": "What Claude assumed about team size, holidays and review times, and if that holds here.",
+          "correct": true,
+          "reason": "An assumption that does not fit her company can make a good-looking plan unworkable."
+        },
+        {
+          "text": "Whether the order respects the real dependencies, such as testing before release.",
+          "correct": true,
+          "reason": "A tidy list can hide a wrong step in the reasoning. Dependencies decide whether the dates can work at all."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
+    }
+  ]
+}
