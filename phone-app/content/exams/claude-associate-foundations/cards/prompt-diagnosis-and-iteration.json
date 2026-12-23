@@ -1,0 +1,35 @@
+{
+  "skill": "prompt-diagnosis-and-iteration",
+  "cards": [
+    {
+      "id": "prompt-diagnosis-and-iteration-c001",
+      "front": "Claude's answer is correct but very generic. What is the most likely fix?",
+      "back": "Make the request more specific. Say what you want, for whom and why, show an example, or ask explicitly for more than the basics.\n\nA generic answer usually points to missing information, not to a lack of ability.",
+      "source": "https://claude.com/resources/articles/best-practices-for-prompt-engineering"
+    },
+    {
+      "id": "prompt-diagnosis-and-iteration-c002",
+      "front": "Claude's answer misses the point of your request. What should you change first?",
+      "back": "State your real goal and give context about why you are asking.\n\nRepeating the same instruction more forcefully does not close the gap between your words and your intention.",
+      "source": "https://claude.com/resources/articles/best-practices-for-prompt-engineering"
+    },
+    {
+      "id": "prompt-diagnosis-and-iteration-c003",
+      "front": "Claude followed your instruction to the letter, but the result is useless. What do you do?",
+      "back": "Restate the goal together with the instruction.\n\nExample: instead of only \"Make this shorter\", add \"so that a busy manager still reads as far as the key finding on page two\".",
+      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/steerability"
+    },
+    {
+      "id": "prompt-diagnosis-and-iteration-c004",
+      "front": "Before you start to improve a prompt, what should you already have?",
+      "back": "A clear definition of success, a way to test results against it, and a first draft of the prompt.\n\nWithout these you cannot tell whether a change made the output better or only different.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview"
+    },
+    {
+      "id": "prompt-diagnosis-and-iteration-c005",
+      "front": "Is every poor result best solved by rewriting the prompt?",
+      "back": "No. Some problems have other causes and other fixes. For example, speed and cost can often be improved more easily by choosing a different model.\n\nFirst find out which requirement is not met, then pick the matching fix.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview"
+    }
+  ]
+}

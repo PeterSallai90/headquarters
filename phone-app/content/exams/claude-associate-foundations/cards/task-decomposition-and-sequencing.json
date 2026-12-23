@@ -1,0 +1,35 @@
+{
+  "skill": "task-decomposition-and-sequencing",
+  "cards": [
+    {
+      "id": "task-decomposition-and-sequencing-c001",
+      "front": "When is it worth splitting a task into a chain of separate prompts?",
+      "back": "When the task is too complex for one reliable answer and can be cut into clear steps, or when you want to check the result of a step before the next one starts.\n\nEach prompt then does one thing well. The price is more time.",
+      "source": "https://www.anthropic.com/research/building-effective-agents"
+    },
+    {
+      "id": "task-decomposition-and-sequencing-c002",
+      "front": "What is a \"self-correction\" chain, and why use it?",
+      "back": "Three steps: Claude writes a draft, then reviews the draft against your criteria, then improves it using that review.\n\nBecause each step is a separate prompt, you can look at, record or branch the result at every point.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "task-decomposition-and-sequencing-c003",
+      "front": "In a task with several dependent steps, why should you place a checkpoint in the middle?",
+      "back": "Small errors can build on each other, so a mistake in an early step travels through to the end.\n\nAsk Claude to stop and show the result of an important step before it continues. You correct the problem while it is still cheap.",
+      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/steerability"
+    },
+    {
+      "id": "task-decomposition-and-sequencing-c004",
+      "front": "What is the difference between breaking a task into fixed steps in advance and letting an orchestrator break it down?",
+      "back": "Fixed steps suit work whose parts you know beforehand: the path is predictable and consistent.\n\nAn orchestrator decides the subtasks while it works, from the actual input. It suits complex tasks where you cannot predict what parts will be needed.",
+      "source": "https://www.anthropic.com/research/building-effective-agents"
+    },
+    {
+      "id": "task-decomposition-and-sequencing-c005",
+      "front": "Before you split a large piece of work between yourself and Claude, what should you be clear about?",
+      "back": "Your goal and what a good result looks like, and the pieces of work needed to get there.\n\nThen ask which pieces need human expertise or judgment, which suit AI, and which you do together. The AI Fluency framework calls this Delegation.",
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-delegation"
+    }
+  ]
+}
