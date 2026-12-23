@@ -1,0 +1,90 @@
+{
+  "skill": "prompt-diagnosis-and-iteration",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "prompt-diagnosis-and-iteration-q001",
+      "scenario": "A property manager asks Claude to \"look at\" a tenant's complaint letter. Claude returns a description of the complaint and its main points. The manager wanted a reply ready to send. What is the best explanation and fix?",
+      "select": 1,
+      "options": [
+        {
+          "text": "The model is too weak for letters: switch to the most capable model and send the same request.",
+          "correct": false,
+          "reason": "A stronger model still has to guess what \"look at\" means."
+        },
+        {
+          "text": "The letter was too long: cut it down to the key sentences and send the same request again.",
+          "correct": false,
+          "reason": "Length was not the problem; the summary shows that Claude read the letter."
+        },
+        {
+          "text": "The instruction was unclear about the action: ask for a reply to the tenant and say what it should achieve.",
+          "correct": true,
+          "reason": "\"Look at\" names no deliverable. Saying that a reply is wanted and what it should do closes exactly this gap."
+        },
+        {
+          "text": "The chat had no role: tell Claude that it is an experienced property manager and ask again.",
+          "correct": false,
+          "reason": "A role does not say that the wanted product is a reply."
+        }
+      ],
+      "source": "https://claude.com/resources/articles/best-practices-for-prompt-engineering"
+    },
+    {
+      "id": "prompt-diagnosis-and-iteration-q002",
+      "scenario": "A marketing assistant has spent twenty messages steering a product description. Two directions were tried and dropped, and Claude now mixes them into every new version, although she corrected this twice. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Start a new chat with one improved request that states the chosen direction and what she learned.",
+          "correct": true,
+          "reason": "The old attempts stay in the context and keep influencing the answer. A fresh start removes them and keeps the lesson."
+        },
+        {
+          "text": "Send a third correction that describes both dropped directions in detail and forbids them.",
+          "correct": false,
+          "reason": "Describing the dropped directions again puts even more of them into the context."
+        },
+        {
+          "text": "Accept the latest version and remove the unwanted parts by hand every time it happens.",
+          "correct": false,
+          "reason": "This may rescue one text, but every further version brings the mixture back."
+        },
+        {
+          "text": "Raise the effort level and continue in the same chat with the same request as before.",
+          "correct": false,
+          "reason": "More thinking works on the same cluttered context and the same unclear history."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "id": "prompt-diagnosis-and-iteration-q003",
+      "scenario": "A support team lead tests a prompt for short chat replies. The answers are accurate and in the right tone, but each takes too long to appear for live chat. The prompt is clear and already asks for brief replies. What should he try next?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Add more detail to the prompt about how important fast replies are to the customers.",
+          "correct": false,
+          "reason": "The prompt is already clear and asks for brevity; stressing speed does not change how fast the model works."
+        },
+        {
+          "text": "Add several long example replies so that Claude learns the wanted style more exactly.",
+          "correct": false,
+          "reason": "Tone is already right, and more material does not solve the waiting time."
+        },
+        {
+          "text": "Test a faster model on the same examples and compare quality and response time.",
+          "correct": true,
+          "reason": "Not every failed requirement is a prompt problem. Speed can often be improved more easily by choosing another model."
+        },
+        {
+          "text": "Ask for every reply in two words so that there is as little text to produce as possible.",
+          "correct": false,
+          "reason": "This would probably destroy the accurate, helpful replies, and nobody has shown that length causes the delay."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview"
+    }
+  ]
+}

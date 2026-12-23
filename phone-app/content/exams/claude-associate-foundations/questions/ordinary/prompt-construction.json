@@ -1,0 +1,123 @@
+{
+  "skill": "prompt-construction",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "prompt-construction-q001",
+      "scenario": "A communications officer at a city library asks Claude to \"write an announcement about the new opening hours\". The draft is polished but generic. It will go by email to members, many of them older people who come for the morning reading groups, which now start later. What should the officer add to the request?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A request to make the announcement warmer, livelier and much more engaging for the readers.",
+          "correct": false,
+          "reason": "A tone wish does not give Claude the missing facts. It still does not know who reads it or that the reading groups move."
+        },
+        {
+          "text": "A role line that tells Claude it is a prize-winning writer of public announcements for libraries.",
+          "correct": false,
+          "reason": "A role can set a style, but a skilled writer without the facts still has to guess what changed and for whom."
+        },
+        {
+          "text": "A strict limit of 100 words, so that older members can get through the text quickly and easily.",
+          "correct": false,
+          "reason": "A length limit may help later, but it does not tell Claude what the members need to know."
+        },
+        {
+          "text": "Who will read it, what changes for them, the new times and what you want readers to do.",
+          "correct": true,
+          "reason": "Claude does not know the audience or what matters to it. With the readers, the facts and the purpose, the announcement can be built around the later reading groups."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "prompt-construction-q002",
+      "scenario": "A procurement lead pastes three long supplier proposals into one message, mixed with her own notes and instructions. In the answer, Claude treats a sentence from one proposal as if it were her requirement. How should she rebuild the request? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Repeat the instruction \"follow only my requirements\" before every proposal.",
+          "correct": false,
+          "reason": "Repeating a sentence does not show where each proposal begins and ends, which is the real source of the mix-up."
+        },
+        {
+          "text": "Put each proposal, her notes and her instructions in separate, clearly labelled tags.",
+          "correct": true,
+          "reason": "Labelled tags show Claude which text is source material and which is an instruction, so a supplier's sentence is not read as her wish."
+        },
+        {
+          "text": "Remove her notes so that only the proposals remain for Claude to judge.",
+          "correct": false,
+          "reason": "Without her notes Claude does not know what she is looking for, so the comparison loses its yardstick."
+        },
+        {
+          "text": "Ask Claude to choose the best proposal in one short sentence only.",
+          "correct": false,
+          "reason": "A shorter answer hides how the sources were used; it does not stop them from being confused."
+        },
+        {
+          "text": "Place the proposals first and put her question and instructions after them.",
+          "correct": true,
+          "reason": "With long documents, putting the material near the top and the request after it helps Claude answer the right question."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "prompt-construction-q003",
+      "scenario": "A training coordinator wants quiz items for new warehouse staff. She gives Claude one sample item about forklifts. All ten items that come back are about forklifts, although the course also covers lifting, spills and fire exits. What should she change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Remove the example and ask only for ten good quiz items about warehouse safety.",
+          "correct": false,
+          "reason": "This avoids the copying, but it also throws away her model of the wanted item and leaves the topics to chance."
+        },
+        {
+          "text": "Ask for thirty items so that the other topics are likely to appear somewhere among them.",
+          "correct": false,
+          "reason": "More items do not state which topics are wanted, and she would have to sort through many forklift items."
+        },
+        {
+          "text": "Add in capital letters that Claude must never write about forklifts more than once.",
+          "correct": false,
+          "reason": "This fixes one symptom. The other topics are still not named, and the single example still steers the rest."
+        },
+        {
+          "text": "Give a few examples from different topics and say what they have in common and what may vary.",
+          "correct": true,
+          "reason": "Claude can copy accidental features of a single example. Varied examples show the pattern she wants without fixing the topic."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "prompt-construction-q004",
+      "scenario": "A clinic manager asks Claude for a patient leaflet and writes only: \"Do not use medical terms.\" The result avoids the terms but leaves out which symptoms mean a patient should call the clinic. The leaflet is for people who read it at home after a day procedure. Which instruction works better?",
+      "select": 1,
+      "options": [
+        {
+          "text": "\"Do not use any medical terms at all, and do not leave out anything that could be important.\"",
+          "correct": false,
+          "reason": "Two bans still do not say who reads the leaflet or what counts as important for them."
+        },
+        {
+          "text": "\"Patients read this at home, often tired. Use everyday words and say clearly when to call us.\"",
+          "correct": true,
+          "reason": "It gives the situation, the reason and what to include, so Claude can write for the purpose and not only obey a ban."
+        },
+        {
+          "text": "\"Write it the way a good doctor would explain it to a colleague in the same field of work.\"",
+          "correct": false,
+          "reason": "A colleague is the wrong audience and would bring the terms back."
+        },
+        {
+          "text": "\"Keep every sentence under ten words and use a bulleted list for the whole of the leaflet.\"",
+          "correct": false,
+          "reason": "Short lists may read easily, but nothing here tells Claude that the warning signs must be in them."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    }
+  ]
+}
