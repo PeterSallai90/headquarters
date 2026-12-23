@@ -2,9 +2,9 @@
   "skill": "configuration-lifecycle-and-degradation",
   "cards": [
     {
-      "id": "configuration-lifecycle-and-degradation-c001",
+      "id": "configuration-lifecycle-and-degradation-c006",
       "front": "A team Skill that worked well now does worse in its tests. How does the symptom show what to change?",
-      "back": "Starts less reliably when it should: update its description or instructions.\nClashes with other Skills: merge overlapping ones or narrow the descriptions.\nOutput stays poor: rewrite the instructions or add validation steps.\n\nKeeps failing despite updates: retire it.",
+      "back": "Starts less reliably for the right requests, or starts for the wrong ones: update its description or instructions.\nClashes with other Skills: merge overlapping ones or narrow the descriptions.\nOutput stays poor: rewrite the instructions or add validation steps.\n\nKeeps failing despite updates: retire it.",
       "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise"
     },
     {

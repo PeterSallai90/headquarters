@@ -16,7 +16,7 @@
     {
       "id": "repeatable-workflow-design-c003",
       "front": "How much work should one custom Skill cover?",
-      "back": "One workflow. Keep each Skill focused: several focused Skills work better together than one large one, and each is easier to test and improve.",
+      "back": "One workflow. Keep each Skill focused and create separate Skills for different workflows: several focused Skills work better together than one large one.",
       "source": "https://support.claude.com/en/articles/12512198-how-to-create-custom-skills"
     },
     {

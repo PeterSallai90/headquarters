@@ -22,7 +22,7 @@
     {
       "id": "connector-and-knowledge-management-c004",
       "front": "Why should you remove files you no longer use from a project?",
-      "back": "Project files take up room in what Claude has to work with. Removing unused ones leaves more space for what matters and helps with usage limits.\n\nOld files can also carry outdated facts.",
+      "back": "Project files take up room in what Claude has to work with. Removing unused ones leaves more space for what matters and helps with usage limits.",
       "source": "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work"
     },
     {

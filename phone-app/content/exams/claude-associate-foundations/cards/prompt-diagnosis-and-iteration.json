@@ -4,7 +4,7 @@
     {
       "id": "prompt-diagnosis-and-iteration-c001",
       "front": "Claude's answer is correct but very generic. What is the most likely fix?",
-      "back": "Make the request more specific. Say what you want, for whom and why, show an example, or ask explicitly for more than the basics.\n\nA generic answer usually points to missing information, not to a lack of ability.",
+      "back": "Make the request more specific. Say what you want, for whom and why, show an example, or ask explicitly for more than the basics.",
       "source": "https://claude.com/resources/articles/best-practices-for-prompt-engineering"
     },
     {
@@ -22,13 +22,13 @@
     {
       "id": "prompt-diagnosis-and-iteration-c007",
       "front": "You have corrected Claude twice on the same thing and it is still wrong. What do you do next?",
-      "back": "Start again in a fresh session with one new, better prompt that includes what you have learned.\n\nThe old conversation holds two failed attempts that Claude keeps reading, so a third correction mostly adds to the clutter.",
+      "back": "Start again in a fresh session with one new, better prompt that includes what you have learned.\n\nThe old conversation holds two failed attempts that Claude keeps reading, so a third correction mostly adds to the clutter. This is advice from the Claude Code guide (there: /clear); a new chat serves the same purpose.",
       "source": "https://code.claude.com/docs/en/best-practices"
     },
     {
       "id": "prompt-diagnosis-and-iteration-c005",
       "front": "A result fails one of your requirements. How do you decide what to change?",
-      "back": "First find out which requirement is not met, then pick the matching fix.\n\nNot every problem is a prompt problem. For example, speed and cost can often be improved more easily by choosing a different model.",
+      "back": "First find out which requirement is not met, then pick the matching fix.\n\nNot every problem is a prompt problem. For example, speed and cost can sometimes be improved more easily by choosing a different model.",
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview"
     }
   ]

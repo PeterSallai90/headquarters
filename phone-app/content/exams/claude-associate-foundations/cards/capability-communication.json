@@ -10,7 +10,7 @@
     {
       "id": "capability-communication-c002",
       "front": "How do you explain hallucination to someone who is new to AI?",
-      "back": "Claude can write things that sound convincing but are wrong, including made-up quotes. It builds text from likely patterns, so fluency is no proof of truth.\n\nThat is why important output is checked by people.",
+      "back": "Claude can write things that look correct and sound convincing but are wrong, including made-up quotes. Its knowledge can also be out of date.\n\nSo do not use it as your only source of truth, and check important advice carefully.",
       "source": "https://support.claude.com/en/articles/8525154-claude-is-providing-incorrect-or-misleading-responses-what-s-going-on"
     },
     {
