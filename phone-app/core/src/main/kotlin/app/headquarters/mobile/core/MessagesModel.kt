@@ -17,6 +17,7 @@ sealed interface Screen {
     data object NewMessage : Screen
     data object Sessions : Screen
     data object StartSession : Screen
+    data object Exam : Screen
     data class OpenThread(val key: ThreadKey) : Screen
 }
 
@@ -102,6 +103,11 @@ class MessagesModel(
     /** "Start a session". */
     fun openStartSession() {
         chosen.value = Chosen(Screen.StartSession)
+    }
+
+    /** "Exam practice". */
+    fun openExam() {
+        chosen.value = Chosen(Screen.Exam)
     }
 
     /** The screen as chosen now; [state] follows it a little later. */

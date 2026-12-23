@@ -18,6 +18,14 @@ kotlin {
     }
 }
 
+// The exam content is data of its own, read from the resources by the app and by the tests. Another
+// folder can be given for a test with large content: -PexamContent=build/exam-content.
+val examContent = providers.gradleProperty("examContent").getOrElse("content")
+sourceSets.main {
+    resources.srcDir(rootProject.file(examContent))
+    resources.include("exams/**/*.json")
+}
+
 dependencies {
     api(libs.coroutines.core)
     implementation(libs.okhttp)

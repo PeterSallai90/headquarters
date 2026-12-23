@@ -1,0 +1,11 @@
+{
+  "skill": "data-protection-in-practice",
+  "cards": [
+    {
+      "id": "data-protection-in-practice-c901",
+      "front": "You use a personal Claude account and have allowed your chats to be used to improve Claude. Does that include Incognito chats?",
+      "back": "No. Incognito chats are not used to improve Claude, even when that setting is on.\n\nThis is about the consumer plans. Work accounts and the API have their own terms.",
+      "source": "https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training"
+    }
+  ]
+}

@@ -135,6 +135,7 @@ Rules for every write (#138):
   that strength, never a PIN or pattern.
 - `allowBackup="false"` plus data extraction rules that exclude everything, because phone-to-phone
   transfer has its own rules.
+- **Exam practice (#167):** results in the same no-backup folder, unencrypted; see ADR 0019.
 
 ### 5. Signing
 

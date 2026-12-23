@@ -1,0 +1,11 @@
+{
+  "skill": "project-configuration",
+  "cards": [
+    {
+      "id": "project-configuration-c901",
+      "front": "In a Claude Project, what belongs in the project knowledge and what in the project instructions?",
+      "back": "Project knowledge holds the material Claude should know: documents, texts, code and other files.\n\nProject instructions say how Claude should answer in that project, for example in which tone or from which role's point of view.",
+      "source": "https://support.claude.com/en/articles/9517075-what-are-projects"
+    }
+  ]
+}

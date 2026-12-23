@@ -1,0 +1,11 @@
+{
+  "skill": "prompt-construction",
+  "cards": [
+    {
+      "id": "prompt-construction-c901",
+      "front": "Your prompt says \"never use bullet points\". What can you add so that Claude follows the intention better, and why does it help?",
+      "back": "Add the reason for the rule. When Claude knows why something matters, it understands your goal and can give a more fitting answer, also in cases the rule did not mention.\n\nExample: \"Write in full sentences, because the text will be read aloud.\"",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    }
+  ]
+}

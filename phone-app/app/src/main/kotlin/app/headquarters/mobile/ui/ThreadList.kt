@@ -45,7 +45,13 @@ internal fun ListeningDot() {
 
 /** The start screen: one row per thread. */
 @Composable
-fun ThreadList(state: MessagesState, place: LazyListState, messages: MessagesModel, onAddPc: () -> Unit) {
+fun ThreadList(
+    state: MessagesState,
+    place: LazyListState,
+    messages: MessagesModel,
+    onExam: () -> Unit,
+    onAddPc: () -> Unit,
+) {
     Column(
         Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -65,6 +71,10 @@ fun ThreadList(state: MessagesState, place: LazyListState, messages: MessagesMod
                 Thread(row) { messages.openThread(row.key) }
                 HorizontalDivider()
             }
+        }
+        // Needs no PC and no network, so it is always there.
+        OutlinedButton(onClick = onExam, modifier = Modifier.fillMaxWidth()) {
+            Text("Exam practice")
         }
         if (state.noPcs) {
             Button(onClick = onAddPc, modifier = Modifier.fillMaxWidth()) {

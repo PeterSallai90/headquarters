@@ -536,3 +536,119 @@ test("#139 the documents describe sessions, Start fresh and the decision", () =>
   assert.match(read("docs/glossary.md"), /Start fresh/);
   assert.match(read("docs/decisions.md"), /Start fresh/);
 });
+
+// ---- #167: Exam practice, content and Cards ----
+
+const EXAM_CORE = `${CORE}/exam/`;
+const EXAM_UI = ["ExamScreen.kt", "CardScreens.kt", "OpenSource.kt"].map((f) => `${UI}/${f}`);
+const NOT_IN_THE_SECTION =
+  /\b(Relay\w*|okhttp3|java\.net|PcStore|PcId|MessageSync|MessageCache|StatusChecker|SecretBox|Sealed|\w*Vault\w*|Keystore|KeyStore)\b/;
+
+test("#167 AC1 the section uses no relay, HTTP, PC store or key class", () => {
+  const files = [
+    ...allSources()
+      .filter((s) => s.file.startsWith(EXAM_CORE))
+      .map((s) => s.file),
+    ...EXAM_UI,
+  ];
+  assert.ok(files.length > EXAM_UI.length, `no sources in ${EXAM_CORE}`);
+  for (const file of files) assert.doesNotMatch(read(file), NOT_IN_THE_SECTION, file);
+  for (const bad of ["RelayReads()", "import java.net.URL", "val s: PcStore", "AndroidKeystoreVault"]) {
+    assert.match(bad, NOT_IN_THE_SECTION);
+  }
+});
+
+test("#167 AC1 the first screen has the entry, also without a PC", () => {
+  const list = read(`${UI}/ThreadList.kt`);
+  assert.match(list, /"Exam practice"/);
+  assert.match(list, /openExam|onExam/);
+});
+
+test("#167 AC11 the browser is started in one place only, with a checked source link", () => {
+  const users = appSources()
+    .filter((s) => /ACTION_VIEW/.test(s.text))
+    .map((s) => s.file);
+  assert.deepEqual(users, [`${UI}/OpenSource.kt`]);
+  const text = read(`${UI}/OpenSource.kt`);
+  assert.match(text, /fun openSource\([^)]*:\s*SourceLink\s*,?\s*\)/);
+  assert.match(text, /CATEGORY_BROWSABLE/);
+  assert.match(text, /ActivityNotFoundException/);
+});
+
+test("#167 the screens have the texts of the requirements", () => {
+  const text = allSources()
+    .filter((s) => s.file.startsWith(EXAM_CORE) || EXAM_UI.includes(s.file))
+    .map((s) => s.text)
+    .join("\n");
+  for (const label of ["Cards", "Start", "Knew it", "Unsure", "Didn't know", "Done", "Leave", "Keep going"]) {
+    assert.ok(text.includes(`"${label}"`), `no text "${label}" in the sources of the section`);
+  }
+  for (const part of [
+    "Exam practice",
+    "not real exam questions",
+    "Own number",
+    "All",
+    "No cards for this choice yet",
+    "could not be loaded",
+    "could not be read",
+    "This result could not be stored.",
+    "No browser found.",
+    "Weak skills",
+  ]) {
+    assert.ok(text.includes(part), `no text "${part}" in the sources of the section`);
+  }
+});
+
+test("#167 AC3 the content is in its own folder that git keeps and the build packages", () => {
+  const files = phoneFiles.filter((f) => f.startsWith("phone-app/content/exams/"));
+  assert.ok(files.includes("phone-app/content/exams/exams.json"), "no phone-app/content/exams/exams.json");
+  assert.ok(files.includes("phone-app/content/exams/claude-associate-foundations/exam.json"), "no exam.json");
+  assert.deepEqual(
+    files.filter((f) => !f.endsWith(".json")),
+    [],
+  );
+  const gradle = read("phone-app/core/build.gradle.kts");
+  assert.match(gradle, /examContent/);
+  assert.match(gradle, /exams\/\*\*\/\*\.json/);
+});
+
+test("#167 AC14 the results are kept in storage that is excluded from backup", () => {
+  assert.match(read("phone-app/app/src/main/kotlin/app/headquarters/mobile/AppGraph.kt"), /"exam-practice"/);
+});
+
+test("#167 AC18 the decision, the ADR and the glossary entry are there", () => {
+  const row = read("docs/decisions.md")
+    .split("\n")
+    .find((line) => line.startsWith("| D34 |"));
+  assert.ok(row, "no row D34 in docs/decisions.md");
+  for (const need of [
+    "| 2026-12-23 |",
+    "Headquarters mobile gets an offline Exam practice section (cards and quiz) for the Claude Certified Associate exam",
+    "built in two steps",
+    "results stay on the phone",
+    "Milestone M5",
+    "owner chat / issue #167",
+  ]) {
+    assert.ok(row.includes(need), `D34 does not say "${need}"`);
+  }
+  assert.match(read("docs/adr/0019-exam-practice-content-and-results.md"), /exam/i);
+  assert.match(read("docs/adr/0016-android-app-stack.md"), /0019/);
+  assert.match(read("docs/glossary.md"), /Exam practice/);
+});
+
+test("#167 AC19 the documentation explains the section and its checks by hand", () => {
+  const doc = read(DOC).replace(/\s+/g, " ");
+  for (const need of [
+    /Exam practice/,
+    /Cards/,
+    /Knew it/,
+    /airplane mode/i,
+    /update[^.]*keep[^.]*results|results[^.]*(kept|keeps?)[^.]*update/i,
+    /uninstall[^.]*delete[^.]*results|uninstall[^.]*results[^.]*delete/i,
+    /links?[^.]*internet/i,
+    /make-exam-content\.ts/,
+    /-PexamContent/,
+  ]) {
+    assert.match(doc, need);
+  }
+});

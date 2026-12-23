@@ -1,0 +1,142 @@
+package app.headquarters.mobile.core.exam
+
+import java.io.ByteArrayInputStream
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+
+/*
+ * The interface these tests (#167) expect in app.headquarters.mobile.core.exam. The technical plan
+ * names the classes; the member names it leaves open are fixed here.
+ *
+ * Exam: id, name, domains, cards: List<Card>, questionBank: List<Question> (the number "questions" of
+ *   exam.json may use any other name). Domain: id, name, weight, skills. Skill: id, name, domain.
+ * ExamItem: id, skill. Card: front, back, source. Question: pool, scenario, select, options, source.
+ *   Option: text, correct, reason. Pool.Ordinary, Pool.Mock(number). SourceLink.of(text), .value.
+ * ContentFiles gets paths below the content folder, such as "exams/exams.json".
+ * ExamContent(files).load(): List<Exam>. Top level: problemsOf(exam), OFFICIAL_HOSTS, shares(), draw().
+ * ResultStore(folder).load(examId): cards: Map<String, (rating, at)>, damaged.
+ *   rate(examId, cardId, rating, at). Rating.Knew, Rating.Unsure, Rating.DidntKnow.
+ * ExamModel(content, results, scope, work, random, now).state: ExamState(screen, notice, confirmLeave).
+ *   Actions: open(), openCards(examId), toggleDomain(domainId), useAll(), useOwnNumber(), setNumber(text),
+ *   start(), turn(), rate(cardId, rating), back(), leave(), keepGoing(), done().
+ * ExamScreen.Loading, Failed(text), Home(exams: id, name),
+ *   Setup(domains: id, name, ticked; allCards, number, available, roundSize, note, startEnabled),
+ *   Card(cardId, position from 1, total, front, back, skill: String, source: SourceLink, turned),
+ *   Result(total, ratings: rating, count, percent (all three, in the order of Rating);
+ *     domains: name, ratings; weakSkills: name, known, total).
+ */
+
+internal const val SOURCE = "https://platform.claude.com/docs/en/build-with-claude/overview"
+
+internal fun str(value: String) = JsonPrimitive(value)
+
+internal fun num(value: Int) = JsonPrimitive(value)
+
+internal fun bool(value: Boolean) = JsonPrimitive(value)
+
+internal fun obj(vararg entries: Pair<String, kotlinx.serialization.json.JsonElement>) = JsonObject(mapOf(*entries))
+
+internal fun arr(items: List<kotlinx.serialization.json.JsonElement>) = JsonArray(items)
+
+internal fun JsonObject.with(key: String, value: kotlinx.serialization.json.JsonElement) = JsonObject(this + (key to value))
+
+internal fun JsonObject.without(key: String) = JsonObject(this - key)
+
+internal class FixtureDomain(val id: String, val weight: Int, val skills: List<String>)
+
+/** The six real weights, with invented ids. */
+internal fun sixDomains(skillsPerDomain: Int = 2): List<FixtureDomain> =
+    listOf(15, 20, 15, 18, 15, 17).mapIndexed { i, weight ->
+        FixtureDomain("domain-${i + 1}", weight, (1..skillsPerDomain).map { "skill-${i + 1}-$it" })
+    }
+
+internal fun cardId(skill: String, n: Int) = "$skill-c%03d".format(n)
+
+internal fun questionId(skill: String, n: Int) = "$skill-q%03d".format(n)
+
+internal fun card(skill: String, n: Int): JsonObject = obj(
+    "id" to str(cardId(skill, n)),
+    "front" to str("Front $n of $skill?"),
+    "back" to str("Back $n of $skill.\n\nExample: more."),
+    "source" to str(SOURCE),
+)
+
+internal fun option(text: String, correct: Boolean): JsonObject =
+    obj("text" to str(text), "correct" to bool(correct), "reason" to str("Because of $text."))
+
+internal fun question(skill: String, n: Int, select: Int = 1): JsonObject = obj(
+    "id" to str(questionId(skill, n)),
+    "scenario" to str("Scenario $n of $skill. What do you do?"),
+    "select" to num(select),
+    "options" to arr((1..if (select == 1) 4 else 5).map { option("Choice $it", it <= select) }),
+    "source" to str(SOURCE),
+)
+
+/** Content files in memory, as the app would find them below its content folder. */
+internal class Fixture : ContentFiles {
+    val files = mutableMapOf<String, String>()
+    var opened = 0
+
+    override fun open(path: String) = files[path].also { opened++ }?.let { ByteArrayInputStream(it.encodeToByteArray()) }
+
+    fun exams(vararg ids: String) {
+        files["exams/exams.json"] = obj("exams" to arr(ids.map(::str))).toString()
+    }
+
+    fun exam(id: String, domains: List<FixtureDomain>, name: String = "Exam $id") {
+        files["exams/$id/exam.json"] = obj(
+            "id" to str(id),
+            "name" to str(name),
+            "questions" to num(70),
+            "minutes" to num(120),
+            "mocks" to num(2),
+            "domains" to arr(
+                domains.map { d ->
+                    obj(
+                        "id" to str(d.id),
+                        "name" to str("Name of ${d.id}"),
+                        "weight" to num(d.weight),
+                        "skills" to arr(d.skills.map { obj("id" to str(it), "name" to str("Name of $it")) }),
+                    )
+                },
+            ),
+        ).toString()
+    }
+
+    fun cardFile(skill: String, cards: List<JsonObject>, exam: String = EXAM, fileSkill: String = skill) {
+        files["exams/$exam/cards/$fileSkill.json"] = obj("skill" to str(skill), "cards" to arr(cards)).toString()
+    }
+
+    fun cards(skill: String, count: Int, exam: String = EXAM) =
+        cardFile(skill, (1..count).map { card(skill, it) }, exam)
+
+    fun questionFile(
+        skill: String,
+        questions: List<JsonObject>,
+        pool: String = "ordinary",
+        folder: String = pool,
+    ) {
+        files["exams/$EXAM/questions/$folder/$skill.json"] =
+            obj("skill" to str(skill), "pool" to str(pool), "questions" to arr(questions)).toString()
+    }
+
+    fun load(): Exam = ExamContent(this).load().single()
+
+    companion object {
+        const val EXAM = "test-exam"
+    }
+}
+
+/** One exam with [perDomain] cards in each of six domains, all in the first skill of the domain. */
+internal fun fixture(perDomain: List<Int> = List(6) { 3 }, skillsPerDomain: Int = 2): Fixture {
+    val f = Fixture()
+    val domains = sixDomains(skillsPerDomain)
+    f.exams(Fixture.EXAM)
+    f.exam(Fixture.EXAM, domains)
+    domains.forEachIndexed { i, d -> if (perDomain[i] > 0) f.cards(d.skills.first(), perDomain[i]) }
+    return f
+}
+
+/** The number of the domain (1 to 6) in the id of a fixture card. */
+internal fun domainOf(cardId: String): Int = cardId.split('-')[1].toInt()
