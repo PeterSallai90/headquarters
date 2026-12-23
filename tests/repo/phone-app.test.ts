@@ -652,3 +652,28 @@ test("#167 AC19 the documentation explains the section and its checks by hand", 
     assert.match(doc, need);
   }
 });
+
+// ---- #169: Exam practice, quiz in Practice mode ----
+
+const QUIZ_UI = `${UI}/QuizScreens.kt`;
+
+test("#169 AC1 the quiz screens use no relay, HTTP, PC store or key class", () => {
+  assert.doesNotMatch(read(QUIZ_UI), NOT_IN_THE_SECTION);
+});
+
+test("#169 the quiz has the texts of the requirements", () => {
+  const text = allSources()
+    .filter((s) => s.file.startsWith(EXAM_CORE) || EXAM_UI.includes(s.file) || s.file === QUIZ_UI)
+    .map((s) => s.text)
+    .join("\n");
+  for (const label of ["Quiz", "Check", "Show answer", "Next", "Review"]) {
+    assert.ok(text.includes(`"${label}"`), `no text "${label}" in the sources of the section`);
+  }
+  assert.ok(text.includes("No question available"), "no text for an empty pool");
+  assert.match(text, /No weak skills/i);
+});
+
+test("#169 AC13 the documentation describes the quiz and Practice mode", () => {
+  const doc = read(DOC).replace(/\s+/g, " ");
+  for (const need of [/Quiz/, /Practice mode/, /Show answer/, /Check/]) assert.match(doc, need);
+});
