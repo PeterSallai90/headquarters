@@ -22,7 +22,7 @@
     {
       "id": "end-to-end-deliverable-workflows-c004",
       "front": "Your deliverable needs figures worked out from a spreadsheet. How should that step be done?",
-      "back": "Upload the file and have Claude analyse it with code execution, so the figures come from a program run on your data.\n\nThen check the columns it used and the assumptions it made before you build recommendations on them.",
+      "back": "Upload the file and have Claude analyse it with code execution, so the figures come from a program run on your data.\n\nThen check the result before you build recommendations on it.",
       "source": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude"
     },
     {

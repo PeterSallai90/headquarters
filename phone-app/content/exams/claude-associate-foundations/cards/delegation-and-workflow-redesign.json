@@ -2,10 +2,10 @@
   "skill": "delegation-and-workflow-redesign",
   "cards": [
     {
-      "id": "delegation-and-workflow-redesign-c001",
-      "front": "What does \"Delegation\" mean in the AI Fluency framework?",
-      "back": "Deciding with care what you do yourself, what you do together with AI and what AI does on its own.\n\nThe aim is not to automate everything but to get the best cooperation for the goal.",
-      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-delegation"
+      "id": "delegation-and-workflow-redesign-c006",
+      "front": "You redesign a workflow. How do you decide for each step whether AI does it, a person reviews it or a person keeps it?",
+      "back": "AI-executed: standard answers, documented information and clear processes.\n\nHuman-reviewed: AI drafts or prepares, and you check before anything happens.\n\nHuman-retained: high-stakes decisions, emotional situations and complex judgment calls.",
+      "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/workflow-augmentation"
     },
     {
       "id": "delegation-and-workflow-redesign-c002",
@@ -27,8 +27,8 @@
     },
     {
       "id": "delegation-and-workflow-redesign-c005",
-      "front": "What are the signs that a team has handed too much to AI?",
-      "back": "Nobody with the needed expertise checks the output, decisions that call for human judgment are made without it, or no one can say who is accountable.\n\nPeople should keep critical thinking, judgment and ethical oversight.",
+      "front": "A team hands more and more work to AI. What should people keep, and when has too much been handed over?",
+      "back": "People keep critical thinking, judgment, creativity and ethical oversight.\n\nToo much has been handed over when work that needs these is left to AI alone. The most effective use combines human and AI strengths.",
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/capabilities-limitations"
     }
   ]

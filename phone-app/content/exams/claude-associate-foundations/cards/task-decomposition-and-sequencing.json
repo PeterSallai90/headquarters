@@ -26,10 +26,10 @@
       "source": "https://www.anthropic.com/research/building-effective-agents"
     },
     {
-      "id": "task-decomposition-and-sequencing-c005",
-      "front": "Before you split a large piece of work between yourself and Claude, what should you be clear about?",
-      "back": "Your goal and what a good result looks like, and the pieces of work needed to get there.\n\nThen ask which pieces need human expertise or judgment, which suit AI, and which you do together. The AI Fluency framework calls this Delegation.",
-      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-delegation"
+      "id": "task-decomposition-and-sequencing-c006",
+      "front": "You give Claude a complex research question. How should your prompt set up the work?",
+      "back": "Say what counts as a successful answer and ask Claude to verify information across several sources.\n\nFor complex research, ask for a structured approach: compare competing hypotheses, track confidence and check its own approach.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
     }
   ]
 }

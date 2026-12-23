@@ -4,8 +4,8 @@
     {
       "id": "review-depth-and-escalation-c001",
       "front": "What decides how carefully you must review something Claude helped you make?",
-      "back": "What can go wrong and who relies on it. A rough internal idea needs a lighter check than a text that goes to a customer or supports a decision.\n\nCritical information must always be validated, above all when stakes are high.",
-      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+      "back": "How much is at stake, and what your context expects: expectations for checking differ between personal, study and work settings.\n\nCritical information must always be validated, above all when the stakes are high.",
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
     },
     {
       "id": "review-depth-and-escalation-c002",
@@ -20,10 +20,10 @@
       "source": "https://www.anthropic.com/legal/aup"
     },
     {
-      "id": "review-depth-and-escalation-c004",
-      "front": "Which actions should Claude, working as an agent, ask you to confirm first?",
-      "back": "Actions that are hard to undo, that affect shared systems or that destroy something, such as deleting files or sending a message to others.\n\nSmall steps that can easily be undone can go ahead. Say this clearly in your instructions.",
-      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+      "id": "review-depth-and-escalation-c006",
+      "front": "Under the Usage Policy, does an internal draft of a legal or financial analysis already need the high-risk controls?",
+      "back": "Not while it is internal drafting, research, summarising or analysis that is not the final recommendation.\n\nBefore a recommendation reaches a person or is used to decide about them, a qualified person must review it, and the person must be told that AI was used.",
+      "source": "https://www.anthropic.com/legal/aup"
     },
     {
       "id": "review-depth-and-escalation-c005",

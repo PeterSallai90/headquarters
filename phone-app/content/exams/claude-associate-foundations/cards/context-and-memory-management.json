@@ -3,8 +3,8 @@
   "cards": [
     {
       "id": "context-and-memory-management-c001",
-      "front": "What is Claude's context window, and is filling it with more material always better?",
-      "back": "It is all the text Claude can take into account while it writes, including the answer itself, like a working memory.\n\nMore is not automatically better: as it grows, accuracy and recall can get worse. Give Claude what the task needs.",
+      "front": "What is Claude's context window, and what happens to the answers as you put more material into it?",
+      "back": "It is all the text Claude can take into account while it writes, including the answer itself, like a working memory.\n\nAs it grows, accuracy and recall can get worse, so give Claude what the task needs.",
       "source": "https://platform.claude.com/docs/en/build-with-claude/context-windows"
     },
     {

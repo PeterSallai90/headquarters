@@ -14,21 +14,21 @@
       "source": "https://claude.com/resources/articles/best-practices-for-prompt-engineering"
     },
     {
-      "id": "prompt-diagnosis-and-iteration-c003",
-      "front": "Claude followed your instruction to the letter, but the result is useless. What do you do?",
-      "back": "Restate the goal together with the instruction.\n\nExample: instead of only \"Make this shorter\", add \"so that a busy manager still reads as far as the key finding on page two\".",
-      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/steerability"
+      "id": "prompt-diagnosis-and-iteration-c006",
+      "front": "Which kind of gap is behind each problem: an off-target answer, changes only suggested when you wanted them made, an answer far too long, and unreliable results on a big task?",
+      "back": "Off target: missing context. Say what your goal is and why you ask.\n\nOnly suggestions: ambiguous instruction. Name the action, such as \"Change this\".\n\nToo long: absent constraint. State the limit.\n\nUnreliable on a big task: wrong strategy. Split it into a chain of prompts.",
+      "source": "https://claude.com/resources/articles/best-practices-for-prompt-engineering"
     },
     {
-      "id": "prompt-diagnosis-and-iteration-c004",
-      "front": "Before you start to improve a prompt, what should you already have?",
-      "back": "A clear definition of success, a way to test results against it, and a first draft of the prompt.\n\nWithout these you cannot tell whether a change made the output better or only different.",
-      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview"
+      "id": "prompt-diagnosis-and-iteration-c007",
+      "front": "You have corrected Claude twice on the same thing and it is still wrong. What do you do next?",
+      "back": "Start again in a fresh session with one new, better prompt that includes what you have learned.\n\nThe old conversation holds two failed attempts that Claude keeps reading, so a third correction mostly adds to the clutter.",
+      "source": "https://code.claude.com/docs/en/best-practices"
     },
     {
       "id": "prompt-diagnosis-and-iteration-c005",
-      "front": "Is every poor result best solved by rewriting the prompt?",
-      "back": "No. Some problems have other causes and other fixes. For example, speed and cost can often be improved more easily by choosing a different model.\n\nFirst find out which requirement is not met, then pick the matching fix.",
+      "front": "A result fails one of your requirements. How do you decide what to change?",
+      "back": "First find out which requirement is not met, then pick the matching fix.\n\nNot every problem is a prompt problem. For example, speed and cost can often be improved more easily by choosing a different model.",
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview"
     }
   ]

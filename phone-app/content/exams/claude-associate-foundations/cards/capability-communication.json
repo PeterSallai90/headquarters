@@ -21,7 +21,7 @@
     },
     {
       "id": "capability-communication-c004",
-      "front": "How do you also avoid understating what Claude can do?",
+      "front": "How do you explain Claude's abilities to stakeholders without understating them?",
       "back": "Name its real strengths for the case, such as handling many kinds of language tasks, keeping a conversation going and using connected tools.\n\nThen name the limits that matter for this use, and the human role.",
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/capabilities-limitations"
     },

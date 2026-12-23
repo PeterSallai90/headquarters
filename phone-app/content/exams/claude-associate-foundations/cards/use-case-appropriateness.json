@@ -3,7 +3,7 @@
   "cards": [
     {
       "id": "use-case-appropriateness-c001",
-      "front": "Claude is to help with advice that affects someone's health, legal rights or money. What does Anthropic's Usage Policy require?",
+      "front": "Claude is to help give a person legal or medical advice, or a personal investment or tax recommendation. What does Anthropic's Usage Policy require?",
       "back": "These are high-risk uses. A qualified person with authority to change the recommendation reviews it before it is delivered or used for a decision, and stays accountable. The person affected is told that AI was involved.\n\nLocal laws can require more.",
       "source": "https://www.anthropic.com/legal/aup"
     },
@@ -20,9 +20,9 @@
       "source": "https://www.anthropic.com/legal/aup"
     },
     {
-      "id": "use-case-appropriateness-c004",
-      "front": "Marketing asks for many product reviews written as if real customers had posted them. Is this acceptable?",
-      "back": "No. Fake reviews and fake personas mislead people about who is speaking, and the Usage Policy forbids them.\n\nHonest help is fine, for example drafting a request that asks real customers for feedback.",
+      "id": "use-case-appropriateness-c006",
+      "front": "Which is appropriate, appropriate with safeguards or inappropriate: explaining how investing works, telling a customer which fund to buy, and writing fake customer reviews?",
+      "back": "Explaining how investing works: appropriate, as general education.\n\nTelling a customer which fund to buy: appropriate only with safeguards. A qualified person reviews it and the customer is told that AI was used.\n\nFake reviews: inappropriate, because they mislead about who is speaking.",
       "source": "https://www.anthropic.com/legal/aup"
     },
     {

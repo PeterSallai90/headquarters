@@ -14,10 +14,10 @@
       "source": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
     },
     {
-      "id": "output-evaluation-and-fitness-c003",
-      "front": "A long answer is well written and sounds sure. Why is that not enough to call it ready to use?",
-      "back": "Claude writes by producing what plausibly comes next, so fluent text is not the same as true text. The confidence of the wording is only loosely linked to how reliable it is.\n\nCheck the content against your sources and requirements.",
-      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/next-token-prediction"
+      "id": "output-evaluation-and-fitness-c006",
+      "front": "You have judged an output from Claude. How do you decide between using it as it is, having it revised and correcting it yourself?",
+      "back": "Use it when it gives you what you need.\n\nHave it revised when your feedback or a clearer description can close the gap: say what worked and what did not, and ask again.\n\nCorrect it yourself where your own expertise and judgment are needed: change or discard those parts. The final output stays your responsibility.",
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/the-description-discernment-loop"
     },
     {
       "id": "output-evaluation-and-fitness-c004",
