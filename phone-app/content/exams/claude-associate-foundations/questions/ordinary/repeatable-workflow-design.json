@@ -1,0 +1,95 @@
+{
+  "skill": "repeatable-workflow-design",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "repeatable-workflow-design-q001",
+      "scenario": "Five account managers each prompt Claude their own way for the monthly client report, and the reports look different. The method is the same for every client. What is the best fix?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Send everyone a long example prompt by email and ask them to copy it each month.",
+          "correct": false,
+          "reason": "Copies drift as people edit them, and updates do not reach everyone."
+        },
+        {
+          "text": "Ask the most skilled manager to write all of the reports for the whole team from now on.",
+          "correct": false,
+          "reason": "This depends on one person and is no repeatable process for the team."
+        },
+        {
+          "text": "Put the method and format in a shared Skill with a clear description, and test it.",
+          "correct": true,
+          "reason": "A Skill holds how a task is done, so everyone who uses it gets the same steps and format."
+        },
+        {
+          "text": "Ask each manager to tell Claude to \"use the usual company format\" for the report.",
+          "correct": false,
+          "reason": "Claude does not know what the usual format is unless it is given."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/claude-101/working-with-skills"
+    },
+    {
+      "id": "repeatable-workflow-design-q002",
+      "scenario": "A weekly workflow has Claude pull figures from an export, apply a fixed commission formula and write comments. The formula has come out differently between runs. What should change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Run the formula as a script in code and let Claude write the comments from the results.",
+          "correct": true,
+          "reason": "A step that must be done the same way every time belongs in code. The comments leave room for judgment."
+        },
+        {
+          "text": "Ask Claude in the instructions to apply the formula very carefully and consistently each week.",
+          "correct": false,
+          "reason": "Care in wording does not make the calculation deterministic."
+        },
+        {
+          "text": "Run the workflow twice each week and use the figures if the two runs happen to agree.",
+          "correct": false,
+          "reason": "Agreement between two runs is not proof, and disagreement leaves the question open."
+        },
+        {
+          "text": "Let Claude choose the formula that seems to fit the figures of each week the best.",
+          "correct": false,
+          "reason": "Commission rules must not change from week to week."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices"
+    },
+    {
+      "id": "repeatable-workflow-design-q003",
+      "scenario": "An HR coordinator built a Skill for onboarding checklists and is moving to another team. A colleague will take it over. What should she hand over besides the Skill itself? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "The full history of her chats with Claude from the months when she built the Skill.",
+          "correct": false,
+          "reason": "Old chats do not tell the new owner how to run or check the Skill."
+        },
+        {
+          "text": "Her own account login, so that the Skill keeps working exactly as it did before.",
+          "correct": false,
+          "reason": "Sharing a login is unsafe and hides who is responsible."
+        },
+        {
+          "text": "Who now owns it, its version, what it depends on and when it was last tested.",
+          "correct": true,
+          "reason": "The new owner can maintain it only if these facts are recorded."
+        },
+        {
+          "text": "Typical test requests with the expected results, to run again after changes.",
+          "correct": true,
+          "reason": "A test set lets the colleague see whether the Skill still works without knowing its history."
+        },
+        {
+          "text": "A promise that the Skill needs no changes, so the colleague can leave it as it is.",
+          "correct": false,
+          "reason": "Processes and models change, so a workflow needs an owner who checks it."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise"
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "skill": "end-to-end-deliverable-workflows",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "end-to-end-deliverable-workflows-q001",
+      "scenario": "A nonprofit director asks Claude for \"a plan to grow volunteering\". She has not decided what growth means or by when. What should happen before research starts?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Let Claude question her until the goal, success measure and time frame are clear.",
+          "correct": true,
+          "reason": "A plan can only be judged against a clear result. Clarifying it first keeps research and analysis on target."
+        },
+        {
+          "text": "Let Claude research volunteering trends widely and decide on the goal once the findings are in.",
+          "correct": false,
+          "reason": "Research without a goal gathers much that is not needed and lets the findings set the direction."
+        },
+        {
+          "text": "Ask Claude for a finished plan right away and correct whatever does not suit her afterwards.",
+          "correct": false,
+          "reason": "The plan would rest on guesses about her goal."
+        },
+        {
+          "text": "Upload last year's volunteer list and ask Claude to find something interesting in the data.",
+          "correct": false,
+          "reason": "Exploring data without a question does not say what growth she wants."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/project-planning-and-delegation"
+    },
+    {
+      "id": "end-to-end-deliverable-workflows-q002",
+      "scenario": "A small café owner asks Claude what permits she needs for outdoor seating. The answer mixes rules from different towns. She will pay for furniture on the basis of it. What should she do? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Follow the rule that appears most often in the answer, since it is probably the common one.",
+          "correct": false,
+          "reason": "Frequency in an answer does not show which town the rule belongs to."
+        },
+        {
+          "text": "Ask Claude to remove the other towns from the answer and use what is left.",
+          "correct": false,
+          "reason": "This edits the text but does not show that the remaining rules are right for her town."
+        },
+        {
+          "text": "Check the permit rules and fees at the town's own office or website before she spends.",
+          "correct": true,
+          "reason": "Rules and fees that she will act on need confirmation from the primary source."
+        },
+        {
+          "text": "Ask again with her business, town, what she plans and the time frame.",
+          "correct": true,
+          "reason": "Without context the research stays general and can mix rules that do not apply to her."
+        },
+        {
+          "text": "Buy the furniture that would satisfy the strictest rule in the answer and skip the check.",
+          "correct": false,
+          "reason": "Even the strictest rule listed may miss a permit that her town requires."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-for-small-businesses/researching-with-ai"
+    },
+    {
+      "id": "end-to-end-deliverable-workflows-q003",
+      "scenario": "A marketing analyst has survey results and must recommend where to spend next year's budget. Claude has researched the market with cited sources. What is the right next step before the recommendations?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Analyse the survey file with code, check the results, then join them with the sourced findings.",
+          "correct": true,
+          "reason": "Her own figures should be computed and checked before they are combined with outside findings into advice."
+        },
+        {
+          "text": "Write the recommendations from the research alone, because it already cites several sources.",
+          "correct": false,
+          "reason": "Market research does not tell her what her own customers said."
+        },
+        {
+          "text": "Ask Claude to read the survey file and describe from memory what most people seem to think.",
+          "correct": false,
+          "reason": "An impression is no basis for dividing a budget."
+        },
+        {
+          "text": "Let Claude pick the channel with the most articles about it and give it most of the budget.",
+          "correct": false,
+          "reason": "The number of articles is not evidence about her customers or returns."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude"
+    }
+  ]
+}

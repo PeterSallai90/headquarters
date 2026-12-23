@@ -1,0 +1,90 @@
+{
+  "skill": "capability-communication",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "capability-communication-q001",
+      "scenario": "A director wants to tell staff that the new Claude assistant \"gives correct answers about our policies\". Policies are in documents that are sometimes out of date. What should the project lead advise?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Say it can help find and explain policy, can be wrong, and the source document decides.",
+          "correct": true,
+          "reason": "This states the benefit, the limit and the check that staff keep, without overstating."
+        },
+        {
+          "text": "Agree with the wording, since the assistant will have all of the policy documents available.",
+          "correct": false,
+          "reason": "Having documents does not guarantee correct answers, and some documents are out of date."
+        },
+        {
+          "text": "Advise staff not to use it for any policy question until it never makes a mistake at all.",
+          "correct": false,
+          "reason": "No such point will come, and this understates what it can usefully do."
+        },
+        {
+          "text": "Add in small print that the company accepts no responsibility for what the assistant says.",
+          "correct": false,
+          "reason": "A disclaimer tells staff nothing about when and how to check."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/8525154-claude-is-providing-incorrect-or-misleading-responses-what-s-going-on"
+    },
+    {
+      "id": "capability-communication-q002",
+      "scenario": "A warehouse manager asks what results to expect if Claude helps write incident reports. The project lead has only seen vendor demos. What gives the manager a realistic picture?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Show the manager the most impressive demonstration that the lead can find on the subject.",
+          "correct": false,
+          "reason": "A best case shows neither typical results nor failures on their incidents."
+        },
+        {
+          "text": "Promise a fixed share of time saved, so that the manager can plan the work of the team.",
+          "correct": false,
+          "reason": "A promise without a trial has no basis."
+        },
+        {
+          "text": "Try it on several of their own past incidents and report where it helped and where it failed.",
+          "correct": true,
+          "reason": "Testing on real tasks in a field where errors can be spotted gives honest expectations."
+        },
+        {
+          "text": "Ask Claude how well it writes incident reports and pass its answer on to the manager.",
+          "correct": false,
+          "reason": "A self-description is not evidence about their reports."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-for-small-businesses/ai-capabilities-and-limits"
+    },
+    {
+      "id": "capability-communication-q003",
+      "scenario": "A board member asks whether Claude can tell them today's stock of a product. Claude has no connection to the warehouse system. What is the honest answer?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Not from its own knowledge; it needs the current data, for example through a connector.",
+          "correct": true,
+          "reason": "Claude's knowledge has a cutoff and holds no private live data. It can work with what it is given or can reach."
+        },
+        {
+          "text": "Yes, if the question names the product exactly and asks for the figure as of this morning.",
+          "correct": false,
+          "reason": "Exact wording does not give it access to the system."
+        },
+        {
+          "text": "No, and it will never be able to work with stock figures, so the idea should be dropped.",
+          "correct": false,
+          "reason": "This understates it: with the data or a connector it could help."
+        },
+        {
+          "text": "Yes, roughly, because it has read a great deal about how warehouses keep their stock.",
+          "correct": false,
+          "reason": "General knowledge about warehouses says nothing about this company's stock today."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/knowledge"
+    }
+  ]
+}

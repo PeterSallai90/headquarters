@@ -1,0 +1,118 @@
+{
+  "skill": "delegation-and-workflow-redesign",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "delegation-and-workflow-redesign-q001",
+      "scenario": "A tenants' help desk wants AI in its email handling. Messages range from office hours to families facing eviction. Which assignment of steps is most sensible?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Documented questions AI-executed, routine drafts human-reviewed, eviction cases human-retained.",
+          "correct": true,
+          "reason": "Each step is assigned by stakes and need for judgment: clear facts to AI, drafts with review, and serious personal cases to people."
+        },
+        {
+          "text": "All replies AI-executed, with staff reading a sample of the sent messages at the end of each week.",
+          "correct": false,
+          "reason": "An eviction reply could cause harm long before a weekly sample finds it. This is over-delegation."
+        },
+        {
+          "text": "All replies written by staff, with AI used only to sort the messages by the date they arrived.",
+          "correct": false,
+          "reason": "This keeps easy, documented questions with people and gains almost nothing."
+        },
+        {
+          "text": "Eviction cases AI-drafted and sent at once because they are urgent, all others human-reviewed.",
+          "correct": false,
+          "reason": "Urgency does not lower the stakes; these cases need human judgment and empathy."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/workflow-augmentation"
+    },
+    {
+      "id": "delegation-and-workflow-redesign-q002",
+      "scenario": "A finance team builds a workflow in which Claude prepares supplier payments from invoices. The manager proposes to write \"never pay without approval\" in the instructions and give Claude the payment tool. What is the better design?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Keep the proposal and write the rule twice, in capital letters, at the top of the instructions.",
+          "correct": false,
+          "reason": "Stronger wording is still guidance, not a control."
+        },
+        {
+          "text": "Keep the proposal, and check the list of payments that were made at the end of every month.",
+          "correct": false,
+          "reason": "A monthly check finds a wrong payment after the money has gone."
+        },
+        {
+          "text": "Claude prepares each payment and a person releases it; it cannot send money on its own.",
+          "correct": true,
+          "reason": "A payment is hard to reverse. An instruction guides but does not enforce, so the approval must be built into the workflow."
+        },
+        {
+          "text": "Let Claude pay invoices under a limit on its own and ask it to remember to stay below that limit.",
+          "correct": false,
+          "reason": "The limit is only remembered by the model; nothing stops a larger payment."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "delegation-and-workflow-redesign-q003",
+      "scenario": "A school office redesigns how it handles pupil absences. Steps: record the message, draft the standard reply, and decide whether repeated absence needs a welfare call. Which step should stay human-retained?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Deciding on a welfare call, since it is a sensitive judgment about a child.",
+          "correct": true,
+          "reason": "This step carries high stakes and needs judgment and empathy, so a person keeps it."
+        },
+        {
+          "text": "Recording the absence message, since records about pupils are kept by the school.",
+          "correct": false,
+          "reason": "A clear recording step can be done by AI within the school's data rules."
+        },
+        {
+          "text": "Drafting the standard reply, since parents expect the school to write to them itself.",
+          "correct": false,
+          "reason": "A standard draft that staff review suits AI."
+        },
+        {
+          "text": "None of them, since AI follows the absence policy more consistently than busy staff do.",
+          "correct": false,
+          "reason": "Consistency does not replace human judgment about a child's welfare."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/workflow-augmentation"
+    },
+    {
+      "id": "delegation-and-workflow-redesign-q004",
+      "scenario": "A department head reports that Claude now drafts, checks and sends the monthly staff performance notes, and that managers no longer read them. She calls this a success because it saves two days. What is the main problem?",
+      "select": 1,
+      "options": [
+        {
+          "text": "The notes are probably written in a style that staff can recognise as written by AI.",
+          "correct": false,
+          "reason": "Style is a minor matter next to unreviewed judgments about people."
+        },
+        {
+          "text": "Claude should use a higher effort level so that the notes are more carefully written.",
+          "correct": false,
+          "reason": "More effort does not give anyone accountability for the content."
+        },
+        {
+          "text": "Judgment and accountability about people have been left to AI with no one reviewing.",
+          "correct": true,
+          "reason": "Notes about staff performance need human judgment and ethical oversight. Saved time does not make this delegation sound."
+        },
+        {
+          "text": "The two saved days should be measured more exactly before anyone calls it a success.",
+          "correct": false,
+          "reason": "The measure of time does not touch the missing oversight."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/capabilities-limitations"
+    }
+  ]
+}
