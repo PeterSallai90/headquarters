@@ -2,9 +2,33 @@
   "skill": "hallucination-detection-and-verification",
   "cards": [
     {
-      "id": "hallucination-detection-and-verification-c901",
-      "front": "You want answers about a long document to stay close to what the document really says. What can you ask Claude to do first?",
-      "back": "Ask it to pull out the exact sentences that matter, word for word, and then to do the task from those quotes only.\n\nYou can check each quote in the document, and a claim without a matching quote stands out.",
+      "id": "hallucination-detection-and-verification-c001",
+      "front": "Which kinds of details in an answer most deserve a check?",
+      "back": "Precise specifics: names, dates, statistics, citations, web links and quotes.\n\nMade-up content gathers there. The more exact a claim is, the more you should verify it, even when it is stated with confidence.",
+      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/next-token-prediction"
+    },
+    {
+      "id": "hallucination-detection-and-verification-c002",
+      "front": "For which kinds of topics is Claude's own knowledge most likely to be weak or out of date?",
+      "back": "Topics that are rare, niche, local, contested or newer than its training data.\n\nFor these, give Claude the source material or let it use search, and check the result.",
+      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/knowledge"
+    },
+    {
+      "id": "hallucination-detection-and-verification-c003",
+      "front": "What can you tell Claude so that it guesses less when information is missing?",
+      "back": "Give it clear permission to say that it does not know, or that the material is not enough to judge.\n\nExample: \"If the report does not contain this, say so instead of estimating.\"",
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    },
+    {
+      "id": "hallucination-detection-and-verification-c004",
+      "front": "How can you make each claim in a document-based draft checkable?",
+      "back": "Ask Claude to find a word-for-word quote in the documents for every claim, and to remove any claim it cannot support.\n\nYou can then compare the quotes with the source. This lowers the risk but does not remove it.",
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    },
+    {
+      "id": "hallucination-detection-and-verification-c005",
+      "front": "You run the same question twice and get two different figures. What does this tell you, and what if they agree?",
+      "back": "Differences are a warning sign that the figure may be made up, so check it in a reliable source.\n\nAgreement is not proof: techniques like this reduce errors but do not remove them. Important facts still need an independent check.",
       "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
     }
   ]

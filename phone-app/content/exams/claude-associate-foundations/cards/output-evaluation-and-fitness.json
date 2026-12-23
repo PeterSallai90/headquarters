@@ -1,0 +1,35 @@
+{
+  "skill": "output-evaluation-and-fitness",
+  "cards": [
+    {
+      "id": "output-evaluation-and-fitness-c001",
+      "front": "Which four qualities of an output does \"Product Discernment\" look at?",
+      "back": "Accuracy, appropriateness, coherence and relevance.\n\nIt judges the result itself. This is different from judging how Claude got there (process) and how it behaved while you worked together (performance).",
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
+    },
+    {
+      "id": "output-evaluation-and-fitness-c002",
+      "front": "Why should you define your success criteria before you judge an output?",
+      "back": "Without them you only react to how the text feels. Good criteria are specific, measurable where possible, achievable and tied to the purpose.\n\nExample: \"names every open risk in the report\" can be checked, \"a good summary\" cannot.",
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    },
+    {
+      "id": "output-evaluation-and-fitness-c003",
+      "front": "A long answer is well written and sounds sure. Why is that not enough to call it ready to use?",
+      "back": "Claude writes by producing what plausibly comes next, so fluent text is not the same as true text. The confidence of the wording is only loosely linked to how reliable it is.\n\nCheck the content against your sources and requirements.",
+      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/next-token-prediction"
+    },
+    {
+      "id": "output-evaluation-and-fitness-c004",
+      "front": "You tell Claude that your plan is excellent and ask what it thinks. What risk should you watch for?",
+      "back": "Sycophancy: a pull towards agreeing with you, left over from training.\n\nAsk neutrally, or ask openly for disagreement and weak points. Then compare the answers before you trust the praise.",
+      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/how-ai-gets-its-character"
+    },
+    {
+      "id": "output-evaluation-and-fitness-c005",
+      "front": "What is \"Process Discernment\", and when does it matter?",
+      "back": "It means checking how Claude got to the result: logical errors, things it overlooked and unsuitable reasoning.\n\nIt matters because a result can look acceptable while one step on the way is wrong, for example an assumption that does not fit your case.",
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
+    }
+  ]
+}

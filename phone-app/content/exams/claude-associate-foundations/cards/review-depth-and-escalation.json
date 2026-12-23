@@ -1,0 +1,35 @@
+{
+  "skill": "review-depth-and-escalation",
+  "cards": [
+    {
+      "id": "review-depth-and-escalation-c001",
+      "front": "What decides how carefully you must review something Claude helped you make?",
+      "back": "What can go wrong and who relies on it. A rough internal idea needs a lighter check than a text that goes to a customer or supports a decision.\n\nCritical information must always be validated, above all when stakes are high.",
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    },
+    {
+      "id": "review-depth-and-escalation-c002",
+      "front": "Who is responsible for AI-assisted work that you share with others?",
+      "back": "You are. The AI Fluency framework calls this Deployment Diligence: you verify the output and stand behind it before you pass it on.\n\nThat Claude wrote it does not move the responsibility away from you.",
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    },
+    {
+      "id": "review-depth-and-escalation-c003",
+      "front": "In a high-risk use such as medical or legal advice, what makes a human review count?",
+      "back": "The reviewer is qualified in the field (and licensed where the law requires it), reviews in a real sense, and has the authority to change the result before anyone receives or uses it.\n\nThat person stays responsible for it.",
+      "source": "https://www.anthropic.com/legal/aup"
+    },
+    {
+      "id": "review-depth-and-escalation-c004",
+      "front": "Which actions should Claude, working as an agent, ask you to confirm first?",
+      "back": "Actions that are hard to undo, that affect shared systems or that destroy something, such as deleting files or sending a message to others.\n\nSmall steps that can easily be undone can go ahead. Say this clearly in your instructions.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "review-depth-and-escalation-c005",
+      "front": "In research done with AI help, which claims should you set aside for checking against primary sources?",
+      "back": "Claims you would act on, such as rules and regulations, prices and deadlines.\n\nAI speeds up research but does not replace expertise: you apply your own judgment and make the decision.",
+      "source": "https://academy.claude.com/courses/ai-fluency-for-small-businesses/researching-with-ai"
+    }
+  ]
+}
