@@ -1,0 +1,35 @@
+{
+  "skill": "configuration-lifecycle-and-degradation",
+  "cards": [
+    {
+      "id": "configuration-lifecycle-and-degradation-c001",
+      "front": "Outputs from a project that worked well have become worse. Why is rewriting the instructions not automatically the first step?",
+      "back": "Several layers can cause it: instructions, knowledge files, Skills and their versions, memory, or the model.\n\nFind out what changed and name the likely cause first. A targeted fix is better than a blind rewrite, which can break what still works.",
+      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/when-properties-collide"
+    },
+    {
+      "id": "configuration-lifecycle-and-degradation-c002",
+      "front": "Claude quotes an old price list in a project, although there is a new one. Where do you look first?",
+      "back": "In the project knowledge: is the old file still there, or was the new one never added? Replace it.\n\nThen check the memory for an outdated detail.",
+      "source": "https://academy.claude.com/courses/claude-101/introduction-to-projects"
+    },
+    {
+      "id": "configuration-lifecycle-and-degradation-c003",
+      "front": "A new version of a team Skill gives worse results. What is the sensible reaction?",
+      "back": "Go back to the last version that worked, then fix and test the new one before releasing it again.\n\nKeep the previous version available for exactly this case.",
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise"
+    },
+    {
+      "id": "configuration-lifecycle-and-degradation-c004",
+      "front": "How do you notice that a Skill or configuration is slowly getting worse?",
+      "back": "Keep a small set of typical test requests with expected results and run it again from time to time, also after changes to the model or the workflow. Collect feedback from users too.",
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise"
+    },
+    {
+      "id": "configuration-lifecycle-and-degradation-c005",
+      "front": "How should you maintain a standing instruction file such as CLAUDE.md in Claude Code?",
+      "back": "Update it when conventions or tools change, skim it regularly and delete what is stale or what the team does not follow.\n\nKeep it short. Outdated instructions are worse than none.",
+      "source": "https://support.claude.com/en/articles/14553240-give-claude-context-claude-md-and-better-prompts"
+    }
+  ]
+}

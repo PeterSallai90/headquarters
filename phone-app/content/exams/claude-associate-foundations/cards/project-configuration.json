@@ -2,10 +2,34 @@
   "skill": "project-configuration",
   "cards": [
     {
-      "id": "project-configuration-c901",
+      "id": "project-configuration-c001",
       "front": "In a Claude Project, what belongs in the project knowledge and what in the project instructions?",
-      "back": "Project knowledge holds the material Claude should know: documents, texts, code and other files.\n\nProject instructions say how Claude should answer in that project, for example in which tone or from which role's point of view.",
+      "back": "Project knowledge holds the material Claude should know: documents, texts, code and other files.\n\nProject instructions say how Claude should work and answer there, for example in which tone or from which role's point of view.",
       "source": "https://support.claude.com/en/articles/9517075-what-are-projects"
+    },
+    {
+      "id": "project-configuration-c002",
+      "front": "A rule applies to every chat in one project. Why is typing it into each chat the wrong place?",
+      "back": "Put it in the project instructions. They apply to all chats of that project, so the rule cannot be forgotten and everyone using the project gets it.\n\nDetails of a single task stay in the chat.",
+      "source": "https://support.claude.com/en/articles/10185728-use-claude-s-personalization-features"
+    },
+    {
+      "id": "project-configuration-c003",
+      "front": "Should you rely on one chat in a Project knowing what was said in another chat of the same project?",
+      "back": "Do not rely on it. In classic projects, chats do not share their context unless you add the information to the project knowledge. Memory can carry some details over, if it is on.\n\nPut facts that every chat needs into the knowledge.",
+      "source": "https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects"
+    },
+    {
+      "id": "project-configuration-c004",
+      "front": "How does memory in one project affect your other projects?",
+      "back": "Each project has its own memory, and Claude does not use it in other projects.\n\nBy default it also works with your account memory. To keep a project's memory separate, turn off \"Use account memory\" on the project page.",
+      "source": "https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects"
+    },
+    {
+      "id": "project-configuration-c005",
+      "front": "You have a client's background files, a house tone and a fixed way to build the weekly status report. Where does each go?",
+      "back": "Files: project knowledge.\n\nTone for all work in that project: project instructions.\n\nThe method for the report: a Skill, which can be used together with the project.",
+      "source": "https://academy.claude.com/courses/claude-101/working-with-skills"
     }
   ]
 }
