@@ -10,7 +10,18 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-data class ExamState(val screen: ExamScreen, val notice: String? = null, val confirmLeave: Boolean = false)
+/** @param confirmFinish the text of the "Finish" dialog while it is open */
+data class ExamState(
+    val screen: ExamScreen,
+    val notice: String? = null,
+    val confirmLeave: Boolean = false,
+    val confirmFinish: String? = null,
+)
+
+/** The time limit of a quiz: none, as fast as in the exam, or minutes of one's own. */
+enum class TimeLimit { None, ExamPace, Own }
+
+data class OverviewItem(val position: Int, val answered: Boolean, val flagged: Boolean)
 
 data class ExamEntry(val id: String, val name: String)
 
@@ -25,12 +36,15 @@ data class DomainScore(val name: String, val correct: Int, val total: Int, val p
 /** An answer option in its shown place. [correct] and [reason] are null until the question is explained. */
 data class AnswerOption(val text: String, val ticked: Boolean, val correct: Boolean?, val reason: String?)
 
+/** [position] is the number of the question in the quiz, from 1. */
 data class ReviewedQuestion(
     val questionId: String,
+    val position: Int,
     val scenario: String,
     val options: List<AnswerOption>,
     val right: Boolean,
     val source: SourceLink,
+    val checkedInTime: Boolean,
 )
 
 sealed interface ExamScreen {
@@ -82,6 +96,13 @@ sealed interface ExamScreen {
         val roundSize: Int,
         val note: String?,
         val startEnabled: Boolean,
+        val mode: QuizMode,
+        val timeLimit: TimeLimit,
+        /** Typed for "Own minutes". */
+        val minutes: String,
+        /** What "Start" will use; null for no limit or a wrong own number. */
+        val limitMinutes: Int?,
+        val timeNote: String?,
     ) : ExamScreen
 
     /** [position] counts from 1. [right] and [source] are null until the question is [explained]. */
@@ -96,7 +117,14 @@ sealed interface ExamScreen {
         val explained: Boolean,
         val right: Boolean?,
         val source: SourceLink?,
+        val mode: QuizMode,
+        val flagged: Boolean,
+        /** Null without a time limit. */
+        val timeLeft: String?,
     ) : ExamScreen
+
+    /** All questions of a running Exam mode quiz. [current] is the position of the one shown before. */
+    data class Overview(val questions: List<OverviewItem>, val current: Int, val timeLeft: String?) : ExamScreen
 
     /** [domains] is empty when only one domain was chosen. */
     data class QuizResult(
@@ -105,15 +133,29 @@ sealed interface ExamScreen {
         val percent: Int,
         val domains: List<DomainScore>,
         val weakSkills: List<SkillResult>,
+        val timeRanOut: Boolean,
     ) : ExamScreen
 
-    data class Review(val questions: List<ReviewedQuestion>) : ExamScreen
+    /** [questions] are those shown; [total] is the number of questions of the quiz. */
+    data class Review(val questions: List<ReviewedQuestion>, val onlyWrong: Boolean, val total: Int) : ExamScreen
 }
 
 private const val NOT_LOADED = "The exam practice content could not be loaded."
 private const val DAMAGED = "Earlier results could not be read. They start empty."
 private const val NOT_STORED = "This result could not be stored."
 private const val MAX_DIGITS = 4
+private const val MAX_MINUTES = 240
+private const val WRONG_MINUTES = "Enter from 1 to 240 minutes."
+private const val MINUTE_MILLIS = 60_000L
+
+/** "m:ss", from one hour "h:mm:ss". A started second counts as whole. */
+private fun clockText(millis: Long): String {
+    val seconds = (millis.coerceAtLeast(0) + 999) / 1_000
+    val hours = seconds / 3_600
+    val minutes = seconds / 60 % 60
+    val rest = "${seconds % 60}".padStart(2, '0')
+    return if (hours > 0) "$hours:${"$minutes".padStart(2, '0')}:$rest" else "$minutes:$rest"
+}
 
 /** The numbers of questions that can be tapped; the first is chosen at the start. */
 private val PRESETS = listOf(10, 20, 40)
@@ -121,6 +163,9 @@ private val PRESETS = listOf(10, 20, 40)
 /**
  * Screen state and actions of "Exam practice". It needs no PC, no key and no network. Used from the
  * main thread only; files are read and written on [work].
+ *
+ * [elapsed] is in milliseconds, counts through sleep and never jumps; only it measures a time limit.
+ * [now] is the wall clock of the stored results. There is no timer here: the screen calls [tick].
  */
 class ExamModel(
     private val content: ExamContent,
@@ -128,6 +173,7 @@ class ExamModel(
     private val scope: CoroutineScope,
     private val work: CoroutineDispatcher,
     private val random: Random = Random.Default,
+    private val elapsed: () -> Long,
     private val now: () -> Long,
 ) {
     /** One write at a time, in the order of the answers. */
@@ -149,7 +195,14 @@ class ExamModel(
     private var quiz: Pair<Exam, QuizRound>? = null
 
     /** What only the setup of a quiz has. [preset] is null for "Own number". */
-    private data class QuizChoice(val open: List<Question>, val answered: Set<String>, val preset: Int? = PRESETS.first())
+    private data class QuizChoice(
+        val open: List<Question>,
+        val answered: Set<String>,
+        val preset: Int? = PRESETS.first(),
+        val mode: QuizMode = QuizMode.Practice,
+        val timeLimit: TimeLimit = TimeLimit.None,
+        val minutes: String = "",
+    )
 
     /** @param quiz null for the setup of "Cards", which has [all] instead of a preset */
     private data class Choice(
@@ -221,7 +274,14 @@ class ExamModel(
 
     fun useOwnNumber() = change { it.copy(all = false, quiz = it.quiz?.copy(preset = null)) }
 
-    fun setNumber(text: String) = change { it.copy(number = text.filter { c -> c in '0'..'9' }.take(MAX_DIGITS)) }
+    fun setNumber(text: String) = change { it.copy(number = digits(text)) }
+
+    fun useMode(mode: QuizMode) = change { it.copy(quiz = it.quiz?.copy(mode = mode)) }
+
+    fun useTimeLimit(limit: TimeLimit) = change { it.copy(quiz = it.quiz?.copy(timeLimit = limit)) }
+
+    /** The number for "Own minutes". */
+    fun setMinutes(text: String) = change { it.copy(quiz = it.quiz?.copy(minutes = digits(text))) }
 
     fun start() {
         val choice = setup ?: return
@@ -240,11 +300,17 @@ class ExamModel(
             val drawn = draw(asked.open, domains, shownSetup.roundSize, random) {
                 if (it.id in asked.answered) 1 else 0
             }
-            setup = null
-            val orders = drawn.items.map { it.options.indices.shuffled(random) }
-            quiz = choice.exam to QuizRound(domains, drawn.items, orders)
-            showQuiz()
+            run(choice.exam, domains, drawn.items, asked.mode, shownSetup.limitMinutes)
         }
+    }
+
+    /** Starts a quiz with these questions, apart from how they were chosen. The clock starts now. */
+    private fun run(exam: Exam, domains: List<Domain>, questions: List<Question>, mode: QuizMode, minutes: Int?) {
+        setup = null
+        val orders = questions.map { it.options.indices.shuffled(random) }
+        val deadline = minutes?.let { elapsed() + it * MINUTE_MILLIS }
+        quiz = exam to QuizRound(domains, questions, orders, mode = mode, deadline = deadline)
+        showQuiz()
     }
 
     /** A tap on the card. */
@@ -265,7 +331,7 @@ class ExamModel(
         showRound()
     }
 
-    /** Ignored unless [questionId] is the question shown, as are the three actions below. */
+    /** Ignored unless [questionId] is the question shown, as are the actions on a question below. */
     fun toggleOption(questionId: String, index: Int) = answering(questionId) { _, running -> running.toggle(index) }
 
     fun check(questionId: String) = answering(questionId) { exam, running ->
@@ -278,31 +344,98 @@ class ExamModel(
 
     fun next(questionId: String) = answering(questionId) { _, running -> running.next() }
 
+    /** "Back" to the question before, in Exam mode. */
+    fun previous(questionId: String) = answering(questionId) { _, running -> running.previous() }
+
+    /** Flags the question, or removes the flag. */
+    fun flag(questionId: String) = answering(questionId) { _, running -> running.flag() }
+
+    /** To the list of all questions, in Exam mode. */
+    fun overview() {
+        if (timedOut() || dialogOpen()) return
+        val (exam, running) = quiz ?: return
+        if (running.question == null) return
+        quiz = exam to running.overview()
+        showQuiz()
+    }
+
+    /** From the overview to the question at [position], counted from 1. */
+    fun jump(position: Int) {
+        if (timedOut() || dialogOpen()) return
+        val (exam, running) = quiz ?: return
+        if (!running.inOverview) return
+        quiz = exam to running.jump(position)
+        showQuiz()
+    }
+
+    /** "Finish" in Exam mode: asks first. */
+    fun finish() {
+        if (timedOut() || dialogOpen()) return
+        val running = quiz?.second ?: return
+        if (running.mode != QuizMode.Exam || running.question == null) return
+        val unanswered = running.questions.indices.count { !running.isAnswered(it) }
+        val flagged = running.answers.count { it.flagged }
+        shown.value = shown.value.copy(confirmFinish = "Unanswered: $unanswered. Flagged: $flagged.")
+    }
+
+    /** "Finish" in the dialog. */
+    fun finishNow() {
+        if (timedOut() || shown.value.confirmFinish == null) return
+        end(ranOut = false)
+    }
+
+    /** Looks at the clock and shows the time left. The screen calls it while a timed quiz runs. */
+    fun tick() {
+        if (timedOut()) return
+        val running = quiz?.second ?: return
+        if (running.question == null || running.deadline == null) return
+        // Open dialogs stay.
+        shown.value = shown.value.copy(screen = screenOf(running))
+    }
+
     /** From the result of a quiz to all its questions. */
     fun review() {
         val running = quiz?.second ?: return
         if (shown.value.screen !is ExamScreen.QuizResult) return
-        shown.value = ExamState(reviewOf(running), NOT_STORED.takeIf { unstored })
+        shown.value = ExamState(reviewOf(running, onlyWrong = false), NOT_STORED.takeIf { unstored })
+    }
+
+    /** The filter of the review. */
+    fun showOnlyWrong(on: Boolean) {
+        val running = quiz?.second ?: return
+        if (shown.value.screen !is ExamScreen.Review) return
+        shown.value = shown.value.copy(screen = reviewOf(running, on))
     }
 
     /** One step back inside the section. A running round or quiz asks first. */
     fun back() {
+        if (timedOut()) return
         val screen = shown.value.screen
+        val running = quiz
         when {
-            round?.second?.card != null || quiz?.second?.question != null ->
-                shown.value = shown.value.copy(confirmLeave = true)
+            screen is ExamScreen.Overview && running != null -> {
+                if (dialogOpen()) return
+                quiz = running.first to running.second.closeOverview()
+                showQuiz()
+            }
+            round?.second?.card != null || running?.second?.question != null -> {
+                if (shown.value.confirmFinish == null) shown.value = shown.value.copy(confirmLeave = true)
+            }
             screen is ExamScreen.Review -> showQuiz()
             screen is ExamScreen.Setup || screen is ExamScreen.QuizSetup ||
                 screen is ExamScreen.Result || screen is ExamScreen.QuizResult -> home()
         }
     }
 
-    /** "Leave" a round or quiz. What was rated or checked stays stored. */
-    fun leave() = home()
+    /** "Leave" a round or quiz. What was rated or checked stays stored; Exam mode has stored nothing. */
+    fun leave() {
+        if (!timedOut()) home()
+    }
 
     /** "Keep going". */
     fun keepGoing() {
-        shown.value = shown.value.copy(confirmLeave = false)
+        if (timedOut()) return
+        shown.value = shown.value.copy(confirmLeave = false, confirmFinish = null)
     }
 
     /** "Done" below a result. */
@@ -349,6 +482,15 @@ class ExamModel(
             filledUp -> "Some chosen domains have too few questions. The others fill up."
             else -> null
         }
+        val minutes = when (quizChoice.timeLimit) {
+            TimeLimit.None -> null
+            // Rounded up to whole minutes.
+            TimeLimit.ExamPace -> with(choice.exam) {
+                ((size.toLong() * this.minutes + questionCount - 1) / questionCount).toInt()
+            }.takeIf { it > 0 }
+            TimeLimit.Own -> quizChoice.minutes.toIntOrNull()?.takeIf { it in 1..MAX_MINUTES }
+        }
+        val timeNote = WRONG_MINUTES.takeIf { quizChoice.timeLimit == TimeLimit.Own && minutes == null }
         return ExamScreen.QuizSetup(
             domains = domainChoices(choice),
             preset = quizChoice.preset,
@@ -356,7 +498,12 @@ class ExamModel(
             available = available,
             roundSize = size,
             note = note,
-            startEnabled = size > 0,
+            startEnabled = size > 0 && timeNote == null,
+            mode = quizChoice.mode,
+            timeLimit = quizChoice.timeLimit,
+            minutes = quizChoice.minutes,
+            limitMinutes = minutes,
+            timeNote = timeNote,
         )
     }
 
@@ -418,9 +565,41 @@ class ExamModel(
         )
     }
 
-    private fun answering(questionId: String, step: (Exam, QuizRound) -> QuizRound) {
+    private fun digits(text: String) = text.filter { it in '0'..'9' }.take(MAX_DIGITS)
+
+    private fun dialogOpen() = shown.value.confirmLeave || shown.value.confirmFinish != null
+
+    /**
+     * True when the time of the running quiz is over; it is then ended, and the action that asked is
+     * not done. Every action of a quiz asks first.
+     */
+    private fun timedOut(): Boolean {
+        val running = quiz?.second ?: return false
+        val deadline = running.deadline ?: return false
+        if (running.question == null || elapsed() < deadline) return false
+        end(ranOut = true)
+        return true
+    }
+
+    /** Ends the quiz and stores, in one write, the results that are not stored yet. */
+    private fun end(ranOut: Boolean) {
         val (exam, running) = quiz ?: return
-        if (running.question?.id != questionId || shown.value.confirmLeave) return
+        val ended = running.end(ranOut)
+        // In Practice mode a checked question was stored when it was checked.
+        val open = running.questions.indices.filter { !running.answers[it].explained }
+        if (open.isNotEmpty()) {
+            val right = open.associate { running.questions[it].id to ended.isRight(it) }
+            val at = now()
+            store { results.answerAll(exam.id, right, at) }
+        }
+        quiz = exam to ended
+        showQuiz()
+    }
+
+    private fun answering(questionId: String, step: (Exam, QuizRound) -> QuizRound) {
+        if (timedOut() || dialogOpen()) return
+        val (exam, running) = quiz ?: return
+        if (running.question?.id != questionId || running.inOverview) return
         quiz = exam to step(exam, running)
         showQuiz()
     }
@@ -439,25 +618,35 @@ class ExamModel(
 
     private fun showQuiz() {
         val running = quiz?.second ?: return
-        val question = running.question
-        val screen = if (question == null) {
-            quizResultOf(running)
-        } else {
-            val explained = running.answers[running.index].explained
-            ExamScreen.Question(
-                questionId = question.id,
-                position = running.index + 1,
-                total = running.questions.size,
-                scenario = question.scenario,
-                select = question.select,
-                options = optionsOf(running, running.index),
-                checkEnabled = running.canCheck,
-                explained = explained,
-                right = if (explained) running.isRight(running.index) else null,
-                source = question.source.takeIf { explained },
-            )
+        shown.value = ExamState(screenOf(running), NOT_STORED.takeIf { unstored })
+    }
+
+    /** The question, the overview or, when the quiz is over, the result. */
+    private fun screenOf(running: QuizRound): ExamScreen {
+        val question = running.question ?: return quizResultOf(running)
+        val timeLeft = running.deadline?.let { clockText(it - elapsed()) }
+        if (running.inOverview) {
+            val items = running.answers.mapIndexed { i, answer ->
+                OverviewItem(i + 1, running.isAnswered(i), answer.flagged)
+            }
+            return ExamScreen.Overview(items, running.index + 1, timeLeft)
         }
-        shown.value = ExamState(screen, NOT_STORED.takeIf { unstored })
+        val answer = running.answers[running.index]
+        return ExamScreen.Question(
+            questionId = question.id,
+            position = running.index + 1,
+            total = running.questions.size,
+            scenario = question.scenario,
+            select = question.select,
+            options = optionsOf(running, running.index),
+            checkEnabled = running.canCheck,
+            explained = answer.explained,
+            right = if (answer.explained) running.isRight(running.index) else null,
+            source = question.source.takeIf { answer.explained },
+            mode = running.mode,
+            flagged = answer.flagged,
+            timeLeft = timeLeft,
+        )
     }
 
     private fun optionsOf(running: QuizRound, index: Int): List<AnswerOption> {
@@ -485,13 +674,27 @@ class ExamModel(
                 DomainScore(domain.name, right, part.size, percent(right, part.size))
             },
             weakSkills = weakSkills(answered, running.domains),
+            timeRanOut = running.timeRanOut,
         )
     }
 
-    private fun reviewOf(running: QuizRound) = ExamScreen.Review(
-        running.questions.mapIndexed { i, question ->
-            ReviewedQuestion(question.id, question.scenario, optionsOf(running, i), running.isRight(i), question.source)
-        },
+    private fun reviewOf(running: QuizRound, onlyWrong: Boolean) = ExamScreen.Review(
+        questions = running.questions.indices
+            .filter { !onlyWrong || !running.isRight(it) }
+            .map {
+                val question = running.questions[it]
+                ReviewedQuestion(
+                    question.id,
+                    it + 1,
+                    question.scenario,
+                    optionsOf(running, it),
+                    running.isRight(it),
+                    question.source,
+                    running.answers[it].checkedInTime,
+                )
+            },
+        onlyWrong = onlyWrong,
+        total = running.questions.size,
     )
 
     private fun store(write: () -> Unit) {
@@ -500,7 +703,7 @@ class ExamModel(
             unstored = !stored
             when (shown.value.screen) {
                 is ExamScreen.Card, is ExamScreen.Result, is ExamScreen.Question,
-                is ExamScreen.QuizResult, is ExamScreen.Review,
+                is ExamScreen.Overview, is ExamScreen.QuizResult, is ExamScreen.Review,
                 -> shown.value = shown.value.copy(notice = NOT_STORED.takeIf { unstored })
                 else -> {}
             }

@@ -287,17 +287,21 @@ Turning the phone or switching to another app keeps the round, the card and its 
 first. When Android ends the app in the background to free memory, the running round is lost; the answers
 you gave stay stored.
 
-**Quiz (Practice mode)**
+**Quiz**
 
-In Practice mode you see the answer and why right after each question.
+The quiz has two modes. In **Practice mode** (preselected) you see the answer and why right after each
+question. In **Exam mode** you see the answers and explanations only after you finish.
+
+**Practice mode**
 
 1. Tick the domains (all are ticked at the start).
 2. Choose the number of questions: 10 (preselected), 20, 40 or "Own number". The quiz follows the weights of
    the chosen domains. A number above what exists gives all there are, and a domain with too few is filled up
    by the others; the screen says so. Questions you have not answered before come first. Questions kept for
    the mock exams do not appear.
-3. Tap "Start". Each question says how many answers to select, one or two. Tick them and tap "Check". With
-   one to select, a tap on another answer moves the tick; with two ticked, untick one before you tick another.
+3. Leave "Mode" on "Practice", choose a time limit if you want one (below) and tap "Start".
+   Each question says how many answers to select, one or two. Tick them and tap "Check". With one to select, a
+   tap on another answer moves the tick; with two ticked, untick one before you tick another.
 4. You see which answers are right, why each one is right or wrong, and the link to the official page. The
    answer can no longer be changed. Tap "Next".
 5. If you do not know it, tap "Show answer" instead of "Check": you see the same explanation, and the question
@@ -310,6 +314,33 @@ every question again with your choice and the explanation.
 Turning the phone or switching to another app keeps the quiz, your ticks and the explanation. Leaving asks
 first. The last result of each question you checked or showed stays stored on the phone. When Android ends the
 app in the background to free memory, the running quiz is lost.
+
+**Exam mode**
+
+1. Choose the domains and the number of questions as above, then "Exam", a time limit if you want one, and
+   "Start".
+2. Tick your answers. Nothing says whether they are right. "Next" and "Back" move between the questions
+   without an answer too, and you can change any answer until the end. "Flag" marks a question to look at
+   again.
+3. "Overview" lists all questions as answered or unanswered, and the flagged ones. A question counts as
+   answered only with as many ticks as it asks for. Tap a number to go there.
+4. Tap "Finish" (on a question or in the overview). The app names how many questions are unanswered and
+   flagged, and asks again. A question with fewer ticks than asked for counts as not correct.
+
+The result is the same as in Practice mode. "Review" shows every question with your choice, the right answer,
+why each option is right or wrong and the source link; "Only wrong answers" hides the others.
+
+Turning the phone or switching to another app keeps your answers, flags, position and the clock. Leaving asks
+first, and then nothing from the quiz is stored: the results are stored only when the quiz ends. When Android
+ends the app, or you close it, a running quiz is lost.
+
+**Time limit** (both modes): "No time limit" (preselected), "Exam pace" or "Own minutes" (1 to 240). Exam
+pace is 120 minutes for 70 questions, rounded up to whole minutes (10 questions: 18). The setup shows the
+minutes before "Start", and every question shows the time left. The time is real time: it runs on while the
+app is in the background or the screen is off, and changing the phone's time or time zone does not change it.
+At zero the quiz ends by itself, or when you come back, and the result says "Time ran out.". Unanswered
+questions count as not correct; in Practice mode so does a question you had not checked, and checked ones
+keep their result. The clock cannot be paused, and closing the app loses the running quiz.
 
 **Source links** open in the phone's browser and need internet. Without it the browser shows its own error;
 go back to the app and your round or quiz is still there.
@@ -648,3 +679,32 @@ Build it as described there and put it on the phone.
 7. Start a quiz with "Own number" 9999. Expected: it starts in less than 2 seconds with all questions, and
    long explanations and options scroll to their end. The long questions are the ones where the question, the
    answers and the reasons repeat "A long sentence about an invented task." Uninstall the test app afterwards.
+
+### 18. Exam mode and time limit (#170)
+
+These checks use the test app with invented questions from check 16, so your own results are not touched.
+Build it as described there and put it on the phone. Uninstall the test app afterwards.
+
+1. Open "Quiz", choose "Exam" and "Own minutes" 2, tap "Start". Watch the time left, then lock the screen for
+   1 minute and unlock it.
+   Expected: the time counts down while you do nothing, and about 1 minute more is gone after unlocking.
+2. Start a quiz with "Own minutes" 1, switch to another app for 2 minutes and return.
+   Expected: the result with "Time ran out.", not the question.
+3. During a quiz with "Own minutes" 30, set the phone's time 1 hour ahead in Android's settings, return to
+   the app, then choose another time zone and return again. Set both back to automatic afterwards.
+   Expected: the time left does not jump; only the time you spent in the settings is gone.
+4. During an Exam quiz with "Own minutes" 30, turn the phone and switch to another app and back: on a
+   question, in the overview, and with each of the dialogs "Leave the quiz?" and "Finish the quiz?" open.
+   Expected: answers, flags, position, the dialog and the clock are kept.
+5. Start an Exam quiz with "Own number" 140. Scroll the overview, jump to question 140, finish, tap "Review",
+   scroll and switch "Only wrong answers" on and off.
+   Expected: no stutter.
+6. In an Exam quiz look at a question in portrait, in landscape and with a large font size.
+   Expected: no "Show answer", no right or wrong and no source link; "Back", "Next", "Flag", "Overview" and
+   "Finish" can be tapped, their labels are not cut, and the question still scrolls. Set the font size back
+   afterwards.
+7. Press Back in an Exam quiz.
+   Expected: the app asks, and says that nothing from this quiz is stored.
+8. Start a "Practice" quiz with "Own minutes" 1, tick an answer, do not tap "Check" and let the time run out.
+   Then tap "Review".
+   Expected: that question says "Not checked in time, so it counts as wrong." and still shows your choice.

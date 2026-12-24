@@ -685,3 +685,68 @@ test("#171 the phone app guide no longer says that the quiz questions are not wr
   assert.match(doc, /## Exam practice/);
   assert.doesNotMatch(doc, /quiz questions are not written/i);
 });
+
+// ---- #170: Exam practice, Exam mode and time limit ----
+
+test("#170 the time limit runs on a clock that counts through sleep", () => {
+  const graph = read("phone-app/app/src/main/kotlin/app/headquarters/mobile/AppGraph.kt");
+  assert.match(graph, /elapsed\s*=\s*(\{\s*)?SystemClock(::|\.)elapsedRealtime\b/);
+  // The wall clock can be changed; uptimeMillis and nanoTime stand still while the phone sleeps.
+  for (const s of allSources()) {
+    if (!/[\\/]core[\\/]exam[\\/]/.test(s.file)) continue;
+    assert.doesNotMatch(s.text, /currentTimeMillis|uptimeMillis|nanoTime|java\.time/, s.file);
+  }
+});
+
+test("#170 the quiz screen looks at the clock by itself", () => {
+  const screens = read(`${UI}/QuizScreens.kt`);
+  assert.match(screens, /LaunchedEffect/);
+  assert.match(screens, /exam(::tick|\.tick\(\))/);
+});
+
+test("#170 Exam mode and the time limit have their texts", () => {
+  const text = allSources()
+    .map((s) => s.text)
+    .join("\n");
+  for (const label of [
+    "Mode",
+    "Practice",
+    "Exam",
+    "Time limit",
+    "No time limit",
+    "Exam pace",
+    "Own minutes",
+    "How many minutes",
+    "Exam mode: you see the answers and explanations after you finish.",
+    "Flag",
+    "Remove flag",
+    "Back",
+    "Next",
+    "Overview",
+    "Finish",
+    "Answered",
+    "Unanswered",
+    "Flagged",
+    "Finish the quiz?",
+    "Keep going",
+    "Nothing from this quiz is stored.",
+    "Time ran out.",
+    "Only wrong answers",
+    "No wrong answers.",
+    "Enter from 1 to 240 minutes.",
+    "Not checked in time, so it counts as wrong.",
+  ]) {
+    assert.ok(text.includes(`"${label}"`), `no text "${label}" in the sources`);
+  }
+  for (const part of ["Time left: ", "Minutes for this quiz: ", "Unanswered: ", "Flagged: "]) {
+    assert.ok(text.includes(part), `no text "${part}" in the sources`);
+  }
+});
+
+test("#170 AC11 the documentation describes Exam mode, the time limit and a closed app", () => {
+  const doc = read(DOC).replace(/\s+/g, " ");
+  assert.match(doc, /Exam mode/);
+  assert.match(doc, /time limit/i);
+  assert.match(doc, /exam pace/i);
+  assert.match(doc, /clos(e|es|ed|ing) the app[^.]*\b(lost|loses)\b/i);
+});

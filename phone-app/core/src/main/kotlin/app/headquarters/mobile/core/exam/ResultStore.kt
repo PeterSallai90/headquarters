@@ -48,10 +48,14 @@ class ResultStore(private val folder: File) {
     }
 
     /** Throws when the result cannot be written. */
-    fun answer(examId: String, questionId: String, right: Boolean, at: Long): Unit = synchronized(LOCK) {
+    fun answer(examId: String, questionId: String, right: Boolean, at: Long) =
+        answerAll(examId, mapOf(questionId to right), at)
+
+    /** Several results in one write. [right] is keyed by question id. Throws when nothing can be written. */
+    fun answerAll(examId: String, right: Map<String, Boolean>, at: Long): Unit = synchronized(LOCK) {
         val results = read(examId)
-        val result = QuestionResult(if (right) "right" else "wrong", at)
-        write(examId, results.copy(questions = results.questions + (questionId to result)))
+        val added = right.mapValues { QuestionResult(if (it.value) "right" else "wrong", at) }
+        write(examId, results.copy(questions = results.questions + added))
     }
 
     private fun file(examId: String): File {
