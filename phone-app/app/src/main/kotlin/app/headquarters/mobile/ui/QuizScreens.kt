@@ -4,6 +4,8 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -16,7 +18,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
@@ -26,34 +31,42 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import app.headquarters.mobile.core.exam.AnswerOption
 import app.headquarters.mobile.core.exam.ExamModel
 import app.headquarters.mobile.core.exam.ExamScreen
+import app.headquarters.mobile.core.exam.OverviewItem
+import app.headquarters.mobile.core.exam.QuizMode
 import app.headquarters.mobile.core.exam.ReviewedQuestion
 import app.headquarters.mobile.core.exam.SourceLink
+import app.headquarters.mobile.core.exam.TimeLimit
+import kotlinx.coroutines.delay
 
 /** The domains and the number of questions of a quiz. */
 @Composable
 internal fun QuizSetupPage(setup: ExamScreen.QuizSetup, notice: String?, exam: ExamModel) {
     Page("Quiz", exam::back) {
         Notice(notice)
-        Text(
-            "Practice mode: you see the answer and why right after each question.",
-            style = MaterialTheme.typography.bodySmall,
-        )
         Heading("Domains")
         DomainTicks(setup.domains, exam::toggleDomain)
         Heading("Number of questions")
@@ -72,32 +85,75 @@ internal fun QuizSetupPage(setup: ExamScreen.QuizSetup, notice: String?, exam: E
             )
         }
         setup.note?.let { Text(it) }
+        Heading("Mode")
+        Option("Practice", selected = setup.mode == QuizMode.Practice, enabled = true) {
+            exam.useMode(QuizMode.Practice)
+        }
+        Option("Exam", selected = setup.mode == QuizMode.Exam, enabled = true) { exam.useMode(QuizMode.Exam) }
+        Text(
+            if (setup.mode == QuizMode.Practice) {
+                "Practice mode: you see the answer and why right after each question."
+            } else {
+                "Exam mode: you see the answers and explanations after you finish."
+            },
+            style = MaterialTheme.typography.bodySmall,
+        )
+        Heading("Time limit")
+        Option("No time limit", selected = setup.timeLimit == TimeLimit.None, enabled = true) {
+            exam.useTimeLimit(TimeLimit.None)
+        }
+        Option("Exam pace", selected = setup.timeLimit == TimeLimit.ExamPace, enabled = true) {
+            exam.useTimeLimit(TimeLimit.ExamPace)
+        }
+        Option("Own minutes", selected = setup.timeLimit == TimeLimit.Own, enabled = true) {
+            exam.useTimeLimit(TimeLimit.Own)
+        }
+        if (setup.timeLimit == TimeLimit.Own) {
+            OutlinedTextField(
+                value = setup.minutes,
+                onValueChange = exam::setMinutes,
+                label = { Text("How many minutes") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        setup.limitMinutes?.let { Text("Minutes for this quiz: $it") }
+        setup.timeNote?.let { Text(it) }
         Button(onClick = exam::start, enabled = setup.startEnabled, modifier = Modifier.fillMaxWidth()) {
             Text("Start")
         }
     }
 }
 
-/** One question: the options, then "Show answer" and "Check", and after that the explanation and "Next". */
+/**
+ * One question: the options, and below them the actions of the mode. In Practice mode "Show answer"
+ * and "Check", after that the explanation and "Next"; in Exam mode moving, flagging and finishing.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun QuestionPage(
     question: ExamScreen.Question,
     notice: String?,
     confirmLeave: Boolean,
+    confirmFinish: String?,
     exam: ExamModel,
 ) {
     BackHandler(onBack = exam::back)
+    if (question.timeLeft != null) Clock(exam)
     val id = question.questionId
     Column(
         Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                "Question ${question.position} of ${question.total}",
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.weight(1f),
-            )
+            Column(Modifier.weight(1f)) {
+                Text(
+                    "Question ${question.position} of ${question.total}",
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                TimeLeft(question.timeLeft)
+            }
             TextButton(onClick = exam::back) { Text("Leave") }
         }
         Notice(notice)
@@ -120,16 +176,32 @@ internal fun QuestionPage(
             question.right?.let { Verdict(it) }
             question.source?.let { Source(it) }
         }
-        // Side by side, so the question keeps its height in landscape. A long label wraps.
-        Row(
-            Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            if (question.explained) {
-                Action("Next", enabled = true) { exam.next(id) }
-            } else {
-                Action("Show answer", enabled = true) { exam.showAnswer(id) }
-                Action("Check", enabled = question.checkEnabled) { exam.check(id) }
+        if (question.mode == QuizMode.Exam) {
+            // Each button keeps its label on one line; what does not fit goes to the next line.
+            FlowRow(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            ) {
+                OutlinedButton(onClick = { exam.previous(id) }, enabled = question.position > 1) { Text("Back") }
+                Button(onClick = { exam.next(id) }, enabled = question.position < question.total) { Text("Next") }
+                OutlinedButton(onClick = { exam.flag(id) }) {
+                    Text(if (question.flagged) "Remove flag" else "Flag")
+                }
+                OutlinedButton(onClick = exam::overview) { Text("Overview") }
+                OutlinedButton(onClick = exam::finish) { Text("Finish") }
+            }
+        } else {
+            // Side by side, so the question keeps its height in landscape. A long label wraps.
+            Row(
+                Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (question.explained) {
+                    Action("Next", enabled = true) { exam.next(id) }
+                } else {
+                    Action("Show answer", enabled = true) { exam.showAnswer(id) }
+                    Action("Check", enabled = question.checkEnabled) { exam.check(id) }
+                }
             }
         }
     }
@@ -137,11 +209,116 @@ internal fun QuestionPage(
         AlertDialog(
             onDismissRequest = exam::keepGoing,
             title = { Text("Leave the quiz?") },
-            text = { Text("The questions you checked stay stored.") },
+            text = {
+                Text(
+                    if (question.mode == QuizMode.Exam) {
+                        "Nothing from this quiz is stored."
+                    } else {
+                        "The questions you checked stay stored."
+                    },
+                )
+            },
             confirmButton = { TextButton(onClick = exam::leave) { Text("Leave") } },
             dismissButton = { TextButton(onClick = exam::keepGoing) { Text("Keep going") } },
         )
     }
+    FinishDialog(confirmFinish, exam)
+}
+
+/** All questions of a running Exam mode quiz. Only what is on the screen is built. */
+@Composable
+internal fun OverviewPage(
+    overview: ExamScreen.Overview,
+    notice: String?,
+    confirmFinish: String?,
+    exam: ExamModel,
+) {
+    BackHandler(onBack = exam::back)
+    if (overview.timeLeft != null) Clock(exam)
+    Column(
+        Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Overview", style = MaterialTheme.typography.titleMedium)
+                TimeLeft(overview.timeLeft)
+            }
+            TextButton(onClick = exam::back) { Text("Back") }
+        }
+        Notice(notice)
+        // Wider cells for a larger font, so no word breaks.
+        val cell = 96.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(cell),
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            items(overview.questions, key = { it.position }) { item ->
+                OverviewCell(item, current = item.position == overview.current) { exam.jump(item.position) }
+            }
+        }
+        Button(onClick = exam::finish, modifier = Modifier.fillMaxWidth()) { Text("Finish") }
+    }
+    FinishDialog(confirmFinish, exam)
+}
+
+/** The number of a question and its marks. The question shown before is filled. */
+@Composable
+private fun OverviewCell(item: OverviewItem, current: Boolean, onClick: () -> Unit) {
+    val content: @Composable RowScope.() -> Unit = {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("${item.position}", style = MaterialTheme.typography.titleMedium)
+            Text(if (item.answered) "Answered" else "Unanswered")
+            // Always there, so all cells are equally high.
+            Text(if (item.flagged) "Flagged" else "")
+        }
+    }
+    val modifier = Modifier.fillMaxWidth().semantics { selected = current }
+    val shape = MaterialTheme.shapes.small
+    val padding = PaddingValues(4.dp)
+    if (current) {
+        Button(onClick, modifier, shape = shape, contentPadding = padding, content = content)
+    } else {
+        OutlinedButton(onClick, modifier, shape = shape, contentPadding = padding, content = content)
+    }
+}
+
+/** The remaining time. A screen reader can read it; it is no live region, so no second is announced. */
+@Composable
+private fun TimeLeft(timeLeft: String?) {
+    timeLeft?.let { Text("Time left: $it", style = MaterialTheme.typography.titleSmall, maxLines = 1) }
+}
+
+/**
+ * Lets the model look at the clock while the quiz is on the screen, and at once when the app returns.
+ * The model has no timer of its own.
+ */
+@Composable
+private fun Clock(exam: ExamModel) {
+    val owner = LocalLifecycleOwner.current
+    LaunchedEffect(exam, owner) {
+        owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                exam.tick()
+                // Shorter than a second, so no second is skipped.
+                delay(250)
+            }
+        }
+    }
+}
+
+@Composable
+private fun FinishDialog(text: String?, exam: ExamModel) {
+    text ?: return
+    AlertDialog(
+        onDismissRequest = exam::keepGoing,
+        title = { Text("Finish the quiz?") },
+        text = { Text(text) },
+        confirmButton = { TextButton(onClick = exam::finishNow) { Text("Finish") } },
+        dismissButton = { TextButton(onClick = exam::keepGoing) { Text("Keep going") } },
+    )
 }
 
 /** The result of a quiz: in total, per domain and the weak skills. */
@@ -149,6 +326,7 @@ internal fun QuestionPage(
 internal fun QuizResultPage(result: ExamScreen.QuizResult, notice: String?, exam: ExamModel) {
     Page("Result", exam::back) {
         Notice(notice)
+        if (result.timeRanOut) Text("Time ran out.", style = MaterialTheme.typography.titleMedium)
         Text(
             "${result.correct} of ${result.total} correct (${result.percent} %)",
             style = MaterialTheme.typography.titleLarge,
@@ -172,7 +350,7 @@ internal fun QuizResultPage(result: ExamScreen.QuizResult, notice: String?, exam
     }
 }
 
-/** All questions of the quiz with the owner's answer. Only what is on the screen is built. */
+/** The questions of the quiz, all or the wrong ones, with the owner's answer. Only what is on the screen is built. */
 @Composable
 internal fun ReviewPage(review: ExamScreen.Review, notice: String?, exam: ExamModel) {
     BackHandler(onBack = exam::back)
@@ -187,9 +365,20 @@ internal fun ReviewPage(review: ExamScreen.Review, notice: String?, exam: ExamMo
                 TextButton(onClick = exam::back) { Text("Back") }
             }
             Notice(notice)
+            Row(
+                Modifier.fillMaxWidth()
+                    .toggleable(review.onlyWrong, role = Role.Checkbox) { exam.showOnlyWrong(it) }
+                    .heightIn(min = 48.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Checkbox(checked = review.onlyWrong, onCheckedChange = null)
+                Text("Only wrong answers")
+            }
+            if (review.questions.isEmpty()) Text("No wrong answers.")
         }
-        itemsIndexed(review.questions, key = { _, question -> question.questionId }) { index, question ->
-            Reviewed(question, index + 1, review.questions.size)
+        items(review.questions, key = { it.questionId }) { question ->
+            Reviewed(question, review.total)
         }
         item {
             Button(onClick = exam::done, modifier = Modifier.fillMaxWidth()) { Text("Done") }
@@ -198,10 +387,10 @@ internal fun ReviewPage(review: ExamScreen.Review, notice: String?, exam: ExamMo
 }
 
 @Composable
-private fun Reviewed(question: ReviewedQuestion, position: Int, total: Int) {
+private fun Reviewed(question: ReviewedQuestion, total: Int) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         HorizontalDivider()
-        Text("Question $position of $total", style = MaterialTheme.typography.titleMedium)
+        Text("Question ${question.position} of $total", style = MaterialTheme.typography.titleMedium)
         Text(question.scenario, style = MaterialTheme.typography.bodyLarge)
         Verdict(question.right)
         if (question.options.none { it.ticked }) Text("You chose no answer.")

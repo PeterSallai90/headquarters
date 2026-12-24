@@ -50,7 +50,9 @@ fun ExamScreen(exam: ExamModel, onBack: () -> Unit) {
         is ExamScreen.Card -> CardPage(screen, state.notice, state.confirmLeave, exam)
         is ExamScreen.Result -> CardResultPage(screen, state.notice, exam)
         is ExamScreen.QuizSetup -> QuizSetupPage(screen, state.notice, exam)
-        is ExamScreen.Question -> QuestionPage(screen, state.notice, state.confirmLeave, exam)
+        is ExamScreen.Question ->
+            QuestionPage(screen, state.notice, state.confirmLeave, state.confirmFinish, exam)
+        is ExamScreen.Overview -> OverviewPage(screen, state.notice, state.confirmFinish, exam)
         is ExamScreen.QuizResult -> QuizResultPage(screen, state.notice, exam)
         is ExamScreen.Review -> ReviewPage(screen, state.notice, exam)
     }

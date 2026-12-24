@@ -2,6 +2,7 @@ package app.headquarters.mobile
 
 import android.app.Activity
 import android.content.Context
+import android.os.SystemClock
 import app.headquarters.mobile.core.AppModel
 import app.headquarters.mobile.core.MessageCache
 import app.headquarters.mobile.core.MessageSync
@@ -77,7 +78,15 @@ object AppGraph {
         val sessions = SessionsModel(sync, messages, writes, writer, checker, store, box, scope)
         // Also in the no-backup folder: the results of "Exam practice" stay on the phone.
         val results = ResultStore(File(context.noBackupFilesDir, "exam-practice"))
-        val exam = ExamModel(ExamContent(), results, scope, Dispatchers.IO, now = System::currentTimeMillis)
+        // A time limit needs a clock that counts through sleep and that the phone's time cannot move.
+        val exam = ExamModel(
+            ExamContent(),
+            results,
+            scope,
+            Dispatchers.IO,
+            elapsed = SystemClock::elapsedRealtime,
+            now = System::currentTimeMillis,
+        )
         return Parts(model, messages, writes, sessions, Places(), exam)
     }
 }
