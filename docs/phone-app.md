@@ -285,8 +285,8 @@ chose more than one, and the weak skills (less than 70 % "Knew it"). There is no
 prediction.
 
 Turning the phone or switching to another app keeps the round, the card and its side. Leaving a round asks
-first. When Android ends the app in the background to free memory, the running round is lost; the answers
-you gave stay stored.
+first. A card round is not saved: closing the app loses the running round, also when Android ends it in the
+background to free memory. The answers you gave stay stored.
 
 **Quiz**
 
@@ -313,8 +313,8 @@ and the weak skills (less than 70 % correct). There is no score and no pass or f
 every question again with your choice and the explanation.
 
 Turning the phone or switching to another app keeps the quiz, your ticks and the explanation. Leaving asks
-first. The last result of each question you checked or showed stays stored on the phone. When Android ends the
-app in the background to free memory, the running quiz is lost.
+first. The last result of each question you checked or showed stays stored on the phone. A closed app does not
+end the quiz (see "Continue after closing" below).
 
 **Exam mode**
 
@@ -332,8 +332,8 @@ The result is the same as in Practice mode. "Review" shows every question with y
 why each option is right or wrong and the source link; "Only wrong answers" hides the others.
 
 Turning the phone or switching to another app keeps your answers, flags, position and the clock. Leaving asks
-first, and then nothing from the quiz is stored: the results are stored only when the quiz ends. When Android
-ends the app, or you close it, a running quiz is lost.
+first, and then nothing from the quiz is stored: the results are stored only when the quiz ends. A closed app
+does not end the quiz (see "Continue after closing" below).
 
 **Mock exam**
 
@@ -347,9 +347,9 @@ A mock exam is a fixed set of questions that ordinary quizzes leave out, so that
 
 A mock counts as taken when it ends, by "Finish" or because the time ran out. From then on its questions can
 also appear in ordinary quizzes. Leaving a running mock asks first: the questions you have seen are then no
-longer new, the mock stays not taken, nothing is stored and its questions stay out of ordinary quizzes. The
-same happens when Android ends the app, or you close it. When both mocks are taken, you can take either one
-again; each is marked "seen before".
+longer new, the mock stays not taken, nothing is stored and its questions stay out of ordinary quizzes.
+Closing the app is not leaving (see "Continue after closing" below). When both mocks are taken, you can take
+either one again; each is marked "seen before".
 
 **Repeat my mistakes**
 
@@ -370,7 +370,27 @@ minutes before "Start", and every question shows the time left. The time is real
 app is in the background or the screen is off, and changing the phone's time or time zone does not change it.
 At zero the quiz ends by itself, or when you come back, and the result says "Time ran out.". Unanswered
 questions count as not correct; in Practice mode so does a question you had not checked, and checked ones
-keep their result. The clock cannot be paused, and closing the app loses the running quiz.
+keep their result. The clock cannot be paused; it also runs while the app is closed.
+
+**Continue after closing**
+
+A running quiz or mock exam is saved after every change. It is still there when Android ended the app, when you
+swiped it away, after an update and after a restart of the phone. "Exam practice" then shows "Continue mock
+exam 1" (or "Continue quiz") with the question you were on and, with a time limit, the time left.
+
+- "Continue" goes back to that question, with your ticks, flags and explanations.
+- "Discard" asks first, and then stores nothing more. A discarded mock stays not taken, but the questions you
+  have seen are no longer new.
+- "Start" of another quiz or mock of the same exam asks first: "Discard and start" or "Cancel". There is one
+  saved round per exam. Card rounds start without asking.
+- "Leave" in a running quiz still discards it. "Finish", the last "Next" and the end of the time remove it.
+- A saved mock is not taken yet, so its questions stay out of other quizzes and of "Repeat my mistakes".
+- With a time limit the clock runs on while the app is closed. After a restart of the phone, the time the phone
+  was off counts too, by the phone's clock; setting the clock back never gives more time than was left at the
+  last save. When the time is over the next time you open "Exam practice", you see the result with "Time ran
+  out.".
+- If an update removed a question of the saved round or changed its answers, the round is discarded and the
+  screen says so.
 
 **Source links** open in the phone's browser and need internet. Without it the browser shows its own error;
 go back to the app and your round or quiz is still there.
@@ -378,7 +398,7 @@ go back to the app and your round or quiz is still there.
 **What is stored:** the last answer for each card and the last result (right or not) for each question, with
 its time, in the app's private storage that is not part of any backup. Nothing is sent anywhere. An update of
 the app keeps the results; uninstalling the app deletes them. A finished mock exam is noted as taken. No screen lists the stored results; "Repeat
-my mistakes" and "Mock exam" use them.
+my mistakes" and "Mock exam" use them. The saved round is kept in the same place until it ends or you discard it.
 
 ## What is stored on the phone
 
@@ -390,6 +410,9 @@ my mistakes" and "Mock exam" use them.
 - None of this is in a backup or on shared storage, and no message text or key is written to the
   phone's log. Removing a PC, or changing its address, deletes its copy. Uninstalling the app deletes
   everything.
+- For "Exam practice": the last results, and the saved round of a running quiz or mock exam (which questions,
+  your ticks and the clock, no question or answer text). Both are in the app's private storage, outside any
+  backup, and are not sent anywhere.
 
 ## What the status of a PC means
 
@@ -777,3 +800,28 @@ These checks use the test app from check 19. Uninstall it afterwards.
    Expected: "Cards" cannot be tapped any more and says "No mistakes to repeat".
 5. Finish a mock exam without an answer, then open "Repeat my mistakes".
    Expected: 70 more questions. "Quiz" and "Start" begin in less than 2 seconds.
+
+### 21. Continue after closing (#175)
+
+These checks use the test app with invented questions, so that your own mock exams stay unseen. Build it as in
+check 19 and put it on the phone. If it is already installed, uninstall it first. Uninstall it afterwards.
+
+1. Start "Mock exam 1", answer a few questions, flag one and go to another. Swipe the app away from the list of
+   recent apps, open it and tap "Exam practice".
+   Expected: "Continue mock exam 1", the question number with the time left, "Continue" and "Discard".
+2. Tap "Continue".
+   Expected: the same question; your ticks and the flag are there, and the time went on while the app was
+   closed.
+3. Swipe the app away, restart the phone, then open "Exam practice" and tap "Continue".
+   Expected: as before; the time the phone was off is gone from the time left.
+4. Swipe the app away and open "Exam practice". Tap "Quiz", then "Start". Turn the phone sideways and set the
+   largest font size while the app asks.
+   Expected: "Discard the saved mock exam?"; the text can be read to its end, and "Discard and start" and
+   "Cancel" can be tapped.
+   Then tap "Cancel" and "Back". Expected: the mock is still offered, and "Continue" and "Discard" can be tapped,
+   also sideways with the largest font.
+5. Tap "Discard", then "Discard", then "Mock exam". Expected: still "Mock exam 1". Set the font size back.
+6. Open "Quiz", choose "Own minutes" 1, tap "Start", swipe the app away, wait 2 minutes and open "Exam
+   practice".
+   Expected: the result with "Time ran out.".
+
