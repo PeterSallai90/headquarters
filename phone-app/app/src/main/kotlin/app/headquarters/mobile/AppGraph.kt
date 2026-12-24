@@ -3,6 +3,7 @@ package app.headquarters.mobile
 import android.app.Activity
 import android.content.Context
 import android.os.SystemClock
+import android.provider.Settings
 import app.headquarters.mobile.core.AppModel
 import app.headquarters.mobile.core.MessageCache
 import app.headquarters.mobile.core.MessageSync
@@ -15,6 +16,7 @@ import app.headquarters.mobile.core.WriteModel
 import app.headquarters.mobile.core.exam.ExamContent
 import app.headquarters.mobile.core.exam.ExamModel
 import app.headquarters.mobile.core.exam.ResultStore
+import app.headquarters.mobile.core.exam.RoundStore
 import app.headquarters.mobile.ui.Places
 import java.io.File
 import java.lang.ref.WeakReference
@@ -76,15 +78,18 @@ object AppGraph {
         val messages = MessagesModel(sync, scope, Dispatchers.IO, ZoneId.systemDefault())
         val writes = WriteModel(sync, messages, writer, checker, scope)
         val sessions = SessionsModel(sync, messages, writes, writer, checker, store, box, scope)
-        // Also in the no-backup folder: the results of "Exam practice" stay on the phone.
-        val results = ResultStore(File(context.noBackupFilesDir, "exam-practice"))
+        // Also in the no-backup folder: the results and the saved round of "Exam practice" stay on the phone.
+        val examFolder = File(context.noBackupFilesDir, "exam-practice")
         // A time limit needs a clock that counts through sleep and that the phone's time cannot move.
         val exam = ExamModel(
             ExamContent(),
-            results,
+            ResultStore(examFolder),
+            RoundStore(examFolder),
             scope,
             Dispatchers.IO,
             elapsed = SystemClock::elapsedRealtime,
+            // Tells a restart of the phone apart, for the clock of a saved round.
+            boot = { Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, -1) },
             now = System::currentTimeMillis,
         )
         return Parts(model, messages, writes, sessions, Places(), exam)
