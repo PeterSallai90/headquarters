@@ -105,6 +105,39 @@ import kotlinx.serialization.json.JsonPrimitive
  *   and useOwnNumber() change it. allQuestions is false in the ordinary quiz. Mode is Practice.
  * back() leaves MockSetup and RepeatChoice for Home.
  *
+ * Added for the saved round (#175, ADR 0019 section 6).
+ * ExamModel(content, results, rounds: RoundStore, scope, work, random, elapsed, boot: () -> Int, now);
+ *   the tests pass all of them by name. RoundStore(folder): the same folder as ResultStore, one file
+ *   "<exam id>.round.json" (temporary "<file>.tmp", set aside as "<file>.bad"), keys as in the ADR.
+ * internal ClockReading(elapsed, wall, boot), SavedClock(left, elapsed, at, boot),
+ *   timeLeft(saved, now): Long, optionsHash(questions): String.
+ * ExamEntry.saved: SavedOffer? (label "mock exam 1" or "quiz", position from 1, total,
+ *   timeLeft: String?, as on a question; null without a limit).
+ * ExamState.confirmDiscard: DiscardDialog? (title, text, confirm).
+ * Actions: continueRound(examId), askDiscard(examId), discardNow(); keepGoing() is "Cancel".
+ *   "Start" of a quiz, mock or repeat quiz with a saved round of that exam leaves the setup shown and
+ *   asks; discardNow() then starts it. Card rounds do not ask.
+ * A saved round whose time is over ends at open() (also of an already loaded section), continueRound,
+ *   askDiscard, start, startMock and discardNow: the result is shown and the action is not done.
+ *
+ * Texts of the dialog:
+ *   title: "Discard the saved quiz?", "Discard the saved mock exam?"
+ *   confirm: "Discard" (after askDiscard), "Discard and start" (after "Start")
+ *   text, the same as "Leave" says for that kind today:
+ *     Practice quiz: "The questions you checked stay stored."
+ *     Exam mode quiz: "Nothing from this quiz is stored."
+ *     mock not taken: "The questions you have seen are then no longer new. The mock exam stays not taken."
+ *     mock taken before: "Nothing from this attempt is stored. The mock exam stays taken."
+ * Texts of the first screen (ui): "Continue mock exam 1", "Continue quiz", "Question 12 of 70",
+ *   "Question 12 of 70, 1:32:10 left", "Continue", "Discard".
+ * Notices:
+ *   "The saved quiz cannot be continued because its questions changed."
+ *   "The saved quiz could not be read and was set aside."
+ *   "This round could not be saved." (with "This result could not be stored." both are shown)
+ * docs/phone-app.md (tests/repo/phone-app-exam-resume.test.ts): "Exam practice" no longer calls a quiz
+ *   or mock lost, "What is stored on the phone" names the "saved round", and there is a check
+ *   "### 21." that has "swipe", "restart" and "Time ran out".
+ *
  * Texts of the screens (#173):
  *   home: "Mock exam", "Repeat my mistakes"
  *   mock setup: "Start", "seen before", "No mock exam yet."

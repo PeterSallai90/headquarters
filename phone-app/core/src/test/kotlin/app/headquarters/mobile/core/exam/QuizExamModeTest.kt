@@ -292,8 +292,7 @@ class QuizExamModeTest {
 
     @Test
     fun `AC8 when the results cannot be stored the result still shows and says so`() = single {
-        folder.parentFile.mkdirs()
-        folder.writeText("in the way")
+        block(file)
         tickRight()
         finish()
         assertEquals(1, quizResult.correct)

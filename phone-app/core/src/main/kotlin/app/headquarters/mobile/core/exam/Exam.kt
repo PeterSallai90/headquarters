@@ -14,6 +14,11 @@ val OFFICIAL_HOSTS: List<String> = listOf(
 
 /** A link to an official page over https. Only [of] makes one, so it can be handed to the browser. */
 class SourceLink private constructor(val value: String) {
+    /** By address: the same question read again is equal to the one shown before. */
+    override fun equals(other: Any?) = other is SourceLink && other.value == value
+
+    override fun hashCode() = value.hashCode()
+
     companion object {
         /** No user name, port, space or backslash ever matches. */
         private val SHAPE = Regex("""https://([a-z0-9.-]+)(/[A-Za-z0-9._~/%#?=&+-]*)?""")
