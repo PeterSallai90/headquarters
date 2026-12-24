@@ -3,32 +3,32 @@
   "pool": "ordinary",
   "questions": [
     {
-      "id": "connector-and-knowledge-management-q001",
-      "scenario": "A product manager keeps a price list as a Google Doc that the finance team changes weekly. Her private Project holds a PDF export of it from March, plus tone guidelines that rarely change. Drafts sometimes quote old prices. She is the only user, and her account has the Drive connector. What is the best change?",
+      "id": "connector-and-knowledge-management-q004",
+      "scenario": "A new employee wants to ask Claude questions about the staff travel handbook while planning one trip. The handbook is a single PDF that he has saved, it is reissued each January and he will not need it after the trip. His account could also connect the company drive. What is the simplest suitable way?",
       "select": 1,
       "options": [
         {
-          "text": "Replace the PDF with a fresh export every Monday and keep the file name, so that the instructions still refer to it.",
-          "correct": false,
-          "reason": "This depends on a weekly habit and lags behind changes made during the week."
-        },
-        {
-          "text": "Remove the PDF and add the Google Doc itself to the project from Drive, so that it follows the source.",
+          "text": "Attach the PDF to a chat and ask his questions about it there.",
           "correct": true,
-          "reason": "An export is a fixed copy, while a Doc added from Drive reflects the current prices."
+          "reason": "One stable file for one short task is easiest to upload, and nothing has to stay current."
         },
         {
-          "text": "Add an instruction to search the web for current prices whenever a draft mentions one of the products.",
+          "text": "Connect the company drive, so that Claude always reaches the latest handbook and related files.",
           "correct": false,
-          "reason": "The current list is an internal document, which the web need not show."
+          "reason": "This opens far more than the task needs, for a file that will not change during it."
         },
         {
-          "text": "Keep the PDF for background and add an instruction to prefer any price that she types into a chat.",
+          "text": "Create a travel Project with the handbook as knowledge and instructions on how to answer.",
           "correct": false,
-          "reason": "The stale file remains, and typed prices are easy to forget or mistype."
+          "reason": "A Project pays off for repeated work, and he has one trip to plan."
+        },
+        {
+          "text": "Ask the drive owner to turn the handbook into a linked document, then connect and add that.",
+          "correct": false,
+          "reason": "This involves another person to keep current something that is reissued once a year."
         }
       ],
-      "source": "https://support.claude.com/en/articles/10166901-use-google-workspace-connectors"
+      "source": "https://support.claude.com/en/articles/8241126-upload-files-to-claude"
     },
     {
       "id": "connector-and-knowledge-management-q002",

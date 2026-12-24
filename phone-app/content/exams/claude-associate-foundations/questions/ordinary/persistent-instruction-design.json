@@ -3,29 +3,29 @@
   "pool": "ordinary",
   "questions": [
     {
-      "id": "persistent-instruction-design-q001",
-      "scenario": "A lawyer's assistant wants three things from Claude: British spelling in all her work, a formal memo layout for documents in one client matter, and today an explanation of one termination clause. The matter has its own Project, and she also uses Claude for personal letters. Where does each belong?",
+      "id": "persistent-instruction-design-q005",
+      "scenario": "A lawyer's assistant works in a matter's Project whose instructions set a formal memo layout that the team relies on. Today one partner wants a single answer as five bullet points to read on a train. The assistant does not expect this to come up again. Where should that wish go?",
       "select": 1,
       "options": [
         {
-          "text": "Spelling and memo layout in the account instructions, and the clause question in a chat inside the matter's Project.",
-          "correct": false,
-          "reason": "The memo layout would then reach personal letters and unrelated work."
-        },
-        {
-          "text": "Spelling and memo layout in the Project instructions, and the clause question in a chat inside that Project.",
-          "correct": false,
-          "reason": "Spelling is wanted everywhere, including work outside this Project."
-        },
-        {
-          "text": "Spelling in account instructions, memo layout in the Project instructions, the clause question in the prompt.",
+          "text": "In today's request, saying that this answer should be five bullet points.",
           "correct": true,
-          "reason": "Each sits at the level where it applies: everywhere, one matter, or today's task."
+          "reason": "A one-off wish belongs in the prompt, where it affects this answer and nothing else."
         },
         {
-          "text": "Spelling in account instructions, memo layout in a knowledge file, the clause question in Project instructions.",
+          "text": "In the Project instructions, as a rule that answers for this partner come as bullet points.",
           "correct": false,
-          "reason": "Today's question is not a standing rule, and a layout rule belongs in instructions."
+          "reason": "This changes a shared setup for something that will not recur."
+        },
+        {
+          "text": "In her account instructions, so that Claude knows short bullet points are sometimes wanted.",
+          "correct": false,
+          "reason": "Account instructions reach all her chats and do not state when the exception applies."
+        },
+        {
+          "text": "In a separate Project for this partner, with the matter's files and a bullet point layout.",
+          "correct": false,
+          "reason": "A second Project duplicates the files and must be kept in step, all for one answer."
         }
       ],
       "source": "https://support.claude.com/en/articles/10185728-use-claude-s-personalization-features"

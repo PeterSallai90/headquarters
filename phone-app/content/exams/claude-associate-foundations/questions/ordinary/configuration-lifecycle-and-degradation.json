@@ -3,32 +3,32 @@
   "pool": "ordinary",
   "questions": [
     {
-      "id": "configuration-lifecycle-and-degradation-q004",
-      "scenario": "A team has four shared Skills that work well. A colleague has built a fifth, for client letters, and it passed her own tests with that Skill switched on alone. Its description mentions \"client documents\", as does the description of the proposal Skill. She wants it available to everyone on Monday. What should happen first?",
+      "id": "configuration-lifecycle-and-degradation-q005",
+      "scenario": "Yesterday a team member added one line to a Project's instructions asking for \"fuller detail\", and today's drafts of the weekly internal update are twice as long. The files, Skill and model are unchanged, the earlier wording is saved and no draft has gone out. What should the owner do?",
       "select": 1,
       "options": [
         {
-          "text": "Publish it, and ask the team to report any time the wrong Skill seems to start during the first month.",
-          "correct": false,
-          "reason": "This finds clashes in live client work, after they have affected output."
-        },
-        {
-          "text": "Run her letter tests again several times with the new Skill alone to confirm that the results are stable.",
-          "correct": false,
-          "reason": "Testing it alone cannot show how it interacts with the other four."
-        },
-        {
-          "text": "Merge the letter and proposal Skills into one, so that the two similar descriptions cannot compete.",
-          "correct": false,
-          "reason": "Merging may be needed later, but no test yet shows a clash, and the workflows differ."
-        },
-        {
-          "text": "Test it together with the other four, including requests that should start each one, and sharpen the descriptions.",
+          "text": "Remove or reword the new line, then try one update to see that the length is back to normal.",
           "correct": true,
-          "reason": "Overlapping descriptions can steal triggers, which shows up when the Skills are tested together."
+          "reason": "The change in output matches one known, reversible edit, so undoing it and looking once is enough."
+        },
+        {
+          "text": "Run the full set of saved test cases on the old and new setups before touching the instructions.",
+          "correct": false,
+          "reason": "A full comparison helps when the cause is unclear; here it is known and nothing is at risk."
+        },
+        {
+          "text": "Rebuild the instructions from the beginning, since the Project may have drifted in other ways too.",
+          "correct": false,
+          "reason": "Nothing suggests other faults, and a rewrite could introduce some."
+        },
+        {
+          "text": "Start a new Project with the same files, so that nothing built up over time can affect the drafts.",
+          "correct": false,
+          "reason": "This discards a working setup without addressing what in fact changed."
         }
       ],
-      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise"
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
     },
     {
       "id": "configuration-lifecycle-and-degradation-q003",

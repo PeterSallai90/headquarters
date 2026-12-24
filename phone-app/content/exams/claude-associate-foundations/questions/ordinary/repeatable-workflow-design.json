@@ -13,9 +13,9 @@
           "reason": "Copies get edited and drift apart, and improvements do not reach everyone."
         },
         {
-          "text": "Create a shared Project with the good examples, and let each manager ask for the report in their own words.",
+          "text": "Create a shared Project with the good examples, let each manager ask in their own words and compare the results.",
           "correct": false,
-          "reason": "Examples help, but the method and order still depend on how each person asks."
+          "reason": "Examples and comparing afterwards do not fix the method, so reports can still differ."
         },
         {
           "text": "Capture the method, order and comparisons in one shared Skill with a clear description, and test it on past reports.",
