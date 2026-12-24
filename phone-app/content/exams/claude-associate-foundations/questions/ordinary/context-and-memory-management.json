@@ -85,6 +85,95 @@
         }
       ],
       "source": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context"
+    },
+    {
+      "id": "context-and-memory-management-q005",
+      "scenario": "A consultant used one chat to think through a friend's job dispute, which she was asked to keep private. She has memory switched on and uses the same account for client work. She wants no trace of the dispute to shape later chats, and has no further need of that conversation. Which TWO things should she do?",
+      "select": 2,
+      "options": [
+        {
+          "text": "Delete that conversation, so that a search of past chats cannot bring it up.",
+          "correct": true,
+          "reason": "The stored conversation is one source that later chats could draw on."
+        },
+        {
+          "text": "Open memory in Settings and remove anything saved about the dispute.",
+          "correct": true,
+          "reason": "What was carried into memory can be reviewed and removed there."
+        },
+        {
+          "text": "Start her next client chat with a request to ignore anything about her friend.",
+          "correct": false,
+          "reason": "An instruction in one chat leaves the information stored for later ones."
+        },
+        {
+          "text": "Turn off memory in her next client chat before asking anything there.",
+          "correct": false,
+          "reason": "That covers one chat, while others could still draw on the dispute."
+        },
+        {
+          "text": "Pause memory for her account until the dispute has been settled.",
+          "correct": false,
+          "reason": "Pausing keeps what is already saved and can bring it back later."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context"
+    },
+    {
+      "id": "context-and-memory-management-q006",
+      "scenario": "An estates officer has spent two weeks of chats on a lease renewal, with memory on. Today she must word one clause that follows from positions settled there, all of which still stand, and nothing in them is private. A colleague says that old chats cloud answers and urges a clean start. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Open an incognito chat and paste in her own summary of the positions settled so far.",
+          "correct": false,
+          "reason": "It rebuilds by hand a context that is wanted here and need not be kept out."
+        },
+        {
+          "text": "Start a chat with memory off and attach the latest draft of the lease.",
+          "correct": false,
+          "reason": "The draft alone lacks the reasons behind the positions settled earlier."
+        },
+        {
+          "text": "Use an ordinary chat, let Claude draw on the earlier work and check what it cites.",
+          "correct": true,
+          "reason": "The earlier work still holds and nothing calls for keeping it out."
+        },
+        {
+          "text": "Delete the older chats, then start fresh with a summary of what still stands.",
+          "correct": false,
+          "reason": "It throws away a record that is sound and still useful."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context"
+    },
+    {
+      "id": "context-and-memory-management-q008",
+      "scenario": "A training officer's department was renamed last week. This morning, in a chat outside any project, Claude put the old name in a course notice. She opened Claude's memory in Settings and corrected the entry there. Back in the same chat, the next draft has the old name again. She has six more notices to write today, none of which builds on this chat. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Correct the entry in memory once more, then ask again in the same chat.",
+          "correct": false,
+          "reason": "The entry is already right; the old name now stands in the chat itself."
+        },
+        {
+          "text": "Reset memory in Settings, so that nothing from before the change is left in it.",
+          "correct": false,
+          "reason": "It deletes everything Claude has saved, and the old name would still stand in this chat."
+        },
+        {
+          "text": "Stay in this chat and replace the old name by hand in each of the six drafts.",
+          "correct": false,
+          "reason": "It repeats a repair that a new chat makes unnecessary."
+        },
+        {
+          "text": "Start a new chat and write the six remaining notices there.",
+          "correct": true,
+          "reason": "Text that Claude has already used stays in this chat, while a new chat works from the corrected entry."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context"
     }
   ]
 }

@@ -113,6 +113,123 @@
         }
       ],
       "source": "https://academy.claude.com/tutorials/claude-for-nonprofits-data-handling-and-your-ai-use-policy"
+    },
+    {
+      "id": "policy-ethics-and-diligence-q008",
+      "scenario": "A residents' association's report to the council on last winter's flooding asks for new drains, and is due tomorrow. A member made a vivid AI picture of the flooded high street that matches what residents describe, and wants it on the cover without a caption. The association also holds photographs from that night, though they are dark and less striking. What should the editor do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Put one of the real photographs on the cover instead.",
+          "correct": true,
+          "reason": "Readers would take an uncaptioned picture as evidence, and real evidence is at hand."
+        },
+        {
+          "text": "Keep the picture and explain on the back page that AI tools were used.",
+          "correct": false,
+          "reason": "Readers of the cover would still believe that it shows the night."
+        },
+        {
+          "text": "Keep the picture once residents who were there confirm that it matches.",
+          "correct": false,
+          "reason": "A good likeness does not make it a record of what happened."
+        },
+        {
+          "text": "Keep the picture and put the real photographs in an appendix as proof.",
+          "correct": false,
+          "reason": "The cover would still present a generated scene as if it were real."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    },
+    {
+      "id": "policy-ethics-and-diligence-q012",
+      "scenario": "A charity coordinator will hold a video call with six volunteers about problems with their shifts. To save note-taking she wants the call recorded, transcribed and summarised with AI, which the charity's rules permit. Some volunteers may speak about each other or about personal matters. What should she do before the call?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Tell them what will be recorded and how, and offer another way to give views.",
+          "correct": true,
+          "reason": "Those affected learn of the AI use while they can still choose what to say and how."
+        },
+        {
+          "text": "Plan a line in the minutes saying that AI helped to produce them from a recording.",
+          "correct": false,
+          "reason": "They would learn of it only after they had spoken."
+        },
+        {
+          "text": "Plan to check the summary against the transcript before anyone else receives it.",
+          "correct": false,
+          "reason": "It protects accuracy, not the volunteers' choice about being recorded."
+        },
+        {
+          "text": "Plan to delete the recording and transcript once the summary has been agreed.",
+          "correct": false,
+          "reason": "It shortens storage, but they still would not know while speaking."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    },
+    {
+      "id": "policy-ethics-and-diligence-q013",
+      "scenario": "A fundraiser has Claude turn a caseworker's notes about a family into a story for a winter appeal. The draft is moving, but it adds a quote from the mother and a night spent in a car, neither of which is in the notes. The family's real first names are used. Which two things should the fundraiser do before it is published? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Cut the quote and the night in the car, and keep to what the notes record.",
+          "correct": true,
+          "reason": "Donors would take invented details as true accounts of real people."
+        },
+        {
+          "text": "Ask the family whether they agree to their story being used, and in what form.",
+          "correct": true,
+          "reason": "It is their story and their names, so the choice is theirs."
+        },
+        {
+          "text": "Add a line under the story saying that AI helped the charity to write it.",
+          "correct": false,
+          "reason": "Disclosure does not make invented details true or give consent."
+        },
+        {
+          "text": "Have the director read the story and approve it for use in the winter appeal.",
+          "correct": false,
+          "reason": "Approval does not supply the family's consent or check the details."
+        },
+        {
+          "text": "Change the family's first names and keep the rest of the story as drafted.",
+          "correct": false,
+          "reason": "The invented quote and night would still be presented as fact."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    },
+    {
+      "id": "policy-ethics-and-diligence-q011",
+      "scenario": "Her firm's AI policy says that a new kind of AI use needs the data lead's written approval. Last month the data lead approved, in writing, using Claude to tidy supplier meeting notes with no prices or personal data. Today an officer has longer notes from a new supplier about a late delivery, and has checked that they hold neither. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Use Claude under last month's approval and check the notes as usual.",
+          "correct": true,
+          "reason": "The approval covers this kind of task, and the notes meet its conditions."
+        },
+        {
+          "text": "Tell the data lead about the new supplier and wait for a reply before starting.",
+          "correct": false,
+          "reason": "A new supplier does not make it a new kind of use."
+        },
+        {
+          "text": "Ask a colleague to confirm that these notes count as the same kind of use.",
+          "correct": false,
+          "reason": "She has checked the two conditions, and they are clearly met."
+        },
+        {
+          "text": "Tidy these notes by hand and propose an approval that names each supplier.",
+          "correct": false,
+          "reason": "It gives up a use that is already approved and narrows it without reason."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
     }
   ]
 }

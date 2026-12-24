@@ -118,6 +118,123 @@
         }
       ],
       "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/knowledge"
+    },
+    {
+      "id": "hallucination-detection-and-verification-q006",
+      "scenario": "An events officer asks Claude why the town council banned street music on the market square in 2023. Claude gives three tidy reasons. She has only heard of such a ban from a neighbour, and she is about to cite it in a letter turning down a busker. What should she do first?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Confirm in the council's records that such a ban exists and what it says.",
+          "correct": true,
+          "reason": "The question assumed a fact, and a fluent explanation does not confirm it."
+        },
+        {
+          "text": "Ask Claude which of the three reasons it considers the most important one.",
+          "correct": false,
+          "reason": "Ranking the reasons builds further on a ban that is unconfirmed."
+        },
+        {
+          "text": "Ask for the same explanation in a new chat and see whether the reasons match.",
+          "correct": false,
+          "reason": "Matching reasons would not show that the ban was ever adopted."
+        },
+        {
+          "text": "Keep the reasons but word them in the letter as what is generally understood.",
+          "correct": false,
+          "reason": "Softer wording still tells the busker about a ban that may not exist."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/knowledge"
+    },
+    {
+      "id": "hallucination-detection-and-verification-q008",
+      "scenario": "A heritage officer asks Claude for the history of a minor local bylaw, attaching two council minutes. The answer is a smooth account with dates and names, some of them not in the minutes. She will print it on a public information board. Which TWO steps should she take?",
+      "select": 2,
+      "options": [
+        {
+          "text": "Ask which statements come from the minutes and which from Claude's own knowledge.",
+          "correct": true,
+          "reason": "This separates what she can trace from what needs another source."
+        },
+        {
+          "text": "Check the remaining dates and names in the council's archive, or leave them out.",
+          "correct": true,
+          "reason": "Niche local detail from memory is a known weak spot."
+        },
+        {
+          "text": "Ask Claude to shorten the account so that fewer details can be wrong.",
+          "correct": false,
+          "reason": "A shorter text may keep the unsupported dates and names."
+        },
+        {
+          "text": "Ask Claude to rate how confident it is in the account as a whole.",
+          "correct": false,
+          "reason": "An overall rating does not show which detail is wrong."
+        },
+        {
+          "text": "Compare the account with a second summary that Claude writes from the minutes.",
+          "correct": false,
+          "reason": "Claude's two accounts can share the same unsupported detail."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    },
+    {
+      "id": "hallucination-detection-and-verification-q009",
+      "scenario": "A toastmaster asks Claude for three analogies to explain to a club what compound interest does, such as a snowball. She knows the subject well from twenty years in banking, the analogies contain no figures or names, and she will tell them in her own words. What checking do they need?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Judge with her own knowledge whether each one gets the idea across rightly.",
+          "correct": true,
+          "reason": "There are no specific facts to trace, and she is well able to judge the fit herself."
+        },
+        {
+          "text": "Look for a published source that uses each comparison before she tells it.",
+          "correct": false,
+          "reason": "An analogy is an illustration, not a claim that needs a published source."
+        },
+        {
+          "text": "Ask Claude where each comparison breaks down, and drop the weak ones.",
+          "correct": false,
+          "reason": "Her own expertise judges this better than Claude's view of its own work."
+        },
+        {
+          "text": "Ask someone who works in the field whether any of them misleads.",
+          "correct": false,
+          "reason": "She has the expertise herself, and little depends on the talk."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
+    },
+    {
+      "id": "hallucination-detection-and-verification-q010",
+      "scenario": "A toastmaster asks Claude for three comparisons to explain to her club how a heat pump works. She knows nothing about heating, and one listener installs heat pumps for a living. The comparisons contain no figures or names, and she will tell them in her own words. Her brother, a heating engineer, is free this evening. What checking should they get?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Judge with her own knowledge whether each one gets the idea across rightly.",
+          "correct": false,
+          "reason": "She does not know the subject, so a comparison that misleads would look right to her."
+        },
+        {
+          "text": "Look for a published source that uses each comparison before she tells it.",
+          "correct": false,
+          "reason": "A comparison made for one talk is unlikely to appear in any source."
+        },
+        {
+          "text": "Ask Claude where each comparison breaks down, and drop the weak ones.",
+          "correct": false,
+          "reason": "Claude's view of its own comparisons is not an independent check."
+        },
+        {
+          "text": "Ask someone who works in the field whether any of them misleads.",
+          "correct": true,
+          "reason": "A person who knows the subject can see where a plain picture gives a wrong idea."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
     }
   ]
 }

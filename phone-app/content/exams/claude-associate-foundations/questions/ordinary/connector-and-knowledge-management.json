@@ -90,6 +90,90 @@
         }
       ],
       "source": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities"
+    },
+    {
+      "id": "connector-and-knowledge-management-q005",
+      "scenario": "An IT lead is offered a custom connector that lets staff ask Claude about the personnel system. It would sign in with one service account that can read every record. In the system itself, a line manager sees only her own team, and HR staff see everyone. What should the lead require before enabling it?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Each person signs in with their own account, so the system's own limits apply.",
+          "correct": true,
+          "reason": "A shared credential would let every user reach whatever the service account reaches."
+        },
+        {
+          "text": "An instruction in the team's Project to keep answers to the asker's own team.",
+          "correct": false,
+          "reason": "An instruction is not an access control."
+        },
+        {
+          "text": "A log of the questions asked, reviewed by HR every month for misuse.",
+          "correct": false,
+          "reason": "Review comes after records have been shown to the wrong person."
+        },
+        {
+          "text": "The connector's tools limited to reading, so that no record can be changed.",
+          "correct": false,
+          "reason": "Reading other teams' records is the problem, not changing them."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities"
+    },
+    {
+      "id": "connector-and-knowledge-management-q006",
+      "scenario": "A dispatch coordinator asks Claude several times a day which repair jobs are overdue. Technicians close jobs in a tracker all day. She uploads an export each morning and has twice sent someone to a job already closed. Her manager likes files because he can see what Claude was given. A tracker connector is approved. What is the best change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Connect the tracker and let Claude read the jobs when she asks.",
+          "correct": true,
+          "reason": "The data changes all day, the connector is approved, and the export is stale by noon."
+        },
+        {
+          "text": "Export and upload the file at midday as well as in the morning.",
+          "correct": false,
+          "reason": "It is still out of date between uploads and adds manual work."
+        },
+        {
+          "text": "Keep the morning file in a Project so that new chats can use it.",
+          "correct": false,
+          "reason": "A stored copy goes stale in the same way."
+        },
+        {
+          "text": "Have the technicians message her whenever they close a job.",
+          "correct": false,
+          "reason": "It adds work for others to patch a copy that could be read directly."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities"
+    },
+    {
+      "id": "connector-and-knowledge-management-q008",
+      "scenario": "A services manager has connected a team's shared drive to Claude so that staff can ask about supplier terms. The drive holds current contracts, expired ones and negotiation drafts side by side. Access rights have been checked. She wants to know whether the answers can be relied on. What should she do before telling the team to use it?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Ask questions whose answers she knows and check which files each answer used.",
+          "correct": true,
+          "reason": "It shows whether expired files or drafts get picked up, before anyone relies on an answer."
+        },
+        {
+          "text": "Write an instruction that answers must come from current contracts, not from drafts.",
+          "correct": false,
+          "reason": "Whether Claude then picks the right files is still unknown until it is tried."
+        },
+        {
+          "text": "Tell the team to open the contract whenever an answer looks surprising to them.",
+          "correct": false,
+          "reason": "An old term can look entirely normal, so it would pass unnoticed."
+        },
+        {
+          "text": "Copy every file from the drive into a Project so that all of them are available.",
+          "correct": false,
+          "reason": "The old files and drafts would come along, and the copies would age."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
     }
   ]
 }

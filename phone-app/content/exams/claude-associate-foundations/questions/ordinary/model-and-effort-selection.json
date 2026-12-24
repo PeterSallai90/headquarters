@@ -113,6 +113,118 @@
         }
       ],
       "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    },
+    {
+      "id": "model-and-effort-selection-q009",
+      "scenario": "A claims office chose a fast model for reading typed accident reports after testing it on fifty of them. From next month many will arrive as photographed handwritten forms, some in two languages. Each is a single page, and the prompt and the fields wanted stay the same. What should the office do before the change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Try the current model and a stronger one on samples of the new material.",
+          "correct": true,
+          "reason": "A model choice holds for the inputs it was tested on, so new inputs need a test."
+        },
+        {
+          "text": "First confirm that the model's context window holds the largest job in full.",
+          "correct": false,
+          "reason": "Single pages are far from any size limit, so this does not answer the doubt."
+        },
+        {
+          "text": "Move to the most capable model at high effort before the new work starts.",
+          "correct": false,
+          "reason": "Without a test it may cost more than needed or still fall short."
+        },
+        {
+          "text": "Keep the model and add instructions about the new material to the prompt.",
+          "correct": false,
+          "reason": "An instruction does not show whether the model can read these forms."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    },
+    {
+      "id": "model-and-effort-selection-q010",
+      "scenario": "A clerk has a fast model turn lists of agreed dates into reminder emails, many each day while callers wait at her desk. Today's goes to the chief executive, and a colleague says that this one needs the most capable model. Reminders from the fast model have so far needed no rewording, and she reads each against its list. What fits best?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Use the more capable model and read the result against the source material.",
+          "correct": false,
+          "reason": "A senior reader does not make a short reminder any harder to write."
+        },
+        {
+          "text": "Use the faster model and read the result against the source material.",
+          "correct": true,
+          "reason": "The task is easy, the fast model has done it well, and her reading covers the dates."
+        },
+        {
+          "text": "Draft with the faster model, then have the capable one rewrite each draft.",
+          "correct": false,
+          "reason": "A second pass adds waiting to drafts that have needed no rewording."
+        },
+        {
+          "text": "Run both models every time and merge the better parts of the two.",
+          "correct": false,
+          "reason": "Merging two versions of a short reminder is work with nothing to gain."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    },
+    {
+      "id": "model-and-effort-selection-q011",
+      "scenario": "A translator's assistant tried a fast model on a five-page extract and liked the summary. The real job is to summarise several court bundles of hundreds of pages each, which must be considered together. She has a week, and the budget covers any candidate model. What should she do first?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Try the current model and a stronger one on samples of the new material.",
+          "correct": false,
+          "reason": "A short sample would pass even if the full set of bundles could not be taken in at once."
+        },
+        {
+          "text": "First confirm that the model's context window holds the largest job in full.",
+          "correct": true,
+          "reason": "If the material does not fit, the model cannot consider it all together."
+        },
+        {
+          "text": "Move to the most capable model at high effort before the new work starts.",
+          "correct": false,
+          "reason": "A more capable model or more effort does not show that everything fits."
+        },
+        {
+          "text": "Keep the model and add instructions about the new material to the prompt.",
+          "correct": false,
+          "reason": "No instruction lets a model take in more pages than it can hold."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work"
+    },
+    {
+      "id": "model-and-effort-selection-q012",
+      "scenario": "A bid coordinator tried a faster and a more capable model on the same past tender questions, with the same prompt and material. The faster one replied in seconds, but each draft needed long reworking. The capable one took a little longer and needed few changes. She writes a few answers a week, nobody waits on screen, and her usage stays well within her plan. What fits best?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Use the more capable model and read the result against the source material.",
+          "correct": true,
+          "reason": "The reworking it saves outweighs slower replies that nobody is waiting for."
+        },
+        {
+          "text": "Use the faster model and read the result against the source material.",
+          "correct": false,
+          "reason": "Seconds saved on replies do not repay long reworking of each draft."
+        },
+        {
+          "text": "Draft with the faster model, then have the capable one rewrite each draft.",
+          "correct": false,
+          "reason": "The capable model alone already gives a draft that needs few changes."
+        },
+        {
+          "text": "Run both models every time and merge the better parts of the two.",
+          "correct": false,
+          "reason": "Merging adds work that the trial gives no reason for."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
     }
   ]
 }

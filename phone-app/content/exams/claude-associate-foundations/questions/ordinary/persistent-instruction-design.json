@@ -90,6 +90,95 @@
         }
       ],
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "persistent-instruction-design-q006",
+      "scenario": "A library's Project instructions contain the opening hours, holiday closures and event dates, woven into several paragraphs about how to answer visitors. The dates change every few weeks. Twice an editor updated one paragraph and missed another, and visitors were told two different things. What is the best redesign?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Keep the dates in one file in the project knowledge and have the instructions refer to it.",
+          "correct": true,
+          "reason": "Changing facts then live in one place, apart from the stable rules on how to answer."
+        },
+        {
+          "text": "Gather the dates into one paragraph in capitals at the top of the instructions.",
+          "correct": false,
+          "reason": "One place helps, but emphasis is not needed and facts still sit inside behaviour rules."
+        },
+        {
+          "text": "Have each editor search the instructions for the old date before saving a change.",
+          "correct": false,
+          "reason": "It relies on care every time while the duplication remains."
+        },
+        {
+          "text": "Ask whoever drafts a reply to type the current dates into the request each time.",
+          "correct": false,
+          "reason": "Every user would have to know and retype them."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/9517075-what-are-projects"
+    },
+    {
+      "id": "persistent-instruction-design-q007",
+      "scenario": "A bookkeeper's account-wide Instructions for Claude ask for short bullet points, which suits most of her day. Her Project for reminder letters says how firm each reminder should be but nothing about layout, and its drafts arrive as bullet lists. She writes many each week and wants normal letters there, with no change elsewhere. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "State in that Project's instructions that drafts are letters in full paragraphs.",
+          "correct": true,
+          "reason": "Project instructions apply to that work only, so the exception sits where it is needed."
+        },
+        {
+          "text": "Cut the bullet line from her account-wide instructions and ask for bullets as needed.",
+          "correct": false,
+          "reason": "It would change the answers she wants to keep elsewhere."
+        },
+        {
+          "text": "Save a request for paragraphs and paste it into each new reminder chat.",
+          "correct": false,
+          "reason": "It works, but repeats in every chat what the Project can hold."
+        },
+        {
+          "text": "Make a Skill that turns a bulleted draft into a letter and run it each time.",
+          "correct": false,
+          "reason": "It repairs the wrong format instead of asking for the right one."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/10185728-use-claude-s-personalization-features"
+    },
+    {
+      "id": "persistent-instruction-design-q008",
+      "scenario": "A housing adviser's team is writing instructions for a Project that answers staff questions from uploaded tenancy rules. An adviser will pass answers on to tenants. In tests, Claude gave a plausible answer to a question that the files do not cover, and the team could not tell. Which two instructions should they add? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "When the files do not answer a question, say so instead of filling the gap.",
+          "correct": true,
+          "reason": "It gives Claude permission to admit that the rules are silent."
+        },
+        {
+          "text": "With each answer, name the file and quote the passage that it rests on.",
+          "correct": true,
+          "reason": "The adviser can then see whether the rules really say it."
+        },
+        {
+          "text": "Answer in the plain wording that a tenant would understand without help.",
+          "correct": false,
+          "reason": "Good for the reader, but it does not show what the answer rests on."
+        },
+        {
+          "text": "Begin each answer with the rule's topic and the date the question was asked.",
+          "correct": false,
+          "reason": "It helps filing, not the checking of support."
+        },
+        {
+          "text": "Where a question is unclear, ask the adviser which tenancy type is meant.",
+          "correct": false,
+          "reason": "It resolves ambiguity, not a topic that the files lack."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
     }
   ]
 }

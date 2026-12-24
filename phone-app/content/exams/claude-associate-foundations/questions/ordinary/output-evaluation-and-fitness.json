@@ -118,6 +118,123 @@
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
+    },
+    {
+      "id": "output-evaluation-and-fitness-q006",
+      "scenario": "A department head asked Claude which of two booking systems her team should take. The reply describes both accurately, and she has checked the facts. It ends by saying that each has strengths. She must name one to the finance office on Thursday. Her team cannot do without two features, which she never mentioned. What should she do next?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Ask Claude which of the two it would choose, with its main reason.",
+          "correct": false,
+          "reason": "A choice made without her team's two features may name the wrong system."
+        },
+        {
+          "text": "Give Claude the two features and ask which system meets them, and where it falls short.",
+          "correct": true,
+          "reason": "The overview is correct but cannot serve the decision until the deciding needs are in it."
+        },
+        {
+          "text": "Ask for a table setting both systems side by side on price, support and features.",
+          "correct": false,
+          "reason": "A neater comparison still does not know which features decide the matter."
+        },
+        {
+          "text": "Ask for the case for each system as its strongest supporter would put it.",
+          "correct": false,
+          "reason": "Two one-sided cases add argument but no test against what her team needs."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
+    },
+    {
+      "id": "output-evaluation-and-fitness-q007",
+      "scenario": "A depot manager asks Claude how long deliveries usually take, to set the promise printed for customers. Claude reports an average of two days, correctly calculated from the figures. Most orders arrive next day, but a few rural ones take nine days and pull the average up. What should she ask for before deciding?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A recalculation of the average by code, to confirm that two days is exact.",
+          "correct": false,
+          "reason": "The average is already correct, and exactness does not make it suit a promise."
+        },
+        {
+          "text": "The spread of delivery times, including how long the slowest areas wait.",
+          "correct": true,
+          "reason": "A promise to customers depends on the range, which one average hides."
+        },
+        {
+          "text": "The same average for each of the last three years, to see whether it is stable.",
+          "correct": false,
+          "reason": "A stable average would still hide the long rural deliveries."
+        },
+        {
+          "text": "A sentence under the figure explaining that it was worked out from past orders.",
+          "correct": false,
+          "reason": "Stating the method does not make two days true for rural customers."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
+    },
+    {
+      "id": "output-evaluation-and-fitness-q008",
+      "scenario": "A sales trainee rehearses price talks with Claude, which plays a buyer and answers turn by turn. In five rounds she has kept her full price every time and now feels ready. The wording is natural and the product facts are right. The real buyer she will meet has never paid full price. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Tell Claude to play the other person, one turn at a time, and wait for her replies.",
+          "correct": false,
+          "reason": "Claude already answers turn by turn, and that has not made the buyer any tougher."
+        },
+        {
+          "text": "Tell Claude to push back hard, reject weak points and give way only for good reasons.",
+          "correct": true,
+          "reason": "The rehearsal is too easy to prepare her, and this changes how the buyer behaves."
+        },
+        {
+          "text": "Ask Claude for a script of both sides, with strong replies to likely objections.",
+          "correct": false,
+          "reason": "A script gives her lines to read, not a buyer who resists her."
+        },
+        {
+          "text": "Ask Claude to stop after each of her turns and comment on how she put it.",
+          "correct": false,
+          "reason": "Comments on her wording leave a buyer who still gives in."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
+    },
+    {
+      "id": "output-evaluation-and-fitness-q010",
+      "scenario": "A leisure centre manager has Claude write a one-page report to the trustees on the new booking system from her monthly figures. Every figure quoted matches her records. The report calls the change a clear success, leads with a large rise in online bookings and does not mention total bookings, which fell slightly. On Monday the trustees will decide whether to extend the system to two other centres. Which TWO things should she do before sending it?",
+      "select": 2,
+      "options": [
+        {
+          "text": "Recalculate each of the quoted figures once more against the booking records.",
+          "correct": false,
+          "reason": "The quoted figures already match, and the doubt is about what they leave out."
+        },
+        {
+          "text": "Check that the verdict of success follows from all her figures, not only those quoted.",
+          "correct": true,
+          "reason": "Accurate figures can be picked so that they support more than the whole record does."
+        },
+        {
+          "text": "Ask Claude to confirm that the report is balanced and fair before she sends it on.",
+          "correct": false,
+          "reason": "Claude's view of its own report is not a check against her records."
+        },
+        {
+          "text": "Consider what the trustees need in order to decide, such as cost, and see it is there.",
+          "correct": true,
+          "reason": "A report is fit for a decision only if it holds what the decision turns on."
+        },
+        {
+          "text": "Put the rise in online bookings into a chart so that the trustees see it at once.",
+          "correct": false,
+          "reason": "A chart gives more weight to the one figure that may mislead them."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
     }
   ]
 }
