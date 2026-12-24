@@ -113,6 +113,118 @@
         }
       ],
       "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    },
+    {
+      "id": "model-and-effort-selection-q008",
+      "scenario": "A researcher often reaches her plan's usage limit late in the week. Most of her requests reformat references and tidy minutes, which come out fine. One, on Friday, weighs conflicting evidence for a board paper, where quality matters greatly. She uses the most capable model at high effort for everything. What should she change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Keep the current settings and spread the routine work evenly over the week.",
+          "correct": false,
+          "reason": "Spreading work does not reduce what each routine request uses."
+        },
+        {
+          "text": "Move everything to a faster model, including Friday's weighing of evidence.",
+          "correct": false,
+          "reason": "It saves usage but weakens the one task where quality matters."
+        },
+        {
+          "text": "Do routine items on a faster model at low effort and keep the capable one for Friday.",
+          "correct": true,
+          "reason": "Usage depends on model and effort, so spending follows what each task needs."
+        },
+        {
+          "text": "Start a new chat for each request and keep the same model and effort throughout.",
+          "correct": false,
+          "reason": "Shorter chats help somewhat, but the heavy setting remains on routine work."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work"
+    },
+    {
+      "id": "model-and-effort-selection-q009",
+      "scenario": "A claims office chose a fast model for reading typed accident reports after testing it on fifty of them. From next month, many reports will arrive as photographed handwritten forms, some in two languages. The prompt and the fields wanted stay the same. What should the office do before the change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Keep the model, since the prompt and the wanted fields have not changed.",
+          "correct": false,
+          "reason": "The inputs change, and the earlier test did not cover them."
+        },
+        {
+          "text": "Run the current and a stronger model on samples of the new forms and compare.",
+          "correct": true,
+          "reason": "A model choice holds for the inputs it was tested on, so new inputs need a test."
+        },
+        {
+          "text": "Move to the most capable model now, to be safe with the harder forms.",
+          "correct": false,
+          "reason": "Without a test it may cost more than needed or still fall short."
+        },
+        {
+          "text": "Rewrite the prompt to tell the model to read handwriting with great care.",
+          "correct": false,
+          "reason": "An instruction does not show whether the model can read these forms."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    },
+    {
+      "id": "model-and-effort-selection-q010",
+      "scenario": "A clerk has Claude turn a short list of agreed dates into a polite reminder email. She uses a fast model. A colleague urges the most capable model at high effort, because the email goes to the chief executive and must be right. The clerk will read it against her list before sending. What fits best?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Follow the colleague, since the reader is senior and mistakes would be noticed.",
+          "correct": false,
+          "reason": "A senior reader does not make wording a short reminder any harder."
+        },
+        {
+          "text": "Keep the fast model but ask it three times and send the version that recurs.",
+          "correct": false,
+          "reason": "Repeated runs add effort without testing the dates against her list."
+        },
+        {
+          "text": "Use the capable model for the draft and then skip the comparison with her list.",
+          "correct": false,
+          "reason": "A stronger model does not replace comparing the dates."
+        },
+        {
+          "text": "Keep the fast model and check the dates against her list as planned.",
+          "correct": true,
+          "reason": "The task is easy, and her check covers what matters to the reader."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    },
+    {
+      "id": "model-and-effort-selection-q011",
+      "scenario": "A translator's assistant must choose a model to summarise court bundles of several hundred pages each, sometimes more than one bundle at once. Speed and price matter less than seeing every part of the material together. Which point should she check first among the candidate models?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Whether the model's context window holds the largest set of bundles.",
+          "correct": true,
+          "reason": "If the material does not fit, the model cannot consider it all together."
+        },
+        {
+          "text": "Which model answers a short sample question in the least time.",
+          "correct": false,
+          "reason": "Speed matters less here, and a short question says nothing about large bundles."
+        },
+        {
+          "text": "Which model has the lowest price for each thousand words processed.",
+          "correct": false,
+          "reason": "Price is secondary to taking in the whole material."
+        },
+        {
+          "text": "Whether the model offers a setting for higher effort on hard questions.",
+          "correct": false,
+          "reason": "More effort does not help with pages that the model cannot take in."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work"
     }
   ]
 }
