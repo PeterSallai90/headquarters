@@ -4,89 +4,89 @@
   "questions": [
     {
       "id": "persistent-instruction-design-q001",
-      "scenario": "A lawyer's assistant wants British English in all her chats, a formal memo layout only for one matter's work, and today's question about a clause. Where does each belong?",
+      "scenario": "A lawyer's assistant wants three things from Claude: British spelling in all her work, a formal memo layout for documents in one client matter, and today an explanation of one termination clause. The matter has its own Project, and she also uses Claude for personal letters. Where does each belong?",
       "select": 1,
       "options": [
         {
-          "text": "All three in the account instructions, so that none of them ever has to be typed again.",
+          "text": "Spelling and memo layout in the account instructions, and the clause question in a chat inside the matter's Project.",
           "correct": false,
-          "reason": "The memo layout and today's question would then affect unrelated chats."
+          "reason": "The memo layout would then reach personal letters and unrelated work."
         },
         {
-          "text": "Account instructions for spelling, project instructions for layout, the prompt for today.",
+          "text": "Spelling and memo layout in the Project instructions, and the clause question in a chat inside that Project.",
+          "correct": false,
+          "reason": "Spelling is wanted everywhere, including work outside this Project."
+        },
+        {
+          "text": "Spelling in account instructions, memo layout in the Project instructions, the clause question in the prompt.",
           "correct": true,
-          "reason": "Each sits at the level where it applies: all conversations, one kind of work, or the task at hand."
+          "reason": "Each sits at the level where it applies: everywhere, one matter, or today's task."
         },
         {
-          "text": "All three in the project instructions, updated each day with the new clause question.",
+          "text": "Spelling in account instructions, memo layout in a knowledge file, the clause question in Project instructions.",
           "correct": false,
-          "reason": "Daily task detail does not belong in standing instructions, and spelling is wanted everywhere."
-        },
-        {
-          "text": "All three in each prompt, so that Claude always has the full picture in front of it.",
-          "correct": false,
-          "reason": "Repeating standing preferences is easy to forget and gives uneven results."
+          "reason": "Today's question is not a standing rule, and a layout rule belongs in instructions."
         }
       ],
       "source": "https://support.claude.com/en/articles/10185728-use-claude-s-personalization-features"
     },
     {
       "id": "persistent-instruction-design-q002",
-      "scenario": "Six support agents use one Project for complaint replies. Replies differ in structure, and Claude improvises when an order number is missing. What should the project instructions gain? Select two.",
+      "scenario": "Six support agents use one Project to draft complaint replies. The product knowledge is current, but replies differ in structure from agent to agent, and when a customer gives no order number Claude sometimes guesses one from earlier examples. New agents join next month. What should the project instructions gain? Select two.",
       "select": 2,
       "options": [
         {
-          "text": "A sentence saying that all replies must be consistent and of high quality.",
+          "text": "The team's quality values, such as being empathetic, consistent and accurate in every reply to a customer.",
           "correct": false,
-          "reason": "This names the wish but defines no structure or behaviour."
+          "reason": "Values are worthwhile but define neither a structure nor the handling of gaps."
         },
         {
-          "text": "The full text of every complaint the team has received in the last year.",
-          "correct": false,
-          "reason": "This adds a great deal of material without saying what to do."
-        },
-        {
-          "text": "A different set of rules for each of the six agents, matching their own style.",
-          "correct": false,
-          "reason": "That would keep the replies different."
-        },
-        {
-          "text": "A fixed reply structure with named parts and an example of a good reply.",
+          "text": "A fixed reply structure with named parts, illustrated by one good example that uses placeholders.",
           "correct": true,
-          "reason": "A defined format with an example makes the replies uniform across people."
+          "reason": "A defined form makes replies alike across agents, and placeholders avoid copied details."
         },
         {
-          "text": "What to do when information is missing, such as asking for the order number.",
+          "text": "A collection of twenty recent replies from the best agent, to be imitated as closely as possible.",
+          "correct": false,
+          "reason": "Many real replies add bulk and more details that could be copied into new ones."
+        },
+        {
+          "text": "What to do when details are missing: ask the customer for them and leave the field unfilled.",
           "correct": true,
-          "reason": "Saying how to handle incomplete inputs stops Claude from improvising."
+          "reason": "Guessing comes from having no rule for incomplete input."
+        },
+        {
+          "text": "A request that each agent state their preferred tone and structure at the start of every chat.",
+          "correct": false,
+          "reason": "This keeps the replies dependent on the individual agent."
         }
       ],
       "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency"
     },
     {
-      "id": "persistent-instruction-design-q003",
-      "scenario": "A Project instruction reads \"ALWAYS add a legal disclaimer!\" Claude now adds one even to internal meeting notes. The disclaimer is only needed on advice sent to customers. How should it be rewritten?",
+      "id": "persistent-instruction-design-q004",
+      "scenario": "A support Project's instructions say to quote the relevant internal policy section in every answer, and also never to show internal material to customers. Staff use it both to research cases and to draft emails to customers. Drafts sometimes include policy extracts, while research answers sometimes omit them. How should the instructions change?",
       "select": 1,
       "options": [
         {
-          "text": "\"NEVER add a disclaimer unless you are completely sure that it is really needed!\"",
+          "text": "Move the confidentiality rule to the top and mark it as overriding every other instruction in the Project.",
           "correct": false,
-          "reason": "This is as forceful and as vague in the other direction."
+          "reason": "Priority may protect drafts but leaves unclear whether research answers should quote policy."
         },
         {
-          "text": "State calmly that customer advice gets a disclaimer because readers may act on it.",
+          "text": "Remove the quoting rule, and ask staff to request the policy section when they need it for a case.",
+          "correct": false,
+          "reason": "This loses a useful default for research and depends on each person asking."
+        },
+        {
+          "text": "Say which rule applies when: quote policy in internal research, and leave it out of customer drafts, with the reason.",
           "correct": true,
-          "reason": "Saying when the rule applies and why lets Claude judge other cases, without forceful wording that leads to overuse."
+          "reason": "The two rules collide across two uses, so each use needs its own stated behaviour."
         },
         {
-          "text": "Delete the rule, so that staff add the disclaimer by hand when they remember to do so.",
+          "text": "Keep both rules and add that Claude should use good judgment about which of them fits each request.",
           "correct": false,
-          "reason": "Customer advice may then go out without it."
-        },
-        {
-          "text": "Keep the rule and add \"but not too often\" at the end of the same sentence.",
-          "correct": false,
-          "reason": "Claude cannot tell which cases are meant."
+          "reason": "The instructions still do not say what distinguishes a draft from research."
         }
       ],
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"

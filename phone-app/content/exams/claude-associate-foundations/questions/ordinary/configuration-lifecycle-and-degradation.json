@@ -3,57 +3,57 @@
   "pool": "ordinary",
   "questions": [
     {
-      "id": "configuration-lifecycle-and-degradation-q001",
-      "scenario": "A council clerk's Project turns meeting notes into one-page minutes. Since last week the minutes run to six pages in a new layout. The only change she knows of: a colleague added a large annual report to the project knowledge. What should she do?",
+      "id": "configuration-lifecycle-and-degradation-q004",
+      "scenario": "A team has four shared Skills that work well. A colleague has built a fifth, for client letters, and it passed her own tests with that Skill switched on alone. Its description mentions \"client documents\", as does the description of the proposal Skill. She wants it available to everyone on Monday. What should happen first?",
       "select": 1,
       "options": [
         {
-          "text": "Add \"keep it to one page\" to the instructions and leave the report where it is in the Project.",
+          "text": "Publish it, and ask the team to report any time the wrong Skill seems to start during the first month.",
           "correct": false,
-          "reason": "This may hide the length, but the unrelated file still steers content and layout."
+          "reason": "This finds clashes in live client work, after they have affected output."
         },
         {
-          "text": "Delete every knowledge file and every memory, then set the whole Project up again from the start.",
+          "text": "Run her letter tests again several times with the new Skill alone to confirm that the results are stable.",
           "correct": false,
-          "reason": "This throws away what worked before the cause has been found."
+          "reason": "Testing it alone cannot show how it interacts with the other four."
         },
         {
-          "text": "Ask the clerks to cut each set of minutes down by hand until the problem disappears by itself.",
+          "text": "Merge the letter and proposal Skills into one, so that the two similar descriptions cannot compete.",
           "correct": false,
-          "reason": "Nothing suggests it will disappear while the file stays."
+          "reason": "Merging may be needed later, but no test yet shows a clash, and the workflows differ."
         },
         {
-          "text": "Test the same notes with the report taken out, and move it elsewhere if that restores the minutes.",
+          "text": "Test it together with the other four, including requests that should start each one, and sharpen the descriptions.",
           "correct": true,
-          "reason": "The change in quality began with a change in the knowledge. Testing that one layer shows whether it is the cause."
+          "reason": "Overlapping descriptions can steal triggers, which shows up when the Skills are tested together."
         }
       ],
-      "source": "https://academy.claude.com/courses/claude-101/introduction-to-projects"
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise"
     },
     {
-      "id": "configuration-lifecycle-and-degradation-q002",
-      "scenario": "A team updated its invoice-check Skill on Monday. Since then it misses errors it used to catch, on the same kind of invoices. What is the sensible response?",
+      "id": "configuration-lifecycle-and-degradation-q003",
+      "scenario": "A contract summary Skill passed its tests for months. Two weeks after the team moved to a newer model, several summaries left out notice periods. The Skill has not been edited, the contracts are the usual kind and the move also brought a change of default effort level. What should the Skill's owner do first?",
       "select": 1,
       "options": [
         {
-          "text": "Keep the new version and ask staff to check every invoice twice until it improves.",
+          "text": "Add a firm instruction to the Skill that notice periods must be listed, and release it to the team at once.",
           "correct": false,
-          "reason": "This adds work and leaves a known faulty version in use."
+          "reason": "This patches the one omission seen, without testing what else changed."
         },
         {
-          "text": "Go back to the last good version, then fix and test the new one before release.",
+          "text": "Return the team to the previous model for good, since the Skill was proven to work with that model.",
+          "correct": false,
+          "reason": "Going back may tide things over, but it does not show what the Skill needs."
+        },
+        {
+          "text": "Run the saved test cases on the old and new setup, compare the gaps and revise the Skill from what differs.",
           "correct": true,
-          "reason": "The fault appeared with the new version. Rolling back restores the work while the cause is fixed."
+          "reason": "The change came with model and effort, so the same tests show what differs and what to fix."
         },
         {
-          "text": "Delete both versions of the Skill and write a new one from the start this week.",
+          "text": "Restore an earlier version of the Skill, since rolling back is the quickest way to regain quality.",
           "correct": false,
-          "reason": "A good earlier version exists, and a rushed rewrite is untested."
-        },
-        {
-          "text": "Raise the effort level for the team so that the new version performs like the old one.",
-          "correct": false,
-          "reason": "More effort does not remove a fault in the Skill's instructions."
+          "reason": "The Skill did not change, so an older version does not explain the omissions."
         }
       ],
       "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise"

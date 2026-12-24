@@ -3,57 +3,57 @@
   "pool": "ordinary",
   "questions": [
     {
-      "id": "project-configuration-q001",
-      "scenario": "A bid manager sets up a Project for tenders. She has three things to place: the company's past winning bids, the rule that every answer uses British spelling, and a fixed multi-step method for scoring a new tender that other teams also use. Where should they go?",
+      "id": "project-configuration-q003",
+      "scenario": "A bid manager on a Team plan has a Project with tender instructions and past bids. Sales colleagues need to ask it questions while drafting. Last quarter, in another shared workspace, a well-meaning colleague rewrote the instructions and drafts changed for everyone. Two bid writers maintain the material. How should she share the Project?",
       "select": 1,
       "options": [
         {
-          "text": "All three in the project instructions, so that Claude reads them in every chat of the project.",
+          "text": "Make it public in the organisation, so that colleagues can find it, and ask them not to change anything.",
           "correct": false,
-          "reason": "Long material and a method crowd the instructions, and other teams cannot use the method."
+          "reason": "Sales needs access, not the whole organisation, and past bids may be sensitive."
         },
         {
-          "text": "Bids in knowledge, spelling rule in instructions, scoring method in a Skill.",
+          "text": "Keep it private, give the two writers edit rights and give the sales colleagues view rights.",
           "correct": true,
-          "reason": "Knowledge holds material, instructions say how to work here, and a Skill carries a method that can be used wherever the task comes up."
+          "reason": "View access lets sales chat with the material while changes stay with the people who maintain it."
         },
         {
-          "text": "All three as files in the project knowledge, so that they are in one place for everyone.",
+          "text": "Invite everyone involved with edit rights, so that errors in instructions or bids can be fixed quickly.",
           "correct": false,
-          "reason": "A standing rule belongs in the instructions, and the method would stay locked in this project."
+          "reason": "This repeats the problem of last quarter, when an outsider to the upkeep changed the instructions."
         },
         {
-          "text": "Bids in instructions, spelling rule in a Skill, scoring method typed into each new chat.",
+          "text": "Give each sales colleague a private copy of the Project with the same instructions and past bids.",
           "correct": false,
-          "reason": "This puts material and rules in the wrong places and leaves the method to be repeated by hand."
+          "reason": "Copies drift apart and each would need updating whenever the material changes."
         }
       ],
-      "source": "https://academy.claude.com/courses/claude-101/working-with-skills"
+      "source": "https://support.claude.com/en/articles/9519189-manage-project-visibility-and-sharing"
     },
     {
       "id": "project-configuration-q002",
-      "scenario": "An agency consultant serves two competing clients and uses memory. She must keep their work from mixing. Which setup helps most?",
+      "scenario": "An agency consultant advises two competing retailers and also chats with Claude about her own training and travel. Memory is on because it saves her repeating herself. Both clients' contracts require that their information stays apart, and she often switches between them within an hour. Which setup helps most?",
       "select": 1,
       "options": [
         {
-          "text": "One Project for both clients, with a clear instruction never to mix up the two of them.",
+          "text": "One Project holding both clients, with sections in the instructions saying which files belong to which client.",
           "correct": false,
-          "reason": "Both clients' files and memory sit together; an instruction does not separate them."
+          "reason": "Files and project memory sit together, and instructions do not separate them."
         },
         {
-          "text": "No Projects: ordinary chats, each with the client's name written at the start of the chat.",
+          "text": "Ordinary chats for both clients, each begun by naming the client and asking Claude to ignore the other.",
           "correct": false,
-          "reason": "Account memory may then carry details from one client's chats to the other's."
+          "reason": "Account memory can still carry details across, whatever a chat asks."
         },
         {
-          "text": "One Project per client, with both clients' style guides added to each for comparison.",
+          "text": "One Project per client, with account memory left on so that her general working preferences carry over.",
           "correct": false,
-          "reason": "This places one client's material in the other's workspace."
+          "reason": "Details from general chats, which may mention either client, can then feed into a project."
         },
         {
-          "text": "One Project per client, each with only its files and with account memory turned off.",
+          "text": "One Project per client with that client's files, and account memory turned off for both of them.",
           "correct": true,
-          "reason": "Each project has its own files and memory. Turning off account memory keeps general chats from feeding into it."
+          "reason": "Separate files and project memory, without account memory feeding in, keep the clients apart."
         }
       ],
       "source": "https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects"
