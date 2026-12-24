@@ -1,0 +1,95 @@
+{
+  "skill": "output-evaluation-and-fitness",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "output-evaluation-and-fitness-q201",
+      "scenario": "A housing cooperative's treasurer asks Claude to compare three roofing quotes in a table. The table is neat and the totals match the figures on each quote. One quote is much cheaper. The board votes on it next week, and the quotes were written in very different styles, one of them only two lines long. Which two checks matter most? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Check what each price covers, such as scaffolding, waste removal and tax.",
+          "correct": true,
+          "reason": "Equal-looking totals can stand for different work, above all when one quote is two lines long."
+        },
+        {
+          "text": "See that items a quote does not mention show as unknown, not as included.",
+          "correct": true,
+          "reason": "A tidy table can fill a gap with a plausible entry, which would mislead the vote."
+        },
+        {
+          "text": "Add the columns of the table again to confirm that the arithmetic is right.",
+          "correct": false,
+          "reason": "Arithmetic is worth a look, but the totals already match the quotes; the risk lies in what they cover."
+        },
+        {
+          "text": "Ask Claude to rate the three roofers and add the ratings to the table.",
+          "correct": false,
+          "reason": "Claude has no sound basis for rating local firms from three quotes."
+        },
+        {
+          "text": "Ask Claude to write the table again and compare the two versions.",
+          "correct": false,
+          "reason": "Two runs may agree on the same unsupported entry; only the quotes themselves settle it."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
+    },
+    {
+      "id": "output-evaluation-and-fitness-q202",
+      "scenario": "A farm cooperative asks Claude for instructions on cleaning a milking unit, to hang in the parlour. The text is accurate and complete against the maker's manual. It is four dense paragraphs that refer to \"the section above\", and workers read it with wet hands, often in their second language. How should this output be judged?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Have it revised: the facts hold, but the form does not work where it will be used.",
+          "correct": true,
+          "reason": "Fitness for purpose covers use on the parlour wall, not only agreement with the manual."
+        },
+        {
+          "text": "Use it as it is: it agrees with the maker's manual and nothing is missing.",
+          "correct": false,
+          "reason": "Workers could not follow dense paragraphs with wet hands."
+        },
+        {
+          "text": "Have a specialist correct it: the cleaning method itself needs expert judgment.",
+          "correct": false,
+          "reason": "The method matches the manual. What fails is the layout and wording."
+        },
+        {
+          "text": "Discard it and start again: a text this hard to read shows a poor start.",
+          "correct": false,
+          "reason": "The content is sound and can be reshaped."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
+    },
+    {
+      "id": "output-evaluation-and-fitness-q203",
+      "scenario": "A software tester asks Claude for 50 made-up customer records to check that a booking form accepts long names and foreign characters. The names and characters vary as asked, but some invented towns do not exist and a few ages look odd for hotel guests. The records stay on a test system and are deleted on Friday. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Use it as it is, since the odd towns and ages do not touch what the test is checking.",
+          "correct": true,
+          "reason": "The test is about names and characters; towns and ages play no part and the data is thrown away."
+        },
+        {
+          "text": "Have it revised: ask for real town names and believable ages before testing.",
+          "correct": false,
+          "reason": "Realism matters when the test reads those fields, which it does not here."
+        },
+        {
+          "text": "Correct it herself: fix the odd towns and ages by hand so the data is accurate.",
+          "correct": false,
+          "reason": "This spends time on fields that have no effect on the result."
+        },
+        {
+          "text": "Discard it and write records by hand: invented data cannot be trusted for tests.",
+          "correct": false,
+          "reason": "Invented data is what the test needs."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
+    }
+  ]
+}

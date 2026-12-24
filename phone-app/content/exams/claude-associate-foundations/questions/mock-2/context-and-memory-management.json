@@ -1,0 +1,123 @@
+{
+  "skill": "context-and-memory-management",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "context-and-memory-management-q201",
+      "scenario": "A charity fundraiser with memory switched on wants to spend an evening testing absurd slogans in a pirate's voice. None of it should shape later donor letters, and she does not want the chats listed beside her work, where colleagues pass her screen. Policy allows the activity, and the usual company retention is acceptable. What fits?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Use an incognito chat for the evening.",
+          "correct": true,
+          "reason": "It stays out of both chat history and memory, which covers her two wishes."
+        },
+        {
+          "text": "Turn memory off for that chat before the first message.",
+          "correct": false,
+          "reason": "This keeps it out of memory, but the chat stays in her history."
+        },
+        {
+          "text": "Create a separate Project for the experiments.",
+          "correct": false,
+          "reason": "A Project keeps its memory apart, but its chats are still saved and listed."
+        },
+        {
+          "text": "Pause memory for her account until the evening is over.",
+          "correct": false,
+          "reason": "This stops new memories, but the chats remain in her history."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/12260368-use-incognito-chats"
+    },
+    {
+      "id": "context-and-memory-management-q202",
+      "scenario": "A boatyard foreman has a 600-page engine manual as a PDF. His question concerns the cooling system, which the contents page shows is covered in one chapter and one appendix. Earlier, pasting large parts of the manual gave vague answers that mixed up engine variants. What should he give Claude?",
+      "select": 1,
+      "options": [
+        {
+          "text": "The cooling chapter and its appendix, with the engine variant named.",
+          "correct": true,
+          "reason": "The relevant part is known, so less material gives Claude a clearer view."
+        },
+        {
+          "text": "The whole manual in a Project, asking him to name the variant in each question.",
+          "correct": false,
+          "reason": "Useful for many questions across the manual; here one known part holds the answer."
+        },
+        {
+          "text": "The cooling chapter alone, to keep the material as small as possible.",
+          "correct": false,
+          "reason": "The appendix also covers cooling, so leaving it out risks missing a variant detail."
+        },
+        {
+          "text": "The contents page first, then whichever pages Claude says it needs.",
+          "correct": false,
+          "reason": "He already knows which chapter and appendix apply, so this only adds turns."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    },
+    {
+      "id": "context-and-memory-management-q203",
+      "scenario": "An architect has finished a large school design for a client. Claude's memory now holds the client's pupil numbers, the governors' disputes and her own preference for short, dated action lists. The client will not return. She wants future drafts clean but her working style kept. Which two steps should she take? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Review memory and delete the entries about that client's project.",
+          "correct": true,
+          "reason": "Those facts have no further use and could surface in another client's work."
+        },
+        {
+          "text": "Keep, or add, the entry about how she likes action lists.",
+          "correct": true,
+          "reason": "The style preference applies to all her work and is what she wants to keep."
+        },
+        {
+          "text": "Reset the whole memory, so that nothing about the client can remain anywhere.",
+          "correct": false,
+          "reason": "This removes the client but also throws away her working style."
+        },
+        {
+          "text": "Delete the old chats about the school and leave memory as it stands.",
+          "correct": false,
+          "reason": "Deleting chats does not necessarily remove memory entries made from them."
+        },
+        {
+          "text": "Pause memory from now on, so that no further client facts are collected.",
+          "correct": false,
+          "reason": "Pausing stops new entries but leaves the client's details in place."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context"
+    },
+    {
+      "id": "context-and-memory-management-q204",
+      "scenario": "An office services lead uses one chat for both a move to new premises and a vending machine tender. After weeks, Claude put the movers' deadline into the tender letter and a supplier's price into the move budget. The two jobs share no facts, and both will run for another month. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Give each job its own chat, starting each with a short summary of its facts.",
+          "correct": true,
+          "reason": "Mixed material is the cause, and two unrelated jobs can be cleanly separated."
+        },
+        {
+          "text": "Stay in the chat and begin each message by naming which job it is about.",
+          "correct": false,
+          "reason": "Labels help, but both sets of facts remain side by side in the context."
+        },
+        {
+          "text": "Ask Claude to summarise the whole chat and continue from that in one new chat.",
+          "correct": false,
+          "reason": "A shorter history, yet still both jobs together."
+        },
+        {
+          "text": "Stay in the chat and correct each mix-up when it appears in a draft.",
+          "correct": false,
+          "reason": "This catches only the errors she notices, for another month."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    }
+  ]
+}

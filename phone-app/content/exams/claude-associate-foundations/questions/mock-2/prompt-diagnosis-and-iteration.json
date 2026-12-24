@@ -1,0 +1,123 @@
+{
+  "skill": "prompt-diagnosis-and-iteration",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "prompt-diagnosis-and-iteration-q205",
+      "scenario": "A museum shop assistant changed her product description prompt in five ways at once: a role, an example, a length rule, a tone line and a list of banned words. Descriptions got better for some products and worse for others, and she cannot tell why. She will use the prompt all year. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Go back to the old prompt and add one change at a time, testing the same products.",
+          "correct": true,
+          "reason": "Comparing the same cases after each change shows which change helps and which harms."
+        },
+        {
+          "text": "Keep all five changes and test them on a much larger set of products.",
+          "correct": false,
+          "reason": "A larger set shows how often results differ, not which change causes it."
+        },
+        {
+          "text": "Write two prompts and use for each product whichever gives the better result.",
+          "correct": false,
+          "reason": "This adds work all year and still does not explain the failures."
+        },
+        {
+          "text": "Keep only the example, since examples usually steer results the most.",
+          "correct": false,
+          "reason": "This is a guess that may drop helpful changes and keep a harmful one."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    },
+    {
+      "id": "prompt-diagnosis-and-iteration-q202",
+      "scenario": "A theatre's marketing officer pastes last season's brochure text above her request and asks Claude for this season's brochure, using the new programme she lists. The draft follows the old text closely and even repeats two of last season's plays. She had pasted the old text only so that Claude would know the venue's facts. What should she change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Label the old text as background for venue facts only, and give the new programme.",
+          "correct": true,
+          "reason": "Claude could not tell what the old text was for and treated it as a model."
+        },
+        {
+          "text": "Label the old text as the pattern to follow, and list which plays to replace.",
+          "correct": false,
+          "reason": "She wanted facts from it, not another brochure in the same words."
+        },
+        {
+          "text": "Remove the old text and describe the venue in a few sentences from memory.",
+          "correct": false,
+          "reason": "This stops the copying but drops facts that are written down."
+        },
+        {
+          "text": "Add several older brochures, so that no single one is copied closely.",
+          "correct": false,
+          "reason": "Varied examples help when they are meant as patterns; these were meant as facts."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "prompt-diagnosis-and-iteration-q203",
+      "scenario": "A teacher planning a day trip asks Claude for an itinerary and gets a lively plan: a boat ride, a long coach transfer and lunch in a restaurant. Each item would be fine for adults. She had not mentioned that the children are seven, that the budget covers only entry fees or that they must be back by three. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "State the children's age, the budget and the return time, and ask for a new plan.",
+          "correct": true,
+          "reason": "The plan fails on limits Claude was never given."
+        },
+        {
+          "text": "Say which three items do not work and ask for replacements for them.",
+          "correct": false,
+          "reason": "The new items would still be chosen without knowing the limits."
+        },
+        {
+          "text": "Paste a plan from last year's trip and ask for one in the same style.",
+          "correct": false,
+          "reason": "An example shows a style but does not state this trip's limits."
+        },
+        {
+          "text": "Ask for five different plans and choose the one that needs least change.",
+          "correct": false,
+          "reason": "All five would be planned without the three limits."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "prompt-diagnosis-and-iteration-q204",
+      "scenario": "A brewery's sales lead asked Claude to shorten a product sheet for bar owners. The result is half as long and reads well, but it dropped the storage temperature and the shelf life, which bar owners ask about most. She will do the same for eleven more sheets this week. Which two changes to the request help? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Name the facts that must stay on every sheet, such as storage temperature and shelf life.",
+          "correct": true,
+          "reason": "\"Shorter\" did not say what matters, so naming the facts protects them on all eleven sheets."
+        },
+        {
+          "text": "Say who reads the sheet and what they use it for, so that cuts fall on the other material.",
+          "correct": true,
+          "reason": "With the reader's purpose Claude can judge the cases she has not listed."
+        },
+        {
+          "text": "Ask for a lighter cut of about a quarter, so that less of the content is at risk.",
+          "correct": false,
+          "reason": "A smaller cut lowers the chance of loss but still leaves Claude to guess which facts matter."
+        },
+        {
+          "text": "Switch to a more capable model, which is better at judging what is important in a text.",
+          "correct": false,
+          "reason": "No model can know what bar owners ask about unless it is told."
+        },
+        {
+          "text": "Start a new chat for each sheet, so that earlier cuts do not influence the next one.",
+          "correct": false,
+          "reason": "Fresh chats avoid carry-over, but the request would still not say what to keep."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    }
+  ]
+}

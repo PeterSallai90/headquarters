@@ -1,0 +1,118 @@
+{
+  "skill": "model-and-effort-selection",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "model-and-effort-selection-q201",
+      "scenario": "A funeral director uses a fast model for daily letters and appointment notes, which serves her well. Today she must reconcile a family's pre-paid plan from 2011 with current fees and three later amendments. A mistake would mean charging a grieving family wrongly. The paid plan offers stronger models. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Switch to a more capable model for this one reconciliation.",
+          "correct": true,
+          "reason": "One hard task that is costly to get wrong justifies the stronger model."
+        },
+        {
+          "text": "Make the more capable model her default from today.",
+          "correct": false,
+          "reason": "This spends more and waits longer on the routine letters, which already go well."
+        },
+        {
+          "text": "Stay on the fast model and give it the amendments one at a time.",
+          "correct": false,
+          "reason": "Smaller steps help, but the amendments interact and this case calls for more capability."
+        },
+        {
+          "text": "Stay on the fast model and ask it to double-check its own answer.",
+          "correct": false,
+          "reason": "A second pass by the same fast model can repeat the same misreading of the amendments."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    },
+    {
+      "id": "model-and-effort-selection-q202",
+      "scenario": "A toy company's design team runs a lively naming session, throwing Claude a new theme every few seconds and asking for twenty names each time. Most are discarded, and the chosen few go to a trademark lawyer later. They have been using the most capable model at high effort, and people drift while waiting. What should they change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Move to a faster model for these sessions.",
+          "correct": true,
+          "reason": "Quantity and quick turns matter here, and weak names cost nothing because they are discarded."
+        },
+        {
+          "text": "Keep the capable model and ask for a hundred names at each turn.",
+          "correct": false,
+          "reason": "Fewer turns, but the session depends on reacting to each new theme."
+        },
+        {
+          "text": "Make the faster model the default for all the team's work.",
+          "correct": false,
+          "reason": "The session calls for speed, which says nothing about the team's other tasks."
+        },
+        {
+          "text": "Keep the capable model and prepare names for likely themes beforehand.",
+          "correct": false,
+          "reason": "The themes arise during the session, so preparation cannot follow them."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    },
+    {
+      "id": "model-and-effort-selection-q205",
+      "scenario": "An insurer's post room tested a faster model for routing letters to departments. On 200 real letters it matched the capable model except on formal complaints, which have a legal reply deadline. The routing prompt names the departments but does not say what counts as a formal complaint. Volume is high and cost matters. What should they do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Keep the capable model for now, define complaints in the prompt and retest the faster one.",
+          "correct": true,
+          "reason": "The costly misses may come from the prompt, and a retest shows whether the saving is safe."
+        },
+        {
+          "text": "Use the faster model and have a clerk check every letter it sends to the complaints team.",
+          "correct": false,
+          "reason": "The missed complaints are the ones it sends somewhere else."
+        },
+        {
+          "text": "Raise the faster model's effort and adopt it if its overall match rate improves.",
+          "correct": false,
+          "reason": "The overall rate can rise while complaints are still missed."
+        },
+        {
+          "text": "Use the faster model and send any letter containing the word complaint to that team.",
+          "correct": false,
+          "reason": "A formal complaint need not use the word."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    },
+    {
+      "id": "model-and-effort-selection-q206",
+      "scenario": "An estate agency has a fast model draft room sizes and lease terms for property listings, and a staff member checks them against the survey and lease. A manager proposes moving to the most capable model at the highest effort and dropping the check, since better models get figures right. Wrong terms have caused complaints before. What should the team lead advise?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Keep the check, whichever model writes the listings.",
+          "correct": true,
+          "reason": "A stronger model can lower the error rate but does not remove errors."
+        },
+        {
+          "text": "Switch models and drop the check after a month without a single error found.",
+          "correct": false,
+          "reason": "A clean month does not show that later listings will be right."
+        },
+        {
+          "text": "Switch models and check only the listings for the most expensive properties.",
+          "correct": false,
+          "reason": "A wrong term on any listing can bring a complaint."
+        },
+        {
+          "text": "Switch models and have Claude compare each listing with the survey instead.",
+          "correct": false,
+          "reason": "A helpful extra, but the same kind of misreading can pass without a person looking."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    }
+  ]
+}

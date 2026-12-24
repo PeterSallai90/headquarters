@@ -1,0 +1,100 @@
+{
+  "skill": "capability-selection",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "capability-selection-q201",
+      "scenario": "A cycling charity's policy officer will spend two months preparing evidence on school-street schemes. She first needs a wide picture from many public sources with citations, and will then work through them with her own local survey files in many sittings. Her plan includes Research and Projects. Which two should she use? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Research for the first wide survey of public evidence, opening the key sources.",
+          "correct": true,
+          "reason": "A broad question across many sources with citations is what Research is for."
+        },
+        {
+          "text": "A Project that holds the survey files and the research report for later sittings.",
+          "correct": true,
+          "reason": "Two months of sittings on the same material need it kept in one place."
+        },
+        {
+          "text": "One long chat for the whole two months, so that nothing has to be set up twice.",
+          "correct": false,
+          "reason": "A single chat is easy at first but grows unwieldy and loses focus over months of work."
+        },
+        {
+          "text": "A custom Skill that stores the research findings for use in later chats.",
+          "correct": false,
+          "reason": "A Skill captures how to do a task, not the findings and files of one piece of work."
+        },
+        {
+          "text": "A plain web search for each new question as it comes up over the two months.",
+          "correct": false,
+          "reason": "Fine for single facts, but it does not give the wide, cited picture she needs first."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/11088861-use-research-on-claude"
+    },
+    {
+      "id": "capability-selection-q202",
+      "scenario": "A language school coordinator wants to understand the difference between the past simple and the present perfect well enough to explain it to a new teacher this afternoon. She knows English well and will check against the school's grammar book. Her plan includes Research, web search and Projects. What should she use?",
+      "select": 1,
+      "options": [
+        {
+          "text": "An ordinary chat, asking for a short explanation of the difference with a few examples.",
+          "correct": true,
+          "reason": "This is stable, well-covered knowledge with a book at hand, so nothing more is needed."
+        },
+        {
+          "text": "An ordinary chat with web search on, so that each point comes with a link.",
+          "correct": false,
+          "reason": "Search helps with recent or obscure facts; this rule is old and she has the school's reference."
+        },
+        {
+          "text": "A Project for teacher training, with the grammar book added as knowledge.",
+          "correct": false,
+          "reason": "Worth it for recurring training work, not for one short explanation."
+        },
+        {
+          "text": "Research, asking for a report on how the two tenses are usually taught.",
+          "correct": false,
+          "reason": "Research suits broad or open questions; she needs one point explained this afternoon."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/11095361-when-should-i-use-web-search-extended-thinking-and-research"
+    },
+    {
+      "id": "capability-selection-q204",
+      "scenario": "A tour planner must send a day plan this afternoon for 37 visitors. Boat departures changed this week and are posted on the operator's public website. Each boat takes 14 people, the museum admits one group every half hour, and the plan must add up exactly. Which two capabilities should she use? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Web search, to read the operator's current departure times.",
+          "correct": true,
+          "reason": "The times changed this week, so they must come from the current source."
+        },
+        {
+          "text": "Code execution, to work out the groups and the time slots from the limits.",
+          "correct": true,
+          "reason": "Capacities and slots that must add up are safer calculated than estimated."
+        },
+        {
+          "text": "Research, to gather a cited report on boat services and museum visits in the area.",
+          "correct": false,
+          "reason": "A wide report is far more than one timetable from a known site."
+        },
+        {
+          "text": "A Skill that holds the steps and limits for planning visitor days.",
+          "correct": false,
+          "reason": "A Skill pays off for a repeated method; this is one plan due today."
+        },
+        {
+          "text": "A connector to the company drive, to look for last year's day plan.",
+          "correct": false,
+          "reason": "An old plan cannot give this week's departures."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude"
+    }
+  ]
+}

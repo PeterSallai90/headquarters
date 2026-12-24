@@ -1,0 +1,95 @@
+{
+  "skill": "capability-communication",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "capability-communication-q204",
+      "scenario": "A gym owner plans to have staff use Claude in ordinary chats to word messages about class changes. The front desk lead fears that it will start emailing members or altering bookings on its own. The planned setup has no connectors, no access to the booking system and no way to send mail. What should the owner tell the lead?",
+      "select": 1,
+      "options": [
+        {
+          "text": "In this setup it can only draft text, and staff decide what gets sent or changed.",
+          "correct": true,
+          "reason": "With no connected tools it has no route to the mailbox or the booking system."
+        },
+        {
+          "text": "It will ask a staff member to approve each message before it goes out to members.",
+          "correct": false,
+          "reason": "Approval steps belong to tools that can send. In this setup nothing can."
+        },
+        {
+          "text": "Each request will tell it not to send or change anything, and that keeps it to drafting.",
+          "correct": false,
+          "reason": "What keeps it to drafting here is that no tool is connected, not a line in the request."
+        },
+        {
+          "text": "It cannot act in other systems, so connecting tools later would need no new review.",
+          "correct": false,
+          "reason": "Connectors can let it take actions, so a later setup needs its own review."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities"
+    },
+    {
+      "id": "capability-communication-q205",
+      "scenario": "A heritage society volunteer plans to answer members' questions from Claude's general knowledge. The chair wants each answer to name the book or archive the fact came from, arguing that the model read them in training and so can look them up. No documents or search are connected. What should the volunteer explain?",
+      "select": 1,
+      "options": [
+        {
+          "text": "It cannot reliably trace a fact to its training, so a source has to be found and read.",
+          "correct": true,
+          "reason": "Knowledge from training does not come with a dependable record of where each fact was learned."
+        },
+        {
+          "text": "It can name sources for well-documented topics, so cite those and leave rare ones open.",
+          "correct": false,
+          "reason": "Well-known facts are more often right, but that does not let the model attribute them."
+        },
+        {
+          "text": "It can name them if a full reference is asked for, and a few can then be spot-checked.",
+          "correct": false,
+          "reason": "A reference from memory may look right and be invented, so a few checks do not cover the rest."
+        },
+        {
+          "text": "It can name them if each question gets a new chat, so that answers do not mix.",
+          "correct": false,
+          "reason": "A new chat keeps context clean but adds no record of where training facts came from."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/knowledge"
+    },
+    {
+      "id": "capability-communication-q206",
+      "scenario": "A council records manager plans a Project holding 400 planning files and tells the committee that Claude will read every file before each answer. The Project is large enough that it searches its knowledge. Officers will ask both about single cases and how many cases mention flooding. Which two points should the project lead give the committee? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "It searches the files and loads the passages that seem relevant, so it can miss one.",
+          "correct": true,
+          "reason": "In a large Project the knowledge is searched, not read in full for each answer."
+        },
+        {
+          "text": "A count across all files needs a method that goes through each one, such as a script.",
+          "correct": true,
+          "reason": "A search for relevant passages does not promise that every matching case is found."
+        },
+        {
+          "text": "Clear file names and descriptions will make sure that each count covers every case.",
+          "correct": false,
+          "reason": "Good names help the search find files but do not make it exhaustive."
+        },
+        {
+          "text": "Asking it to search again until nothing new appears will give a complete count.",
+          "correct": false,
+          "reason": "Repeated searching may find more, yet nothing shows that all cases were reached."
+        },
+        {
+          "text": "Splitting the files over several chats means that all of them are read for each question.",
+          "correct": false,
+          "reason": "New chats do not change how project knowledge is searched."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/11473015-retrieval-augmented-generation-rag-for-projects"
+    }
+  ]
+}

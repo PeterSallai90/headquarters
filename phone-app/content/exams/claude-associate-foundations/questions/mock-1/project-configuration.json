@@ -1,0 +1,90 @@
+{
+  "skill": "project-configuration",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "project-configuration-q101",
+      "scenario": "A communications team runs separate Projects for press releases, newsletters and event pages, each with its own material. All three need the same multi-step procedure for turning a text into the accessible layout the organisation requires, and the procedure changes now and then. Where should it live?",
+      "select": 1,
+      "options": [
+        {
+          "text": "In the instructions of each of the three Projects, copied over whenever it changes.",
+          "correct": false,
+          "reason": "Three copies have to be kept in step and will drift."
+        },
+        {
+          "text": "In one combined Project that holds all the press, newsletter and event page material together.",
+          "correct": false,
+          "reason": "Merging unrelated material to share one procedure mixes the workstreams."
+        },
+        {
+          "text": "In a shared document that staff paste into their request when they remember it.",
+          "correct": false,
+          "reason": "It depends on memory and gives uneven results."
+        },
+        {
+          "text": "In one Skill that the team uses wherever that layout is needed, updated in one place.",
+          "correct": true,
+          "reason": "A procedure needed across several Projects fits a Skill, which avoids three copies drifting apart."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/claude-101/working-with-skills"
+    },
+    {
+      "id": "project-configuration-q102",
+      "scenario": "Eight colleagues share a Project for supplier letters with agreed tone and structure. One of them likes Claude to explain each change it makes to a draft, because she is learning. The others find such explanations in the way. She uses the Project daily. Where should her wish go?",
+      "select": 1,
+      "options": [
+        {
+          "text": "In the shared Project instructions, so that Claude explains its changes to every user.",
+          "correct": false,
+          "reason": "It would force the explanations on seven colleagues who do not want them."
+        },
+        {
+          "text": "In the Project knowledge, as a file describing how she prefers to learn.",
+          "correct": false,
+          "reason": "Knowledge is shared reference material, so it is the wrong place for one person's habit."
+        },
+        {
+          "text": "In her own preferences or requests, leaving the shared Project instructions unchanged.",
+          "correct": true,
+          "reason": "The wish is personal, and shared instructions would apply it to all eight."
+        },
+        {
+          "text": "In a second copy of the Project, with its own instructions and material for her.",
+          "correct": false,
+          "reason": "A copy drifts from the agreed material for the sake of one preference."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/10185728-use-claude-s-personalization-features"
+    },
+    {
+      "id": "project-configuration-q104",
+      "scenario": "One person in a small charity writes both the quarterly member newsletter and the donor update. Both draw on the same programme reports, style guide and facts, and both are public. Donors are addressed formally and members informally, and she has to restate this in each chat. She asks how to organise the work. What is the simplest sound setup?",
+      "select": 1,
+      "options": [
+        {
+          "text": "One Project with the shared material and a line on tone for each of the two texts.",
+          "correct": true,
+          "reason": "One set of files stays current, and the instructions end the repeated tone notes."
+        },
+        {
+          "text": "Two Projects with the same files, each with instructions for its own audience.",
+          "correct": false,
+          "reason": "It settles tone but leaves two copies of the material to keep current."
+        },
+        {
+          "text": "One Project with the shared material and a saved tone note she pastes each time.",
+          "correct": false,
+          "reason": "The tone rules are stable, so instructions can hold them without pasting."
+        },
+        {
+          "text": "A Skill for each tone, with the reports attached afresh in every new chat.",
+          "correct": false,
+          "reason": "The shared material is reused, which Project knowledge handles once."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/9517075-what-are-projects"
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "skill": "capability-selection",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "capability-selection-q101",
+      "scenario": "A school secretary has one stiff paragraph in a letter about new gate opening times and wants it to sound friendlier. She may write similar notices once or twice a year, each on a different subject. Her account offers Projects, Skills and personal preferences for all chats. The facts are already in the paragraph. What should she use?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A Project for parent notices, with the friendly tone set in its instructions.",
+          "correct": false,
+          "reason": "A Project pays off for regular work with shared material, not for one or two notices a year."
+        },
+        {
+          "text": "A personal preference asking for a friendly tone, which then applies to all her chats.",
+          "correct": false,
+          "reason": "A preference would colour all her other work because of one kind of letter."
+        },
+        {
+          "text": "A Skill describing the school's notice style, so that later notices match this one.",
+          "correct": false,
+          "reason": "There is no agreed style or repeated procedure to package yet."
+        },
+        {
+          "text": "An ordinary chat where she pastes the paragraph and asks for a friendlier version.",
+          "correct": true,
+          "reason": "A rare, one-paragraph job with all facts present needs nothing set up."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/10185728-use-claude-s-personalization-features"
+    },
+    {
+      "id": "capability-selection-q102",
+      "scenario": "A marketing officer worked out a good structure for a sponsorship offer with Claude some weeks ago and now needs it for another sponsor. She did not save it elsewhere and cannot find the chat by scrolling. Her Project for sponsorship holds past signed offers, which used an older structure. Chat search is switched on and the chat was not deleted or incognito. What should she do first?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Start a chat in the Project and ask for an offer following the signed ones.",
+          "correct": false,
+          "reason": "The signed offers use the older structure, not the improved one."
+        },
+        {
+          "text": "Describe the structure from memory and refine it with Claude for the new sponsor.",
+          "correct": false,
+          "reason": "It redoes work that can still be retrieved and may lose refinements."
+        },
+        {
+          "text": "Ask Claude to search her past chats for that work and reuse the structure.",
+          "correct": true,
+          "reason": "The improved structure is in the earlier chat, which still exists and can be searched."
+        },
+        {
+          "text": "Add a note to the Project instructions on what a good offer contains, then draft.",
+          "correct": false,
+          "reason": "A note written from memory does not bring back the structure she agreed."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context"
+    },
+    {
+      "id": "capability-selection-q103",
+      "scenario": "A travel desk clerk is often asked what a business trip will cost, using daily allowances, nights away and kilometres driven. She wants colleagues to type in their own numbers and see the total, without asking her or writing a prompt. The rates change once a year. What should she ask Claude to make?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A chat answer with a worked example of the formula for colleagues to copy.",
+          "correct": false,
+          "reason": "A worked example still makes each person do the calculation by hand."
+        },
+        {
+          "text": "A small interactive calculator as an artifact that she can update and share.",
+          "correct": true,
+          "reason": "Colleagues enter their own numbers in something that stays and can be revised when rates change."
+        },
+        {
+          "text": "A Project with the rates as knowledge, so colleagues can ask it about their trips.",
+          "correct": false,
+          "reason": "Colleagues would still have to write prompts, which she wants to avoid."
+        },
+        {
+          "text": "A document listing the rates and the totals for the most common trip lengths.",
+          "correct": false,
+          "reason": "A fixed list cannot give the total for each person's own numbers."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them"
+    },
+    {
+      "id": "capability-selection-q104",
+      "scenario": "A finance assistant builds the same monthly cost report from a new ledger export. The totals must be exact, and the report must follow a house layout with set tables, headings and wording rules, which colleagues who cover for her also need to follow. The exports are allowed in the company account. Which two capabilities meet these needs? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Code execution, so that totals are calculated from the file rather than estimated.",
+          "correct": true,
+          "reason": "Exact totals from a data file call for computation."
+        },
+        {
+          "text": "Research, so that each month's figures are compared with published cost trends.",
+          "correct": false,
+          "reason": "The report is about the company's own ledger, and no outside sources are asked for."
+        },
+        {
+          "text": "Memory, so that Claude recalls the layout from her earlier chats when she asks.",
+          "correct": false,
+          "reason": "Memory of one user's chats is no shared definition for colleagues who cover."
+        },
+        {
+          "text": "A web search, so that Claude can check the accounting terms used in the report.",
+          "correct": false,
+          "reason": "Looking up terms gives neither exact totals nor the house layout."
+        },
+        {
+          "text": "A Skill holding the report layout and rules, available to her and those who cover.",
+          "correct": true,
+          "reason": "A Skill packages a repeatable way of working so that different users get the same report."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude"
+    }
+  ]
+}

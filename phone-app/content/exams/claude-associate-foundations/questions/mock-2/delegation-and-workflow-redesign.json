@@ -1,0 +1,95 @@
+{
+  "skill": "delegation-and-workflow-redesign",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "delegation-and-workflow-redesign-q201",
+      "scenario": "A community foundation receives 300 small grant applications a round. Staff propose that Claude reads them. Awards affect which local groups survive, trustees answer publicly for each decision, and the forms are often messy. Claude can extract facts and compare them with the written criteria. Which two steps should people keep? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Deciding which applications receive money and how much.",
+          "correct": true,
+          "reason": "Trustees answer publicly for decisions that affect groups' survival."
+        },
+        {
+          "text": "Checking the applications Claude reads as ineligible before they are refused.",
+          "correct": true,
+          "reason": "A misread messy form would silently remove a group, so refusals need a person's look."
+        },
+        {
+          "text": "Copying each applicant's details from the form into the review spreadsheet.",
+          "correct": false,
+          "reason": "This is routine extraction that Claude can do with spot checks."
+        },
+        {
+          "text": "Counting how many applications come from each district for the annual report.",
+          "correct": false,
+          "reason": "Counting is easy to verify and calls for no judgment."
+        },
+        {
+          "text": "Sending the standard message that confirms an application has arrived.",
+          "correct": false,
+          "reason": "A fixed receipt carries no judgment and little risk."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-delegation"
+    },
+    {
+      "id": "delegation-and-workflow-redesign-q202",
+      "scenario": "A council records office wants to try AI in one step and learn within two weeks how often it is right. Its only senior officer is fully booked. Clerks title about 300 files a day, review destruction lists each quarter, answer a few legal requests and find duplicate citizen records now and then. Which step should they try first?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Suggesting file titles, each of which a clerk then accepts or changes.",
+          "correct": true,
+          "reason": "It happens often enough to learn from quickly, a clerk can judge it and a slip is easy to undo."
+        },
+        {
+          "text": "Proposing records for destruction, each checked against the schedule by a clerk.",
+          "correct": false,
+          "reason": "The lists come each quarter, too rarely to learn in two weeks, and a missed error cannot be undone."
+        },
+        {
+          "text": "Drafting replies to legal requests for a senior officer to approve.",
+          "correct": false,
+          "reason": "The senior officer has no time, and there are too few requests to learn much."
+        },
+        {
+          "text": "Flagging likely duplicate citizen records for a clerk to compare and merge.",
+          "correct": false,
+          "reason": "Duplicates turn up too seldom to show within two weeks how often it is right."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-delegation"
+    },
+    {
+      "id": "delegation-and-workflow-redesign-q203",
+      "scenario": "A wholesaler has Claude propose stock reorder quantities, and one manager approves them. She now receives 400 a day and clicks through them in minutes. Most are small top-ups of tinned goods. A few are large orders of fresh produce, and two of those led to costly spoilage. How should the step be redesigned?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Let small top-ups pass under written rules and have her study the large or risky ones.",
+          "correct": true,
+          "reason": "Her attention goes where loss can happen, so approval becomes a real review again."
+        },
+        {
+          "text": "Keep approval on every order and spread the list over several fixed times in the day.",
+          "correct": false,
+          "reason": "There are still 400 decisions for one person, most of which need none."
+        },
+        {
+          "text": "Have her check a random sample of orders each day and let the others pass.",
+          "correct": false,
+          "reason": "A sample would miss most of the large fresh orders, where the losses came from."
+        },
+        {
+          "text": "Ask Claude to add a confidence note to each order and approve the confident ones.",
+          "correct": false,
+          "reason": "Claude's confidence does not reflect the business risk of a large order."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-delegation"
+    }
+  ]
+}

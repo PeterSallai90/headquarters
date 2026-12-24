@@ -1,0 +1,90 @@
+{
+  "skill": "capability-communication",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "capability-communication-q101",
+      "scenario": "A sales director believes that each time his team corrects Claude in a chat, the assistant permanently learns the correction for everyone. The team corrects the same product naming mistake again and again, each in their own chats. They share a Project for proposals. How should a colleague explain what to do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Keep correcting it whenever it appears, and the mistake will fade over the coming weeks as the assistant gets used to the name.",
+          "correct": false,
+          "reason": "Corrections in separate chats do not train the model for colleagues."
+        },
+        {
+          "text": "Claude cannot keep any preference, so each person has to check the name by hand.",
+          "correct": false,
+          "reason": "This understates it: instructions and memory can carry preferences."
+        },
+        {
+          "text": "Ask Claude in one chat to remember the rule for the whole team from then on.",
+          "correct": false,
+          "reason": "A request in one person's chat does not set a rule for colleagues' chats."
+        },
+        {
+          "text": "Corrections in a chat do not retrain Claude, so write the naming rule into the Project instructions.",
+          "correct": true,
+          "reason": "Instructions apply to the Project's chats, which is how a correction reaches the whole team."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/10185728-use-claude-s-personalization-features"
+    },
+    {
+      "id": "capability-communication-q102",
+      "scenario": "A client of a translation agency expects that the same request to Claude will produce word-for-word the same text every time, including a legal footer that must not vary. The agency uses Claude to draft product notices, which a person checks. What should the account manager explain?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A precise prompt with the footer quoted in it makes the output repeat, and the person checking confirms it.",
+          "correct": false,
+          "reason": "A precise prompt makes outputs more consistent, but it does not guarantee a fixed footer, and a check can miss a small change."
+        },
+        {
+          "text": "An example of a finished notice in the request fixes the wording, so only the product details will change.",
+          "correct": false,
+          "reason": "An example steers form and tone and still leaves room for differences from run to run."
+        },
+        {
+          "text": "Drafts can differ between runs, so the footer is kept in a template and added unchanged.",
+          "correct": true,
+          "reason": "It states the limit honestly and protects the part that must be exact."
+        },
+        {
+          "text": "The differences are small and a person reads each notice, so the footer can be drafted with the rest.",
+          "correct": false,
+          "reason": "The footer must not vary, and small differences are exactly what a reader may pass."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency"
+    },
+    {
+      "id": "capability-communication-q103",
+      "scenario": "A new colleague asks whether Claude can help him make his emails sound less abrupt. He writes a handful of internal emails a day, reads each before sending and has the company's Claude account, which policy allows for this. He expects a formal briefing on limitations before he touches it. What should you tell him?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Yes, after a short trial on old emails that you go through together and rate.",
+          "correct": false,
+          "reason": "A rating round suits work others depend on; here he reads each email before it goes."
+        },
+        {
+          "text": "Yes: paste a draft, ask for a friendlier tone and read it before sending.",
+          "correct": true,
+          "reason": "The task is one Claude does well, he reads each email and policy allows it."
+        },
+        {
+          "text": "Yes, but first save a list of tone rules in a Project, so every rewrite follows them.",
+          "correct": false,
+          "reason": "A handful of emails needs no setup, and he has no agreed rules to store."
+        },
+        {
+          "text": "Yes, but first go through how AI can be wrong, then start with unimportant emails.",
+          "correct": false,
+          "reason": "A briefing and a staged start add nothing when he reads every short email himself."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-for-small-businesses/ai-capabilities-and-limits"
+    }
+  ]
+}

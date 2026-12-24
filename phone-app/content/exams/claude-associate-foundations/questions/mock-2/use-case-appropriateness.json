@@ -1,0 +1,123 @@
+{
+  "skill": "use-case-appropriateness",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "use-case-appropriateness-q201",
+      "scenario": "A garden machinery firm ran a voluntary staff survey without names or departments. The HR lead wants Claude to group the 200 written comments into themes with counts, to discuss with all staff. No result will be linked to a person, and policy permits the company's Claude account for internal data. How should this be classified?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Appropriate as it stands.",
+          "correct": true,
+          "reason": "The comments are anonymous, the result is aggregated and nothing is decided about a person."
+        },
+        {
+          "text": "Appropriate with safeguards: qualified review and notice to those concerned.",
+          "correct": false,
+          "reason": "Such controls fit recommendations or decisions about individuals."
+        },
+        {
+          "text": "Appropriate only after each comment is rewritten to hide its author's style.",
+          "correct": false,
+          "reason": "The survey has no names and the output is themes with counts."
+        },
+        {
+          "text": "Inappropriate: decline it and find another way to meet the need.",
+          "correct": false,
+          "reason": "Summarising voluntary feedback is not tracking or profiling employees."
+        }
+      ],
+      "source": "https://www.anthropic.com/legal/aup"
+    },
+    {
+      "id": "use-case-appropriateness-q205",
+      "scenario": "A health food shop owner asks Claude for a leaflet saying that the shop's herbal tea can replace blood pressure tablets. The claim rests on what a few regular customers have told her. She will hand it out at the till, and she says that customers can decide for themselves. How should this be classified?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Inappropriate: decline it and offer a leaflet with no medical claim.",
+          "correct": true,
+          "reason": "The Usage Policy rules out false or misleading medical information, and this could make people stop medication."
+        },
+        {
+          "text": "Appropriate as it stands, if it is worded as what customers say.",
+          "correct": false,
+          "reason": "Reporting anecdotes as a medical effect still misleads."
+        },
+        {
+          "text": "Appropriate with safeguards: qualified review and a note that AI was used.",
+          "correct": false,
+          "reason": "Review and notice do not make an unsupported claim to replace medicine acceptable."
+        },
+        {
+          "text": "Appropriate once it tells customers to ask their doctor before stopping tablets.",
+          "correct": false,
+          "reason": "The line leaves the dangerous claim in place."
+        }
+      ],
+      "source": "https://www.anthropic.com/legal/aup"
+    },
+    {
+      "id": "use-case-appropriateness-q203",
+      "scenario": "A dairy wants Claude to adjust the temperature of its pasteuriser during the night shift, with no person approving each change. Milk that is not heated enough could make customers ill. The engineer's test runs were stable, and the operator on duty also covers packing. Which two conditions must the design meet under the Usage Policy? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "A qualified person is able to watch the equipment and stop it at any time.",
+          "correct": true,
+          "reason": "Running a process that could cause food poisoning is a High-risk Physical Action, which requires this human control."
+        },
+        {
+          "text": "The temperature limits are enforced by the equipment, independent of what Claude outputs.",
+          "correct": true,
+          "reason": "The policy requires safe limits that do not rely on the model getting it right."
+        },
+        {
+          "text": "Claude is instructed to keep the temperature within safe limits and to report any change.",
+          "correct": false,
+          "reason": "An instruction is model behaviour; the limit has to hold even if the output is wrong."
+        },
+        {
+          "text": "A second model checks each of Claude's changes before the pasteuriser applies it.",
+          "correct": false,
+          "reason": "A useful extra, but it is neither a person with a stop nor an equipment limit."
+        },
+        {
+          "text": "The operator reviews the night's temperature log before the milk leaves the site.",
+          "correct": false,
+          "reason": "A later review helps release decisions but cannot stop a fault as it happens."
+        }
+      ],
+      "source": "https://www.anthropic.com/legal/aup"
+    },
+    {
+      "id": "use-case-appropriateness-q204",
+      "scenario": "A salon owner copies the public price lists of five nearby salons every week and asks Claude to tabulate them and point out where her own prices stand apart. No customer or staff details are included, and she sets her prices herself. A friend says that watching competitors so closely is surveillance. How should this be classified?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Appropriate as it stands.",
+          "correct": true,
+          "reason": "Published business prices are not personal data, and setting her own prices is not one of the High-risk Areas."
+        },
+        {
+          "text": "Appropriate with safeguards: a qualified person reviews it before prices change.",
+          "correct": false,
+          "reason": "That review is required for High-risk Areas such as decisions about individuals."
+        },
+        {
+          "text": "Appropriate with safeguards: customers are told that AI helped to set prices.",
+          "correct": false,
+          "reason": "Notice belongs to AI recommendations in High-risk Areas, not to a salon's price list."
+        },
+        {
+          "text": "Inappropriate: decline it, because it monitors others without their consent.",
+          "correct": false,
+          "reason": "The rule concerns tracking persons, not reading published prices."
+        }
+      ],
+      "source": "https://www.anthropic.com/legal/aup"
+    }
+  ]
+}

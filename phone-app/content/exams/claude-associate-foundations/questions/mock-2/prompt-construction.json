@@ -1,0 +1,95 @@
+{
+  "skill": "prompt-construction",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "prompt-construction-q201",
+      "scenario": "A parks department officer wants Claude to draft a memo asking the city committee to choose how to replace an ageing playground. The committee has already refused closing the site and raising entry fees, and members read the papers the evening before. She has cost notes and two supplier offers to attach. Which two additions to the request help most? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "State which choice the committee has to make and by when, so the memo is built around it.",
+          "correct": true,
+          "reason": "A memo read the evening before must lead the members to the one decision they face; Claude cannot guess it from cost notes."
+        },
+        {
+          "text": "List the routes already refused and why, so that the draft does not propose them again.",
+          "correct": true,
+          "reason": "Claude does not know that closure and fees were refused and would likely offer them as options."
+        },
+        {
+          "text": "Ask for a full account of the playground's history, so that no member lacks background.",
+          "correct": false,
+          "reason": "History is useful for a long report, but members need the decision, and length works against reading it the evening before."
+        },
+        {
+          "text": "Tell Claude to act as a leading expert in public finance and to write with great authority.",
+          "correct": false,
+          "reason": "A role can shape tone, but it gives Claude none of the facts about what the committee has refused."
+        },
+        {
+          "text": "Ask for several complete memos in different styles and pick the one that reads best.",
+          "correct": false,
+          "reason": "Comparing styles helps when the tone is open. Here the gap is missing facts, which every version would share."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "prompt-construction-q202",
+      "scenario": "A parish administrator sends a one-page monthly newsletter. Its layout, warm tone and order of items have suited readers for years, but she has never written them down. She has last month's issue and this month's notes, and wants a draft before lunch. She will read it through before printing. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Attach last month's issue as the pattern to follow and add this month's notes.",
+          "correct": true,
+          "reason": "One previous issue already shows layout, tone and order."
+        },
+        {
+          "text": "Attach last month's issue as background for facts only and add this month's notes.",
+          "correct": false,
+          "reason": "Right when old content must not be copied; here the old form is exactly what she wants."
+        },
+        {
+          "text": "Describe the layout, tone and order in detail and add this month's notes.",
+          "correct": false,
+          "reason": "Works when no example exists, but is slower and less exact than showing one."
+        },
+        {
+          "text": "Attach the last year of issues and ask for a style guide before drafting.",
+          "correct": false,
+          "reason": "A guide pays off with several writers; she is one writer with a deadline."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "prompt-construction-q203",
+      "scenario": "A ferry operator's planner has written a proposal for a new winter timetable. Before it goes to the harbour authority, she wants Claude to find its weak points. A first request to \"improve this proposal\" returned polite praise and small wording changes. The authority has twice before rejected plans that ignored tidal limits and crew rest. How should she ask now?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Ask it to object as a sceptical harbour officer would, naming tides and crew rest.",
+          "correct": true,
+          "reason": "A stated viewpoint and the two known grounds for refusal turn polishing into critique."
+        },
+        {
+          "text": "Ask it to list every weakness honestly, without any praise or rewording.",
+          "correct": false,
+          "reason": "This reduces praise but still does not say whose judgment counts or what sank earlier plans."
+        },
+        {
+          "text": "Ask it to check the proposal against good practice for public timetables.",
+          "correct": false,
+          "reason": "General good practice misses the two grounds this authority has used."
+        },
+        {
+          "text": "Ask it to argue for the proposal first and then against it, at equal length.",
+          "correct": false,
+          "reason": "Balance is useful for a choice, but she needs the objections the authority will raise."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    }
+  ]
+}

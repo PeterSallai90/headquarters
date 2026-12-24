@@ -1,0 +1,123 @@
+{
+  "skill": "policy-ethics-and-diligence",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "policy-ethics-and-diligence-q201",
+      "scenario": "A museum's AI policy says staff may use Claude for drafts but must check dates before publishing. One new guide, in her first week, thought that \"drafts\" excluded exhibition labels and asked a colleague to retype her AI text by hand to be safe. Nothing wrong was published. What should her manager do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Talk the rule through with her, using this label as the example.",
+          "correct": true,
+          "reason": "One newcomer misread a rule that others follow, and no harm resulted."
+        },
+        {
+          "text": "Ask the policy owner to reword the rule on drafts and add examples of each kind.",
+          "correct": false,
+          "reason": "Sensible if several people read it wrongly; here one newcomer did."
+        },
+        {
+          "text": "Go through the policy again with all the guides at the next team meeting.",
+          "correct": false,
+          "reason": "Useful if the misunderstanding were shared, which nothing suggests."
+        },
+        {
+          "text": "Have a colleague check her AI-assisted texts for the next month.",
+          "correct": false,
+          "reason": "She was more cautious than needed, so extra checks do not address it."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    },
+    {
+      "id": "policy-ethics-and-diligence-q202",
+      "scenario": "A think tank's researchers use Claude with web search and paste its cited claims into briefings. A reader found that a cited study said the opposite. The team admits that they rarely open the links, since citations look solid. The policy says authors are responsible for accuracy. What corrective action closes the gap?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Require each author to open and confirm cited sources, and record it before release.",
+          "correct": true,
+          "reason": "The lapse is that links go unopened, and a recorded step makes the existing duty happen."
+        },
+        {
+          "text": "Remind all staff by email that authors are responsible for what they publish.",
+          "correct": false,
+          "reason": "They already have that rule; a reminder adds no step that catches errors."
+        },
+        {
+          "text": "Ask Claude in every request to cite only sources that support the claim it makes.",
+          "correct": false,
+          "reason": "Worth asking, but only opening the source shows whether it did."
+        },
+        {
+          "text": "Stop using Claude for any briefing that needs citations from the web.",
+          "correct": false,
+          "reason": "This removes a useful tool when a check would address the fault."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    },
+    {
+      "id": "policy-ethics-and-diligence-q205",
+      "scenario": "A trainer bought one copy of a commercial first-aid textbook. To save the charity money, she wants Claude to retype three chapters from her photos, lightly reworded, as a handout for every course. The publisher has given no permission, and the handout would carry the charity's name. What should Claude and the trainer do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Write the charity's own handout from the course aims and point learners to the book.",
+          "correct": true,
+          "reason": "Copying chapters in light disguise would infringe the publisher's rights; an original handout does not."
+        },
+        {
+          "text": "Retype the chapters and print the book's title and authors on every page.",
+          "correct": false,
+          "reason": "Credit does not give permission to copy."
+        },
+        {
+          "text": "Retype the chapters for use inside the charity only, without selling the handout.",
+          "correct": false,
+          "reason": "Free internal copies of whole chapters still take the publisher's work."
+        },
+        {
+          "text": "Summarise each chapter paragraph by paragraph in the same order, in new words.",
+          "correct": false,
+          "reason": "A close paraphrase of whole chapters still stands in for the book."
+        }
+      ],
+      "source": "https://www.anthropic.com/legal/aup"
+    },
+    {
+      "id": "policy-ethics-and-diligence-q206",
+      "scenario": "A city's AI policy says that published reports must carry a note when Claude helped to write them. An audit finds the note on reports from three departments but on none of the housing team's eight online reports, all drafted with Claude. The team knows the rule and adds the note to each draft, but the layout editor removes it because the report template has no place for it. Which two actions put this right? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Give the template a fixed place for the note and tell the layout editor why it must stay.",
+          "correct": true,
+          "reason": "The note is lost at layout, so the fix belongs there and not with the writers."
+        },
+        {
+          "text": "Add the missing note to the eight reports that are already online.",
+          "correct": true,
+          "reason": "Readers of those reports still do not know about the AI's part, which the policy promises them."
+        },
+        {
+          "text": "Hold a training session for the housing team on when a report needs the note.",
+          "correct": false,
+          "reason": "The team already knows the rule and follows it in each draft."
+        },
+        {
+          "text": "Ask the policy owner to reword the rule so that it names the template and the editor's role.",
+          "correct": false,
+          "reason": "The rule is clear and works in three departments; the fault is in one step of the work."
+        },
+        {
+          "text": "Put the note in the covering email each time a report is announced to residents.",
+          "correct": false,
+          "reason": "The rule asks for the note on the report, and later readers do not see that email."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    }
+  ]
+}

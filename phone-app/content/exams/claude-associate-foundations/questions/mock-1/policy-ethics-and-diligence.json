@@ -1,0 +1,123 @@
+{
+  "skill": "policy-ethics-and-diligence",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "policy-ethics-and-diligence-q101",
+      "scenario": "A utility's service desk sends replies that Claude drafts and agents check and approve, signed with the team's name. A customer writes back asking directly whether a person or a computer wrote the last letter. The agent had read it, corrected one sentence and approved it. The AI policy says nothing about this question, and the customer sounds upset. What should the agent answer?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Say that the team wrote it and stands behind it, as an agent corrected and approved it.",
+          "correct": false,
+          "reason": "It takes responsibility but leaves the impression that a person wrote it."
+        },
+        {
+          "text": "Say that the team will confirm how letters are prepared once a manager has decided.",
+          "correct": false,
+          "reason": "The customer asked a plain question and the facts are already known."
+        },
+        {
+          "text": "Say that the team is responsible for its letters, and answer the complaint behind it.",
+          "correct": false,
+          "reason": "Helpful, but it avoids the direct question the customer asked."
+        },
+        {
+          "text": "Say that AI drafted it, and that the agent checked, corrected and approved it.",
+          "correct": true,
+          "reason": "A direct question gets a truthful answer that also shows who is responsible."
+        }
+      ],
+      "source": "https://www.anthropic.com/legal/aup"
+    },
+    {
+      "id": "policy-ethics-and-diligence-q102",
+      "scenario": "Claude drafted a job advert for a receptionist. It asks for a young, energetic native speaker who can work full days. The hiring manager likes its lively tone. The real requirements are fluent spoken and written language, friendliness at the desk and set shift times. The advert goes out on Friday. What should the recruiter do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Publish it, since the manager likes the tone and Claude suggested the wording.",
+          "correct": false,
+          "reason": "The recruiter stays accountable for what is published, whoever suggested it."
+        },
+        {
+          "text": "Keep the lively wording, add a line saying that applicants of all backgrounds are welcome and publish.",
+          "correct": false,
+          "reason": "The excluding requirements remain in the advert."
+        },
+        {
+          "text": "Rewrite those phrases to state the real requirements, then check the rest for similar wording.",
+          "correct": true,
+          "reason": "Age and native-speaker wording shuts out suitable people and is not what the job needs."
+        },
+        {
+          "text": "Ask Claude whether the advert is biased and publish it if Claude says it is not.",
+          "correct": false,
+          "reason": "She has already seen the problem, and Claude's answer does not remove it."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    },
+    {
+      "id": "policy-ethics-and-diligence-q103",
+      "scenario": "An AI policy written last year bans uploading any spreadsheet to AI tools. The company has since introduced a governed Claude account with stronger protections, and the rule now blocks harmless work on a price list that is public. A team member is under deadline. The policy owner can be reached by email. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Upload the price list, since it is public and the rule was clearly meant for other data.",
+          "correct": false,
+          "reason": "Deciding alone that a clear rule does not apply breaks the policy."
+        },
+        {
+          "text": "Follow the rule for now and ask the policy owner to review it, giving this case.",
+          "correct": true,
+          "reason": "The rule may be outdated, but changing it is the owner's decision, and raising it closes the gap."
+        },
+        {
+          "text": "Copy the cells into the chat as text, which is not a spreadsheet upload.",
+          "correct": false,
+          "reason": "It gets around the rule's purpose by form and is still unapproved."
+        },
+        {
+          "text": "Use a personal AI account for this file, since the company rule covers work accounts.",
+          "correct": false,
+          "reason": "It moves work outside the governed account and makes the breach worse."
+        }
+      ],
+      "source": "https://academy.claude.com/tutorials/claude-for-nonprofits-data-handling-and-your-ai-use-policy"
+    },
+    {
+      "id": "policy-ethics-and-diligence-q104",
+      "scenario": "A published newsletter stated, from an analysis that Claude ran, that 60 per cent of members renewed. The true figure is 40 per cent, because lapsed members had been left out. A reader noticed and wrote in. The editor had checked the text for style and had not checked the figure. Which two actions are right? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Publish a clear correction with the right figure and say that the earlier one was wrong.",
+          "correct": true,
+          "reason": "Readers relied on the statement, so accountability means correcting it openly."
+        },
+        {
+          "text": "Change the figure quietly in the online copy and leave the printed issue as it is.",
+          "correct": false,
+          "reason": "Readers who saw the wrong figure would never learn of it."
+        },
+        {
+          "text": "Note that the error came from the AI tool and was not the editor's own work.",
+          "correct": false,
+          "reason": "Responsibility for published work stays with those who publish it."
+        },
+        {
+          "text": "Stop using Claude for any figures, so that the same error cannot happen again.",
+          "correct": false,
+          "reason": "The failure was a missing check, which also applies to figures made by hand."
+        },
+        {
+          "text": "Add a step that checks each published figure against the data before release.",
+          "correct": true,
+          "reason": "The gap was that no one verified figures, and the step closes it."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    }
+  ]
+}
