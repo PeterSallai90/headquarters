@@ -1,0 +1,90 @@
+{
+  "skill": "project-configuration",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "project-configuration-q201",
+      "scenario": "A theatre's finance officer works out royalty payments four times a year in nine fixed steps with a small calculation script. The same Project handles bookings, staff rotas and supplier letters every day, and none of that has to do with royalties. Where should the method go?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Package it as a Skill with its steps and script.",
+          "correct": true,
+          "reason": "A long procedure with a script that is needed a few times a year is loaded by a Skill only when its task comes up."
+        },
+        {
+          "text": "Put it in the project instructions.",
+          "correct": false,
+          "reason": "Instructions are read in every chat, so nine royalty steps would clutter the daily unrelated work."
+        },
+        {
+          "text": "Add it as a document in the project knowledge.",
+          "correct": false,
+          "reason": "A document can describe the steps, but it does not package the script as part of a procedure to run."
+        },
+        {
+          "text": "Type it into the request on the occasions it applies.",
+          "correct": false,
+          "reason": "Retyping nine steps invites differences between people and quarters."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/12512176-what-are-skills"
+    },
+    {
+      "id": "project-configuration-q202",
+      "scenario": "A dental group's front desk Project answers staff questions and drafts patient messages. The practice manager wants every draft that mentions a price to say that it is an estimate until the dentist has examined the patient. The rule is one sentence and applies to this Project only. Where should it go?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Put it in the project instructions.",
+          "correct": true,
+          "reason": "A short rule that must hold in every chat of this Project belongs in its instructions."
+        },
+        {
+          "text": "Package it as a Skill with its steps and script.",
+          "correct": false,
+          "reason": "A Skill is loaded when its task comes up; one standing sentence does not need that machinery."
+        },
+        {
+          "text": "Add it as a document in the project knowledge.",
+          "correct": false,
+          "reason": "Knowledge is reference material, and a rule placed there is less sure to be applied as a rule."
+        },
+        {
+          "text": "Type it into the request on the occasions it applies.",
+          "correct": false,
+          "reason": "Staff would forget it, and the point is that each draft carries it."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/9517075-what-are-projects"
+    },
+    {
+      "id": "project-configuration-q203",
+      "scenario": "A university department's manager keeps a shared Project for course administration, open to all eight staff. She must now handle one confidential complaint about a lecturer, using interview notes, over several weeks. The lecturer is among the eight, and Claude will help draft the report. How should she set this up?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Create a separate private Project for the complaint, open only to those handling it.",
+          "correct": true,
+          "reason": "The notes must stay away from the lecturer and others, and the shared Project reaches all of them."
+        },
+        {
+          "text": "Add the notes to the shared Project with an instruction not to reveal them to others.",
+          "correct": false,
+          "reason": "An instruction is not access control; members can see the knowledge."
+        },
+        {
+          "text": "Handle it in a chat inside the shared Project, without adding files to the knowledge.",
+          "correct": false,
+          "reason": "This keeps confidential work in a shared space when a separate one costs little."
+        },
+        {
+          "text": "Replace names with initials in the notes and keep them in the shared Project.",
+          "correct": false,
+          "reason": "In a small department the person would still be easy to identify."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/9519189-manage-project-visibility-and-sharing"
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "skill": "configuration-lifecycle-and-degradation",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "configuration-lifecycle-and-degradation-q201",
+      "scenario": "Two insurance adjusters use a claim letter Skill. After an update last month, one gets letters with the new cancellation wording and the other still gets the old wording for similar claims. They share the model and give similar requests. The second adjuster installed the Skill herself from a file long ago. What should be checked first?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Which version of the Skill each of them is actually running.",
+          "correct": true,
+          "reason": "A copy installed by hand does not update itself, which fits the old wording on one side only."
+        },
+        {
+          "text": "Whether the second adjuster's requests are worded less clearly than the first's.",
+          "correct": false,
+          "reason": "Requests are similar, and unclear wording would not produce the exact old text."
+        },
+        {
+          "text": "Whether the second adjuster's account has memory entries with the old wording.",
+          "correct": false,
+          "reason": "Possible, but her old copy of the Skill is the known difference to rule out first."
+        },
+        {
+          "text": "Whether the updated Skill needs stronger wording to override older habits.",
+          "correct": false,
+          "reason": "Editing a Skill she may not be running would change nothing for her."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise"
+    },
+    {
+      "id": "configuration-lifecycle-and-degradation-q202",
+      "scenario": "A translation reviewer's Project has produced good glossary entries for a year. This morning one entry came out badly garbled. The instructions, files and model are unchanged, the source sentence was unusual and the next two entries were fine. A colleague wants the instructions rewritten today. What should the reviewer do first?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Run the same input again and note whether the fault repeats.",
+          "correct": true,
+          "reason": "One odd result on an unusual sentence may be chance, so it is reproduced before anything changes."
+        },
+        {
+          "text": "Rewrite the instructions with a rule that covers sentences like the unusual one.",
+          "correct": false,
+          "reason": "A rule made from one unconfirmed case may harm the entries that work."
+        },
+        {
+          "text": "Delete the project's memory, since it may have collected something misleading.",
+          "correct": false,
+          "reason": "Nothing points to memory, and the next entries were fine."
+        },
+        {
+          "text": "Move the Project to a different model and compare a week of glossary entries.",
+          "correct": false,
+          "reason": "A large change for a single fault that has not been shown to recur."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    },
+    {
+      "id": "configuration-lifecycle-and-degradation-q203",
+      "scenario": "A charity shop chain's Project instructions have grown for a year, with a new line after each complaint. Drafts are now erratic. Reading them, the area manager finds \"always offer a voucher\", \"offer vouchers only for faults\" and several similar pairs. She has a folder of past cases with good replies. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Merge the rules into one consistent set and test it against the past cases.",
+          "correct": true,
+          "reason": "The patches contradict each other, and the past cases show whether the clean version works."
+        },
+        {
+          "text": "Add a further line saying that the newest rule wins whenever two rules disagree.",
+          "correct": false,
+          "reason": "The order of patches is unclear to readers, and the clutter remains."
+        },
+        {
+          "text": "Delete all the instructions and write new ones from memory of what the shops need.",
+          "correct": false,
+          "reason": "A fresh start may lose rules that were learned from real complaints."
+        },
+        {
+          "text": "Keep the instructions and have staff correct each erratic draft before sending.",
+          "correct": false,
+          "reason": "This treats every symptom and leaves the cause."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    }
+  ]
+}

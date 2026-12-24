@@ -1,0 +1,95 @@
+{
+  "skill": "persistent-instruction-design",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "persistent-instruction-design-q201",
+      "scenario": "A water utility sets up a Project whose drafts its contact staff use for replies about bills. Staff will paste in all kinds of customer mail, including reports of leaks, threats of self-harm over debt and requests for legal advice. The instructions so far describe only billing replies. Which two additions matter most? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Name the cases that are not billing replies and where each must be handed on.",
+          "correct": true,
+          "reason": "The instructions cover one case, while the mail will bring others that need other people."
+        },
+        {
+          "text": "Say that for an urgent risk to a person, staff are told first and no routine reply is drafted.",
+          "correct": true,
+          "reason": "A billing reply to a threat of self-harm would be harmful, so it needs its own rule."
+        },
+        {
+          "text": "Give a longer list of model billing replies, so that the usual answers improve.",
+          "correct": false,
+          "reason": "This strengthens the case already covered and leaves the others open."
+        },
+        {
+          "text": "Require a warm and polite tone in every reply, whatever the customer has written.",
+          "correct": false,
+          "reason": "Good tone does not tell anyone to act on a leak or a risk."
+        },
+        {
+          "text": "Ask Claude to answer every message as fully as it can, so no customer is left waiting.",
+          "correct": false,
+          "reason": "A full answer to legal or crisis mail is what should not happen."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency"
+    },
+    {
+      "id": "persistent-instruction-design-q202",
+      "scenario": "For two weeks a bookshop's Project must end every customer email with a note about a warehouse move and slower delivery. The manager wants it consistent across five staff. Earlier, a Christmas closing notice stayed in the instructions until April. How should she add this one?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Add it to the instructions with its start and end dates, and set a reminder to remove it.",
+          "correct": true,
+          "reason": "It applies to all drafts for a limited time, and the dates and reminder deal with the leftover risk."
+        },
+        {
+          "text": "Ask each of the five staff to type the note into their requests during those weeks.",
+          "correct": false,
+          "reason": "Five people typing it will not be consistent."
+        },
+        {
+          "text": "Add it to the instructions as a permanent rule about delivery times.",
+          "correct": false,
+          "reason": "It would outlive the move, as the Christmas notice did."
+        },
+        {
+          "text": "Add a file about the warehouse move to the project knowledge and leave the instructions.",
+          "correct": false,
+          "reason": "A file informs answers but does not require the note on every email."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/9517075-what-are-projects"
+    },
+    {
+      "id": "persistent-instruction-design-q203",
+      "scenario": "A design studio opens a Project for brainstorming campaign ideas. The lead wants every session to respect one thing: the client's banned words. A colleague proposes instructions fixing the number of ideas, their format, tone, length and order. Ideas so far have been varied and useful. What should the instructions contain?",
+      "select": 1,
+      "options": [
+        {
+          "text": "The banned words and a line on the client, leaving form and tone open.",
+          "correct": true,
+          "reason": "Only one thing must be uniform, and variety is the value of brainstorming."
+        },
+        {
+          "text": "The full set of rules proposed, so that every session gives comparable results.",
+          "correct": false,
+          "reason": "Uniformity helps reports; here it would narrow the ideas."
+        },
+        {
+          "text": "No instructions at all, with each person mentioning the banned words when needed.",
+          "correct": false,
+          "reason": "The one rule that must hold would depend on memory."
+        },
+        {
+          "text": "The banned words and several example ideas that Claude should follow closely.",
+          "correct": false,
+          "reason": "Close examples pull new ideas towards old ones."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    }
+  ]
+}
