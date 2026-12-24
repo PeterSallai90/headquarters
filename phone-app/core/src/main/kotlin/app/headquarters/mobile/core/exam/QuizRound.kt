@@ -1,7 +1,17 @@
 package app.headquarters.mobile.core.exam
 
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
 /** Practice explains each question at once; Exam only after the quiz. */
-enum class QuizMode { Practice, Exam }
+@Serializable
+enum class QuizMode {
+    @SerialName("practice")
+    Practice,
+
+    @SerialName("exam")
+    Exam,
+}
 
 /**
  * What the owner did with one question of a running quiz.
@@ -30,6 +40,7 @@ internal data class Answer(
  * @param deadline when the time is over, on the clock that measures it; null without a time limit
  * @param inOverview the list of all questions is shown instead of the question
  * @param mock the mock exam this quiz is, null for any other quiz
+ * @param repeat the quiz repeats mistakes
  */
 internal data class QuizRound(
     val domains: List<Domain>,
@@ -42,6 +53,7 @@ internal data class QuizRound(
     val timeRanOut: Boolean = false,
     val inOverview: Boolean = false,
     val mock: MockOffer? = null,
+    val repeat: Boolean = false,
 ) {
     /** The question shown now, null when the quiz is over. */
     val question: Question? get() = questions.getOrNull(index)
