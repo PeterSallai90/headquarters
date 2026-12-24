@@ -69,7 +69,7 @@
       "select": 1,
       "options": [
         {
-          "text": "Draft from the report and research only the construction costs.",
+          "text": "Draft from the checked report and research only the missing construction costs.",
           "correct": true,
           "reason": "The checked work is reused, and new research goes only into the gap."
         },

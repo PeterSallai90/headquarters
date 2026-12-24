@@ -8,7 +8,7 @@
       "select": 1,
       "options": [
         {
-          "text": "Which version of the Skill the second adjuster is actually running.",
+          "text": "Which version of the claim letter Skill the second adjuster is actually running.",
           "correct": true,
           "reason": "A copy installed by hand does not update itself, which fits old wording on one side only."
         },
@@ -36,7 +36,7 @@
       "select": 1,
       "options": [
         {
-          "text": "Run the same sentence again and see whether the fault repeats.",
+          "text": "Run the same source sentence again and see whether the garbled entry repeats.",
           "correct": true,
           "reason": "One odd result on an unusual sentence may be chance, so it is reproduced before anything changes."
         },
@@ -64,7 +64,7 @@
       "select": 1,
       "options": [
         {
-          "text": "Merge the rules into one consistent set and test it on the past cases.",
+          "text": "Merge the rules into one consistent set and test that set on the past cases.",
           "correct": true,
           "reason": "The patches contradict each other, and the past cases show whether the clean version works."
         },

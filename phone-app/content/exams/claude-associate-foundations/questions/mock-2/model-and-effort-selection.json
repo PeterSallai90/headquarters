@@ -8,7 +8,7 @@
       "select": 1,
       "options": [
         {
-          "text": "Switch to a more capable model for this task.",
+          "text": "Switch to a more capable model for this one reconciliation.",
           "correct": true,
           "reason": "One hard task that is costly to get wrong justifies the stronger model."
         },

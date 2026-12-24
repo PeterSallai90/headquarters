@@ -41,7 +41,7 @@
       "select": 1,
       "options": [
         {
-          "text": "Suggesting file titles that a clerk accepts or changes.",
+          "text": "Suggesting file titles, each of which a clerk then accepts or changes.",
           "correct": true,
           "reason": "It happens often enough to learn from quickly, a clerk can judge it and a slip is easy to undo."
         },

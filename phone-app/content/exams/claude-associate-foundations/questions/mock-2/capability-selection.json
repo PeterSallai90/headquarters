@@ -41,7 +41,7 @@
       "select": 1,
       "options": [
         {
-          "text": "An ordinary chat, asking for a short explanation with a few examples.",
+          "text": "An ordinary chat, asking for a short explanation of the difference with a few examples.",
           "correct": true,
           "reason": "This is stable, well-covered knowledge with a book at hand, so nothing more is needed."
         },

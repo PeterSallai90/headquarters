@@ -69,7 +69,7 @@
       "select": 1,
       "options": [
         {
-          "text": "Use it as it is: the flaws do not touch what the test is checking.",
+          "text": "Use it as it is, since the odd towns and ages do not touch what the test is checking.",
           "correct": true,
           "reason": "The test is about names and characters; towns and ages play no part and the data is thrown away."
         },

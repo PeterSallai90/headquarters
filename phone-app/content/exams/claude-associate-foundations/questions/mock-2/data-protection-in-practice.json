@@ -36,7 +36,7 @@
       "select": 1,
       "options": [
         {
-          "text": "Send him a fresh description of the method without the tenant's details.",
+          "text": "Send him a fresh description of the method that leaves out the tenant's details.",
           "correct": true,
           "reason": "He needs the method, and the shared chat would carry bank details he has no need to see."
         },

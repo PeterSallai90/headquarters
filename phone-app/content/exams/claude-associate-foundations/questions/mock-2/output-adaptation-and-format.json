@@ -8,7 +8,7 @@
       "select": 1,
       "options": [
         {
-          "text": "A spreadsheet file with input cells and working formulas.",
+          "text": "A spreadsheet file with input cells and working formulas for the totals.",
           "correct": true,
           "reason": "Totals that follow changed inputs need formulas in a real file."
         },

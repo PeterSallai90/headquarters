@@ -8,7 +8,7 @@
       "select": 1,
       "options": [
         {
-          "text": "In this setup it only drafts text, and staff decide what gets sent or changed.",
+          "text": "In this setup it can only draft text, and staff decide what gets sent or changed.",
           "correct": true,
           "reason": "With no connected tools it has no route to the mailbox or the booking system."
         },
