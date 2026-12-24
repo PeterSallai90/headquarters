@@ -42,7 +42,43 @@ import kotlinx.serialization.json.JsonPrimitive
  *     domain); weakSkills: name, known, total),
  *   Review(questions: questionId, scenario, options as on Question (always explained), right, source).
  * Notes of QuizSetup: see QuizSetupTest. The screens are in ui/QuizScreens.kt.
- * #170 adds a mode and an end time to the round and the setup; nothing here depends on their absence.
+ *
+ * Added for Exam mode and the time limit (#170):
+ * ExamModel(content, results, scope, work, random, elapsed: () -> Long, now). [elapsed] is in
+ *   milliseconds, counts through sleep and never jumps (SystemClock.elapsedRealtime() on the phone);
+ *   only it measures a time limit. [now] stays the wall clock of the stored results.
+ * The model has no timer of its own (no delay loop): the screen calls tick() about once a second and
+ *   when it returns. tick() and every other quiz action first look at the clock; at or after the
+ *   deadline the action is not done and the result is shown, with the dialogs closed.
+ * enum QuizMode { Practice, Exam }, enum TimeLimit { None, ExamPace, Own }.
+ * Actions: useMode(mode), useTimeLimit(limit), setMinutes(text), tick(). In Exam mode also
+ *   previous(questionId) ("Back"), next(questionId) (ignored on the last question), flag(questionId)
+ *   (on and off), overview(), jump(position from 1), finish() (asks), finishNow() ("Finish" in the
+ *   dialog), keepGoing(). back() leaves the overview for the question. check and showAnswer do nothing
+ *   in Exam mode; previous, flag, overview, finish and finishNow do nothing in Practice mode.
+ *   After a quiz: showOnlyWrong(on).
+ * ExamState.confirmFinish: String?, the text of the "Finish" dialog: "Unanswered: N. Flagged: M."
+ *   A question is answered when it has exactly the stated number of ticks.
+ * ExamScreen.QuizSetup also: mode, timeLimit, minutes (typed for "Own minutes"), limitMinutes: Int?
+ *   (what "Start" will use; null for none or a wrong own number), timeNote: String?
+ *   ("Enter from 1 to 240 minutes.", only for "Own minutes"; it disables "Start").
+ * ExamScreen.Question also: mode, flagged, timeLeft: String? (null without a limit; "m:ss", from one
+ *   hour "h:mm:ss", a started second counts as whole).
+ * ExamScreen.Overview(questions: List<OverviewItem(position, answered, flagged)>, current (position),
+ *   timeLeft).
+ * ExamScreen.QuizResult also: timeRanOut.
+ * ExamScreen.Review also: onlyWrong, total (of the quiz); ReviewedQuestion also: position (in the quiz).
+ *
+ * Texts of the screens (#170):
+ *   setup: "Mode", "Practice", "Exam", "Time limit", "No time limit", "Exam pace", "Own minutes",
+ *     "How many minutes", "Minutes for this quiz: N",
+ *     "Exam mode: you see the answers and explanations after you finish."
+ *   quiz: "Time left: m:ss", "Flag", "Remove flag", "Back", "Next", "Overview", "Finish"
+ *   overview: "Overview", "Answered", "Unanswered", "Flagged"
+ *   dialogs: "Finish the quiz?" with "Finish" and "Keep going"; "Leave the quiz?" in Exam mode says
+ *     "Nothing from this quiz is stored."
+ *   result: "Time ran out."
+ *   review: "Only wrong answers", "No wrong answers."
  */
 
 internal const val SOURCE = "https://platform.claude.com/docs/en/build-with-claude/overview"

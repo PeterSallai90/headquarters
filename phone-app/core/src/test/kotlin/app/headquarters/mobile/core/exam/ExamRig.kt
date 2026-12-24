@@ -23,9 +23,17 @@ internal class ExamRig(private val test: TestScope, val content: Fixture, seed: 
     val folder = File(root, "exam-practice")
     val file = File(folder, "${Fixture.EXAM}.json")
     var now = NOW
+    var elapsed = 5_000L
     private val dispatcher = StandardTestDispatcher(test.testScheduler)
     private val scope = CoroutineScope(dispatcher + SupervisorJob())
-    val model = ExamModel(ExamContent(content), ResultStore(folder), scope, dispatcher, Random(seed)) { now }
+    val model = ExamModel(
+        ExamContent(content),
+        ResultStore(folder),
+        scope,
+        dispatcher,
+        Random(seed),
+        elapsed = { elapsed },
+    ) { now }
 
     val state: ExamState get() = model.state.value
     val screen: ExamScreen get() = state.screen
@@ -144,6 +152,56 @@ internal class ExamRig(private val test: TestScope, val content: Fixture, seed: 
     }
 
     fun storedQuestions() = ResultStore(folder).load(Fixture.EXAM).questions
+
+    // ---- Exam mode and time limit (#170) ----
+
+    val overview: ExamScreen.Overview get() = screen as ExamScreen.Overview
+
+    /** Opens the setup of "Quiz" and starts an Exam mode quiz; [minutes] is an own time limit. */
+    fun beginExam(minutes: Int? = null) {
+        setUpQuiz()
+        act { useMode(QuizMode.Exam) }
+        if (minutes != null) limit(minutes)
+        start()
+    }
+
+    /** "Own minutes" with this number, in the setup. */
+    fun limit(minutes: Int) {
+        act { useTimeLimit(TimeLimit.Own) }
+        act { setMinutes("$minutes") }
+    }
+
+    /** Time goes by on both clocks while the screen does not run. */
+    fun away(millis: Long) {
+        elapsed += millis
+        now += millis
+    }
+
+    /** Time goes by and the screen looks at the clock. */
+    fun pass(millis: Long) {
+        away(millis)
+        act { tick() }
+    }
+
+    fun flag() {
+        val id = question.questionId
+        act { flag(id) }
+    }
+
+    fun previous() {
+        val id = question.questionId
+        act { previous(id) }
+    }
+
+    fun jump(position: Int) {
+        act { overview() }
+        act { jump(position) }
+    }
+
+    fun finish() {
+        act { finish() }
+        act { finishNow() }
+    }
 
     override fun close() {
         scope.cancel()
