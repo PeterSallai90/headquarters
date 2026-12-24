@@ -1,0 +1,90 @@
+{
+  "skill": "connector-and-knowledge-management",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "connector-and-knowledge-management-q101",
+      "scenario": "A committee approved a budget guideline last week. A secretary will use a Claude Project to answer questions about it all year. The Drive document stays open, and members already add comments and draft next year's changes directly in it. Answers must reflect the approved text. What should she add to the Project?",
+      "select": 1,
+      "options": [
+        {
+          "text": "The live Drive document, so that Claude sees the latest wording when asked.",
+          "correct": false,
+          "reason": "The latest wording includes next year's unapproved changes."
+        },
+        {
+          "text": "The Drive folder with all drafts, so that Claude can tell which text is approved.",
+          "correct": false,
+          "reason": "More versions make it likelier that a draft is quoted."
+        },
+        {
+          "text": "The live document plus an instruction to disregard any change made after approval.",
+          "correct": false,
+          "reason": "Claude cannot reliably tell from the text which edits came later."
+        },
+        {
+          "text": "An uploaded copy of the approved version, labelled with its approval date.",
+          "correct": true,
+          "reason": "The live document will drift from what was approved, and a snapshot does not."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/10166901-use-google-workspace-connectors"
+    },
+    {
+      "id": "connector-and-knowledge-management-q102",
+      "scenario": "An account handler asks Claude, with the Gmail connector, what delivery date was last agreed with a client. The answer gives a date from a different order with the same client. The mailbox holds years of threads about several orders. She knows the order number and the month of the agreement. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Ask Claude to read every email from the client and then pick the latest date.",
+          "correct": false,
+          "reason": "More threads give more dates from other orders to confuse."
+        },
+        {
+          "text": "Upload an export of the whole mailbox to a Project and ask the question there.",
+          "correct": false,
+          "reason": "It adds all the noise and a large copy that goes out of date."
+        },
+        {
+          "text": "Ask again with the order number, the client's sender address and the month.",
+          "correct": true,
+          "reason": "Narrowing the search to the right thread addresses why the wrong order was found."
+        },
+        {
+          "text": "Disconnect Gmail and reconnect it, so that the connector indexes the mail again.",
+          "correct": false,
+          "reason": "The connector worked; the question did not say which order."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/10166901-use-google-workspace-connectors"
+    },
+    {
+      "id": "connector-and-knowledge-management-q103",
+      "scenario": "A team wants a Project to answer staff questions on expense and travel rules. The team's Drive folder holds the four approved policies together with old versions, meeting notes and two drafts under discussion, all with similar titles. Access permissions allow adding any of it. What should they add?",
+      "select": 1,
+      "options": [
+        {
+          "text": "The whole folder, so that Claude has the history needed to explain each rule.",
+          "correct": false,
+          "reason": "Old versions and drafts with similar titles can be answered from by mistake."
+        },
+        {
+          "text": "The four approved policies, replaced in the Project when a new version is approved.",
+          "correct": true,
+          "reason": "Staff need the rules in force, and leaving out the rest removes the chance of quoting a draft."
+        },
+        {
+          "text": "The approved policies and the two drafts, so that staff hear what is coming.",
+          "correct": false,
+          "reason": "Drafts may change and would be mixed with rules in force."
+        },
+        {
+          "text": "The approved policies and the meeting notes, so that the reasons behind each rule are included.",
+          "correct": false,
+          "reason": "Notes record opinions and proposals that were not necessarily adopted."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/11473015-retrieval-augmented-generation-rag-for-projects"
+    }
+  ]
+}

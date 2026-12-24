@@ -1,0 +1,62 @@
+{
+  "skill": "configuration-lifecycle-and-degradation",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "configuration-lifecycle-and-degradation-q101",
+      "scenario": "A team's invoice-query Skill gave reliable answers until this week, when replies began to leave out the reference number. A colleague edited the Skill on Monday to make replies sound warmer. The model, Project files and incoming queries are as before, and the earlier version of the Skill is kept. What should the owner do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Keep the warmer edit and add a line to the Project instructions to include the reference number.",
+          "correct": false,
+          "reason": "It patches around a faulty Skill and leaves other effects of the edit unknown."
+        },
+        {
+          "text": "Switch to a more capable model that will notice the missing number by itself.",
+          "correct": false,
+          "reason": "The model did not change, and the cause is the edit."
+        },
+        {
+          "text": "Rewrite the Skill from scratch with both warmth and the number in mind.",
+          "correct": false,
+          "reason": "A working version exists, so a rewrite risks new faults for no reason."
+        },
+        {
+          "text": "Restore the earlier version, then test the warmer wording on sample queries before reuse.",
+          "correct": true,
+          "reason": "The fault began with the only change, and testing keeps a new edit from breaking replies again."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise"
+    },
+    {
+      "id": "configuration-lifecycle-and-degradation-q102",
+      "scenario": "A Project that extracts totals from supplier invoices has worked for a year. Since this month some totals are wrong. Instructions, files, Skill and model are unchanged. A large supplier has started sending invoices with a second total column in another currency. The wrong results all come from that supplier. What should the owner do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Roll the Skill back to its first version, which was tested when the Project began.",
+          "correct": false,
+          "reason": "Nothing in the Skill changed, and an older one knows the new layout even less."
+        },
+        {
+          "text": "Clear the Project's memory and reload its files to remove accumulated errors.",
+          "correct": false,
+          "reason": "The errors follow one supplier's new layout, not stored content."
+        },
+        {
+          "text": "Say which total to take for such invoices, then test on several of them and older ones.",
+          "correct": true,
+          "reason": "The setup met a new kind of input that it never covered, and testing both kinds confirms the fix."
+        },
+        {
+          "text": "Ask the supplier's invoices to be typed by hand into a chat from now on.",
+          "correct": false,
+          "reason": "It abandons the workflow instead of covering the new case."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices"
+    }
+  ]
+}
