@@ -78,7 +78,8 @@ class HistoryTest {
         val round = stored174().single()
         assertEquals("1", round.text("mock"))
         assertEquals("exam", round.text("mode"))
-        assertEquals((1..6).associate { "domain-$it" to (MOCK_COUNTS[0][it - 1] to MOCK_COUNTS[0][it - 1]) }, round.scores)
+        val all = MOCK_COUNTS[0].mapIndexed { i, count -> "domain-${i + 1}" to (count to count) }.toMap()
+        assertEquals(all, round.scores)
     }
 
     @Test
