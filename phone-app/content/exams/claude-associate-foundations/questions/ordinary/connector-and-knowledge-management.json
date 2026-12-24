@@ -102,7 +102,7 @@
           "reason": "A shared credential would let every user reach whatever the service account reaches."
         },
         {
-          "text": "An instruction in the team's Project to answer only about the asker's own team.",
+          "text": "An instruction in the team's Project to keep answers to the asker's own team.",
           "correct": false,
           "reason": "An instruction is not an access control."
         },
@@ -112,7 +112,7 @@
           "reason": "Review comes after records have been shown to the wrong person."
         },
         {
-          "text": "The connector's tools set to read only, so that no record can be changed.",
+          "text": "The connector's tools limited to reading, so that no record can be changed.",
           "correct": false,
           "reason": "Reading other teams' records is the problem, not changing them."
         }
@@ -121,7 +121,7 @@
     },
     {
       "id": "connector-and-knowledge-management-q006",
-      "scenario": "A dispatch coordinator asks Claude several times a day which open repair jobs are overdue. The jobs live in a tracker that technicians update all day, and each morning she exports it and uploads the file to a chat. A supported tracker connector is already approved for her organisation. What is the best change?",
+      "scenario": "A dispatch coordinator asks Claude several times a day which repair jobs are overdue. Technicians close jobs in a tracker all day. She uploads an export each morning and has twice sent someone to a job already closed. Her manager likes files because he can see what Claude was given. A tracker connector is approved. What is the best change?",
       "select": 1,
       "options": [
         {
@@ -148,32 +148,32 @@
       "source": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities"
     },
     {
-      "id": "connector-and-knowledge-management-q007",
-      "scenario": "An officer moved from HR to the marketing team last month. Her Drive connector in Claude still finds salary review files when she searches for \"review\", because the old HR folder is still shared with her. She has no reason to see those files now. What fixes the cause?",
+      "id": "connector-and-knowledge-management-q008",
+      "scenario": "A services manager has connected a team's shared drive to Claude so that staff can ask about supplier terms. The drive holds current contracts, expired ones and negotiation drafts side by side. Access rights have been checked. She wants to know whether the answers can be relied on. What should she do before telling the team to use it?",
       "select": 1,
       "options": [
         {
-          "text": "Have her access to the HR folder removed in Drive itself.",
+          "text": "Ask questions whose answers she knows and check which files each answer used.",
           "correct": true,
-          "reason": "The connector reaches what her own account can open, so the permission is the cause."
+          "reason": "It shows whether expired files or drafts get picked up, before anyone relies on an answer."
         },
         {
-          "text": "Add to her instructions that Claude must leave HR files out of answers.",
+          "text": "Write an instruction that answers must come from current contracts, never drafts.",
           "correct": false,
-          "reason": "The files would remain open to her and to the connector."
+          "reason": "Whether Claude then picks the right files is still unknown until it is tried."
         },
         {
-          "text": "Delete the earlier chats in which the salary files were quoted.",
+          "text": "Tell the team to open the contract whenever an answer looks surprising to them.",
           "correct": false,
-          "reason": "That tidies old answers but the next search finds the files again."
+          "reason": "An old term can look entirely normal, so it would pass unnoticed."
         },
         {
-          "text": "Switch the Drive connector off in chats about marketing work.",
+          "text": "Copy every file from the drive into a Project so that all of them are available.",
           "correct": false,
-          "reason": "It hides the problem in some chats while the access stays."
+          "reason": "The old files and drafts would come along, and the copies would age."
         }
       ],
-      "source": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities"
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
     }
   ]
 }

@@ -60,7 +60,7 @@
     },
     {
       "id": "project-configuration-q004",
-      "scenario": "A five-person team's shared Project for the spring fundraising campaign has done its job. The campaign will run again next year, and the lead wants the instructions, files and chats to be there then. All five members stay in the team, and everyone with access should keep it. What should the lead do now?",
+      "scenario": "A five-person team's shared Project for the spring fundraising campaign has done its job and will be used again next year. Head office has asked teams to tidy up finished work. One member, a freelance designer, has no work until then, but her contract covers next year and the lead wants everyone to keep their access. What should the lead do now?",
       "select": 1,
       "options": [
         {

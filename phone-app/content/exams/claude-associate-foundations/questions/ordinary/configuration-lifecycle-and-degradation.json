@@ -60,7 +60,7 @@
     },
     {
       "id": "configuration-lifecycle-and-degradation-q006",
-      "scenario": "An officer moved from sales support to procurement two months ago. Claude's drafts, useful before, are now often off: in new chats outside any project they still assume that she wants to win customers over. She updated her Instructions for Claude when she moved, and they read correctly. Memory is on. What should she do first?",
+      "scenario": "An officer moved from sales support to procurement two months ago. Claude's drafts, useful before, are now often off: in new chats outside any project they still assume that she wants to win customers over. She rewrote her Instructions for Claude when she moved, and nothing from sales is left in them. Memory is on. What should she do first?",
       "select": 1,
       "options": [
         {
@@ -69,42 +69,42 @@
           "reason": "Her instructions are current and the chats are new, so remembered context about the old role is the likely source."
         },
         {
+          "text": "Take the outdated facts out of the worked example in the instructions.",
+          "correct": false,
+          "reason": "Her instructions were rewritten and hold nothing from the old role."
+        },
+        {
           "text": "Replace the outdated documents in the project knowledge with current ones.",
           "correct": false,
           "reason": "These chats are outside any project, so there is no project knowledge involved."
         },
         {
-          "text": "Rewrite the instructions to describe the present situation in more detail.",
-          "correct": false,
-          "reason": "The instructions already describe the new role correctly."
-        },
-        {
           "text": "Start a new chat for each task so that earlier turns do not carry over.",
           "correct": false,
-          "reason": "The problem appears in new chats as it is."
+          "reason": "The problem already appears in new chats."
         }
       ],
       "source": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context"
     },
     {
-      "id": "configuration-lifecycle-and-degradation-q007",
-      "scenario": "A purchasing team's Project answered price questions well until January, when suppliers issued new price lists. Since then, answers are often wrong, even in new chats. The instructions say how to answer and contain no prices. Memory is switched off for the organisation. The knowledge holds last year's lists. What should the team do first?",
+      "id": "configuration-lifecycle-and-degradation-q008",
+      "scenario": "A purchasing team's Project answered price questions well until January, when suppliers raised their prices. The team replaced the price lists in the project knowledge that week, yet many answers still give old figures, even in new chats. The instructions include a worked example answer with last year's prices. Memory is switched off for the organisation. What should the team do first?",
       "select": 1,
       "options": [
-        {
-          "text": "Replace the outdated documents in the project knowledge with current ones.",
-          "correct": true,
-          "reason": "The answers rest on last year's lists, which the knowledge still holds."
-        },
         {
           "text": "Look through Claude's memory and correct the entries that are out of date.",
           "correct": false,
           "reason": "Memory is off for the organisation, so nothing is remembered."
         },
         {
-          "text": "Rewrite the instructions to describe the present situation in more detail.",
+          "text": "Take the outdated facts out of the worked example in the instructions.",
+          "correct": true,
+          "reason": "Claude follows examples closely, and this one still carries last year's figures."
+        },
+        {
+          "text": "Replace the outdated documents in the project knowledge with current ones.",
           "correct": false,
-          "reason": "The instructions say how to answer; the wrong figures come from the files."
+          "reason": "The current lists are already in the knowledge."
         },
         {
           "text": "Start a new chat for each task so that earlier turns do not carry over.",
@@ -112,7 +112,7 @@
           "reason": "The errors already occur in new chats."
         }
       ],
-      "source": "https://support.claude.com/en/articles/9517075-what-are-projects"
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
     }
   ]
 }

@@ -121,7 +121,7 @@
     },
     {
       "id": "persistent-instruction-design-q007",
-      "scenario": "A bookkeeper's account-wide Instructions for Claude ask for short bullet points, which suits most of her day. She has now made a Project for reminder letters to late-paying clients, and its drafts keep arriving as bullet lists. She wants normal letters there and no change elsewhere. What should she do?",
+      "scenario": "A bookkeeper's account-wide Instructions for Claude ask for short bullet points, which suits most of her day. Her Project for reminder letters says how firm each reminder should be but nothing about layout, and its drafts arrive as bullet lists. She writes many each week and wants normal letters there, with no change elsewhere. What should she do?",
       "select": 1,
       "options": [
         {
@@ -130,17 +130,17 @@
           "reason": "Project instructions apply to that work only, so the exception sits where it is needed."
         },
         {
-          "text": "Remove the bullet-point line from her account-wide instructions.",
+          "text": "Cut the bullet line from her account-wide instructions and ask for bullets as needed.",
           "correct": false,
           "reason": "It would change the answers she wants to keep elsewhere."
         },
         {
-          "text": "Ask for a letter in paragraphs each time she requests a reminder.",
+          "text": "Save a request for paragraphs and paste it into each new reminder chat.",
           "correct": false,
           "reason": "It works, but repeats in every chat what the Project can hold."
         },
         {
-          "text": "Make a Skill that rewrites a bulleted draft into a letter.",
+          "text": "Make a Skill that turns a bulleted draft into a letter and run it each time.",
           "correct": false,
           "reason": "It repairs the wrong format instead of asking for the right one."
         }
