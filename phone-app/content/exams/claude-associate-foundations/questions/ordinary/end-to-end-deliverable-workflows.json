@@ -90,6 +90,90 @@
         }
       ],
       "source": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude"
+    },
+    {
+      "id": "end-to-end-deliverable-workflows-q005",
+      "scenario": "A consultant must recommend to a museum board whether to open on Monday evenings. The director has said only that she wants to \"reach new people\", and has not said which people, what budget or what would count as success. The work will take several days of research, analysis and writing, and the board meets in two weeks. How should the work begin?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Agree the question, success measures and outline with the director before the research starts.",
+          "correct": true,
+          "reason": "The goal is vague and everything later depends on it, so it is settled first."
+        },
+        {
+          "text": "Draft the full recommendation from stated assumptions now, then revise it from her comments.",
+          "correct": false,
+          "reason": "With the audience and success unknown, a full draft may answer the wrong question."
+        },
+        {
+          "text": "Run a cited research task on evening opening at museums, then shape the recommendation from it.",
+          "correct": false,
+          "reason": "Research without a settled question may gather evidence about the wrong audience."
+        },
+        {
+          "text": "Have Claude write three complete recommendations for three audiences, and let her pick one.",
+          "correct": false,
+          "reason": "It multiplies days of work to discover something a short conversation settles."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/project-planning-and-delegation"
+    },
+    {
+      "id": "end-to-end-deliverable-workflows-q006",
+      "scenario": "A trainer has finished her own notes for tomorrow's induction: eight points in the right order, checked against the current rules last week. She wants them turned into a one-page handout in friendly, plain wording. New starters will get it, and she will read it through before printing. How should the work begin?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Ask Claude to draft the page from the notes now, then adjust it after reading it.",
+          "correct": true,
+          "reason": "Content, order and reader are settled and checked, so drafting is the only step left."
+        },
+        {
+          "text": "Agree an outline with Claude and approve it before any of the page is written.",
+          "correct": false,
+          "reason": "The notes already are the outline, in the order she wants."
+        },
+        {
+          "text": "Run a cited research task on induction handouts, then merge the findings with her notes.",
+          "correct": false,
+          "reason": "Her content is finished and checked; new findings would reopen it."
+        },
+        {
+          "text": "Have Claude question her about goals and success measures before it writes anything.",
+          "correct": false,
+          "reason": "Purpose and reader are already clear for a one-page handout."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/project-planning-and-delegation"
+    },
+    {
+      "id": "end-to-end-deliverable-workflows-q007",
+      "scenario": "A programme officer builds a funding proposal in steps with Claude: a summary of the funder's rules, then a budget built on that summary, then the narrative built on both. Last time a wrong eligibility rule in the summary was found only in the finished proposal, and two days of work had to be redone. Which change best addresses this?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Check the rule summary against the funder's document before the budget is started.",
+          "correct": true,
+          "reason": "Later steps build on the summary, so an error there is cheapest to catch at once."
+        },
+        {
+          "text": "Add a full review of the finished proposal by a second officer before it is sent.",
+          "correct": false,
+          "reason": "It catches errors, but only after the budget and narrative are built on them."
+        },
+        {
+          "text": "Ask for the summary, budget and narrative in one request so they stay consistent.",
+          "correct": false,
+          "reason": "A wrong rule would then run through everything with no point to stop it."
+        },
+        {
+          "text": "Reconcile the budget lines with the narrative figures once both have been drafted.",
+          "correct": false,
+          "reason": "Both can agree with each other and still rest on the wrong rule."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/building-effective-agents"
     }
   ]
 }

@@ -85,6 +85,90 @@
         }
       ],
       "source": "https://www.anthropic.com/research/reasoning-models-dont-say-think"
+    },
+    {
+      "id": "capability-communication-q005",
+      "scenario": "A director has seen Claude give excellent overviews of general employment topics. She now tells the HR team that it can be relied on equally for the details of the company's sector agreement, a short local document that was renegotiated recently and is not published online. What is the most accurate thing to tell her?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Strength on common topics does not carry over; for this agreement it must be given the text.",
+          "correct": true,
+          "reason": "Rare, local and recent material is where knowledge is thinnest or absent."
+        },
+        {
+          "text": "It can be relied on if staff ask it to state how confident it is about each detail.",
+          "correct": false,
+          "reason": "A stated confidence does not supply text the model has not seen."
+        },
+        {
+          "text": "It can be relied on once web search is switched on, since that covers recent changes.",
+          "correct": false,
+          "reason": "The agreement is not online, so search cannot find it."
+        },
+        {
+          "text": "It should not be used for employment matters, as these depend on exact wording.",
+          "correct": false,
+          "reason": "It can work well on the text once that is supplied, and on general topics."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/knowledge"
+    },
+    {
+      "id": "capability-communication-q006",
+      "scenario": "A warehouse supervisor wants to replace the monthly manual count of small fittings. His idea is to photograph each full bin, have Claude count the pieces and enter the numbers straight into the stock system. A test photo of a nearly empty bin gave exactly the right count. What should he be told?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Counts from photos of many small items are approximate, so they cannot replace the count.",
+          "correct": true,
+          "reason": "Counting many small objects in an image is a known limit, and the test used an easy case."
+        },
+        {
+          "text": "The counts will be exact if every photo is sharp, well lit and taken from directly above.",
+          "correct": false,
+          "reason": "Better photos help, but overlapping small pieces still cannot be counted reliably."
+        },
+        {
+          "text": "The method is sound once ten more nearly empty bins have also given the right number.",
+          "correct": false,
+          "reason": "More easy cases say nothing about full bins."
+        },
+        {
+          "text": "Claude cannot read photographs, so the bins would have to be described to it in words.",
+          "correct": false,
+          "reason": "It can read images; the limit is precise counting."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/vision"
+    },
+    {
+      "id": "capability-communication-q007",
+      "scenario": "A new office assistant typed into an ordinary chat, with no connectors, \"Email the caterer to cancel Friday's lunch.\" Claude answered with a polite message and the words \"I've sent this.\" The assistant tells a colleague that the cancellation is done. What should the colleague say?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Nothing was sent: copy the text into your own mail and send it yourself.",
+          "correct": true,
+          "reason": "Without a connector Claude cannot send mail, whatever its reply says."
+        },
+        {
+          "text": "Check with the caterer on Friday morning that the message has arrived.",
+          "correct": false,
+          "reason": "No message left at all, so waiting only risks an unwanted delivery."
+        },
+        {
+          "text": "Ask Claude in the same chat to confirm the time at which it was sent.",
+          "correct": false,
+          "reason": "A further reply cannot make or prove an action that had no tool."
+        },
+        {
+          "text": "Look in your sent folder later, as delivery from a chat can be delayed.",
+          "correct": false,
+          "reason": "There is no link between this chat and the mailbox."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/8241188-claude-is-producing-links-that-don-t-work-and-falsely-claiming-that-it-has-sent-emails-or-produced-external-documents-what-s-going-on"
     }
   ]
 }

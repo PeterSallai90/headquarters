@@ -113,6 +113,123 @@
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/capabilities-limitations"
+    },
+    {
+      "id": "delegation-and-workflow-redesign-q007",
+      "scenario": "A trainee planning assistant is in her first year. Part of her job is learning to judge small building applications, which she will later decide on her own. Her supervisor wants her to use Claude, which could write a complete draft assessment for each case in a minute. There is no backlog at present. How should the work be divided?",
+      "select": 1,
+      "options": [
+        {
+          "text": "She writes her own assessment first, then uses Claude to challenge it before her supervisor sees it.",
+          "correct": true,
+          "reason": "The aim is that she gains the judgment, and there is no time pressure that argues against it."
+        },
+        {
+          "text": "Claude drafts each assessment and she corrects it, comparing her changes with her supervisor's.",
+          "correct": false,
+          "reason": "Correcting a finished draft practises less of the judgment she has to learn."
+        },
+        {
+          "text": "Claude drafts routine cases and she writes the unusual ones, with all drafts reviewed by her supervisor.",
+          "correct": false,
+          "reason": "She needs practice on the ordinary cases too, and nothing forces the saving."
+        },
+        {
+          "text": "Claude lists the relevant rules and a proposed outcome, and she writes the reasoning that supports it.",
+          "correct": false,
+          "reason": "The proposed outcome takes away the decision she is meant to learn."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-delegation"
+    },
+    {
+      "id": "delegation-and-workflow-redesign-q008",
+      "scenario": "A manager has to tell a colleague by message that tomorrow's catch-up moves from ten to eleven. To get a draft from Claude she would have to explain who the colleague is, how they usually write to each other and why the time changed. The message itself is one line. What is the sensible choice?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Write the line herself and send it.",
+          "correct": true,
+          "reason": "Explaining would take longer than the task, so delegating adds nothing."
+        },
+        {
+          "text": "Give Claude the background and edit its draft.",
+          "correct": false,
+          "reason": "The briefing is longer than the message it would produce."
+        },
+        {
+          "text": "Set up a Project that holds her colleagues' details.",
+          "correct": false,
+          "reason": "That is effort for recurring work, not for one line."
+        },
+        {
+          "text": "Ask Claude for three versions and pick one.",
+          "correct": false,
+          "reason": "Choosing among versions costs more than writing one line."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-delegation"
+    },
+    {
+      "id": "delegation-and-workflow-redesign-q009",
+      "scenario": "A service centre wants Claude to sort incoming messages into four queues, replacing a clerk's first pass. Staff have tried twenty examples and liked the results. A message put in the wrong queue can wait days unnoticed, and the mix of messages changes with the season. What is the best way to move the step over?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Let the clerk and Claude both sort the live messages for some weeks and compare where they differ.",
+          "correct": true,
+          "reason": "It measures errors on real, changing traffic while the clerk's sorting still protects customers."
+        },
+        {
+          "text": "Extend the trial from twenty chosen examples to two hundred from last month, then switch over.",
+          "correct": false,
+          "reason": "A larger past sample still misses how the mix shifts, and nothing catches errors afterwards."
+        },
+        {
+          "text": "Switch over now and have each team return any message that reaches the wrong queue to the clerk.",
+          "correct": false,
+          "reason": "Misrouted messages can sit unnoticed for days, so returns come too late."
+        },
+        {
+          "text": "Keep the clerk sorting, with Claude's suggested queue shown beside each message from now on.",
+          "correct": false,
+          "reason": "The clerk would be led by the suggestion, and nothing shows how Claude does alone."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/project-planning-and-delegation"
+    },
+    {
+      "id": "delegation-and-workflow-redesign-q010",
+      "scenario": "A head of department says, \"Let's use AI on onboarding.\" New hires complain that their first week is confusing, but nobody has said why. The administrator who owns the process has a free afternoon and access to Claude, and is asked to propose what to do. Which two should she do first? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Ask recent hires and their managers which parts of the first week go wrong.",
+          "correct": true,
+          "reason": "Problem awareness comes first: the cause of the confusion is unknown."
+        },
+        {
+          "text": "State what a better first week would look like and how it would be noticed.",
+          "correct": true,
+          "reason": "Without a goal there is no way to judge whether any change helps."
+        },
+        {
+          "text": "Have Claude draft a welcome guide from the current checklists and documents.",
+          "correct": false,
+          "reason": "A guide may not touch whatever actually confuses people."
+        },
+        {
+          "text": "Trial a question-answering assistant with the next group of new starters.",
+          "correct": false,
+          "reason": "It chooses a solution before the problem is known."
+        },
+        {
+          "text": "Compare which AI features the company's plan offers for HR tasks.",
+          "correct": false,
+          "reason": "Platform choice follows from knowing the work to be done."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-delegation"
     }
   ]
 }

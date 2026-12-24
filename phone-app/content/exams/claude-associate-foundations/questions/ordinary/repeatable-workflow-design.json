@@ -85,6 +85,95 @@
         }
       ],
       "source": "https://academy.claude.com/courses/claude-101/working-with-skills"
+    },
+    {
+      "id": "repeatable-workflow-design-q006",
+      "scenario": "A team wants a custom Skill for turning site inspection notes into reports. Claude already writes fluent reports, but the team has complaints about its drafts that nobody has written down. One member proposes starting with a long document covering everything a new inspector is told. Which two steps should come first? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Run Claude on several real sets of notes without a Skill and record where the drafts fall short.",
+          "correct": true,
+          "reason": "The gaps are what the Skill has to close, and they are not yet known."
+        },
+        {
+          "text": "Turn those shortfalls into test cases, then write only the instructions needed to pass them.",
+          "correct": true,
+          "reason": "It keeps the Skill short and gives a way to tell whether it works."
+        },
+        {
+          "text": "Put the full new-inspector briefing into the Skill, so that nothing important is left out.",
+          "correct": false,
+          "reason": "Much of it Claude may already handle, and length competes with what matters."
+        },
+        {
+          "text": "Collect the ten best past reports and include them all in the Skill as models to follow.",
+          "correct": false,
+          "reason": "It adds bulk before anyone knows what the drafts get wrong."
+        },
+        {
+          "text": "Publish a first version to all inspectors and improve it from whatever they report back.",
+          "correct": false,
+          "reason": "Without recorded test cases, nobody can tell whether a change helped."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices"
+    },
+    {
+      "id": "repeatable-workflow-design-q007",
+      "scenario": "A shared Skill drafts a tender summary. The team's summaries must follow a layout with nine headings in a set order, which the Skill now describes in two paragraphs of prose. Drafts often merge headings or change their order, although the content is good. What change is most likely to help?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Put the blank layout itself in the Skill and ask for it to be followed.",
+          "correct": true,
+          "reason": "A template shows the exact structure that prose left open to interpretation."
+        },
+        {
+          "text": "Extend the two paragraphs with a sentence on the purpose of each heading.",
+          "correct": false,
+          "reason": "More description still leaves the structure to be reconstructed."
+        },
+        {
+          "text": "Split the Skill into two, one for the content and one for the layout.",
+          "correct": false,
+          "reason": "The content is good; the fault is that the layout is not shown."
+        },
+        {
+          "text": "Add a last step in which a colleague rearranges the headings by hand.",
+          "correct": false,
+          "reason": "It repairs each draft but leaves the cause in place."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices"
+    },
+    {
+      "id": "repeatable-workflow-design-q008",
+      "scenario": "Every Monday a three-step workflow has Claude extract figures from branch reports, compare them with targets and write a summary for directors. When one branch sends a file in an old format, extraction comes out incomplete, yet the summary reads as confidently as ever. What should be added to the workflow?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A check after extraction that stops the run when a branch's figures are missing.",
+          "correct": true,
+          "reason": "A gate between steps keeps incomplete data from flowing into the later ones."
+        },
+        {
+          "text": "A closing line in each summary reminding directors that figures may be incomplete.",
+          "correct": false,
+          "reason": "A standing caveat does not say when or what is missing."
+        },
+        {
+          "text": "A monthly spot check of one branch's figures against the file that it sent.",
+          "correct": false,
+          "reason": "It would rarely hit the broken week before the summary is read."
+        },
+        {
+          "text": "An instruction to the writing step to note anything that looks unusual in the figures.",
+          "correct": false,
+          "reason": "The writing step may not know which figures never arrived."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/building-effective-agents"
     }
   ]
 }
