@@ -3,32 +3,32 @@
   "pool": "ordinary",
   "questions": [
     {
-      "id": "output-adaptation-and-format-q001",
-      "scenario": "A charity treasurer pastes 900 donation rows into a chat and asks for totals by campaign, which the auditors will test next month. Claude returns a neat table whose campaign totals add up to the grand total it states. Two campaigns have similar names, and last year's auditors asked how figures were derived. How should the totals be produced?",
+      "id": "output-adaptation-and-format-q004",
+      "scenario": "During a phone call a sales coordinator has to tell a customer the difference between two of the company's delivery options. She has the one-page terms open and wants to ask Claude, check the answer against the page and say it in her own words. Nothing needs to be kept or shared. Which form should she ask for?",
       "select": 1,
       "options": [
         {
-          "text": "Keep the table, and ask Claude to check each campaign total again step by step and show its additions.",
-          "correct": false,
-          "reason": "Additions written as text can contain errors however many steps are shown."
-        },
-        {
-          "text": "Keep the table, since the totals agree with the grand total, and spot-check several donations against the bank records.",
-          "correct": false,
-          "reason": "Totals that agree with each other can all come from misassigned or miscalculated rows."
-        },
-        {
-          "text": "Upload the rows as a file, have Claude total them with code, then check campaign mapping and control sums against records.",
+          "text": "A few sentences in the chat that set out the main differences between the two delivery options.",
           "correct": true,
-          "reason": "Code gives exact, repeatable sums the auditors can follow, and the check covers the similar campaign names."
+          "reason": "A short answer used once and at once belongs in the chat, where she can read and check it quickly."
         },
         {
-          "text": "Ask a second chat to total the pasted rows independently, and use the figures where the two tables agree.",
+          "text": "An artifact with a comparison table that she can revise, keep and share with colleagues later on.",
           "correct": false,
-          "reason": "Two text calculations can share errors and give no derivation for the auditors."
+          "reason": "An artifact suits substantial content that will be reused, which this is not."
+        },
+        {
+          "text": "A downloadable document that lays out both options under headings and quotes the terms for each one.",
+          "correct": false,
+          "reason": "Opening and searching a file is slower than reading a few lines during a call."
+        },
+        {
+          "text": "A one-page slide in the company layout, made with a Skill, that shows the two options side by side.",
+          "correct": false,
+          "reason": "A polished layout serves an audience that will see it; the customer only hears her."
         }
       ],
-      "source": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude"
+      "source": "https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them"
     },
     {
       "id": "output-adaptation-and-format-q002",

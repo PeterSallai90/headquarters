@@ -31,60 +31,60 @@
       "source": "https://www.anthropic.com/legal/aup"
     },
     {
-      "id": "review-depth-and-escalation-q002",
-      "scenario": "A project manager has one hour to check two things Claude produced: a detailed list of venue ideas for a team lunch, which colleagues will vote on, and a three-line cost forecast that the steering committee will use to release money. The forecast total looks close to last year's, and a finance analyst sits on the committee. How should she spend the hour?",
+      "id": "review-depth-and-escalation-q004",
+      "scenario": "A team lead has Claude word a reminder to her five colleagues that it is their turn to bring cake on Friday. She gave the day and the names in one line, and the draft is four sentences long. A mistake would be put right with a second message. Her company has lately stressed checking AI text, and she has a budget due today. What review fits?",
       "select": 1,
       "options": [
         {
-          "text": "Divide it in proportion to length, since the long list contains far more statements that could turn out to be wrong.",
-          "correct": false,
-          "reason": "The number of statements is not the measure; an error in the short forecast has far larger effects."
-        },
-        {
-          "text": "Trace the forecast's inputs, assumptions and formulas first, and give the lunch list a quick look with the time left.",
+          "text": "Read it through once herself for obvious slips and send it.",
           "correct": true,
-          "reason": "Depth follows the consequences: the forecast releases money and she answers for it, however plausible its total."
+          "reason": "The stakes are trivial and a slip is easily put right, so a quick read is enough."
         },
         {
-          "text": "Compare the forecast total with last year's, and spend the rest confirming that the venues exist and are open.",
+          "text": "Check each date and name against the team calendar and staff list, then send it.",
           "correct": false,
-          "reason": "A similar total can hide wrong assumptions, and the lunch list carries little risk."
+          "reason": "She typed the few facts herself and sees them all at a glance, so record checks add nothing."
         },
         {
-          "text": "Ask the finance analyst to check the forecast at the meeting, and use the hour to make the list reliable.",
+          "text": "Have the department manager approve it before it goes out to the team.",
           "correct": false,
-          "reason": "A reader's later look does not replace her own check of what she submits."
+          "reason": "Approval is for matters with real consequences; this would take time from two people."
+        },
+        {
+          "text": "Have a second colleague read it for clarity and tone before it goes out.",
+          "correct": false,
+          "reason": "Four lines to her own team do not need another reader."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
     },
     {
-      "id": "review-depth-and-escalation-q003",
-      "scenario": "An HR generalist has Claude summarise interview notes for five candidates and suggest whom to reject. The summaries are accurate where she checked them, and the hiring manager is away until Monday. A director says the suggestions can be acted on because the list is an internal document that candidates will not see. What is the right view?",
+      "id": "review-depth-and-escalation-q005",
+      "scenario": "A property officer has Claude fill the approved water shut-off notice with dates and street names from a contractor's schedule. It goes to 400 tenants, some of whom rely on home care and will arrange help around those dates. The draft reads well and the approved wording is unchanged. What review fits?",
       "select": 1,
       "options": [
         {
-          "text": "It may be acted on once she has confirmed that each summary matches the notes, since the facts are then sound.",
+          "text": "Read it through once herself for obvious slips and send it.",
           "correct": false,
-          "reason": "Accurate summaries do not make the judgment about whom to reject reviewed or accountable."
+          "reason": "A wrong date reads as smoothly as a right one, so reading alone cannot find it."
         },
         {
-          "text": "It may be acted on if the hiring manager approves the whole list by message before candidates are informed.",
-          "correct": false,
-          "reason": "One approval of a list is not a meaningful review of each decision, with power to change it."
-        },
-        {
-          "text": "It is a draft until a rejection is sent, so review and disclosure apply to the letters rather than the list.",
-          "correct": false,
-          "reason": "The decision is made from the list, so checking letters afterwards comes too late."
-        },
-        {
-          "text": "A qualified person must weigh each case before any rejection, and candidates must be told that AI was used.",
+          "text": "Check each date and street name against the contractor's schedule, then send it.",
           "correct": true,
-          "reason": "The list is used to reject people, a high-risk employment decision, whether or not it stays internal."
+          "reason": "The filled-in facts are what can be wrong and what people will act on, and the source settles them."
+        },
+        {
+          "text": "Have the department manager approve it before it goes out to the tenants.",
+          "correct": false,
+          "reason": "The wording is already approved, and another signature does not compare the dates with the schedule."
+        },
+        {
+          "text": "Have a second colleague read it for clarity and tone before it goes out.",
+          "correct": false,
+          "reason": "Clarity and tone come from the approved text; the risk lies in the inserted details."
         }
       ],
-      "source": "https://www.anthropic.com/legal/aup"
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
     }
   ]
 }

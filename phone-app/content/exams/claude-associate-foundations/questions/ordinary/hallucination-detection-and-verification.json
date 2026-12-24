@@ -8,9 +8,9 @@
       "select": 1,
       "options": [
         {
-          "text": "Remove the first reference and the sentences that rest on it, and keep the other two, whose authors she recognises.",
+          "text": "Find the other two in the library catalogue by title, then print the claims that the note assigns to them.",
           "correct": false,
-          "reason": "A familiar name does not show that the work exists or says what the note claims."
+          "reason": "Finding that a work exists does not show that it says what the note claims."
         },
         {
           "text": "Ask Claude to check the three references, correct any that are wrong and confirm which of them it is certain about.",
@@ -102,9 +102,9 @@
           "reason": "The other country's standard still frames the post, and a legally required local one may be missing."
         },
         {
-          "text": "Ask Claude for the international equivalents of each certificate and publish the combined list for candidates to choose from.",
+          "text": "Check that each listed certificate still exists on its issuer's website, then publish the list as it stands.",
           "correct": false,
-          "reason": "Equivalents built on the same default do not show what her country requires."
+          "reason": "A certificate can exist and still not be the one that this country and sector require."
         },
         {
           "text": "Ask again naming the country and sector, then confirm the requirements with the national regulator or professional body.",

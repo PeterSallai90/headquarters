@@ -3,29 +3,29 @@
   "pool": "ordinary",
   "questions": [
     {
-      "id": "output-evaluation-and-fitness-q001",
-      "scenario": "A sales operations analyst gets Claude's draft quarterly summary. The figures match the source file and the structure follows last quarter's report, which the director praised. The request asked for a risk note on every region below target, but the draft covers two of the four. The missing regions' data is in the uploaded file, and the summary is due tomorrow. How should she handle the draft?",
+      "id": "output-evaluation-and-fitness-q005",
+      "scenario": "An analyst asks Claude for a short note to her own team listing this month's four changes to the expense rules, taken from the approved policy memo. She compares it with the memo and finds all four changes there, correct and in plain words. The wording is a little stiffer than her own, and the team meeting starts soon. How should she treat the note?",
       "select": 1,
       "options": [
         {
-          "text": "Ready to use: the figures and structure are sound, so send it with a line saying that other regions can be discussed on request.",
-          "correct": false,
-          "reason": "A stated requirement is unmet, and the data to meet it is at hand before the deadline."
-        },
-        {
-          "text": "Needs revision: name the two missing regions, ask Claude to add their risk notes and then check the new version again.",
+          "text": "Ready to use: it does its job and has been compared with the memo, so she can send it as it is.",
           "correct": true,
-          "reason": "The gap is clear, the data is in the file and there is time, so targeted feedback can close it."
+          "reason": "It meets the need of an internal note; a slightly stiff style does not affect that."
         },
         {
-          "text": "Needs human correction: write the two missing notes herself, since Claude has already shown that it overlooks requirements.",
+          "text": "Needs revision: ask Claude for a warmer version, then compare that version with the memo once more.",
           "correct": false,
-          "reason": "No judgment that only she holds is involved; a precise request can fill an omission like this."
+          "reason": "Another round adds work and a fresh chance of error for a difference that does not matter here."
         },
         {
-          "text": "Start over: resend the original request in a new chat, so that the whole summary is produced again with the four regions included.",
+          "text": "Needs human correction: rewrite it in her own words, since a note under her name should sound like her.",
           "correct": false,
-          "reason": "Most of the draft is correct, and a fresh draft would need every figure checked again."
+          "reason": "Nothing in it is wrong, and voice matters little for a list of rule changes."
+        },
+        {
+          "text": "Needs a second review: have a colleague compare it with the memo as well before the team relies on it.",
+          "correct": false,
+          "reason": "She has already checked four items against the source, which is enough for this use."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/the-description-discernment-loop"
