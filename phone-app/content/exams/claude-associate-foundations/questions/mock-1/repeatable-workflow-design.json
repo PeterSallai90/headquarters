@@ -1,0 +1,95 @@
+{
+  "skill": "repeatable-workflow-design",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "repeatable-workflow-design-q101",
+      "scenario": "A payroll assistant built a Project and a Skill for the month-end checklist and is moving to another team in two weeks. A new colleague will own it. The assistant has written a page of notes and believes the steps are clear. Some choices, such as which differences to ignore, she makes without thinking. What should happen before she leaves?",
+      "select": 1,
+      "options": [
+        {
+          "text": "The assistant lengthens the notes to cover every step she can think of on her own.",
+          "correct": false,
+          "reason": "The choices she makes without thinking are the ones she is likely to leave out."
+        },
+        {
+          "text": "The colleague reads through the Skill and the notes and confirms that every step is understandable.",
+          "correct": false,
+          "reason": "Understanding on paper does not show that the result comes out right."
+        },
+        {
+          "text": "The assistant records one of her own runs for the colleague to watch later.",
+          "correct": false,
+          "reason": "Watching does not test whether the colleague can do it, and questions would come too late."
+        },
+        {
+          "text": "The colleague runs a real month-end with it while the assistant watches and fills the gaps.",
+          "correct": true,
+          "reason": "A real run by the new owner exposes the unstated choices while someone can still explain them."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices"
+    },
+    {
+      "id": "repeatable-workflow-design-q102",
+      "scenario": "Three officers take turns writing a weekly grant status update. The figures and notes live in Drive documents that several people edit daily. Each officer now pastes copies into a chat and words the instructions differently, so numbers go stale and the layout varies. The organisation permits the Drive connector. Which two changes help most? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Upload copies of the documents to the Project once, at the start of the quarter.",
+          "correct": false,
+          "reason": "A one-time copy goes stale within days."
+        },
+        {
+          "text": "Have each officer save a private prompt and compare the results once a month.",
+          "correct": false,
+          "reason": "Private prompts keep the variation that causes the problem."
+        },
+        {
+          "text": "Put the update's layout and rules in a shared Project's instructions for all three.",
+          "correct": true,
+          "reason": "Shared instructions replace three private wordings with one."
+        },
+        {
+          "text": "Use the Drive connector so that the current documents are read at writing time.",
+          "correct": true,
+          "reason": "The documents change daily, so reading them live stops stale copies."
+        },
+        {
+          "text": "Appoint one officer to write every update, so that the wording stays the same.",
+          "correct": false,
+          "reason": "It removes the rotation and leaves the stale-copy problem."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities"
+    },
+    {
+      "id": "repeatable-workflow-design-q103",
+      "scenario": "Each month a membership officer merges three export files, removes duplicate email addresses by fixed rules and counts members by type. She asks Claude afresh in words each time, and twice the counts were handled differently. The rules have not changed for years, and the result goes to the board. What should she set up?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A longer prompt that describes the rules in detail and is pasted in each month.",
+          "correct": false,
+          "reason": "Better wording helps, but each run still works out the steps afresh."
+        },
+        {
+          "text": "A saved script with the rules, run by code execution on each month's three files.",
+          "correct": true,
+          "reason": "The rules are fixed and the counts must agree, so the same code should apply them each time."
+        },
+        {
+          "text": "A Project that keeps last month's merged list as knowledge for Claude to follow.",
+          "correct": false,
+          "reason": "An old result does not fix how the next merge is carried out."
+        },
+        {
+          "text": "A second monthly run whose counts she compares with those of the first run.",
+          "correct": false,
+          "reason": "Comparing finds differences but does not stop them."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude"
+    }
+  ]
+}

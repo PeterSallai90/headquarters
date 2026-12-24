@@ -1,0 +1,123 @@
+{
+  "skill": "end-to-end-deliverable-workflows",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "end-to-end-deliverable-workflows-q101",
+      "scenario": "A manager asks a planner for a plan to reorganise a shared kitchen and storeroom. The catering team says the plan must add cold storage, and the safety officer says no new appliance can go on the existing circuit. There is no budget for rewiring this year. The planner is about to ask Claude for options and a timetable. What should happen first?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Ask Claude for a plan that meets the catering team's need, and note the safety concern.",
+          "correct": false,
+          "reason": "It silently decides the clash in favour of one side."
+        },
+        {
+          "text": "Ask Claude for a balanced plan that satisfies both teams as far as it finds that to be possible.",
+          "correct": false,
+          "reason": "Claude cannot make the trade-off that belongs to the people who own the requirements."
+        },
+        {
+          "text": "Start with research on cold storage options, and settle the requirements when choosing.",
+          "correct": false,
+          "reason": "Research on options that the circuit rules out wastes effort."
+        },
+        {
+          "text": "Take the clash to the manager and both teams, and agree which requirement gives way or how.",
+          "correct": true,
+          "reason": "The two requirements cannot both be met as stated, and a plan built on them would fail."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/project-planning-and-delegation"
+    },
+    {
+      "id": "end-to-end-deliverable-workflows-q102",
+      "scenario": "An analyst's research on the size of the local home-care market returns two figures that differ by a factor of two, both from reputable sources with links. The plan she is writing uses the figure to decide how many staff to hire. Her director wants one number on the summary slide. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Put the average of the two figures on the slide, with both reputable sources cited beneath it.",
+          "correct": false,
+          "reason": "An average of two different measures describes neither."
+        },
+        {
+          "text": "Use the newer figure, because more recent market data is the more reliable.",
+          "correct": false,
+          "reason": "Newer may still measure something else than the plan needs."
+        },
+        {
+          "text": "Read how each source defines the market and period, then report the basis of the figure used.",
+          "correct": true,
+          "reason": "Such gaps often come from definitions or years, and hiring depends on which fits the plan."
+        },
+        {
+          "text": "Ask Claude which of the two figures is right and put its answer on the slide.",
+          "correct": false,
+          "reason": "Without the definitions Claude can only guess, and the difference stays unexplained."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-for-small-businesses/researching-with-ai"
+    },
+    {
+      "id": "end-to-end-deliverable-workflows-q103",
+      "scenario": "A logistics assistant has Claude analyse three monthly delivery files with code and recommend which depot needs more drivers. The result names one depot clearly. Finance's signed report gives the total number of deliveries for the quarter. A wrong recommendation would move two drivers. Which two checks should she make before writing the recommendation? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Ask Claude to run the same analysis again and see that it names the same depot.",
+          "correct": false,
+          "reason": "The same code on the same files repeats any error."
+        },
+        {
+          "text": "Look at how the code measured delay and treated rows with missing values.",
+          "correct": true,
+          "reason": "The ranking depends on these choices, which the headline result does not show."
+        },
+        {
+          "text": "Compare the total rows analysed with Finance's quarterly delivery figure.",
+          "correct": true,
+          "reason": "A matching total shows that no file or block of rows was dropped or counted twice."
+        },
+        {
+          "text": "Ask for a more detailed chart, so that the leading depot stands out more clearly.",
+          "correct": false,
+          "reason": "A clearer picture of the result does not test it."
+        },
+        {
+          "text": "Accept the figures, since code calculates them and they were not estimated by Claude.",
+          "correct": false,
+          "reason": "Code computes exactly what it was written to do, which may not be the right thing."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude"
+    },
+    {
+      "id": "end-to-end-deliverable-workflows-q104",
+      "scenario": "An office manager must suggest a place for a team lunch next month. The team is eight people, the spend is modest and the booking can be cancelled. She asks Claude for options near the office with vegetarian food. A colleague proposes a staged process with a requirements document, deep research and a scoring table. What is the sensible approach?",
+      "select": 1,
+      "options": [
+        {
+          "text": "One web search for a short list, then a quick look at the menus before booking.",
+          "correct": true,
+          "reason": "A small, cancellable choice needs a few current options and a glance to confirm them."
+        },
+        {
+          "text": "Write the requirements down and agree them with the team before any search begins.",
+          "correct": false,
+          "reason": "The needs are already clear and simple enough for one request."
+        },
+        {
+          "text": "Run Research across review sites and compile a cited report on each restaurant.",
+          "correct": false,
+          "reason": "A cited report is far more than an eight-person lunch needs."
+        },
+        {
+          "text": "Ask Claude from its own knowledge for names, and book the first one it suggests.",
+          "correct": false,
+          "reason": "Opening places and menus change, so current information and a quick look are needed."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/11095361-when-should-i-use-web-search-extended-thinking-and-research"
+    }
+  ]
+}
