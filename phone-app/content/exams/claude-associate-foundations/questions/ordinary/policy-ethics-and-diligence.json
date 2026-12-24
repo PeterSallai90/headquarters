@@ -46,9 +46,9 @@
           "reason": "This sets aside the policy and still puts work data outside the governed account."
         },
         {
-          "text": "Stop the personal use, seek fast approval for the task on the company account and report the slow route.",
+          "text": "Stop the personal use, report it and the slow route to the policy owner, and seek fast approval on the company account.",
           "correct": true,
-          "reason": "Work data belongs on the governed account once approved, and the slow route that drove staff around it needs fixing."
+          "reason": "Donor details have already been outside the governed account, so the use is reported; a quick approved route removes its cause."
         },
         {
           "text": "Suspend AI drafting of funding letters until the policy owner has reviewed the whole policy.",

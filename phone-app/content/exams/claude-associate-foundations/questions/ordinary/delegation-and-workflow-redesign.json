@@ -38,7 +38,7 @@
         {
           "text": "Claude does the step by itself, and anyone who notices a slip puts it right.",
           "correct": true,
-          "reason": "Filing here is low in stakes and undone in seconds, so approval or sampling is not worth its cost."
+          "reason": "Filing here is low in stakes and undone in seconds, so a person need not approve each item before it is filed."
         },
         {
           "text": "Claude drafts each one, and a staff member approves it before it takes effect.",
@@ -60,7 +60,7 @@
     },
     {
       "id": "delegation-and-workflow-redesign-q006",
-      "scenario": "A hotel group's service team answers written complaints, and many answers offer a refund or credit. The right amount depends on what went wrong and on the guest's history, a sent offer binds the company and there are too many to write from nothing. How should the replies be assigned?",
+      "scenario": "A hotel group's service team answers written requests to change or cancel bookings, and many answers offer a refund or credit. The right amount depends on the reason and on the guest's history, a sent offer binds the company and there are too many to write from nothing. How should the replies be assigned?",
       "select": 1,
       "options": [
         {

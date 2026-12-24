@@ -51,9 +51,9 @@
           "reason": "Working from only what the task needs leaves far less that could point to anyone."
         },
         {
-          "text": "Use a Project restricted to the HR team, and confirm that only colleagues with a right to see the case can open it.",
+          "text": "Keep the upload in the company's Claude account, whose plan does not use what staff enter there to train its models.",
           "correct": false,
-          "reason": "Restricting who sees it does not make identifiable data permitted."
+          "reason": "Not training on the file does not make identifiable data permitted."
         },
         {
           "text": "Ask Claude to anonymise the remaining details first and to work only from its own cleaned version.",
