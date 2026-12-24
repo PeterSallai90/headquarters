@@ -115,57 +115,57 @@
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
     },
     {
-      "id": "review-depth-and-escalation-q007",
-      "scenario": "A physiotherapy clinic has its receptionist use Claude to draft an exercise and diet plan for a named patient recovering from knee surgery, based on her notes. The receptionist has no clinical training. The draft looks sensible and the patient collects it this afternoon. What must happen before it reaches her?",
-      "select": 1,
-      "options": [
-        {
-          "text": "The receptionist compares it with the clinic's printed leaflet and hands it over.",
-          "correct": false,
-          "reason": "A leaflet comparison by an untrained person does not judge this patient's case."
-        },
-        {
-          "text": "It goes out with a line saying it is general guidance and not medical advice.",
-          "correct": false,
-          "reason": "A plan built from her notes is individual advice, whatever the label says."
-        },
-        {
-          "text": "The receptionist reads it for errors and asks the patient to report any pain.",
-          "correct": false,
-          "reason": "Her reading is not qualified, and a report of pain comes after the harm."
-        },
-        {
-          "text": "A physiotherapist reviews and may change it, and the patient is told AI helped.",
-          "correct": true,
-          "reason": "Health advice to an individual needs qualified review before delivery, plus disclosure."
-        }
-      ],
-      "source": "https://www.anthropic.com/legal/aup"
-    },
-    {
       "id": "review-depth-and-escalation-q008",
-      "scenario": "A physiotherapy clinic's receptionist uses Claude to draft a short seasonal item for the waiting room screen, reminding visitors to drink water and wear sensible shoes on icy days. It names no patient and gives no treatment advice. It can be changed at any moment. What review does it need?",
+      "scenario": "A physiotherapy clinic's receptionist has Claude draft a winter note for the waiting room screen, reminding visitors to drink water and wear shoes with grip on icy days. It names no patient and gives no treatment or exercises. A colleague says that anything about health from a clinic needs a clinician, but the physiotherapists are fully booked. What review does it need?",
       "select": 1,
       "options": [
         {
           "text": "The receptionist reads it for errors and sense, then puts it up.",
           "correct": true,
-          "reason": "General everyday reminders carry little risk and are easily changed."
+          "reason": "An everyday reminder with no treatment advice carries little risk and is easily changed."
         },
         {
-          "text": "A physiotherapist reviews and signs it off before it appears.",
+          "text": "A physiotherapist checks the content, changes it if needed and approves it first.",
           "correct": false,
-          "reason": "This is not individual health advice, so clinical sign-off adds little."
+          "reason": "This is not health advice for anyone, so a clinician's time adds little here."
         },
         {
-          "text": "It goes up with a line saying it is not medical advice.",
+          "text": "It goes up today with a line saying it is general information, not medical advice.",
           "correct": false,
-          "reason": "It gives no medical advice, and the line does not replace reading it."
+          "reason": "The line adds nothing to a shoe reminder and does not replace reading it."
         },
         {
-          "text": "The practice manager and a physiotherapist each approve it.",
+          "text": "It goes up today, and a physiotherapist looks it over at the end of the week.",
           "correct": false,
-          "reason": "Two approvals are out of proportion to a note about water and shoes."
+          "reason": "It would be on the screen before anyone had checked it for plain errors."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    },
+    {
+      "id": "review-depth-and-escalation-q009",
+      "scenario": "A physiotherapy clinic's receptionist asks Claude for knee exercises to show on the waiting room screen. Claude writes them from its general knowledge, with no clinic material. The screen can be changed at any moment, and no patient is named. Many people who wait there are recovering from knee surgery and may try what they see. What review does it need?",
+      "select": 1,
+      "options": [
+        {
+          "text": "The receptionist reads it for errors and sense, then puts it up.",
+          "correct": false,
+          "reason": "She cannot judge whether an exercise is safe for a knee after surgery."
+        },
+        {
+          "text": "A physiotherapist checks the content, changes it if needed and approves it first.",
+          "correct": true,
+          "reason": "People may act on it and be hurt, so someone qualified must judge it before it is seen."
+        },
+        {
+          "text": "It goes up today with a line saying it is general information, not medical advice.",
+          "correct": false,
+          "reason": "A label does not stop a recovering patient from trying an unsuitable exercise."
+        },
+        {
+          "text": "It goes up today, and a physiotherapist looks it over at the end of the week.",
+          "correct": false,
+          "reason": "Patients would see and try the exercises before anyone qualified had judged them."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"

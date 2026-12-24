@@ -121,28 +121,28 @@
     },
     {
       "id": "output-evaluation-and-fitness-q006",
-      "scenario": "A department head asked Claude which of two booking systems her team should take. The reply describes both accurately in a balanced overview and ends by saying that each has strengths. She has to name one to the finance office on Thursday, and she has already checked the facts. What should she do?",
+      "scenario": "A department head asked Claude which of two booking systems her team should take. The reply describes both accurately, and she has checked the facts. It ends by saying that each has strengths. She must name one to the finance office on Thursday. Her team cannot do without two features, which she never mentioned. What should she do next?",
       "select": 1,
       "options": [
         {
-          "text": "Use the overview as her answer, since it is accurate and treats both systems fairly.",
+          "text": "Ask Claude which of the two it would choose, with its main reason.",
           "correct": false,
-          "reason": "Finance needs a choice, which a balanced overview does not give."
+          "reason": "A choice made without her team's two features may name the wrong system."
         },
         {
-          "text": "Check each description against the vendors' current documents before going further.",
-          "correct": false,
-          "reason": "She has checked the facts, and the gap lies in what was delivered."
-        },
-        {
-          "text": "Send it back for a recommendation that weighs both against her team's main needs.",
+          "text": "Give Claude the two features and ask which system meets them, and where it falls short.",
           "correct": true,
-          "reason": "The output is correct but does not do the job it was asked for."
+          "reason": "The overview is correct but cannot serve the decision until the deciding needs are in it."
         },
         {
-          "text": "Ask for a longer overview with more detail on the strengths of each system.",
+          "text": "Ask for a table setting both systems side by side on price, support and features.",
           "correct": false,
-          "reason": "More description moves no closer to naming one system."
+          "reason": "A neater comparison still does not know which features decide the matter."
+        },
+        {
+          "text": "Ask for the case for each system as its strongest supporter would put it.",
+          "correct": false,
+          "reason": "Two one-sided cases add argument but no test against what her team needs."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
@@ -177,35 +177,35 @@
     },
     {
       "id": "output-evaluation-and-fitness-q008",
-      "scenario": "A sales trainee practises price negotiations with Claude, which plays a buyer. She wants to be ready for a buyer known to push hard. So far Claude's buyer gives way after one polite reply, though the wording is natural and the facts about the product are right. What is the best response?",
+      "scenario": "A sales trainee rehearses price talks with Claude, which plays a buyer and answers turn by turn. In five rounds she has kept her full price every time and now feels ready. The wording is natural and the product facts are right. The real buyer she will meet has never paid full price. What should she do?",
       "select": 1,
       "options": [
         {
-          "text": "Carry on with more rounds, since the dialogue is natural and the product facts hold.",
+          "text": "Tell Claude to play the other person, one turn at a time, and wait for her replies.",
           "correct": false,
-          "reason": "The way Claude behaves does not prepare her for a hard buyer."
+          "reason": "Claude already answers turn by turn, and that has not made the buyer any tougher."
         },
         {
-          "text": "Start a new chat with the same request and see whether the next buyer is tougher.",
-          "correct": false,
-          "reason": "Nothing in the request asks for resistance, so a new chat leaves that to chance."
-        },
-        {
-          "text": "Check the product facts in each of the buyer's replies before the next round.",
-          "correct": false,
-          "reason": "The facts are right already and are not what makes the practice weak."
-        },
-        {
-          "text": "Tell Claude to hold out, reject weak arguments and concede only for a reason.",
+          "text": "Tell Claude to push back hard, reject weak points and give way only for good reasons.",
           "correct": true,
-          "reason": "The fault is in how Claude behaves in the exchange, which she can redirect."
+          "reason": "The rehearsal is too easy to prepare her, and this changes how the buyer behaves."
+        },
+        {
+          "text": "Ask Claude for a script of both sides, with strong replies to likely objections.",
+          "correct": false,
+          "reason": "A script gives her lines to read, not a buyer who resists her."
+        },
+        {
+          "text": "Ask Claude to stop after each of her turns and comment on how she put it.",
+          "correct": false,
+          "reason": "Comments on her wording leave a buyer who still gives in."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
     },
     {
       "id": "output-evaluation-and-fitness-q009",
-      "scenario": "A recruiter has Claude draft an advertisement for a school kitchen assistant from last year's text. It reads well, and pay, hours and closing date are correct. It asks for \"a young, energetic team player\" with a driving licence, although the job involves no driving. Which TWO checks matter most before publishing?",
+      "scenario": "A recruiter has Claude draft an advertisement for a school kitchen assistant from last year's text. It reads well, and she has checked pay, hours and closing date against the post record. It asks for \"a young, energetic team player\" with a driving licence. The kitchen manager says the job involves no driving. Which TWO things should she do before publishing?",
       "select": 2,
       "options": [
         {
@@ -214,24 +214,24 @@
           "reason": "A licence that the job does not need shuts out suitable applicants."
         },
         {
-          "text": "Read the wording as an applicant for wording that screens out groups unfairly.",
+          "text": "Read the wording as an applicant might, looking for groups it puts off.",
           "correct": true,
           "reason": "\"Young\" discourages people by age, whatever the other facts show."
         },
         {
-          "text": "Compare the advert's length and tone with other posts on the job board.",
+          "text": "Compare it with last year's advertisement to see that nothing was lost.",
           "correct": false,
-          "reason": "Matching other adverts does not find an unfair or needless requirement."
+          "reason": "Last year's text is where the requirements came from, so matching it keeps them."
         },
         {
-          "text": "Ask Claude for a livelier version and pick whichever draws more interest.",
+          "text": "Add a line saying that applicants of all ages and backgrounds are welcome.",
           "correct": false,
-          "reason": "A livelier style leaves the two problems in the requirements."
+          "reason": "A welcoming line does not remove the words that still ask for a young person."
         },
         {
-          "text": "Run a spelling and layout check against the school's house style.",
+          "text": "Have the head teacher confirm that it sounds like the school.",
           "correct": false,
-          "reason": "Neat presentation does not address who is being shut out."
+          "reason": "Approval of the style does not test who is shut out."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
