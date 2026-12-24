@@ -1,0 +1,95 @@
+{
+  "skill": "repeatable-workflow-design",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "repeatable-workflow-design-q201",
+      "scenario": "Four site supervisors at a construction firm use the same shared Project to turn daily notes into a progress report. Reports differ widely: one supervisor pastes bullet points, one writes a story and one sends photos with captions. Items such as delays and visitors often go missing. The instructions describe the report well. What should be added?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A short input form that asks for each item, including \"none\", before drafting.",
+          "correct": true,
+          "reason": "The variation comes from what goes in, and a form makes missing items visible."
+        },
+        {
+          "text": "A longer description of the report, with more detail on tone and layout.",
+          "correct": false,
+          "reason": "The output is already well described; missing facts cannot be written from layout rules."
+        },
+        {
+          "text": "An instruction to infer likely delays and visitors when a supervisor omits them.",
+          "correct": false,
+          "reason": "Inferred events in a site record would be invented."
+        },
+        {
+          "text": "Four Projects, one for each supervisor, tuned to that person's way of writing.",
+          "correct": false,
+          "reason": "This accepts the differences and multiplies what has to be maintained."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency"
+    },
+    {
+      "id": "repeatable-workflow-design-q202",
+      "scenario": "A lab coordinator built a weekly safety summary that she now hands to a colleague. It works from her own account: her chats hold the explanations, her memory holds the site quirks and her drive connector reaches the files. She moves to another unit next month. Which two steps make the handover work? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Write the method and site quirks into a shared Project or Skill the colleague can edit.",
+          "correct": true,
+          "reason": "Knowledge held in her chats and memory would not move with the task."
+        },
+        {
+          "text": "Have the colleague connect their own account and confirm they can open each source file.",
+          "correct": true,
+          "reason": "The connector uses each person's permissions, so her access says nothing about theirs."
+        },
+        {
+          "text": "Give the colleague her sign-in details, so that the workflow keeps working unchanged.",
+          "correct": false,
+          "reason": "Sharing credentials breaks accountability and is not a handover."
+        },
+        {
+          "text": "Send the colleague last week's finished summary to copy as the pattern.",
+          "correct": false,
+          "reason": "One output shows the form but not the sources, quirks or checks."
+        },
+        {
+          "text": "Stay available to run the summary for the colleague after she has moved.",
+          "correct": false,
+          "reason": "That keeps the dependency and leaves no new owner."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities"
+    },
+    {
+      "id": "repeatable-workflow-design-q203",
+      "scenario": "A cinema manager does a weekly attendance summary alone. The ticket system exports one file every Monday, and she already has a saved prompt that works on it. A colleague proposes building a connector to the ticket system so the data flows in. It would take days and needs IT approval. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Keep uploading the weekly export and using her saved prompt.",
+          "correct": true,
+          "reason": "One file a week is a trivial step, so the connector would cost far more than it saves."
+        },
+        {
+          "text": "Build the connector, so that the summary uses live data from the ticket system.",
+          "correct": false,
+          "reason": "Live data matters when figures change between uses, not for a weekly export."
+        },
+        {
+          "text": "Replace the saved prompt with a Skill that describes the connector she may get later.",
+          "correct": false,
+          "reason": "A Skill for a future setup adds work without changing anything now."
+        },
+        {
+          "text": "Put each week's export into a Project, so that all the history is there to search.",
+          "correct": false,
+          "reason": "History would help trend questions, which the weekly summary does not ask."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/building-effective-agents"
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "skill": "delegation-and-workflow-redesign",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "delegation-and-workflow-redesign-q201",
+      "scenario": "A community foundation receives 300 small grant applications a round. Staff propose that Claude reads them. Awards affect which local groups survive, trustees answer publicly for each decision, and the forms are often messy. Claude can extract facts and compare them with the written criteria. Which two steps should people keep? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Deciding which applications receive money and how much.",
+          "correct": true,
+          "reason": "Trustees answer publicly for decisions that affect groups' survival."
+        },
+        {
+          "text": "Checking the applications Claude reads as ineligible before they are refused.",
+          "correct": true,
+          "reason": "A misread messy form would silently remove a group, so refusals need a person's look."
+        },
+        {
+          "text": "Copying each applicant's details from the form into the review spreadsheet.",
+          "correct": false,
+          "reason": "This is routine extraction that Claude can do with spot checks."
+        },
+        {
+          "text": "Counting how many applications come from each district for the annual report.",
+          "correct": false,
+          "reason": "Counting is easy to verify and calls for no judgment."
+        },
+        {
+          "text": "Sending the standard message that confirms an application has arrived.",
+          "correct": false,
+          "reason": "A fixed receipt carries no judgment and little risk."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-delegation"
+    },
+    {
+      "id": "delegation-and-workflow-redesign-q202",
+      "scenario": "A council records office wants to try AI in one step first and learn from it. Candidates are: suggesting file titles that a clerk accepts or changes, deciding which records to destroy, answering legal requests for records and merging duplicate citizen files. None has used AI before. Which step should they start with?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Suggesting file titles that a clerk accepts or changes.",
+          "correct": true,
+          "reason": "Mistakes are visible and harmless, so the office can learn safely where AI helps."
+        },
+        {
+          "text": "Deciding which records to destroy under the retention schedule.",
+          "correct": false,
+          "reason": "Destruction cannot be undone, which makes it a poor first trial."
+        },
+        {
+          "text": "Answering legal requests for records, where staff time is most scarce.",
+          "correct": false,
+          "reason": "The saving could be large, but errors carry legal weight and reach the public."
+        },
+        {
+          "text": "Merging duplicate citizen files, which is tedious and follows rules.",
+          "correct": false,
+          "reason": "A wrong merge mixes two people's records and is hard to unpick."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-delegation"
+    },
+    {
+      "id": "delegation-and-workflow-redesign-q203",
+      "scenario": "A wholesaler has Claude propose credit limit changes, and one manager approves them. She now receives 400 a day and clicks through them in minutes. Most changes are tiny. A few raise a limit sharply for customers with late payments, and two of those led to losses. How should the step be redesigned?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Let small changes pass under written rules and have her study the large or risky ones.",
+          "correct": true,
+          "reason": "Her attention goes where loss can happen, so approval becomes a real review again."
+        },
+        {
+          "text": "Keep approval on every change and remind her to read each one with care.",
+          "correct": false,
+          "reason": "No reminder makes 400 careful reviews a day realistic."
+        },
+        {
+          "text": "Remove the approval step, since in practice it no longer catches anything.",
+          "correct": false,
+          "reason": "That leaves the sharp increases, which caused the losses, with no check."
+        },
+        {
+          "text": "Ask Claude to add a confidence note to each change and approve the confident ones.",
+          "correct": false,
+          "reason": "Claude's confidence does not reflect the business risk of a large increase."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-delegation"
+    }
+  ]
+}

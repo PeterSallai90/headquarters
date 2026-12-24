@@ -1,0 +1,95 @@
+{
+  "skill": "capability-communication",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "capability-communication-q201",
+      "scenario": "A tourist office director plans a kiosk where Claude answers visitors. She assumes it knows today's ferry cancellations and museum closures, \"because it has read the internet\". The planned setup gives Claude last year's brochure and no web search or connection to any live system. What should the project lead explain?",
+      "select": 1,
+      "options": [
+        {
+          "text": "It cannot know today's changes unless it is connected to a current source of them.",
+          "correct": true,
+          "reason": "Training and a brochure are both from the past, and no live source is in the setup."
+        },
+        {
+          "text": "It knows recent events in general and will be right about most closures on a given day.",
+          "correct": false,
+          "reason": "Claude has no knowledge of today's events without a tool or source that supplies them."
+        },
+        {
+          "text": "It will know the changes once the brochure is uploaded again at the start of each season.",
+          "correct": false,
+          "reason": "A seasonal upload still cannot carry same-day cancellations."
+        },
+        {
+          "text": "It will notice when its information is out of date and will say so to each visitor.",
+          "correct": false,
+          "reason": "It may warn about age, but it cannot detect a cancellation it has never been told of."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/knowledge"
+    },
+    {
+      "id": "capability-communication-q202",
+      "scenario": "A removals company owner believes Claude \"just finishes sentences\" and so cannot help with his job records. His office manager knows it can analyse a spreadsheet with code execution, and has a year of anonymised jobs with quoted and actual hours. The owner is sceptical of demonstrations. How should she show what is realistic?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Run it on the anonymised jobs, check some results by hand and show what held up.",
+          "correct": true,
+          "reason": "A checked trial on his own data answers both the doubt and what can be relied on."
+        },
+        {
+          "text": "Explain how language models work, so that he sees why the belief is out of date.",
+          "correct": false,
+          "reason": "An explanation may not persuade a sceptic and shows nothing about his records."
+        },
+        {
+          "text": "Show him a polished vendor example of spreadsheet analysis from another industry.",
+          "correct": false,
+          "reason": "He distrusts demonstrations, and it says little about his data."
+        },
+        {
+          "text": "Tell him it can handle all the job analysis and will save the office most of its time.",
+          "correct": false,
+          "reason": "This overstates the case before anything has been tried."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-for-small-businesses/ai-capabilities-and-limits"
+    },
+    {
+      "id": "capability-communication-q203",
+      "scenario": "A school transport office will use Claude to draft route change letters to parents. The parents' council asks how people stay in control. In the plan, a dispatcher checks stops and times against the route system, a named officer signs each letter and parents have a phone line for errors. Which two points should the answer include? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Who checks what before a letter is sent, and who is accountable for it.",
+          "correct": true,
+          "reason": "It shows the real oversight in the plan in terms parents can follow."
+        },
+        {
+          "text": "That drafts can contain mistakes, and how a parent can report one quickly.",
+          "correct": true,
+          "reason": "It is honest about limits and names the route for catching what slips through."
+        },
+        {
+          "text": "That the letters are accurate, because the AI works from the official route data.",
+          "correct": false,
+          "reason": "The draft can still be wrong, which is why the dispatcher checks it."
+        },
+        {
+          "text": "A technical description of the model and how it produces text from prompts.",
+          "correct": false,
+          "reason": "Accurate perhaps, but it does not answer who is in control."
+        },
+        {
+          "text": "That staff will review the process if a number of complaints builds up.",
+          "correct": false,
+          "reason": "This leaves out the check that already happens before sending."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    }
+  ]
+}

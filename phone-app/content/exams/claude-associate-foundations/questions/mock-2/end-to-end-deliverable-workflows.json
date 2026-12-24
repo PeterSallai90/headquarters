@@ -1,0 +1,95 @@
+{
+  "skill": "end-to-end-deliverable-workflows",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "end-to-end-deliverable-workflows-q201",
+      "scenario": "A credit union's manager has a checked research report on why young members close their accounts, with findings from her data and public studies. The board asked for a plan it can approve in May. Claude's draft repeats the findings and ends with \"improve the mobile experience\". What should she ask for next?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Turn each main finding into actions with an owner, cost, date and measure, for her to check.",
+          "correct": true,
+          "reason": "The research is done; what is missing is the step from findings to something the board can approve."
+        },
+        {
+          "text": "Run more research on mobile banking, so that the final recommendation has wider support.",
+          "correct": false,
+          "reason": "More evidence does not turn a vague line into tasks, owners and dates."
+        },
+        {
+          "text": "Shorten the findings and put the recommendation at the start of the document.",
+          "correct": false,
+          "reason": "Better order helps reading, but the recommendation would still be too vague to approve."
+        },
+        {
+          "text": "Ask for a longer list of ideas for the app, so that the board has more to choose from.",
+          "correct": false,
+          "reason": "A list of ideas is not a plan, and it covers one finding only."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/project-planning-and-delegation"
+    },
+    {
+      "id": "end-to-end-deliverable-workflows-q202",
+      "scenario": "A gym chain's analyst is asked why members cancel. She uploads two years of cancellation records, which hold dates, sites and membership types but no reasons. Claude finds that cancellations rise in February and at one site. Her director wants the causes in the report on Friday. Which two things should she do? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Report where and when cancellations rise and state that the records do not show why.",
+          "correct": true,
+          "reason": "The data support the pattern only, and the director must not read it as a cause."
+        },
+        {
+          "text": "Propose how to collect reasons, such as a short question at cancellation.",
+          "correct": true,
+          "reason": "This gives the director a route to the answer the records cannot give."
+        },
+        {
+          "text": "Ask Claude for the most likely causes and present them as the findings.",
+          "correct": false,
+          "reason": "Plausible causes without data would be guesses presented as analysis."
+        },
+        {
+          "text": "Run the analysis again with more breakdowns until the causes become visible.",
+          "correct": false,
+          "reason": "No breakdown can show a field that was not recorded."
+        },
+        {
+          "text": "Use published studies of gym cancellations as the causes for this chain.",
+          "correct": false,
+          "reason": "Studies may suggest questions to ask, but they do not show why these members left."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/knowledge"
+    },
+    {
+      "id": "end-to-end-deliverable-workflows-q203",
+      "scenario": "A port authority planner wants a proposal for new lorry parking. A colleague ran cited research on rest-time rules and traffic counts last week, and checked its sources. The rules and counts have not changed since. She is under time pressure and Research is available to her. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Give Claude the checked report and have it draft the proposal from it.",
+          "correct": true,
+          "reason": "Verified, current research can be reused, so the work moves to synthesis."
+        },
+        {
+          "text": "Run Research afresh on the same questions, so that the proposal has her own sources.",
+          "correct": false,
+          "reason": "This repeats finished work when nothing has changed."
+        },
+        {
+          "text": "Draft the proposal from Claude's general knowledge and add the report as an appendix.",
+          "correct": false,
+          "reason": "The body should rest on the checked facts, not sit beside them."
+        },
+        {
+          "text": "Have Claude check the report's citations once more before any drafting starts.",
+          "correct": false,
+          "reason": "They were checked last week; a second pass adds delay without a new reason."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/project-planning-and-delegation"
+    }
+  ]
+}
