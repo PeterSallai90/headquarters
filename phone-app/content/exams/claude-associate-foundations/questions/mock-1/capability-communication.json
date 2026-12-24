@@ -36,14 +36,14 @@
       "select": 1,
       "options": [
         {
-          "text": "With a detailed enough prompt, Claude will return identical wording on every run.",
+          "text": "A precise prompt with the footer quoted in it makes the output repeat, and the person checking confirms it.",
           "correct": false,
-          "reason": "Precise prompts make outputs more consistent but do not guarantee identical text."
+          "reason": "A precise prompt makes outputs more consistent, but it does not guarantee a fixed footer, and a check can miss a small change."
         },
         {
-          "text": "Claude is too variable for legal work, so the agency will stop using it for notices.",
+          "text": "An example of a finished notice in the request fixes the wording, so only the product details will change.",
           "correct": false,
-          "reason": "The drafting is checked and the exact part can be fixed, so this understates it."
+          "reason": "An example steers form and tone and still leaves room for differences from run to run."
         },
         {
           "text": "Drafts can differ between runs, so the footer is kept in a template and added unchanged.",
@@ -51,9 +51,9 @@
           "reason": "It states the limit honestly and protects the part that must be exact."
         },
         {
-          "text": "The person checking will rewrite the footer from memory whenever it has changed.",
+          "text": "The differences are small and a person reads each notice, so the footer can be drafted with the rest.",
           "correct": false,
-          "reason": "Fixed text belongs in a template, not in someone's memory."
+          "reason": "The footer must not vary, and small differences are exactly what a reader may pass."
         }
       ],
       "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency"
@@ -64,24 +64,24 @@
       "select": 1,
       "options": [
         {
-          "text": "First complete a course on how language models work and where they fail.",
+          "text": "Yes, after a short trial on old emails that you go through together and rate.",
           "correct": false,
-          "reason": "Tone edits that he reads himself do not call for training first."
+          "reason": "A rating round suits work others depend on; here he reads each email before it goes."
         },
         {
-          "text": "Yes: paste a draft, ask for a friendlier tone and read the result before sending.",
+          "text": "Yes: paste a draft, ask for a friendlier tone and read it before sending.",
           "correct": true,
-          "reason": "The task is one Claude does well, he checks each email and policy allows it."
+          "reason": "The task is one Claude does well, he reads each email and policy allows it."
         },
         {
-          "text": "It can try, but a manager should approve each rewritten email before it goes out.",
+          "text": "Yes, but first save a list of tone rules in a Project, so every rewrite follows them.",
           "correct": false,
-          "reason": "Internal emails that the writer reads need no extra approval."
+          "reason": "A handful of emails needs no setup, and he has no agreed rules to store."
         },
         {
-          "text": "It can rewrite them perfectly, so he can send the results without reading them.",
+          "text": "Yes, but first go through how AI can be wrong, then start with unimportant emails.",
           "correct": false,
-          "reason": "This overstates it: a rewrite can change meaning, so he should read it."
+          "reason": "A briefing and a staged start add nothing when he reads every short email himself."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-for-small-businesses/ai-capabilities-and-limits"

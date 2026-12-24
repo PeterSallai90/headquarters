@@ -64,32 +64,32 @@
       "source": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities"
     },
     {
-      "id": "repeatable-workflow-design-q103",
-      "scenario": "Each month a membership officer merges three export files, removes duplicate email addresses by fixed rules and counts members by type. She asks Claude afresh in words each time, and twice the counts were handled differently. The rules have not changed for years, and the result goes to the board. What should she set up?",
+      "id": "repeatable-workflow-design-q104",
+      "scenario": "An officer has produced a new monthly survey report twice with Claude. Each time the officer's manager changed which questions matter, which charts to show and the order, and will review the format again after next month's meeting. A colleague urges the officer to package the work as a Skill with a script now, so that it is settled. What should the officer do?",
       "select": 1,
       "options": [
         {
-          "text": "A longer prompt that describes the rules in detail and is pasted in each month.",
-          "correct": false,
-          "reason": "Better wording helps, but each run still works out the steps afresh."
-        },
-        {
-          "text": "A saved script with the rules, run by code execution on each month's three files.",
+          "text": "Keep working in chats, note what changes, and package it once the format settles.",
           "correct": true,
-          "reason": "The rules are fixed and the counts must agree, so the same code should apply them each time."
+          "reason": "A Skill pays off for a method stable enough to capture, and this one is still changing."
         },
         {
-          "text": "A Project that keeps last month's merged list as knowledge for Claude to follow.",
+          "text": "Build the Skill from the second report now and revise it after each review.",
           "correct": false,
-          "reason": "An old result does not fix how the next merge is carried out."
+          "reason": "The method is due to change again, so the upkeep starts before the benefit."
         },
         {
-          "text": "A second monthly run whose counts she compares with those of the first run.",
+          "text": "Write a script for the calculations now and leave the charts and order to chats.",
           "correct": false,
-          "reason": "Comparing finds differences but does not stop them."
+          "reason": "Which questions matter is still changing, so the calculations may change too."
+        },
+        {
+          "text": "Ask the manager to fix the second report's format, so that the Skill can be built.",
+          "correct": false,
+          "reason": "It lets the tool decide what the report should be before the need is clear."
         }
       ],
-      "source": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude"
+      "source": "https://academy.claude.com/courses/claude-101/working-with-skills"
     }
   ]
 }

@@ -4,28 +4,28 @@
   "questions": [
     {
       "id": "end-to-end-deliverable-workflows-q101",
-      "scenario": "A manager asks a planner for a plan to reorganise a shared kitchen and storeroom. The catering team says the plan must add cold storage, and the safety officer says no new appliance can go on the existing circuit. There is no budget for rewiring this year. The planner is about to ask Claude for options and a timetable. What should happen first?",
+      "scenario": "A manager asks a planner for a plan to reorganise a shared kitchen and storeroom. The catering team says the plan must add cold storage, and the safety officer says no new appliance can go on the existing circuit. There is no budget for rewiring this year. The manager wants options next week and both teams can meet tomorrow. What should happen first?",
       "select": 1,
       "options": [
         {
-          "text": "Ask Claude for a plan that meets the catering team's need, and note the safety concern.",
+          "text": "Ask Claude for several options, each stating openly which requirement it gives up.",
           "correct": false,
-          "reason": "It silently decides the clash in favour of one side."
+          "reason": "Useful later, but the owners can settle the clash tomorrow before options are built."
         },
         {
-          "text": "Ask Claude for a balanced plan that satisfies both teams as far as it finds that to be possible.",
+          "text": "Ask Claude to research cold storage that needs no new appliance, then plan around it.",
           "correct": false,
-          "reason": "Claude cannot make the trade-off that belongs to the people who own the requirements."
+          "reason": "It assumes the need can be met that way before the two teams have said so."
         },
         {
-          "text": "Start with research on cold storage options, and settle the requirements when choosing.",
+          "text": "Plan on the safety officer's limit, and list extra cold storage for next year's budget.",
           "correct": false,
-          "reason": "Research on options that the circuit rules out wastes effort."
+          "reason": "It decides the trade-off alone, which belongs to the manager and both teams."
         },
         {
-          "text": "Take the clash to the manager and both teams, and agree which requirement gives way or how.",
+          "text": "Take the clash to tomorrow's meeting and agree which requirement gives way or how.",
           "correct": true,
-          "reason": "The two requirements cannot both be met as stated, and a plan built on them would fail."
+          "reason": "The requirements cannot both be met as stated, and the people who own them are available."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/project-planning-and-delegation"
@@ -93,7 +93,7 @@
     },
     {
       "id": "end-to-end-deliverable-workflows-q104",
-      "scenario": "An office manager must suggest a place for a team lunch next month. The team is eight people, the spend is modest and the booking can be cancelled. She asks Claude for options near the office with vegetarian food. A colleague proposes a staged process with a requirements document, deep research and a scoring table. What is the sensible approach?",
+      "scenario": "An office manager must suggest a place for a team lunch next month. The team is eight people, the spend is modest and the booking can be cancelled. She knows two places nearby but wants something new with vegetarian food. A colleague proposes a staged process with a requirements note, deep research and a scoring table. What is the sensible approach?",
       "select": 1,
       "options": [
         {
@@ -102,19 +102,19 @@
           "reason": "A small, cancellable choice needs a few current options and a glance to confirm them."
         },
         {
-          "text": "Write the requirements down and agree them with the team before any search begins.",
+          "text": "A short note of needs agreed with the team, then one search against it.",
           "correct": false,
-          "reason": "The needs are already clear and simple enough for one request."
+          "reason": "The needs are already clear, and the choice can be cancelled."
         },
         {
-          "text": "Run Research across review sites and compile a cited report on each restaurant.",
+          "text": "A Research run on nearby places, followed by a check of its top choices.",
           "correct": false,
           "reason": "A cited report is far more than an eight-person lunch needs."
         },
         {
-          "text": "Ask Claude from its own knowledge for names, and book the first one it suggests.",
+          "text": "Ask Claude for places from its own knowledge, then phone each to confirm.",
           "correct": false,
-          "reason": "Opening places and menus change, so current information and a quick look are needed."
+          "reason": "Opening places and menus change, and a search gives current ones with less phoning."
         }
       ],
       "source": "https://support.claude.com/en/articles/11095361-when-should-i-use-web-search-extended-thinking-and-research"

@@ -37,28 +37,28 @@
     },
     {
       "id": "delegation-and-workflow-redesign-q102",
-      "scenario": "A florist's long-standing customer has written that her husband, who ordered flowers every anniversary, has died, and asks to stop the standing order. The shop uses Claude for most customer emails, sent after a quick check. The owner knew the couple for years, and the refund of the next payment is due today. How should the reply be handled?",
+      "scenario": "A florist's long-standing customer has written that her husband, who ordered flowers every anniversary, has died, and asks to stop the standing order. The shop uses Claude for most customer emails, sent after a quick check. The owner knew the couple for years and is in today. The next payment is due to be taken tomorrow. How should this be handled?",
       "select": 1,
       "options": [
         {
-          "text": "Claude drafts the condolence as usual and it is sent after the quick check.",
+          "text": "Claude drafts the reply from the owner's notes, and she checks and sends it.",
           "correct": false,
-          "reason": "A routine draft and glance would treat a personal loss like an ordinary order change."
+          "reason": "It keeps a person in charge, but the owner knew the couple and is there to write."
         },
         {
-          "text": "Claude sends a warm automatic reply at once, so that the customer is not kept waiting.",
+          "text": "A short confirmation from the usual Claude process goes now, and the owner writes next week.",
           "correct": false,
-          "reason": "An unreviewed message on a death is the wrong place for speed."
+          "reason": "It splits one delicate reply and sends a routine note to a grieving customer."
         },
         {
-          "text": "The owner writes the personal message herself and handles the refund with it.",
+          "text": "The owner writes to her personally, and the order is stopped today.",
           "correct": true,
-          "reason": "The message rests on a real relationship and empathy, which should come from the person who has them."
+          "reason": "The message rests on a real relationship, and the payment needs stopping before tomorrow."
         },
         {
-          "text": "Claude drafts three versions and the newest staff member picks the warmest one.",
+          "text": "The owner and Claude agree a standard bereavement reply for this and later cases.",
           "correct": false,
-          "reason": "The person who knew the couple is the one to speak, not a choice among drafts."
+          "reason": "A template suits strangers; this customer is known to the owner."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-delegation"
