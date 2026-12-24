@@ -46,50 +46,55 @@
           "reason": "This is stable, well-covered knowledge with a book at hand, so nothing more is needed."
         },
         {
-          "text": "Research, so that the explanation rests on many cited sources.",
+          "text": "An ordinary chat with web search on, so that each point comes with a link.",
           "correct": false,
-          "reason": "Research suits open or current questions that need many sources; a basic grammar point does not."
+          "reason": "Search helps with recent or obscure facts; this rule is old and she has the school's reference."
         },
         {
-          "text": "A new Project for teacher training, with the grammar book as knowledge.",
+          "text": "A Project for teacher training, with the grammar book added as knowledge.",
           "correct": false,
           "reason": "Worth it for recurring training work, not for one short explanation."
         },
         {
-          "text": "Web search, so that the explanation reflects the latest usage advice.",
+          "text": "Research, asking for a report on how the two tenses are usually taught.",
           "correct": false,
-          "reason": "The rule has not changed recently and she already has the school's reference."
+          "reason": "Research suits broad or open questions; she needs one point explained this afternoon."
         }
       ],
       "source": "https://support.claude.com/en/articles/11095361-when-should-i-use-web-search-extended-thinking-and-research"
     },
     {
-      "id": "capability-selection-q203",
-      "scenario": "After a planning session, a community centre manager has a whiteboard covered in handwritten activities, rooms and times. She wants it as a tidy list for staff before the board is wiped this evening. Her phone takes clear photos, and nothing on the board is confidential. What is the simplest way?",
-      "select": 1,
+      "id": "capability-selection-q204",
+      "scenario": "A tour planner must send a day plan this afternoon for 37 visitors. Boat departures changed this week and are posted on the operator's public website. Each boat takes 14 people, the museum admits one group every half hour, and the plan must add up exactly. Which two capabilities should she use? Select two.",
+      "select": 2,
       "options": [
         {
-          "text": "Photograph the board, upload the picture and ask Claude for a list, then compare the two.",
+          "text": "Web search, to read the operator's current departure times.",
           "correct": true,
-          "reason": "Claude can read images, so nothing needs retyping, and a comparison catches misread words."
+          "reason": "The times changed this week, so they must come from the current source."
         },
         {
-          "text": "Type the board's contents into a chat first and ask Claude to tidy up the list.",
-          "correct": false,
-          "reason": "This works but repeats by hand what reading the photo would do."
+          "text": "Code execution, to work out the groups and the time slots from the limits.",
+          "correct": true,
+          "reason": "Capacities and slots that must add up are safer calculated than estimated."
         },
         {
-          "text": "Connect the centre's drive, save the photo there and ask Claude to find it.",
+          "text": "Research, to gather a cited report on boat services and museum visits in the area.",
           "correct": false,
-          "reason": "A connector serves files kept in a service, and this is one picture for one use."
+          "reason": "A wide report is far more than one timetable from a known site."
         },
         {
-          "text": "Create a Project for planning sessions and add the photo to its knowledge.",
+          "text": "A Skill that holds the steps and limits for planning visitor days.",
           "correct": false,
-          "reason": "A Project helps if the material will be reused; here one list is needed tonight."
+          "reason": "A Skill pays off for a repeated method; this is one plan due today."
+        },
+        {
+          "text": "A connector to the company drive, to look for last year's day plan.",
+          "correct": false,
+          "reason": "An old plan cannot give this week's departures."
         }
       ],
-      "source": "https://support.claude.com/en/articles/8241126-upload-files-to-claude"
+      "source": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude"
     }
   ]
 }

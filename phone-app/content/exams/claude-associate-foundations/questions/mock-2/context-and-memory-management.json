@@ -4,28 +4,28 @@
   "questions": [
     {
       "id": "context-and-memory-management-q201",
-      "scenario": "A charity fundraiser with memory switched on wants to spend an evening testing absurd slogans in the voice of a pirate, to loosen up her thinking. She does not want any of it to shape how Claude writes her donor letters later, and she has no wish to keep the chat. Policy allows the activity. What fits?",
+      "scenario": "A charity fundraiser with memory switched on wants to spend an evening testing absurd slogans in a pirate's voice. None of it should shape later donor letters, and she does not want the chats listed beside her work, where colleagues pass her screen. Policy allows the activity, and the usual company retention is acceptable. What fits?",
       "select": 1,
       "options": [
         {
-          "text": "Open an incognito chat for the exercise.",
+          "text": "Use an incognito chat for the evening.",
           "correct": true,
-          "reason": "An incognito chat leaves no history and feeds nothing into memory, which is all she wants."
+          "reason": "It stays out of both chat history and memory, which covers her two wishes."
         },
         {
-          "text": "Use an ordinary chat and delete the pirate entries from memory the next day.",
+          "text": "Turn memory off for that chat before the first message.",
           "correct": false,
-          "reason": "This can work, but it relies on finding every trace afterwards."
+          "reason": "This keeps it out of memory, but the chat stays in her history."
         },
         {
-          "text": "Create a separate Project for the experiments, with its own instructions.",
+          "text": "Create a separate Project for the experiments.",
           "correct": false,
-          "reason": "A Project keeps memory apart but also keeps the chats, which she has no use for."
+          "reason": "A Project keeps its memory apart, but its chats are still saved and listed."
         },
         {
-          "text": "Start an ordinary chat and tell Claude at the end that the voice was a joke.",
+          "text": "Pause memory for her account until the evening is over.",
           "correct": false,
-          "reason": "A closing remark is a weaker control than not saving the chat at all."
+          "reason": "This stops new memories, but the chats remain in her history."
         }
       ],
       "source": "https://support.claude.com/en/articles/12260368-use-incognito-chats"
@@ -41,19 +41,19 @@
           "reason": "The relevant part is known, so less material gives Claude a clearer view."
         },
         {
-          "text": "The whole manual, so that no cross-reference to another chapter can be missed.",
+          "text": "The whole manual in a Project, asking him to name the variant in each question.",
           "correct": false,
-          "reason": "Completeness sounds safe, but unrelated pages already led to vague, mixed answers."
+          "reason": "Useful for many questions across the manual; here one known part holds the answer."
         },
         {
-          "text": "The contents page and a request to answer from general knowledge of such engines.",
+          "text": "The cooling chapter alone, to keep the material as small as possible.",
           "correct": false,
-          "reason": "General knowledge cannot give the facts of this engine variant."
+          "reason": "The appendix also covers cooling, so leaving it out risks missing a variant detail."
         },
         {
-          "text": "The manual in ten parts, one message after another, before asking the question.",
+          "text": "The contents page first, then whichever pages Claude says it needs.",
           "correct": false,
-          "reason": "All of it still ends up in the context, with the same noise."
+          "reason": "He already knows which chapter and appendix apply, so this only adds turns."
         }
       ],
       "source": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"

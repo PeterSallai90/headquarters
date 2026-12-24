@@ -8,24 +8,24 @@
       "select": 1,
       "options": [
         {
-          "text": "Switch to a more capable model for this chat and keep the fast one for daily work.",
+          "text": "Switch to a more capable model for this task.",
           "correct": true,
-          "reason": "One hard, costly-to-get-wrong task justifies the stronger model; the routine work does not."
+          "reason": "One hard task that is costly to get wrong justifies the stronger model."
         },
         {
-          "text": "Change her default to the most capable model, so that no hard case is missed.",
+          "text": "Make the more capable model her default from today.",
           "correct": false,
-          "reason": "This serves today's task but spends more and waits longer on every routine letter."
+          "reason": "This spends more and waits longer on the routine letters, which already go well."
         },
         {
-          "text": "Stay with the fast model and ask it to work through the amendments step by step.",
+          "text": "Stay on the fast model and give it the amendments one at a time.",
           "correct": false,
-          "reason": "Step-by-step helps, but layered amendments with real consequences call for more capability."
+          "reason": "Smaller steps help, but the amendments interact and this case calls for more capability."
         },
         {
-          "text": "Stay with the fast model and run the question several times to compare answers.",
+          "text": "Stay on the fast model and raise the effort where her plan allows it.",
           "correct": false,
-          "reason": "Repeats can agree on the same misreading and do not add capability."
+          "reason": "More effort helps with careful steps, but a stronger model is the surer choice for this case."
         }
       ],
       "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
@@ -36,83 +36,83 @@
       "select": 1,
       "options": [
         {
-          "text": "Move the session to a faster model, or lower the effort, to keep pace with the room.",
+          "text": "Move to a faster model for these sessions.",
           "correct": true,
           "reason": "Quantity and quick turns matter here, and weak names cost nothing because they are discarded."
         },
         {
-          "text": "Keep the strong model and ask for a hundred names at once, so that they wait less often.",
+          "text": "Keep the capable model and ask for a hundred names at each turn.",
           "correct": false,
-          "reason": "Fewer waits, but the session depends on reacting to each new theme."
+          "reason": "Fewer turns, but the session depends on reacting to each new theme."
         },
         {
-          "text": "Keep the strong model and have it check each name for trademark conflicts too.",
+          "text": "Make the faster model the default for all the team's work.",
           "correct": false,
-          "reason": "This makes turns slower, and the lawyer does that check later."
+          "reason": "The session calls for speed, which says nothing about the team's other tasks."
         },
         {
-          "text": "Keep the settings and prepare the themes in advance, so names are ready beforehand.",
+          "text": "Keep the capable model and prepare names for likely themes beforehand.",
           "correct": false,
-          "reason": "Preparation suits a fixed agenda; this session follows ideas as they arise."
+          "reason": "The themes arise during the session, so preparation cannot follow them."
         }
       ],
       "source": "https://support.claude.com/en/articles/8664678-change-the-model-effort-and-thinking-settings"
     },
     {
-      "id": "model-and-effort-selection-q203",
-      "scenario": "An insurer's post room tested a faster model for routing incoming letters to departments. On 200 real letters it matched the capable model except on formal complaints, where it missed four of twenty. A missed complaint breaks a legal reply deadline. The faster model costs far less, and volume is high. What should they do?",
+      "id": "model-and-effort-selection-q205",
+      "scenario": "An insurer's post room tested a faster model for routing letters to departments. On 200 real letters it matched the capable model except on formal complaints, which have a legal reply deadline. The routing prompt names the departments but does not say what counts as a formal complaint. Volume is high and cost matters. What should they do?",
       "select": 1,
       "options": [
         {
-          "text": "Keep the capable model for complaint detection and use the faster one where it matched.",
+          "text": "Keep the capable model for now, define complaints in the prompt and retest the faster one.",
           "correct": true,
-          "reason": "The test shows where quality differs and where the difference is costly, so the split follows it."
+          "reason": "The costly misses may come from the prompt, and a retest shows whether the saving is safe."
         },
         {
-          "text": "Adopt the faster model for all letters, since it matched on the great majority of the test.",
+          "text": "Use the faster model and have a clerk check every letter it sends to the complaints team.",
           "correct": false,
-          "reason": "The overall rate hides that the misses fall on the letters with a legal deadline."
+          "reason": "The missed complaints are the ones it sends somewhere else."
         },
         {
-          "text": "Reject the faster model and keep the capable one for every letter that comes in.",
+          "text": "Raise the faster model's effort and adopt it if its overall match rate improves.",
           "correct": false,
-          "reason": "Safe, but it pays the higher price on letters where the test showed no difference."
+          "reason": "The overall rate can rise while complaints are still missed."
         },
         {
-          "text": "Adopt the faster model and ask department staff to forward any complaint they receive.",
+          "text": "Use the faster model and send any letter containing the word complaint to that team.",
           "correct": false,
-          "reason": "Staff can catch some, but a misrouted complaint may sit past the deadline first."
+          "reason": "A formal complaint need not use the word."
         }
       ],
       "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
     },
     {
-      "id": "model-and-effort-selection-q204",
-      "scenario": "A civil engineering firm wants Claude to check 60 subcontract clauses against its standard terms overnight. No one is waiting for the answer, the clauses interact with one another and a lawyer will act on the findings in the morning. The extra usage is within budget. How should the model and effort be chosen?",
+      "id": "model-and-effort-selection-q206",
+      "scenario": "An estate agency has a fast model draft room sizes and lease terms for property listings, and a staff member checks them against the survey and lease. A manager proposes moving to the most capable model at the highest effort and dropping the check, since better models get figures right. Wrong terms have caused complaints before. What should the team lead advise?",
       "select": 1,
       "options": [
         {
-          "text": "Choose a highly capable model at high effort, since speed hardly matters here.",
+          "text": "Keep the check, whichever model writes the listings.",
           "correct": true,
-          "reason": "The work is complex and consequential, and the usual reason to go faster is absent."
+          "reason": "A stronger model can lower the error rate but does not remove errors."
         },
         {
-          "text": "Choose the fastest model, so that the run can be repeated if the results look weak.",
+          "text": "Switch models and drop the check after a month without a single error found.",
           "correct": false,
-          "reason": "Speed has no value overnight, and weak findings may not look weak."
+          "reason": "A clean month does not show that later listings will be right."
         },
         {
-          "text": "Choose a middle model at low effort to leave usage spare for the next day's work.",
+          "text": "Switch models and check only the listings for the most expensive properties.",
           "correct": false,
-          "reason": "The budget covers this run, and low effort risks missing how clauses interact."
+          "reason": "A wrong term on any listing can bring a complaint."
         },
         {
-          "text": "Split the clauses into 60 separate requests to a fast model to get through them quickly.",
+          "text": "Switch models and have Claude compare each listing with the survey instead.",
           "correct": false,
-          "reason": "Clauses that interact cannot be judged one at a time."
+          "reason": "A helpful extra, but the same kind of misreading can pass without a person looking."
         }
       ],
-      "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
     }
   ]
 }
