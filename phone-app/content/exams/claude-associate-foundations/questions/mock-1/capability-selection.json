@@ -4,56 +4,56 @@
   "questions": [
     {
       "id": "capability-selection-q101",
-      "scenario": "A school secretary has one stiff paragraph in a letter about new gate opening times and wants it to sound friendlier. It is a single occasion, the facts are already in the paragraph and nothing has to be looked up or stored. Her school's account offers Projects, Skills, connectors and Research. What should she use?",
+      "scenario": "A school secretary has one stiff paragraph in a letter about new gate opening times and wants it to sound friendlier. She may write similar notices once or twice a year, each on a different subject. Her account offers Projects, Skills and personal preferences for all chats. The facts are already in the paragraph. What should she use?",
       "select": 1,
       "options": [
         {
-          "text": "A Project for school letters, with the tone described in its instructions first.",
+          "text": "A Project for parent notices, with the friendly tone set in its instructions.",
           "correct": false,
-          "reason": "A Project pays off for repeated work, and this is a single paragraph."
+          "reason": "A Project pays off for regular work with shared material, not for one or two notices a year."
         },
         {
-          "text": "A Skill that holds the school's letter style, so that this and future letters match it.",
+          "text": "A personal preference asking for a friendly tone, which then applies to all her chats.",
           "correct": false,
-          "reason": "She has no recurring task or agreed style to package here."
+          "reason": "A preference would colour all her other work because of one kind of letter."
         },
         {
-          "text": "A connector to the shared drive, so that Claude can read earlier school letters.",
+          "text": "A Skill describing the school's notice style, so that later notices match this one.",
           "correct": false,
-          "reason": "Nothing in the request depends on earlier letters."
+          "reason": "There is no agreed style or repeated procedure to package yet."
         },
         {
           "text": "An ordinary chat where she pastes the paragraph and asks for a friendlier version.",
           "correct": true,
-          "reason": "One paragraph, one time and no outside facts need nothing beyond a chat."
+          "reason": "A rare, one-paragraph job with all facts present needs nothing set up."
         }
       ],
-      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+      "source": "https://support.claude.com/en/articles/10185728-use-claude-s-personalization-features"
     },
     {
       "id": "capability-selection-q102",
-      "scenario": "A marketing officer worked out a good structure for a sponsorship offer with Claude some weeks ago, in a chat she cannot find by scrolling. She now needs the same structure for another sponsor. She did not save it elsewhere, chat search and memory are switched on for her account and the earlier chat was not deleted or incognito. What should she try first?",
+      "scenario": "A marketing officer worked out a good structure for a sponsorship offer with Claude some weeks ago and now needs it for another sponsor. She did not save it elsewhere and cannot find the chat by scrolling. Her Project for sponsorship holds past signed offers, which used an older structure. Chat search is switched on and the chat was not deleted or incognito. What should she do first?",
       "select": 1,
       "options": [
         {
-          "text": "Describe a new structure from memory and let Claude fill in the sponsor's details.",
+          "text": "Start a chat in the Project and ask for an offer following the signed ones.",
           "correct": false,
-          "reason": "She would lose the refinements of the earlier work that can still be retrieved."
+          "reason": "The signed offers use the older structure, not the improved one."
         },
         {
-          "text": "Use Research to find how strong sponsorship offers are usually put together.",
+          "text": "Describe the structure from memory and refine it with Claude for the new sponsor.",
           "correct": false,
-          "reason": "General sources do not contain the structure she agreed with Claude."
+          "reason": "It redoes work that can still be retrieved and may lose refinements."
         },
         {
-          "text": "Ask Claude to search her past chats for the sponsorship offer and reuse its structure.",
+          "text": "Ask Claude to search her past chats for that work and reuse the structure.",
           "correct": true,
-          "reason": "The chat still exists and search is enabled, so Claude can retrieve what was agreed."
+          "reason": "The improved structure is in the earlier chat, which still exists and can be searched."
         },
         {
-          "text": "Connect her email, so that Claude can look for the offer she sent to the sponsor.",
+          "text": "Add a note to the Project instructions on what a good offer contains, then draft.",
           "correct": false,
-          "reason": "A connector is a bigger step, and the structure sits in a past chat."
+          "reason": "A note written from memory does not bring back the structure she agreed."
         }
       ],
       "source": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context"

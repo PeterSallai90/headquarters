@@ -8,55 +8,55 @@
       "select": 1,
       "options": [
         {
-          "text": "Continue all later tasks in the original chat, where the decisions are already known.",
+          "text": "Carry on in the same chat for the later tasks, where the decisions already are.",
           "correct": false,
-          "reason": "One chat for months grows long and mixes unrelated tasks."
+          "reason": "Months of different tasks in one chat grow long and mix unrelated work."
         },
         {
-          "text": "Rely on the new chats picking the decisions up from the original chat by themselves.",
+          "text": "Start each new chat by pasting a summary she checks and updates each time.",
           "correct": false,
-          "reason": "Content of one chat should not be assumed to be present in another; knowledge is the reliable place."
+          "reason": "It works, but she must repeat it in every chat when the Project can hold it once."
         },
         {
-          "text": "Paste the whole original chat into the first message of each new chat she opens.",
+          "text": "Start a new chat for each task and rely on chat search to find the decisions.",
           "correct": false,
-          "reason": "It carries discarded ideas and fills the context each time."
+          "reason": "Search may not bring up every rule, and nothing fixes which version counts."
         },
         {
-          "text": "Put a short record of the decisions into the Project knowledge for later chats to use.",
+          "text": "Put a short checked record of the decisions into the Project knowledge.",
           "correct": true,
-          "reason": "Project knowledge is available to the Project's chats, so the decisions travel without being retyped."
+          "reason": "Project knowledge is available to the later chats, so the decisions travel without retyping."
         }
       ],
       "source": "https://support.claude.com/en/articles/9517075-what-are-projects"
     },
     {
-      "id": "context-and-memory-management-q102",
-      "scenario": "A clerk has just spent a long chat with Claude working through a difficult complaint from a resident, with letters and several draft replies. The complaint is closed. She now wants help planning the layout of a staff noticeboard, which has nothing to do with it. What is the best way to continue?",
+      "id": "context-and-memory-management-q104",
+      "scenario": "A grants officer has spent a long chat with Claude shaping a funding proposal, including why several points were worded as they are. The proposal is now finished. Before sending it, she wants to know whether a reviewer who has seen none of that discussion would understand it. The call for proposals and the text are both allowed in her account. What should she do?",
       "select": 1,
       "options": [
         {
-          "text": "Ask Claude to summarise the complaint work and carry the summary into a new chat.",
-          "correct": false,
-          "reason": "Nothing from the complaint is needed for a noticeboard."
-        },
-        {
-          "text": "Continue in the same chat and tell Claude to ignore everything said before.",
-          "correct": false,
-          "reason": "The old letters stay in the context, while a new chat removes them cleanly."
-        },
-        {
-          "text": "Open a new chat for the noticeboard and describe what she wants there.",
+          "text": "Start a new chat and give only the proposal and the call, asking for a newcomer's reading.",
           "correct": true,
-          "reason": "The topics are unrelated, so the old material would only fill the context and could colour the answer."
+          "reason": "The test is what the text says on its own, so the drafting history must stay out."
         },
         {
-          "text": "Create a Project for the noticeboard and move the earlier chat into it as background.",
+          "text": "Ask in the same chat, telling Claude to read the proposal as a new reviewer would.",
           "correct": false,
-          "reason": "A small unrelated job needs no Project, and the complaint is no background for it."
+          "reason": "The chat still holds the reasons behind the wording, which can fill gaps a reviewer would see."
+        },
+        {
+          "text": "Start a new chat and paste a checked summary of the decisions with the proposal.",
+          "correct": false,
+          "reason": "A summary suits continuing the work, but it tells the reader what the text should say."
+        },
+        {
+          "text": "Put the decision record and proposal into Project knowledge and ask for a review there.",
+          "correct": false,
+          "reason": "The review would again draw on background that the real reviewer will not have."
         }
       ],
-      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/working-memory"
+      "source": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
     },
     {
       "id": "context-and-memory-management-q103",

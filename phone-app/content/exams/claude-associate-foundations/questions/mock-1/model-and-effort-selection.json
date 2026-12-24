@@ -3,32 +3,32 @@
   "pool": "mock-1",
   "questions": [
     {
-      "id": "model-and-effort-selection-q101",
-      "scenario": "A recruiter asks Claude for interview questions for a warehouse team leader and gets general ones about teamwork and motivation. A colleague advises switching to the most capable model. The request was one line, with no word on the shifts, the safety problems the site has had or what the last team leader did badly. What should she do first?",
+      "id": "model-and-effort-selection-q104",
+      "scenario": "A support team wants to decide between its current model and a more capable one for answering staff queries. A colleague tried the capable model at high effort with a newly rewritten prompt and the current model at low effort with the old prompt, on different queries. The capable model's answers were better, and it costs more. What should the team do before deciding?",
       "select": 1,
       "options": [
         {
-          "text": "Switch to the most capable model and send the same line to see what it produces.",
-          "correct": false,
-          "reason": "The missing facts stay missing whichever model reads the line."
-        },
-        {
-          "text": "Raise the effort level, so that Claude thinks longer about what warehouse team leaders need to do.",
-          "correct": false,
-          "reason": "Longer thinking cannot supply facts about shifts and safety problems."
-        },
-        {
-          "text": "Ask for thirty questions instead of ten, so that some will fit the site.",
-          "correct": false,
-          "reason": "More general questions remain general and take longer to sift."
-        },
-        {
-          "text": "Add the site's situation and what the role must handle, then ask again on the same model.",
+          "text": "Run both models with the new prompt on the same real queries and compare.",
           "correct": true,
-          "reason": "The answer is general because the request was, and a stronger model does not know her site either."
+          "reason": "The trial changed model, prompt, effort and queries at once, so the cause is unknown."
+        },
+        {
+          "text": "Raise the effort on the current model and keep it if the answers then look good.",
+          "correct": false,
+          "reason": "It changes one setting but still compares on a different prompt and queries."
+        },
+        {
+          "text": "Switch to the more capable model and review the cost after a month of use.",
+          "correct": false,
+          "reason": "The gain may come from the new prompt, which costs nothing extra."
+        },
+        {
+          "text": "Add the missing background to the old prompt and keep the current model.",
+          "correct": false,
+          "reason": "It assumes the prompt was the cause, which the trial cannot show."
         }
       ],
-      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/the-description-discernment-loop"
+      "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
     },
     {
       "id": "model-and-effort-selection-q102",
@@ -36,14 +36,14 @@
       "select": 1,
       "options": [
         {
-          "text": "Keep the setting and ask the same question again until one reply names every condition.",
+          "text": "Switch to the most capable model and keep the effort low for a quick answer.",
           "correct": false,
-          "reason": "Repeating at low effort leaves success to chance."
+          "reason": "The fault is skipped reasoning, and effort is the direct lever with time to spare."
         },
         {
-          "text": "Remove the two exceptions from the prompt so that the question is easier to answer.",
+          "text": "Add the employee's background to the prompt and ask again at the same setting.",
           "correct": false,
-          "reason": "The exceptions decide cases, so removing them gives wrong answers."
+          "reason": "The rules and facts are already there; the fault is in working through them."
         },
         {
           "text": "Raise the effort level for this question, then check the reasoning against the rules.",
@@ -51,9 +51,9 @@
           "reason": "The information is there, and the task needs more reasoning than a low setting gives it."
         },
         {
-          "text": "Add more background about the company, so that Claude understands the employee better.",
+          "text": "Run both settings on the team's past cases before changing anything for this one.",
           "correct": false,
-          "reason": "The rules are already in the prompt; the fault is in how they are worked through."
+          "reason": "A comparison is for choosing a standard setup; this is one question today."
         }
       ],
       "source": "https://support.claude.com/en/articles/8664678-change-the-model-effort-and-thinking-settings"
