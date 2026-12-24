@@ -3,57 +3,57 @@
   "pool": "ordinary",
   "questions": [
     {
-      "id": "model-and-effort-selection-q001",
-      "scenario": "An operations lead will have Claude sort about 4,000 short customer messages a day into six well-defined categories. Cost matters, answers are wanted within seconds and a wrong category delays a reply by some hours. She has 300 past messages already sorted by staff. A colleague praises the most capable model. How should she choose?",
+      "id": "model-and-effort-selection-q006",
+      "scenario": "A marketing assistant wants fifteen subject line ideas for this month's staff newsletter. She will pick one herself or write her own if none appeals, and it goes out in an hour. The company pays for every model, and her manager is keen to get the most out of the new AI tools. What should she do?",
       "select": 1,
       "options": [
         {
-          "text": "Begin with the most capable model to secure accuracy, then move to a cheaper one once the process has run well.",
-          "correct": false,
-          "reason": "That order suits complex work; here the task is simple, frequent and cost-sensitive."
-        },
-        {
-          "text": "Choose a fast, low-cost model for this kind of task and watch the delayed replies during the first month.",
-          "correct": false,
-          "reason": "The choice is plausible, but 300 sorted messages allow a test before customers are affected."
-        },
-        {
-          "text": "Test a fast, low-cost model on the sorted messages against a set target, and move up if it falls short.",
+          "text": "Use the faster, lower-cost model and look over what it returns.",
           "correct": true,
-          "reason": "Simple, high-volume, cost-sensitive work suits a faster model, and her sorted messages can prove it."
+          "reason": "Ideas that she will sift herself are a simple, low-stakes task that the faster tier handles well."
         },
         {
-          "text": "Test the most capable model on the sorted messages and keep it if it reaches the accuracy that she needs.",
+          "text": "Use the most capable model at high effort and look over what it returns.",
           "correct": false,
-          "reason": "A pass would not show whether a much cheaper model also reaches the target."
+          "reason": "Paying for more waiting and more usage brings little to a list of subject lines."
+        },
+        {
+          "text": "Use the faster model, run the request twice and compare the two results.",
+          "correct": false,
+          "reason": "There is no right answer to confirm; she only needs one line that she likes."
+        },
+        {
+          "text": "First compare both models on saved examples against a set accuracy target.",
+          "correct": false,
+          "reason": "A model test is worth it for repeated work, and costs more than this whole task."
         }
       ],
       "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
     },
     {
-      "id": "model-and-effort-selection-q002",
-      "scenario": "A legal operations specialist must compare two 80-page supplier contracts whose clauses refer to each other and to shared definitions. A missed change in liability could be costly. There is no rush, the company pays for any model, and a lawyer will sign off next week but reads only what is flagged. Which choice is most sensible?",
+      "id": "model-and-effort-selection-q007",
+      "scenario": "A facilities planner must advise by Friday whether the company can leave three linked leases early. The break clauses refer to each other and to side letters, and a wrong date would commit another year of rent. It is a one-off, the company pays for every model and a solicitor will review the conclusion. What should she do?",
       "select": 1,
       "options": [
         {
-          "text": "A faster model run clause by clause, so that each pair of clauses gets separate attention before the lawyer signs off.",
+          "text": "Use the faster, lower-cost model and look over what it returns.",
           "correct": false,
-          "reason": "Clause-by-clause work misses effects that run through cross-references and definitions."
+          "reason": "Interlocking clauses need careful reasoning, and a missed link may not show on a look over."
         },
         {
-          "text": "A faster model for a first list of differences, leaving the lawyer to judge which of them matter for liability.",
-          "correct": false,
-          "reason": "The lawyer reads what is flagged, so anything missed by the first pass stays unseen."
-        },
-        {
-          "text": "The most capable model at high effort, with its comparison used as the sign-off draft without further legal review.",
-          "correct": false,
-          "reason": "A stronger model can still miss a change, and the cost of one is high."
-        },
-        {
-          "text": "The most capable model with high effort, with the lawyer checking the flagged clauses and the liability sections in full.",
+          "text": "Use the most capable model at high effort and look over what it returns.",
           "correct": true,
-          "reason": "Linked clauses and costly misses justify capability, and the lawyer's narrow reading needs widening."
+          "reason": "Complex, costly reasoning done once justifies the stronger model, with the solicitor still reviewing."
+        },
+        {
+          "text": "Use the faster model, run the request twice and compare the two results.",
+          "correct": false,
+          "reason": "Two runs of the same model can agree on the same misreading."
+        },
+        {
+          "text": "First compare both models on saved examples against a set accuracy target.",
+          "correct": false,
+          "reason": "She has no saved cases for a one-off, and building them would use up the time."
         }
       ],
       "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
@@ -79,9 +79,9 @@
           "reason": "Higher effort uses more of the limit, and routine shortening usually does well at a lower level."
         },
         {
-          "text": "Ask for only the shortened notice without any explanation, so that each reply is as short as it can be.",
+          "text": "Ask for only the shortened notices without explanations, and check the first few for missing details.",
           "correct": false,
-          "reason": "Shorter replies save little while the highest effort remains selected."
+          "reason": "Shorter replies save a little, while the highest effort remains the larger cost."
         }
       ],
       "source": "https://support.claude.com/en/articles/8664678-change-the-model-effort-and-thinking-settings"

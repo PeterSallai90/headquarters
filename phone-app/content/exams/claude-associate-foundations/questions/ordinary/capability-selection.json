@@ -31,29 +31,29 @@
       "source": "https://support.claude.com/en/articles/9517075-what-are-projects"
     },
     {
-      "id": "capability-selection-q002",
-      "scenario": "A strategy analyst must report by Friday how five competitors changed their service offers this year. The board will ask where each statement comes from. She already has her own notes on two of the firms from a trade fair, and the company's Claude plan includes web search and Research. Which approach fits best?",
+      "id": "capability-selection-q005",
+      "scenario": "A strategy analyst is about to join a meeting and needs to know whether a named competitor announced a new price this week. The firm's own announcement would settle it. Her plan includes web search and Research, and her director likes thorough reports with many citations. What should she use?",
       "select": 1,
       "options": [
         {
-          "text": "A single chat with web search, asking one broad question about the five firms and using the answer with its links.",
-          "correct": false,
-          "reason": "Search suits quick current facts; this needs many searches that build on one another."
-        },
-        {
-          "text": "Research, which runs a series of linked searches and returns a report with citations that she then opens and checks.",
+          "text": "A chat with web search, then opening the competitor's announcement that the answer links to.",
           "correct": true,
-          "reason": "A broad, current question across five firms with traceable sources is what Research is for."
+          "reason": "One current fact with one deciding source needs a quick search, not a long investigation."
         },
         {
-          "text": "A Project holding her notes and the competitors' brochures, asking Claude to compare what the documents say.",
+          "text": "Research, so that a series of linked searches produces a cited report on the competitor and its market.",
           "correct": false,
-          "reason": "Her material covers two firms in part and may miss this year's changes."
+          "reason": "Research takes longer and suits broad questions; she needs one fact before a meeting."
         },
         {
-          "text": "A request for Claude's own overview of the five firms, followed by a check of the main points online herself.",
+          "text": "A new Project for competitor tracking, holding her notes and instructions on which sources to trust.",
           "correct": false,
-          "reason": "Its knowledge stops at a cutoff and gives her no sources to show the board."
+          "reason": "A lasting setup does not help to find this week's announcement."
+        },
+        {
+          "text": "A chat without web search, asking what Claude knows about the competitor's most recent pricing.",
+          "correct": false,
+          "reason": "Claude's training cannot be relied on for something announced this week."
         }
       ],
       "source": "https://support.claude.com/en/articles/11095361-when-should-i-use-web-search-extended-thinking-and-research"

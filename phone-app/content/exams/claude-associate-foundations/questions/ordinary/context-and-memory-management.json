@@ -31,32 +31,32 @@
       "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/working-memory"
     },
     {
-      "id": "context-and-memory-management-q002",
-      "scenario": "A consultant with memory switched on wants to explore a sensitive restructuring idea about one client in a single chat. It should not appear in her chat history or feed what Claude remembers, since she also advises that client's competitor. Her firm's policy allows this client data in Claude. What should she use?",
+      "id": "context-and-memory-management-q004",
+      "scenario": "A trainer has exchanged about a dozen short messages with Claude about one workshop agenda, and Claude is following her decisions well. One change is left: moving the lunch break. A colleague advises her to start a fresh chat with a summary first, because long chats can drift. What should she do?",
       "select": 1,
       "options": [
         {
-          "text": "A normal chat that she deletes as soon as she finishes, before moving on to any work for the other client.",
-          "correct": false,
-          "reason": "Until deletion it is in her history, and memory may already draw on it."
-        },
-        {
-          "text": "A new Project for this client with its own memory, used for this idea and archived once she is done.",
-          "correct": false,
-          "reason": "This separates clients, but the chat still stays in history and in that project's memory."
-        },
-        {
-          "text": "A normal chat with memory paused in settings, so that nothing new is learned while she works on the idea.",
-          "correct": false,
-          "reason": "Pausing memory does not keep the chat out of her history."
-        },
-        {
-          "text": "An incognito chat, bearing in mind that it is still retained for a time under the data rules that apply.",
+          "text": "Ask for the change in the same chat, which is still short and on track.",
           "correct": true,
-          "reason": "It stays out of history and memory, which is the need, while retention rules still apply."
+          "reason": "There is no sign of drift and the history is small, so restarting would only cost time."
+        },
+        {
+          "text": "Write a summary of the decisions and continue from it in a new chat, as the colleague advises.",
+          "correct": false,
+          "reason": "A summary and restart helps a long or confused chat, which this is not."
+        },
+        {
+          "text": "Save the agenda and the decisions to a new Project and make the change in a chat there.",
+          "correct": false,
+          "reason": "A Project is for work that continues across chats; one change is left."
+        },
+        {
+          "text": "Turn on memory and ask Claude to remember the decisions before she asks for the change.",
+          "correct": false,
+          "reason": "The decisions are already in this chat, so memory adds nothing to the last edit."
         }
       ],
-      "source": "https://support.claude.com/en/articles/12260368-use-incognito-chats"
+      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/working-memory"
     },
     {
       "id": "context-and-memory-management-q003",
