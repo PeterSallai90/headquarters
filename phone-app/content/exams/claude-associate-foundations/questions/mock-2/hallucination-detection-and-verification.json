@@ -1,0 +1,95 @@
+{
+  "skill": "hallucination-detection-and-verification",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "hallucination-detection-and-verification-q201",
+      "scenario": "A wedding venue manager has Claude summarise a long hire agreement with a marquee supplier. The summary's opening says the deposit is refundable until 30 days before the event, while a later line says 60 days. A couple's event is seven weeks away and they are asking to cancel. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Find the deposit clause in the agreement itself, including any exceptions, and answer from that.",
+          "correct": true,
+          "reason": "The two figures cannot both be taken as given, and at seven weeks the difference decides the refund."
+        },
+        {
+          "text": "Ask Claude which of the two figures is right and give the couple the one it confirms.",
+          "correct": false,
+          "reason": "Claude may pick one confidently; a second answer from the same source of error is not verification."
+        },
+        {
+          "text": "Tell the couple the stricter figure, 60 days, so that the venue is safe whichever is right.",
+          "correct": false,
+          "reason": "Caution for the venue could deny the couple money they are owed, on a figure nobody has checked."
+        },
+        {
+          "text": "Ask for a fresh summary in a new chat and use it if it gives one consistent figure.",
+          "correct": false,
+          "reason": "A consistent summary can still be wrong, and the agreement is at hand."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    },
+    {
+      "id": "hallucination-detection-and-verification-q202",
+      "scenario": "A garden centre buyer asks Claude, with web search, whether a new peat-free compost performs as well as peat. The answer says it does, in confident words, and links only to the maker's product pages and a press release. The buyer will decide on a large spring order from it. Which two steps should he take? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Treat the performance claim as the maker's own until something independent supports it.",
+          "correct": true,
+          "reason": "All the links come from the seller, so the confident wording repeats a promotion."
+        },
+        {
+          "text": "Look for independent trials or grower reports and read what they compared and found.",
+          "correct": true,
+          "reason": "A large order rests on the claim, and only evidence from outside the maker can test it."
+        },
+        {
+          "text": "Open each link to confirm that the pages say what the answer reports, then order.",
+          "correct": false,
+          "reason": "This shows the citations are real, but a faithful quote of a promotion is still a promotion."
+        },
+        {
+          "text": "Ask Claude to remove any doubt by restating the conclusion with more detail and figures.",
+          "correct": false,
+          "reason": "More detail drawn from the same pages adds no support."
+        },
+        {
+          "text": "Ask the maker's sales team to confirm that the product performs as well as peat.",
+          "correct": false,
+          "reason": "The maker has the same interest as its own pages, so this is not independent."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-for-small-businesses/researching-with-ai"
+    },
+    {
+      "id": "hallucination-detection-and-verification-q203",
+      "scenario": "A leisure centre trainer asks Claude for a role-play to practise handling complaints. Claude writes it with an invented member called Mr Hale, a made-up broken locker and a fictional date of purchase. The sheet is headed as a practice exercise and uses no real member's details. A colleague warns that Claude has fabricated facts. What should the trainer do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Use the role-play, since invented details are what a practice scenario calls for.",
+          "correct": true,
+          "reason": "The invention was asked for, is labelled as practice and claims nothing about a real person."
+        },
+        {
+          "text": "Check each invented detail against the centre's records before the session.",
+          "correct": false,
+          "reason": "Checking applies to claims about the real world; these are deliberately fictional."
+        },
+        {
+          "text": "Replace the invented details with those of a real recent complaint, to make it accurate.",
+          "correct": false,
+          "reason": "That would put a real member's details into training material without need."
+        },
+        {
+          "text": "Ask Claude to remove names, dates and objects, so that nothing in it is made up.",
+          "correct": false,
+          "reason": "A scenario without concrete details gives trainees little to practise on."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
+    }
+  ]
+}

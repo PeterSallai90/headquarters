@@ -1,0 +1,123 @@
+{
+  "skill": "output-adaptation-and-format",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "output-adaptation-and-format-q201",
+      "scenario": "A youth football club treasurer asks Claude to set up a season budget. Claude's answer shows a table in the chat with totals. The committee will change player numbers and pitch fees several times at Thursday's meeting and needs the totals to follow. The treasurer is comfortable with spreadsheets. What should he ask for?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A spreadsheet file with input cells and working formulas, which he tests before the meeting.",
+          "correct": true,
+          "reason": "Totals that follow changed inputs need formulas in a real file, not figures written in a chat."
+        },
+        {
+          "text": "The same table in the chat with each calculation written out beside its total.",
+          "correct": false,
+          "reason": "This makes the sums checkable, but nothing updates when the committee changes a figure."
+        },
+        {
+          "text": "A document with tables for three likely combinations of player numbers and pitch fees.",
+          "correct": false,
+          "reason": "Fixed scenarios help planning, yet the committee will change values during the meeting."
+        },
+        {
+          "text": "A slide with a chart of income against costs for the current player numbers and fees.",
+          "correct": false,
+          "reason": "A chart presents one state clearly and cannot be recalculated at the table."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude"
+    },
+    {
+      "id": "output-adaptation-and-format-q202",
+      "scenario": "A botanical garden's education officer has a well-received written guide to one glasshouse, with headings, a species table and footnotes. She now needs the same content as a three-minute talk that a volunteer reads aloud while leading a group past the plants. The volunteer is new to the subject. What should she ask Claude for?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A spoken script in short sentences that follows the walking route and fits three minutes.",
+          "correct": true,
+          "reason": "A listener cannot use tables or footnotes, so the content must be reshaped for speech, route and time."
+        },
+        {
+          "text": "The guide with its footnotes removed and the species table kept for reference.",
+          "correct": false,
+          "reason": "Less clutter helps a reader, but a table cannot be read aloud on a walk."
+        },
+        {
+          "text": "A one-page summary of the guide in bullet points, so the volunteer can improvise.",
+          "correct": false,
+          "reason": "Prompts suit a confident speaker; this volunteer is new and needs words to say."
+        },
+        {
+          "text": "The full guide in a larger font, with the sections marked in the order of the route.",
+          "correct": false,
+          "reason": "Legible and ordered, but far more than three minutes and still written for the eye."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "output-adaptation-and-format-q203",
+      "scenario": "A florist wants two lines of wording for a shop window sign. She designs signs in her own drawing program with her own fonts and colours, and the sign is for this weekend only. Claude can also create documents and artifacts with layouts. What is the best thing to ask for?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A few short wording options in the chat, to copy into her own design program.",
+          "correct": true,
+          "reason": "She needs only words; the layout is made in her own tool."
+        },
+        {
+          "text": "A finished sign as a PDF file with a layout, colours and fonts chosen by Claude.",
+          "correct": false,
+          "reason": "A file is useful without a design tool, but she would have to undo its styling to use her own."
+        },
+        {
+          "text": "An artifact with the sign design, revised together until the layout looks right.",
+          "correct": false,
+          "reason": "Revision in place suits a longer piece; here the design happens elsewhere."
+        },
+        {
+          "text": "A short Word document with the wording set out under a heading and design notes.",
+          "correct": false,
+          "reason": "The wrapper adds a step between her and two lines of text."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them"
+    },
+    {
+      "id": "output-adaptation-and-format-q204",
+      "scenario": "A trade association must present its annual results to members on company slides with a fixed template. An approved presentation Skill holding that template is available, and Claude has drafted the content as long chat text. The director presents on Monday from the file. Which two steps lead to usable slides? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Have Claude build the slide file with the approved Skill from the drafted content.",
+          "correct": true,
+          "reason": "The Skill carries the template, so the file comes out in the required form."
+        },
+        {
+          "text": "Open the file and check every slide for overflowing text and changed figures.",
+          "correct": true,
+          "reason": "Cutting long text into slides can break layout or numbers, and the director presents from the file."
+        },
+        {
+          "text": "Paste the chat text into the template by hand, one block of text on each slide.",
+          "correct": false,
+          "reason": "This keeps the template but puts long prose on slides and repeats what the Skill does."
+        },
+        {
+          "text": "Ask Claude to describe the template's colours and apply them in a new design.",
+          "correct": false,
+          "reason": "A look-alike is not the company template when an approved one exists."
+        },
+        {
+          "text": "Send the director the chat text as speaker notes and have her make the slides.",
+          "correct": false,
+          "reason": "This moves the work to the presenter and leaves the required file unmade."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/12512176-what-are-skills"
+    }
+  ]
+}

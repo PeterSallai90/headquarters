@@ -1,0 +1,123 @@
+{
+  "skill": "review-depth-and-escalation",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "review-depth-and-escalation-q201",
+      "scenario": "A regional archive uses Claude to add subject keywords to 8,000 scanned postcards in its catalogue. A wrong keyword makes a card a little harder to find, anyone can edit it in seconds and visitors also search by place and year. One volunteer has two hours a week for the project. What review is proportionate?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A person spot-checks a sample each week and fixes any pattern of errors.",
+          "correct": true,
+          "reason": "Errors are minor and easily fixed, and a sample shows patterns within the two hours available."
+        },
+        {
+          "text": "A person checks each item before it takes effect.",
+          "correct": false,
+          "reason": "Full checking fits items that can cause harm; two hours a week cannot cover 8,000 cards for so small a risk."
+        },
+        {
+          "text": "A person checks only the items that Claude marks as uncertain.",
+          "correct": false,
+          "reason": "Claude's own doubts miss confident mistakes, and this leaves the rest unmeasured."
+        },
+        {
+          "text": "A second Claude pass checks each item, and a person settles disagreements.",
+          "correct": false,
+          "reason": "A second pass can share the same blind spots and adds work for a slip that costs little."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/workflow-augmentation"
+    },
+    {
+      "id": "review-depth-and-escalation-q202",
+      "scenario": "A bakery supplying school canteens uses Claude to fill the allergen line on product labels from recipe sheets. Recipes change often, sometimes with handwritten notes, and a missed allergen could put a child in hospital. About twenty labels are printed each week, and a trained supervisor is on site daily. What review is proportionate?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A person checks each item before it takes effect.",
+          "correct": true,
+          "reason": "A single miss can seriously harm a child, and twenty labels a week are within a supervisor's reach."
+        },
+        {
+          "text": "A person spot-checks a sample each week and fixes any pattern of errors.",
+          "correct": false,
+          "reason": "A sample finds patterns but lets single wrong labels through, which is too much here."
+        },
+        {
+          "text": "A person checks only the items that Claude marks as uncertain.",
+          "correct": false,
+          "reason": "Claude may miss a handwritten note without noticing, so it would flag nothing."
+        },
+        {
+          "text": "A second Claude pass checks each item, and a person settles disagreements.",
+          "correct": false,
+          "reason": "Two passes can misread the same note; a trained person must compare each label with the recipe."
+        }
+      ],
+      "source": "https://www.anthropic.com/legal/aup"
+    },
+    {
+      "id": "review-depth-and-escalation-q203",
+      "scenario": "A museum shop manager checked every price and product fact in Claude's draft catalogue text against the stock system yesterday, and all were right. Today she asked Claude to make the descriptions friendlier and shorter, with the facts unchanged. The text goes to the printer tomorrow. What review does the new version need?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Compare it with yesterday's checked text for changes in meaning, prices or names.",
+          "correct": true,
+          "reason": "The facts were verified already, so only what the rewrite may have altered needs attention."
+        },
+        {
+          "text": "Check every price and product fact against the stock system once more from the start.",
+          "correct": false,
+          "reason": "Repeating the full check adds little when a verified version exists to compare against."
+        },
+        {
+          "text": "Send it to the printer, since the facts were verified and only the style was changed.",
+          "correct": false,
+          "reason": "A rewrite can drop or shift a detail even when asked not to, so it needs a comparison."
+        },
+        {
+          "text": "Ask a second colleague to read the new text and say whether it sounds right to them.",
+          "correct": false,
+          "reason": "A fresh reader judges tone well but cannot tell whether a price has changed."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
+    },
+    {
+      "id": "review-depth-and-escalation-q204",
+      "scenario": "A translation agency's project lead has Claude draft a tender to run a hospital's interpreting service. The draft reads fluently and promises a response time, names certifications and gives staff numbers. It is due on Friday, and whatever is submitted becomes part of the contract if the agency wins. Which two things must be verified before sending? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "That operations can really meet the promised response time and staffing.",
+          "correct": true,
+          "reason": "A submitted promise binds the agency, and Claude does not know what operations can deliver."
+        },
+        {
+          "text": "That the named certifications and staff figures match current records.",
+          "correct": true,
+          "reason": "These are factual claims the hospital will rely on, and a draft can state them wrongly with ease."
+        },
+        {
+          "text": "That the tone is confident and matches the style of the hospital's documents.",
+          "correct": false,
+          "reason": "Worth polishing, but a tone slip does not create a false promise."
+        },
+        {
+          "text": "That Claude, asked to review its own draft, finds no errors or unsupported claims.",
+          "correct": false,
+          "reason": "Self-review may help spot slips but cannot confirm facts about the agency."
+        },
+        {
+          "text": "That the text is free of the phrases that commonly mark AI-written documents.",
+          "correct": false,
+          "reason": "Style does not decide whether the commitments are true or can be kept."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    }
+  ]
+}
