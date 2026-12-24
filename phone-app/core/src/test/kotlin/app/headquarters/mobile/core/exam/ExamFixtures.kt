@@ -83,6 +83,34 @@ import kotlinx.serialization.json.JsonPrimitive
  *   review: "Not checked in time, so it counts as wrong." (checkedInTime is false)
  *   result: "Time ran out."
  *   review: "Only wrong answers", "No wrong answers."
+ *
+ * Added for the mock exam and "Repeat my mistakes" (#173). The stored format does not change.
+ * ExamModel actions: openMock(examId), startMock(number) ("Start"; ignored for a number that is not
+ *   offered), openRepeat(examId), repeatQuiz(), repeatCards() (each ignored when not enabled).
+ * ExamScreen.MockSetup(offers: List<MockOffer(number, seenBefore)>, info, note: String?): the lowest
+ *   mock not yet taken, or, when all are taken, every mock with seenBefore. info is
+ *   "70 questions, 120 minutes, no feedback until the end". Without any mock question, offers is empty
+ *   and note is "No mock exam yet.".
+ * A mock is an Exam mode quiz with the exam's minutes as the limit. It is in mocksTaken (key: its
+ *   number) only when it ended by "Finish" or time-out; leaving stores nothing at all.
+ *   ExamScreen.Question also: mock: Int? (the number; null for any other quiz).
+ * ExamScreen.RepeatChoice(quiz: RepeatOption, cards: RepeatOption);
+ *   RepeatOption(count, enabled, note: String?: "No mistakes to repeat" when count is 0).
+ *   A miss is an item of the content whose last result is "wrong", or whose last rating is not "knew";
+ *   questions of a mock not in mocksTaken are never misses.
+ * repeatQuiz() gives ExamScreen.QuizSetup and repeatCards() gives ExamScreen.Setup, both over the
+ *   misses only (available counts the misses of the ticked domains; note "No mistakes to repeat" and
+ *   no start when that is 0). All misses are preselected: Setup.allCards, and new
+ *   QuizSetup.allQuestions (true: preset is null and roundSize is available). useAll(), usePreset(n)
+ *   and useOwnNumber() change it. allQuestions is false in the ordinary quiz. Mode is Practice.
+ * back() leaves MockSetup and RepeatChoice for Home.
+ *
+ * Texts of the screens (#173):
+ *   home: "Mock exam", "Repeat my mistakes"
+ *   mock setup: "Start", "seen before", "No mock exam yet."
+ *   leave dialog of a mock: "Leave the mock exam?" with
+ *     "The questions you have seen are then no longer new. The mock exam stays not taken."
+ *   repeat: "Quiz", "Cards", "No mistakes to repeat"
  */
 
 internal const val SOURCE = "https://platform.claude.com/docs/en/build-with-claude/overview"
@@ -208,3 +236,25 @@ internal fun quizFixture(perDomain: List<Int> = List(6) { 10 }, select: Int = 1)
 
 /** The number of the domain (1 to 6) in the id of a fixture card or question. */
 internal fun domainOf(cardId: String): Int = cardId.split('-')[1].toInt()
+
+/** Questions per domain of the two fixture mocks; each has 70. */
+internal val MOCK_COUNTS = listOf(listOf(11, 14, 10, 13, 10, 12), listOf(10, 14, 11, 12, 11, 12))
+
+/** The ids of a fixture mock's questions; mock 1 has q101 on, mock 2 q201 on, as the shipped content. */
+internal fun mockIds(number: Int): Set<String> = sixDomains().flatMapIndexed { i, d ->
+    (1..MOCK_COUNTS[number - 1][i]).map { questionId(d.skills.first(), number * 100 + it) }
+}.toSet()
+
+/** 10 ordinary questions and 3 cards per domain, and two mocks; a domain's first mock question is "select 2". */
+internal fun mockFixture(): Fixture {
+    val f = quizFixture()
+    sixDomains().forEachIndexed { i, d ->
+        val skill = d.skills.first()
+        f.cards(skill, 3)
+        for (mock in 1..2) {
+            val questions = (1..MOCK_COUNTS[mock - 1][i]).map { question(skill, mock * 100 + it, if (it == 1) 2 else 1) }
+            f.questionFile(skill, questions, pool = "mock-$mock")
+        }
+    }
+    return f
+}

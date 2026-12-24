@@ -750,3 +750,37 @@ test("#170 AC11 the documentation describes Exam mode, the time limit and a clos
   assert.match(doc, /exam pace/i);
   assert.match(doc, /clos(e|es|ed|ing) the app[^.]*\b(lost|loses)\b/i);
 });
+
+// ---- #173: Exam practice, mock exam and "Repeat my mistakes" ----
+
+test("#173 the mock exam and Repeat my mistakes have their texts", () => {
+  const text = allSources()
+    .map((s) => s.text)
+    .join("\n");
+  for (const label of [
+    "Mock exam",
+    "Repeat my mistakes",
+    "No mock exam yet.",
+    "Leave the mock exam?",
+    "The questions you have seen are then no longer new. The mock exam stays not taken.",
+    "No mistakes to repeat",
+  ]) {
+    assert.ok(text.includes(`"${label}"`), `no text "${label}" in the sources`);
+  }
+  assert.ok(text.includes("seen before"), 'no text "seen before" in the sources');
+});
+
+test("#173 AC12 the documentation describes the mock exam and Repeat my mistakes", () => {
+  const doc = read(DOC).replace(/\s+/g, " ");
+  for (const need of [
+    /Mock exam/,
+    /70 questions/,
+    /120 minutes/,
+    /seen before/,
+    /no longer new/,
+    /Repeat my mistakes/,
+    /No mistakes to repeat/,
+  ]) {
+    assert.match(doc, need);
+  }
+});
