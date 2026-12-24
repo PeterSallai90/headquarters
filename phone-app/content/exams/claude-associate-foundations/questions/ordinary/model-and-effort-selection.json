@@ -4,117 +4,112 @@
   "questions": [
     {
       "id": "model-and-effort-selection-q001",
-      "scenario": "An operations lead will have Claude sort 4,000 short customer messages a day into six categories. The categories are clear and cost matters. How should she choose the model?",
+      "scenario": "An operations lead will have Claude sort about 4,000 short customer messages a day into six well-defined categories. Cost matters, answers are wanted within seconds and a wrong category delays a reply by some hours. She has 300 past messages already sorted by staff. A colleague praises the most capable model. How should she choose?",
       "select": 1,
       "options": [
         {
-          "text": "Start with the most capable model, because wrong categories would annoy the customers.",
+          "text": "Begin with the most capable model to secure accuracy, then move to a cheaper one once the process has run well.",
           "correct": false,
-          "reason": "This pays for capability that a clear sorting task may not need, without checking that it does."
+          "reason": "That order suits complex work; here the task is simple, frequent and cost-sensitive."
         },
         {
-          "text": "Choose the newest model at the highest effort, so that no later change of model is needed.",
+          "text": "Choose a fast, low-cost model for this kind of task and watch the delayed replies during the first month.",
           "correct": false,
-          "reason": "Newest and highest is the costliest choice and is not tied to the task."
+          "reason": "The choice is plausible, but 300 sorted messages allow a test before customers are affected."
         },
         {
-          "text": "Start with a fast, low-cost model, test it on real messages and move up only if it falls short.",
+          "text": "Test a fast, low-cost model on the sorted messages against a set target, and move up if it falls short.",
           "correct": true,
-          "reason": "Simple, high-volume, cost-sensitive work suits a faster model, and a test on real cases shows whether it is enough."
+          "reason": "Simple, high-volume, cost-sensitive work suits a faster model, and her sorted messages can prove it."
         },
         {
-          "text": "Ask a colleague which model she likes best and use that one for all of the messages.",
+          "text": "Test the most capable model on the sorted messages and keep it if it reaches the accuracy that she needs.",
           "correct": false,
-          "reason": "Another person's preference says nothing about quality on these messages."
+          "reason": "A pass would not show whether a much cheaper model also reaches the target."
         }
       ],
       "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
     },
     {
       "id": "model-and-effort-selection-q002",
-      "scenario": "A legal operations specialist asks Claude to compare two long contracts with many clauses that refer to each other. A missed difference could be costly, and there is no hurry. Which choice is most sensible?",
+      "scenario": "A legal operations specialist must compare two 80-page supplier contracts whose clauses refer to each other and to shared definitions. A missed change in liability could be costly. There is no rush, the company pays for any model, and a lawyer will sign off next week but reads only what is flagged. Which choice is most sensible?",
       "select": 1,
       "options": [
         {
-          "text": "A highly capable model, with the result checked by someone who knows contracts.",
+          "text": "A faster model run clause by clause, so that each pair of clauses gets separate attention before the lawyer signs off.",
+          "correct": false,
+          "reason": "Clause-by-clause work misses effects that run through cross-references and definitions."
+        },
+        {
+          "text": "A faster model for a first list of differences, leaving the lawyer to judge which of them matter for liability.",
+          "correct": false,
+          "reason": "The lawyer reads what is flagged, so anything missed by the first pass stays unseen."
+        },
+        {
+          "text": "The most capable model at high effort, with its comparison used as the sign-off draft without further legal review.",
+          "correct": false,
+          "reason": "A stronger model can still miss a change, and the cost of one is high."
+        },
+        {
+          "text": "The most capable model with high effort, with the lawyer checking the flagged clauses and the liability sections in full.",
           "correct": true,
-          "reason": "Complex reasoning where accuracy matters justifies the stronger model, and the stakes still require review."
-        },
-        {
-          "text": "The fastest model, because it can run the comparison several times in the same period.",
-          "correct": false,
-          "reason": "Repeating a weaker analysis does not make it see cross-references better."
-        },
-        {
-          "text": "The cheapest model, because a lawyer will look at the contracts in any case later on.",
-          "correct": false,
-          "reason": "A weak first pass can miss differences that the reviewer then does not look for."
-        },
-        {
-          "text": "A highly capable model, after which no person needs to check, since it is the strongest one.",
-          "correct": false,
-          "reason": "A stronger model still makes mistakes, and the cost of one here is high."
+          "reason": "Linked clauses and costly misses justify capability, and the lawyer's narrow reading needs widening."
         }
       ],
       "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
     },
     {
       "id": "model-and-effort-selection-q003",
-      "scenario": "A communications assistant uses a capable model at the highest effort to shorten short internal notices. She keeps reaching her usage limit before the afternoon. The shortened notices are simple. What should she do first?",
+      "scenario": "A communications assistant uses a capable model at the highest effort to shorten internal notices to a set length. The results are good, but she keeps reaching her usage limit by early afternoon, when she also needs Claude for a demanding annual report. The notices are simple, and there are about thirty a day. What should she do first?",
       "select": 1,
       "options": [
         {
-          "text": "Keep the setting and send all the notices together at the start of each working day.",
+          "text": "Put the thirty notices into one long chat each morning, so that the instructions are given a single time for the batch.",
           "correct": false,
-          "reason": "The same heavy setting still spends the same usage, only earlier."
+          "reason": "The highest effort stays on, and a growing chat also adds to what each reply must read."
         },
         {
-          "text": "Ask Claude in each prompt to use as little of her usage limit as it possibly can.",
+          "text": "Keep the setting for the notices and move the annual report to a faster model to leave more of the limit free.",
           "correct": false,
-          "reason": "The effort setting governs how much work is spent; a request in the text is not that control."
+          "reason": "This weakens the demanding task to protect a heavy setting on the simple one."
         },
         {
-          "text": "Lower the effort for these routine edits and see whether the quality stays good.",
+          "text": "Lower the effort for the notices, check a few results against the earlier ones and keep the high level for the report.",
           "correct": true,
-          "reason": "Higher effort takes more time and usage. Routine tasks usually do well at low or medium."
+          "reason": "Higher effort uses more of the limit, and routine shortening usually does well at a lower level."
         },
         {
-          "text": "Stop using Claude for the notices and shorten all of them by hand from now on.",
+          "text": "Ask for only the shortened notice without any explanation, so that each reply is as short as it can be.",
           "correct": false,
-          "reason": "This gives up a useful task although one setting can be changed."
+          "reason": "Shorter replies save little while the highest effort remains selected."
         }
       ],
       "source": "https://support.claude.com/en/articles/8664678-change-the-model-effort-and-thinking-settings"
     },
     {
-      "id": "model-and-effort-selection-q004",
-      "scenario": "A team lead wants to move a working report workflow to a different model because a colleague says it is \"clearly better\". The reports go to clients. What should she do before switching? Select two.",
-      "select": 2,
+      "id": "model-and-effort-selection-q005",
+      "scenario": "A service desk assistant built on Claude handles two steps: tagging every incoming ticket by topic, about 2,000 a day, and drafting a diagnosis for the thirty hardest faults, where engineers act on the reasoning. It runs on the most capable model for both, and the monthly cost has drawn questions. Response time for tagging matters. What should she do?",
+      "select": 1,
       "options": [
         {
-          "text": "Compare accuracy and quality together with speed and cost against what she needs.",
+          "text": "Move both steps to a mid-range model, which balances cost against capability across the whole of the service.",
+          "correct": false,
+          "reason": "One compromise may overpay for tagging and weaken the diagnoses that engineers act on."
+        },
+        {
+          "text": "Keep one model for both steps and lower its effort, so that behaviour stays consistent while the cost falls.",
+          "correct": false,
+          "reason": "This saves some cost, but the capable model remains on 2,000 simple tags and hard faults get less effort."
+        },
+        {
+          "text": "Test a faster model on the tagging step and keep the capable one for diagnoses, judging each step on its own cases.",
           "correct": true,
-          "reason": "A better choice must meet the quality needed at an acceptable speed and cost."
+          "reason": "The two steps differ in volume, speed need and difficulty, so each can have its own model."
         },
         {
-          "text": "Run both models on real examples from the workflow, including difficult cases.",
-          "correct": true,
-          "reason": "Only her own tasks show whether the other model is better for this work."
-        },
-        {
-          "text": "Switch for a week and go back if a client complains about a report.",
+          "text": "Keep tagging as it is and move the thirty diagnoses to a faster model, since they are a tiny share of requests.",
           "correct": false,
-          "reason": "This tests on clients, and many faults are never reported."
-        },
-        {
-          "text": "Ask the new model whether it would do the reports better than the old one.",
-          "correct": false,
-          "reason": "A model's claim about itself is not a measurement."
-        },
-        {
-          "text": "Choose it if its first answer to a new question reads more fluently.",
-          "correct": false,
-          "reason": "One fluent answer says little about accuracy on the real reports."
+          "reason": "This changes the step that needs the capability and leaves the high volume untouched."
         }
       ],
       "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"

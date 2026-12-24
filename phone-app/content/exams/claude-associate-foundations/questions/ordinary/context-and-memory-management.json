@@ -4,84 +4,84 @@
   "questions": [
     {
       "id": "context-and-memory-management-q001",
-      "scenario": "A researcher has worked with Claude in one chat for days. Claude now contradicts a decision about the sample that was made early on. The work will go on for another week. What should she do?",
+      "scenario": "A researcher has worked with Claude in one chat for nine days on a survey study, pasting drafts, data notes and several abandoned ideas. Claude now suggests an analysis that contradicts the sampling decision made on the first day. The work continues for another week, and the decision still appears when she scrolls up. What should she do?",
       "select": 1,
       "options": [
         {
-          "text": "Tell Claude that it should remember the decision better and then carry on in the same chat.",
+          "text": "Restate the sampling decision in her next message and continue, since the rest of the history is still available there.",
           "correct": false,
-          "reason": "A request to remember does not reduce the long history that the decision is buried in."
+          "reason": "Other early decisions are buried in the same way, and the chat keeps growing for a week."
         },
         {
-          "text": "Write down the decisions and open points, and continue in a fresh chat with that summary.",
+          "text": "Paste the entire chat into a new conversation, so that the new one starts with the same detail as this one.",
+          "correct": false,
+          "reason": "The clutter and abandoned ideas move across with it."
+        },
+        {
+          "text": "Collect the decisions, current state and open points in a short summary, and continue from that in a fresh chat.",
           "correct": true,
-          "reason": "Claude works from what is in its context. A short summary of what still matters puts the decisions in clear view again."
+          "reason": "A long, cluttered context buries early decisions; a summary of what still holds puts them in clear view."
         },
         {
-          "text": "Paste the whole chat into a new chat so that absolutely nothing at all can be lost.",
+          "text": "Start a new chat with the latest draft, and let Claude infer the earlier decisions from the text itself.",
           "correct": false,
-          "reason": "This carries the clutter and the dead ends into the new chat."
-        },
-        {
-          "text": "Start a new chat with no background, so that Claude can think about the study freshly.",
-          "correct": false,
-          "reason": "A new chat without the decisions will make them again, possibly differently."
+          "reason": "A draft does not reliably show why the sample was chosen or what was rejected."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/working-memory"
     },
     {
       "id": "context-and-memory-management-q002",
-      "scenario": "A consultant works for two clients. She wants to test a sensitive idea about one of them in a single chat that leaves nothing in her chat history or in Claude's memory. What should she use?",
+      "scenario": "A consultant with memory switched on wants to explore a sensitive restructuring idea about one client in a single chat. It should not appear in her chat history or feed what Claude remembers, since she also advises that client's competitor. Her firm's policy allows this client data in Claude. What should she use?",
       "select": 1,
       "options": [
         {
-          "text": "A normal chat that she deletes a few days later, after she has finished with the idea.",
+          "text": "A normal chat that she deletes as soon as she finishes, before moving on to any work for the other client.",
           "correct": false,
-          "reason": "Until then it is in the history, and memory may already have used it."
+          "reason": "Until deletion it is in her history, and memory may already draw on it."
         },
         {
-          "text": "A normal chat with a note that asks Claude not to remember anything that is said in it.",
+          "text": "A new Project for this client with its own memory, used for this idea and archived once she is done.",
           "correct": false,
-          "reason": "A request in the text is not the memory control."
+          "reason": "This separates clients, but the chat still stays in history and in that project's memory."
         },
         {
-          "text": "A chat in the other client's Project, where the first client's topic will not be looked for.",
+          "text": "A normal chat with memory paused in settings, so that nothing new is learned while she works on the idea.",
           "correct": false,
-          "reason": "This puts one client's information into another client's workspace."
+          "reason": "Pausing memory does not keep the chat out of her history."
         },
         {
-          "text": "An incognito chat, while still following the rules on what data may be entered.",
+          "text": "An incognito chat, bearing in mind that it is still retained for a time under the data rules that apply.",
           "correct": true,
-          "reason": "Incognito chats stay out of history and memory. They are still retained for a time, so data rules apply."
+          "reason": "It stays out of history and memory, which is the need, while retention rules still apply."
         }
       ],
       "source": "https://support.claude.com/en/articles/12260368-use-incognito-chats"
     },
     {
       "id": "context-and-memory-management-q003",
-      "scenario": "A sales manager changed territory last month. Claude still writes her proposals for the old region, even in new chats. What is the right action?",
+      "scenario": "A sales manager moved from the northern to the southern region last month. Claude still writes her proposals with northern prices and references, even in new chats outside any Project. She has not attached an old price file, and the proposals are otherwise good. A large one is due on Friday. What is the right action?",
       "select": 1,
       "options": [
         {
-          "text": "Name the new territory in each request and leave the saved memory as it is for now.",
+          "text": "State the new region at the start of each proposal request, so that the current fact overrides the older one.",
           "correct": false,
-          "reason": "It may work when she remembers to, but the wrong entry keeps affecting other answers."
+          "reason": "This may work when she remembers it, but the outdated detail keeps affecting other requests."
         },
         {
-          "text": "Review the memory, then correct or delete the entry about her old territory.",
+          "text": "Look at what memory holds about her work and correct or delete the entry about the old region.",
           "correct": true,
-          "reason": "Old details saved in memory steer new chats. Reviewing and editing them fixes the cause."
+          "reason": "New chats with no old files still use it, which points to saved memory as the source."
         },
         {
-          "text": "Start every proposal in an incognito chat so that the old region cannot appear any more.",
+          "text": "Write her proposals in incognito chats from now on, so that no earlier detail can enter the drafts.",
           "correct": false,
-          "reason": "This also loses the useful context and the history of her proposals, and leaves the entry wrong."
+          "reason": "This loses useful context and history, and the wrong entry remains."
         },
         {
-          "text": "Move to a more capable model, which should notice that the region is no longer current.",
+          "text": "Delete the old chats about northern customers, so that Claude has nothing from that region to draw on.",
           "correct": false,
-          "reason": "The model cannot know her territory changed if the saved detail says otherwise."
+          "reason": "Removing chats by hand is incomplete while the saved memory entry can still hold the region."
         }
       ],
       "source": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context"
