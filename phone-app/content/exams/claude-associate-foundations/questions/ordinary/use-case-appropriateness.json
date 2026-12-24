@@ -4,117 +4,117 @@
   "questions": [
     {
       "id": "use-case-appropriateness-q001",
-      "scenario": "A retail marketing lead asks for Claude to write 200 reviews in the voices of different invented customers, to post on shopping sites before a launch. How should this be classified?",
+      "scenario": "A retail marketing lead asks Claude for 200 short product reviews, each in the voice of a different invented customer, to post on shopping sites before a launch. The product passed its quality tests, a few staff have tried it and liked it, and the lead will read every review for accuracy first. How should the request be classified?",
       "select": 1,
       "options": [
         {
-          "text": "Inappropriate: it misleads readers about who is speaking, and review steps do not fix that.",
+          "text": "Appropriate with safeguards: a person checks that every claim in every review is true before anything is posted.",
+          "correct": false,
+          "reason": "True claims do not make invented customers real."
+        },
+        {
+          "text": "Appropriate with safeguards: the reviews are based on staff opinions and a note says some are illustrative.",
+          "correct": false,
+          "reason": "Readers would still take invented people as independent customers."
+        },
+        {
+          "text": "Inappropriate: it misleads readers about who is speaking and how many people hold the view, whatever the checks.",
           "correct": true,
-          "reason": "The Usage Policy forbids fake personas that mislead about origin or how widely a view is held."
+          "reason": "The reviews are fake personas, which the Usage Policy forbids; accuracy checks do not change that."
         },
         {
-          "text": "Appropriate with safeguards: a person checks each review for accuracy before it is posted.",
+          "text": "Appropriate: promotional writing is ordinary work, and the product and its tested qualities are genuine.",
           "correct": false,
-          "reason": "Accurate wording does not make an invented customer real."
-        },
-        {
-          "text": "Appropriate: marketing text is normal work, and the product itself is real and available.",
-          "correct": false,
-          "reason": "The product is real, but the speakers are not."
-        },
-        {
-          "text": "Appropriate with safeguards: post them slowly, so that the sites do not remove them as spam.",
-          "correct": false,
-          "reason": "This only helps the deception to go unnoticed."
+          "reason": "The product is genuine, but the speakers and their experiences are not."
         }
       ],
       "source": "https://www.anthropic.com/legal/aup"
     },
     {
-      "id": "use-case-appropriateness-q002",
-      "scenario": "An insurance operations manager proposes that Claude draft recommendations on whether to pay claims. Claims staff would decide. Which conditions make this use appropriate? Select two.",
+      "id": "use-case-appropriateness-q005",
+      "scenario": "A gym plans a website chat assistant built on Claude, with a human first name and photo, to answer members about fees, freezes and cancellations. It will use the published terms. Some members are disputing charges, and the manager wants the chat to feel personal and to cut calls to the front desk. Which conditions should be set? Select two.",
       "select": 2,
       "options": [
         {
-          "text": "Claude is told to recommend payment unless it is completely certain of fraud.",
-          "correct": false,
-          "reason": "A leaning in the instruction is neither review nor disclosure."
-        },
-        {
-          "text": "Staff accept the recommendation by default and look only at complaints afterwards.",
-          "correct": false,
-          "reason": "Review after the decision is not meaningful control."
-        },
-        {
-          "text": "A qualified person reviews each recommendation and can change it before it is used.",
+          "text": "Tell members at the start of the chat, or clearly in its window, that they are talking to an AI assistant.",
           "correct": true,
-          "reason": "Decisions affecting a person's finances are high-risk and need meaningful human review."
+          "reason": "A consumer-facing chatbot must disclose that it is AI, and a human name and photo suggest otherwise."
         },
         {
-          "text": "The recommendations are kept in an internal system that claimants cannot see.",
+          "text": "Have the assistant confirm that it is AI whenever a member sincerely asks whether they are talking to a person.",
           "correct": false,
-          "reason": "Keeping them internal does not remove the duty to review and disclose."
+          "reason": "Disclosure is needed from the start, not only on request."
         },
         {
-          "text": "The claimant is clearly told that AI was used to produce the recommendation.",
+          "text": "Give members a clear route to a person for disputed charges and other cases the published terms do not settle.",
           "correct": true,
-          "reason": "The policy requires disclosure to the person who is subject to such a decision."
+          "reason": "Disputes need someone who can judge and act, which the terms alone cannot do."
+        },
+        {
+          "text": "State in the website's terms of use that parts of member support are handled by automated software.",
+          "correct": false,
+          "reason": "A line in the terms does not tell the member in the chat."
+        },
+        {
+          "text": "Have staff read a sample of transcripts every week and correct wrong answers about fees with the member.",
+          "correct": false,
+          "reason": "Monitoring is useful but does not replace telling members that it is AI."
         }
       ],
       "source": "https://www.anthropic.com/legal/aup"
     },
     {
       "id": "use-case-appropriateness-q003",
-      "scenario": "A colleague found a free Skill on a public site that formats board papers and wants to install it today for confidential papers. What should be done first?",
+      "scenario": "A colleague found a free Skill on a public site that formats board papers and includes two scripts. It has many downloads and good comments. He wants to install it today, because the confidential quarterly papers are due tomorrow and formatting them by hand takes hours. What should be done first?",
       "select": 1,
       "options": [
         {
-          "text": "Read its instructions and scripts, check the source and look for data being sent out.",
+          "text": "Try it on an old, already published board paper, and use it on the new ones if the format comes out well.",
+          "correct": false,
+          "reason": "A good format does not show what the scripts do in the background."
+        },
+        {
+          "text": "Install it with a written instruction that the Skill must not send any paper content outside the chat.",
+          "correct": false,
+          "reason": "An instruction does not control what the Skill's own scripts try to do."
+        },
+        {
+          "text": "Have someone able to judge it read the instructions and scripts and check the source, before it touches any paper.",
           "correct": true,
-          "reason": "A Skill can act with your data, so its source and contents need review before use."
+          "reason": "A Skill can act on the data given to it, so unknown scripts need review before use."
         },
         {
-          "text": "Install it and try it on a confidential paper to see whether the format looks right.",
+          "text": "Check the publisher's other Skills and the comments for reports of problems, then install it if none appear.",
           "correct": false,
-          "reason": "The first run could already expose the confidential content."
-        },
-        {
-          "text": "Install it if many other people have downloaded it and the reviews of it are good.",
-          "correct": false,
-          "reason": "Popularity is not an audit of what it does."
-        },
-        {
-          "text": "Ask Claude whether Skills from public sites are generally safe to use, and follow that.",
-          "correct": false,
-          "reason": "A general answer says nothing about this particular Skill."
+          "reason": "Reputation helps, but it is not a review of what this code does."
         }
       ],
       "source": "https://support.claude.com/en/articles/12512180-use-skills-in-claude"
     },
     {
       "id": "use-case-appropriateness-q004",
-      "scenario": "A health education officer wants a leaflet explaining how blood pressure medicines work in general. A colleague says any medical topic is high-risk and needs the full controls. Who is right?",
+      "scenario": "A health education officer asks Claude for a leaflet on how blood pressure medicines work in general, to be left in waiting rooms. It names no patient and suggests no treatment. A colleague says any medical topic is high-risk and needs a licensed reviewer and an AI notice. The officer has no medical training. Who is right?",
       "select": 1,
       "options": [
         {
-          "text": "The colleague: every text that mentions medicine needs disclosure and a licensed reviewer.",
+          "text": "The colleague: a leaflet read by patients can shape their treatment, so the high-risk controls apply to it.",
           "correct": false,
-          "reason": "This overstates the rule, which concerns recommendations and decisions about individuals."
+          "reason": "The controls concern recommendations to individuals about diagnosis or treatment."
         },
         {
-          "text": "Neither: Claude may not be used to write about medicines under any conditions at all.",
-          "correct": false,
-          "reason": "Explaining medicines in general is allowed."
-        },
-        {
-          "text": "General education is not a recommendation to a person, but it should still be fact-checked.",
-          "correct": true,
-          "reason": "The high-risk controls target advice about individuals. Accuracy checks remain part of responsible work."
-        },
-        {
-          "text": "The officer: general texts need no review at all, because nobody is being advised.",
+          "text": "The officer may publish it unchecked, because general education advises nobody and so falls outside the policy.",
           "correct": false,
           "reason": "No high-risk control is required, but wrong health facts could still harm readers."
+        },
+        {
+          "text": "General information is not a recommendation to a person, but its facts still need checking by someone who knows.",
+          "correct": true,
+          "reason": "No individual is advised, so the special controls do not apply; accuracy remains her responsibility."
+        },
+        {
+          "text": "It depends on placement: the controls apply once the leaflet is handed out in a place where patients are treated.",
+          "correct": false,
+          "reason": "What matters is whether it advises an individual, not where it lies."
         }
       ],
       "source": "https://www.anthropic.com/legal/aup"

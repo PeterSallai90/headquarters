@@ -4,117 +4,117 @@
   "questions": [
     {
       "id": "data-protection-in-practice-q001",
-      "scenario": "A clinic administrator wants a spreadsheet formula that flags patients with three missed appointments. Policy forbids entering patient data into AI tools. She has the appointment export open. How can she still get help from Claude?",
+      "scenario": "A clinic administrator wants a spreadsheet formula that flags patients with three missed appointments in six months. Policy forbids entering patient data into AI tools, although the clinic's Claude plan does not train on its data. She has the export open, with names, dates of birth and appointment notes. How should she proceed?",
       "select": 1,
       "options": [
         {
-          "text": "Paste the real rows with the patient names removed and ask Claude for the formula.",
+          "text": "Paste a few real rows with names and birth dates removed, so that Claude sees the true layout of the data.",
           "correct": false,
-          "reason": "The rows are still patient data, which the policy forbids entering."
+          "reason": "The remaining rows and notes are still patient data, which the policy forbids entering."
         },
         {
-          "text": "Upload the export and tell Claude to return only the formula and never to repeat any patient.",
-          "correct": false,
-          "reason": "What is uploaded is disclosed, whatever comes back."
-        },
-        {
-          "text": "Give up the idea, because any help with a task about patients breaks the policy.",
-          "correct": false,
-          "reason": "The policy covers the data, and the formula can be built without it."
-        },
-        {
-          "text": "Describe the columns with a few made-up rows, then apply the formula to the real file herself.",
+          "text": "Describe the columns, give invented example rows, ask for the formula and apply it to the export herself.",
           "correct": true,
-          "reason": "Claude needs the structure and the rule, not the patients. Splitting the task keeps the real data out."
+          "reason": "Claude needs only the structure and rule, so the task is done with no patient data entered."
+        },
+        {
+          "text": "Upload the export in an incognito chat, ask for the formula and check that no patient appears in the reply.",
+          "correct": false,
+          "reason": "Incognito changes history and memory, not the fact that the data was disclosed."
+        },
+        {
+          "text": "Leave Claude out and filter the export by hand, since the task concerns patients and the policy is strict.",
+          "correct": false,
+          "reason": "The policy covers the data, and the formula can be obtained without any of it."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/understanding-privacy-and-data"
     },
     {
-      "id": "data-protection-in-practice-q002",
-      "scenario": "An HR officer on a company plan believes that an incognito chat is private from everyone and wants to paste a confidential grievance into it. What should a colleague tell her? Select two.",
+      "id": "data-protection-in-practice-q005",
+      "scenario": "Policy lets an HR officer use Claude to help with a grievance only if no person can be identified. She has removed every name from the file, which still gives job titles, the small night-shift team, dates and a description of one employee's injury. She wants a neutral draft reply today. What else should she do? Select two.",
       "select": 2,
       "options": [
         {
-          "text": "It is safe, because nothing typed into an incognito chat is ever stored anywhere.",
-          "correct": false,
-          "reason": "This is not true: such chats are retained for a period."
-        },
-        {
-          "text": "The chat is still retained for a time and can appear in the company's data export.",
+          "text": "Remove or generalise the titles, team, dates and injury details that together point to particular people.",
           "correct": true,
-          "reason": "Incognito keeps it out of history and memory, not out of retention or organisational exports."
+          "reason": "A small team and a described injury can identify someone without any name."
         },
         {
-          "text": "Incognito does not decide what may be shared; the company's data rules still apply.",
+          "text": "Replace each removed name with a code and keep the key in a separate file that is not uploaded.",
+          "correct": false,
+          "reason": "Codes help her match the reply, but the other details still identify people."
+        },
+        {
+          "text": "Send only a short neutral account of the issues the reply must address, in place of the whole file.",
           "correct": true,
-          "reason": "Whether a grievance may be entered at all is a matter of policy and classification."
+          "reason": "Working from what the task needs reduces disclosure more than editing the full file."
         },
         {
-          "text": "It is safe if she closes the chat window immediately after reading the answer.",
+          "text": "Use a Project restricted to the HR team, so that only colleagues with a right to see the case can open it.",
           "correct": false,
-          "reason": "Closing does not end retention, and the data has been disclosed."
+          "reason": "Restricting who sees it does not make identifiable data permitted."
         },
         {
-          "text": "Incognito chats are used to train models, so she should use a normal chat instead.",
+          "text": "Ask Claude to anonymise the remaining details first and to work only from its own cleaned version.",
           "correct": false,
-          "reason": "Incognito chats are not used for training, and a normal chat keeps more."
+          "reason": "The identifying details have already been disclosed when Claude is asked to remove them."
         }
       ],
-      "source": "https://support.claude.com/en/articles/12260368-use-incognito-chats"
+      "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/understanding-privacy-and-data"
     },
     {
       "id": "data-protection-in-practice-q003",
-      "scenario": "A finance controller wants to analyse a confidential payroll file with code execution. Network access is on, and the file arrived from an outside agency. What is the main precaution?",
+      "scenario": "A finance controller wants to analyse confidential payroll data with code execution. The workbook came from an outside payroll agency and contains several free-text comment cells. Network access for code execution is on, because another team uses it to fetch exchange rates. The company permits payroll analysis in Claude. What is the main precaution?",
       "select": 1,
       "options": [
         {
-          "text": "Rename the columns so that the file does not look like it has anything to do with pay.",
+          "text": "Scan the workbook for malware and macros first, and treat it as safe to analyse if nothing is found.",
           "correct": false,
-          "reason": "The values stay readable and the risk of sending data out remains."
+          "reason": "Instructions written as ordinary text are not what a malware scan is meant to find."
         },
         {
-          "text": "Ask Claude in the prompt to promise that it will not send any of the data anywhere.",
+          "text": "Run the analysis in an incognito chat, so that the payroll file and its results are kept out of history.",
           "correct": false,
-          "reason": "A promise in text is not a technical limit."
+          "reason": "Incognito does not limit what code with network access can send out."
         },
         {
-          "text": "Split the file into several parts and upload them one after the other in the same chat.",
-          "correct": false,
-          "reason": "All the data is still there, with the same network access."
-        },
-        {
-          "text": "Turn network access off or limit it, and watch what Claude does with the file.",
+          "text": "Have network access turned off or narrowed for this work, and watch what Claude does with the file.",
           "correct": true,
-          "reason": "Hidden instructions in a file could try to send data out. Limiting network access closes that route."
+          "reason": "Text in an outside file could steer the code to send data, and limiting the network closes that route."
+        },
+        {
+          "text": "Tell Claude in the prompt to treat the comment cells as data and to send nothing to any outside address.",
+          "correct": false,
+          "reason": "A useful instruction, but it is not a technical limit on the network."
         }
       ],
       "source": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude"
     },
     {
-      "id": "data-protection-in-practice-q004",
-      "scenario": "A team member on a company Team plan says she may enter client contracts freely, because business chats are not used to train models by default. What is the correct view?",
+      "id": "data-protection-in-practice-q006",
+      "scenario": "A team member on a company Team plan gets a poor answer while working on a confidential client contract. Feedback buttons are enabled, and she wants to press thumbs down and explain the fault so that the model improves. The company knows its plan does not train on chats by default, and the client contract bars sharing its terms. What should she do?",
       "select": 1,
       "options": [
         {
-          "text": "She is right: if the data is not used for training, there is no other data risk at all.",
+          "text": "Press thumbs down but leave the written comment free of client names, so that no identifying detail is sent.",
           "correct": false,
-          "reason": "Sharing, retention and access still matter."
+          "reason": "Feedback stores the related conversation, including the contract text, not just the comment."
         },
         {
-          "text": "The training default does not answer whether policy and contracts allow this data.",
+          "text": "Press thumbs down, since the company plan's default that chats are not used for training also covers feedback.",
+          "correct": false,
+          "reason": "Explicit feedback is an exception: the submitted conversation is kept and may be used."
+        },
+        {
+          "text": "Send no feedback from this chat, and report the fault by reproducing it with invented contract text.",
           "correct": true,
-          "reason": "Training use is only one question. Classification, client terms and company rules still decide what may be entered."
+          "reason": "Feedback would send the whole conversation, which the client terms do not allow."
         },
         {
-          "text": "She may enter them if she gives each answer a thumbs up so that the chat is kept.",
+          "text": "Delete the contract's text from her next message and then press thumbs down on that later answer.",
           "correct": false,
-          "reason": "Feedback can allow the chat to be used, which works against what she relies on."
-        },
-        {
-          "text": "No client data may ever be used with any AI tool, whatever the company policy says.",
-          "correct": false,
-          "reason": "Many organisations allow some use under rules; the policy decides."
+          "reason": "The stored feedback covers the related conversation, including earlier messages."
         }
       ],
       "source": "https://privacy.claude.com/en/articles/7996868-is-my-data-used-for-model-training"
