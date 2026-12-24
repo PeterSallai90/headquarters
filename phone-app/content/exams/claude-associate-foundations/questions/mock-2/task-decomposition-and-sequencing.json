@@ -8,24 +8,24 @@
       "select": 1,
       "options": [
         {
-          "text": "Agree the chapter outline with Claude first, then draft and check one chapter at a time.",
+          "text": "Agree a chapter outline first, then draft and check one chapter at a time.",
           "correct": true,
-          "reason": "Order is what went wrong and only she knows it, so it is settled before forty pages are written."
+          "reason": "The order is what went wrong and only she knows it, so it is settled first."
         },
         {
-          "text": "Put all her views on order into one longer request and have the whole manual written again.",
+          "text": "State the order of topics in one fuller request and have it all written again.",
           "correct": false,
-          "reason": "Stating the order helps, but a second long draft still gets checked only after all the work is done."
+          "reason": "This helps, but a second long draft is still checked only when all the work is done."
         },
         {
-          "text": "Have Claude draft every chapter in a separate chat and join them together at the end.",
+          "text": "Have each chapter drafted in its own chat from the notes, then join them.",
           "correct": false,
-          "reason": "Separate chats keep each part focused, but none of them would know the order or what earlier chapters said."
+          "reason": "Without an agreed outline the chapters would not know the order or each other."
         },
         {
-          "text": "Keep the first draft and ask Claude to move the chapters into the right order at the end.",
+          "text": "Have the notes sorted by topic first, then ask for the whole manual at once.",
           "correct": false,
-          "reason": "Moving chapters works for independent sections, but a manual builds on itself and references would break."
+          "reason": "Sorting helps, but her view on the order is still not stated or checked."
         }
       ],
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"

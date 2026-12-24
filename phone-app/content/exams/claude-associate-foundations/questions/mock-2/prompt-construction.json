@@ -41,24 +41,24 @@
       "select": 1,
       "options": [
         {
-          "text": "Attach last month's issue as the pattern to follow, add this month's notes and ask for the new issue.",
+          "text": "Attach last month's issue as the pattern to follow and add this month's notes.",
           "correct": true,
-          "reason": "One previous issue already shows layout, tone and order, so no guide has to be written before lunch."
+          "reason": "One previous issue already shows layout, tone and order."
         },
         {
-          "text": "First work out with Claude a written style guide for the newsletter, then draft this month's issue from it.",
+          "text": "Attach last month's issue as background for facts only and add this month's notes.",
           "correct": false,
-          "reason": "A guide pays off when several people write it, but she is one writer with a deadline and a model to copy."
+          "reason": "Right when old content must not be copied; here the old form is exactly what she wants."
         },
         {
-          "text": "Describe the layout, the tone and the order of items in detail, then add this month's notes to the request.",
+          "text": "Describe the layout, tone and order in detail and add this month's notes.",
           "correct": false,
-          "reason": "Describing works when no example exists, but it is slower and less exact than showing the last issue."
+          "reason": "Works when no example exists, but is slower and less exact than showing one."
         },
         {
-          "text": "Give Claude the notes and ask for three different layouts, then choose the one closest to the usual newsletter.",
+          "text": "Attach the last year of issues and ask for a style guide before drafting.",
           "correct": false,
-          "reason": "Readers are used to one layout, so inventing new ones adds work and moves away from what suits them."
+          "reason": "A guide pays off with several writers; she is one writer with a deadline."
         }
       ],
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
@@ -69,24 +69,24 @@
       "select": 1,
       "options": [
         {
-          "text": "Ask Claude to read it as a sceptical harbour officer and list objections, naming tides and crew rest.",
+          "text": "Ask it to object as a sceptical harbour officer would, naming tides and crew rest.",
           "correct": true,
-          "reason": "A stated viewpoint and the two known grounds for refusal turn polishing into the critique she needs."
+          "reason": "A stated viewpoint and the two known grounds for refusal turn polishing into critique."
         },
         {
-          "text": "Ask Claude to be very honest and harsh, and to say what it really thinks of the whole proposal.",
+          "text": "Ask it to list every weakness honestly, without any praise or rewording.",
           "correct": false,
-          "reason": "Asking for candour can reduce praise, but it still does not say whose judgment counts or what sank earlier plans."
+          "reason": "This reduces praise but still does not say whose judgment counts or what sank earlier plans."
         },
         {
-          "text": "Ask Claude to rewrite the proposal in a more persuasive style, so that the authority accepts it more readily.",
+          "text": "Ask it to check the proposal against good practice for public timetables.",
           "correct": false,
-          "reason": "Better persuasion helps after the weak points are fixed; a rewrite hides them instead of naming them."
+          "reason": "General good practice misses the two grounds this authority has used."
         },
         {
-          "text": "Ask Claude for a score out of ten for the proposal and to improve it until the score is at least nine.",
+          "text": "Ask it to argue for the proposal first and then against it, at equal length.",
           "correct": false,
-          "reason": "A score without criteria measures little and does not mention tides or crew rest."
+          "reason": "Balance is useful for a choice, but she needs the objections the authority will raise."
         }
       ],
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"

@@ -3,32 +3,32 @@
   "pool": "mock-2",
   "questions": [
     {
-      "id": "prompt-diagnosis-and-iteration-q201",
-      "scenario": "A veterinary practice manager uses a saved prompt for after-visit notes to pet owners. It says: \"Be thorough and cover every possibility.\" Vets find the facts right, but the notes run to two pages, full of unlikely complications, and owners phone in worried. The notes are meant to be read at home in a minute. What should she change first?",
+      "id": "prompt-diagnosis-and-iteration-q205",
+      "scenario": "A museum shop assistant changed her product description prompt in five ways at once: a role, an example, a length rule, a tone line and a list of banned words. Descriptions got better for some products and worse for others, and she cannot tell why. She will use the prompt all year. What should she do?",
       "select": 1,
       "options": [
         {
-          "text": "Replace that line with what the note must contain and how long an owner has to read it.",
+          "text": "Go back to the old prompt and add one change at a time, testing the same products.",
           "correct": true,
-          "reason": "The instruction itself asks for every possibility, so the cause is removed and the real aim stated."
+          "reason": "Comparing the same cases after each change shows which change helps and which harms."
         },
         {
-          "text": "Keep the line and add that the note should also be short and should not alarm the owner.",
+          "text": "Keep all five changes and test them on a much larger set of products.",
           "correct": false,
-          "reason": "Adding the aim is good, but it leaves two instructions that pull against each other."
+          "reason": "A larger set shows how often results differ, not which change causes it."
         },
         {
-          "text": "Ask Claude after each note to cut it to half its length before a vet sends it on.",
+          "text": "Write two prompts and use for each product whichever gives the better result.",
           "correct": false,
-          "reason": "A second pass can rescue one note, but the saved prompt would keep producing the same problem."
+          "reason": "This adds work all year and still does not explain the failures."
         },
         {
-          "text": "Lower the effort setting, so that Claude spends less on each note and writes less.",
+          "text": "Keep only the example, since examples usually steer results the most.",
           "correct": false,
-          "reason": "Effort affects how much work goes in; the list of complications is there because the prompt asks for it."
+          "reason": "This is a guess that may drop helpful changes and keep a harmful one."
         }
       ],
-      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
     },
     {
       "id": "prompt-diagnosis-and-iteration-q202",
@@ -36,24 +36,24 @@
       "select": 1,
       "options": [
         {
-          "text": "Label the old text as background for venue facts, and say the new programme alone sets the content.",
+          "text": "Label the old text as background for venue facts only, and give the new programme.",
           "correct": true,
-          "reason": "Claude could not tell what the old text was for and treated it as a model to follow."
+          "reason": "Claude could not tell what the old text was for and treated it as a model."
         },
         {
-          "text": "Delete the old text from the request and describe the venue from memory in a few sentences.",
+          "text": "Label the old text as the pattern to follow, and list which plays to replace.",
           "correct": false,
-          "reason": "This stops the copying but loses facts that are useful and already written down."
+          "reason": "She wanted facts from it, not another brochure in the same words."
         },
         {
-          "text": "Keep the request as it is and tell Claude in a follow-up to remove the two old plays.",
+          "text": "Remove the old text and describe the venue in a few sentences from memory.",
           "correct": false,
-          "reason": "That repairs this draft, but the wording still follows last year and the next request would do the same."
+          "reason": "This stops the copying but drops facts that are written down."
         },
         {
-          "text": "Add several older brochures, so that Claude sees more than one season and copies less.",
+          "text": "Add several older brochures, so that no single one is copied closely.",
           "correct": false,
-          "reason": "Varied examples help when they are meant as patterns. These were meant only as a source of facts."
+          "reason": "Varied examples help when they are meant as patterns; these were meant as facts."
         }
       ],
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
@@ -64,24 +64,24 @@
       "select": 1,
       "options": [
         {
-          "text": "Add the children's age, the budget and the return time as limits, and ask for a new plan.",
+          "text": "State the children's age, the budget and the return time, and ask for a new plan.",
           "correct": true,
-          "reason": "The plan fails on limits Claude was never given, so stating them addresses the cause."
+          "reason": "The plan fails on limits Claude was never given."
         },
         {
-          "text": "Ask Claude to make the plan more suitable and more realistic for a school day.",
+          "text": "Say which three items do not work and ask for replacements for them.",
           "correct": false,
-          "reason": "\"Suitable\" leaves Claude guessing again about age, money and time."
+          "reason": "The new items would still be chosen without knowing the limits."
         },
         {
-          "text": "Ask for five different itineraries and pick whichever one comes closest to what works.",
+          "text": "Paste a plan from last year's trip and ask for one in the same style.",
           "correct": false,
-          "reason": "More options help explore taste, but all five would be planned without the three limits."
+          "reason": "An example shows a style but does not state this trip's limits."
         },
         {
-          "text": "Remove the boat ride and the restaurant herself and keep the rest of the plan.",
+          "text": "Ask for five different plans and choose the one that needs least change.",
           "correct": false,
-          "reason": "Editing works for one slip, but the whole day is shaped around limits that do not apply."
+          "reason": "All five would be planned without the three limits."
         }
       ],
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
