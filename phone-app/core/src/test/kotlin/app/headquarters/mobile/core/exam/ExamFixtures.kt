@@ -50,6 +50,7 @@ import kotlinx.serialization.json.JsonPrimitive
  * The model has no timer of its own (no delay loop): the screen calls tick() about once a second and
  *   when it returns. tick() and every other quiz action first look at the clock; at or after the
  *   deadline the action is not done and the result is shown, with the dialogs closed.
+ * While a dialog is open, the actions on the question are ignored, as before.
  * enum QuizMode { Practice, Exam }, enum TimeLimit { None, ExamPace, Own }.
  * Actions: useMode(mode), useTimeLimit(limit), setMinutes(text), tick(). In Exam mode also
  *   previous(questionId) ("Back"), next(questionId) (ignored on the last question), flag(questionId)
