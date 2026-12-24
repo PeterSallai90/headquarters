@@ -120,62 +120,6 @@
       "source": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities"
     },
     {
-      "id": "capability-selection-q006",
-      "scenario": "A site supervisor has a whiteboard covered in next week's task plan, with arrows and a hand-drawn grid. He wants it as a tidy typed table, and the board will be wiped within the hour. He has Claude on his phone and no system holds the plan. What is the sensible way to do it?",
-      "select": 1,
-      "options": [
-        {
-          "text": "Dictate the whole plan to Claude from the board and ask for a table.",
-          "correct": false,
-          "reason": "Reading out a grid with arrows is slow and loses how items connect."
-        },
-        {
-          "text": "Photograph the board, attach the picture and check the table against it.",
-          "correct": true,
-          "reason": "Claude can read an image directly, and the photo stays after the wipe."
-        },
-        {
-          "text": "Type the plan into a spreadsheet and ask Claude to tidy the layout.",
-          "correct": false,
-          "reason": "Retyping does the work that Claude can take from a picture."
-        },
-        {
-          "text": "Set up a Project for weekly plans and add this week's notes to its knowledge.",
-          "correct": false,
-          "reason": "One transcription with a short time limit does not need a Project."
-        }
-      ],
-      "source": "https://support.claude.com/en/articles/8241126-upload-files-to-claude"
-    },
-    {
-      "id": "capability-selection-q007",
-      "scenario": "A tenant liaison officer has a signed service contract as a single PDF and wants to know the notice period. The company offers a connector to its whole shared drive, which she has not set up and which would open hundreds of unrelated files. She expects no further questions. What should she do?",
-      "select": 1,
-      "options": [
-        {
-          "text": "Upload that PDF to a chat, ask about notice and read the clause it names.",
-          "correct": true,
-          "reason": "One file in hand answers a one-off question without opening anything else."
-        },
-        {
-          "text": "Set up the drive connector and ask Claude to find the contract and the clause.",
-          "correct": false,
-          "reason": "It takes set-up and widens access for a file she already has."
-        },
-        {
-          "text": "Create a Project, add the contract and related letters, then ask there.",
-          "correct": false,
-          "reason": "A lasting workspace brings nothing to a single question."
-        },
-        {
-          "text": "Turn on Research and ask what notice periods such contracts usually have.",
-          "correct": false,
-          "reason": "Public research cannot tell what her signed contract says."
-        }
-      ],
-      "source": "https://support.claude.com/en/articles/8241126-upload-files-to-claude"
-    },
-    {
       "id": "capability-selection-q008",
       "scenario": "Each morning an office coordinator prepares a briefing on that day's room bookings, which change hourly in the company calendar. The briefing must follow a fixed set of rules on what to flag. Today she pastes the bookings and retypes the rules by hand. Which TWO would help most?",
       "select": 2,
@@ -210,31 +154,87 @@
     },
     {
       "id": "capability-selection-q009",
-      "scenario": "Five members of a grants team, on a Team plan, need to draft against the same funder guidance and house tone. Today each pastes their own copy, and the copies have drifted apart. The team lead wants one place she can update for everyone. What should she set up?",
+      "scenario": "Five members of a grants team, on a Team plan, will draft bids for two months against one funder's guidance page, which stays fixed for this round, in one house tone. Today each pastes their own copy of the guidance and tone notes, and these have drifted apart. The team lead wants one place to keep up to date. What should she set up?",
       "select": 1,
       "options": [
         {
-          "text": "A chat in which she pastes the guidance, shared as a link with the team.",
+          "text": "Give Claude the page's address in a chat with web search on, and ask there.",
           "correct": false,
-          "reason": "A shared chat is a snapshot to read, not a place where all draft against current files."
+          "reason": "Each member would still ask in a separate chat and bring their own tone notes."
         },
         {
-          "text": "A document on the team drive that each member uploads to their own chats.",
-          "correct": false,
-          "reason": "Members would still carry their own copies, which can fall behind again."
-        },
-        {
-          "text": "A private Project of her own, from which she sends drafts to members who ask.",
-          "correct": false,
-          "reason": "It makes her a bottleneck and gives the others nothing to draft in."
-        },
-        {
-          "text": "A shared Project holding the guidance as knowledge and the tone as instructions.",
+          "text": "Set up a shared Project holding a copy of the page and written instructions.",
           "correct": true,
-          "reason": "Members work from one set of files and instructions that she keeps current."
+          "reason": "Everyone drafts from one set of material and instructions that the lead keeps current."
+        },
+        {
+          "text": "Save a copy of the page to the shared drive and connect the drive to Claude.",
+          "correct": false,
+          "reason": "A connected file gives no shared instructions on the house tone."
+        },
+        {
+          "text": "Run Research on the subject and work from the report that it produces.",
+          "correct": false,
+          "reason": "The guidance is already known and fixed, so there is nothing to search out."
         }
       ],
       "source": "https://support.claude.com/en/articles/9519189-manage-project-visibility-and-sharing"
+    },
+    {
+      "id": "capability-selection-q010",
+      "scenario": "A site supervisor wrote next week's task plan on a whiteboard, copying it from a spreadsheet on his laptop, and then changed three entries by hand, which he circled. The board will be wiped this afternoon, and he wants a tidy typed version for the team. He has Claude on his laptop and phone. What is the simplest reliable way?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Attach the spreadsheet, give the three changes and check those entries.",
+          "correct": true,
+          "reason": "The typed file is exact already, so only the three circled changes are new."
+        },
+        {
+          "text": "Photograph the board, attach the picture and ask for a typed table of it.",
+          "correct": false,
+          "reason": "Claude would have to read all the handwriting, although most of it exists as typed text."
+        },
+        {
+          "text": "Dictate the whole board into a chat and ask Claude to set it out.",
+          "correct": false,
+          "reason": "Reading out a full plan is slow and invites slips that the file does not have."
+        },
+        {
+          "text": "Set up a Project for weekly plans and add this week's spreadsheet to it.",
+          "correct": false,
+          "reason": "One tidy version before the afternoon does not need a lasting workspace."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/8241126-upload-files-to-claude"
+    },
+    {
+      "id": "capability-selection-q011",
+      "scenario": "A leisure officer has the web address of a county guidance page on running outdoor events. Before a meeting this afternoon she wants its main requirements as a short list, taken from that page alone. Web search is switched on, no connector holds the page, and she does not expect to return to the subject. What is the simplest suitable way?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Give Claude the page's address in a chat with web search on, and ask there.",
+          "correct": true,
+          "reason": "With web search on, Claude can read a page from its address, which covers a one-off question."
+        },
+        {
+          "text": "Set up a shared Project holding a copy of the page and written instructions.",
+          "correct": false,
+          "reason": "A lasting, shared workspace brings nothing to a single question of her own."
+        },
+        {
+          "text": "Save a copy of the page to the shared drive and connect the drive to Claude.",
+          "correct": false,
+          "reason": "Copying and connecting is set-up for a page that Claude can read directly."
+        },
+        {
+          "text": "Run Research on the subject and work from the report that it produces.",
+          "correct": false,
+          "reason": "A wide survey of sources is more than a question about one known page needs."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/10684626-enable-and-use-web-search"
     }
   ]
 }

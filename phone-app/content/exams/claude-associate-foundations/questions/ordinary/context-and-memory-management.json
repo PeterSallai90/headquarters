@@ -121,59 +121,59 @@
     },
     {
       "id": "context-and-memory-management-q006",
-      "scenario": "An estates officer has spent two weeks of chats on a lease renewal, with memory on. Her colleague warns that old chats can cloud answers and tells her to use an incognito chat for today's follow-up. The follow-up builds directly on last week's points, and nothing in it is private. What should she do?",
+      "scenario": "An estates officer has spent two weeks of chats on a lease renewal, with memory on. Today she must word one clause that follows from positions settled there, all of which still stand, and nothing in them is private. A colleague says that old chats cloud answers and urges a clean start. What should she do?",
       "select": 1,
       "options": [
         {
-          "text": "Follow the advice and paste a full summary of the lease into an incognito chat.",
+          "text": "Open an incognito chat and paste in her own summary of the positions settled so far.",
           "correct": false,
-          "reason": "It rebuilds by hand a context that is wanted here and already available."
+          "reason": "It rebuilds by hand a context that is wanted here and need not be kept out."
         },
         {
-          "text": "Use an ordinary chat and let Claude draw on the earlier work, checking key points.",
+          "text": "Start a chat with memory off and attach the latest draft of the lease.",
+          "correct": false,
+          "reason": "The draft alone lacks the reasons behind the positions settled earlier."
+        },
+        {
+          "text": "Use an ordinary chat, let Claude draw on the earlier work and check what it cites.",
           "correct": true,
-          "reason": "Continuity is the aim, and nothing calls for keeping this chat out of memory."
+          "reason": "The earlier work still holds and nothing calls for keeping it out."
         },
         {
-          "text": "Turn memory off for today's chat and attach the current draft of the lease.",
+          "text": "Delete the older chats, then start fresh with a summary of what still stands.",
           "correct": false,
-          "reason": "The draft alone lacks the reasons settled in last week's discussions."
-        },
-        {
-          "text": "Reset memory first, so that today's answers start from a clean slate.",
-          "correct": false,
-          "reason": "A reset removes the very context that the follow-up builds on."
+          "reason": "It throws away a record that is sound and still useful."
         }
       ],
       "source": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context"
     },
     {
       "id": "context-and-memory-management-q007",
-      "scenario": "An events coordinator pastes a long venue handbook into a chat and, somewhere in the middle of her message, notes that two guests use wheelchairs. Claude's room suggestions ignore this, although the handbook marks which rooms are step-free. She will ask more questions about the venue today. What should she change?",
+      "scenario": "An events coordinator sends Claude one message holding, in this order, a greeting, a remark that two guests use wheelchairs, a long venue handbook and a question about rooms for dinner. Claude suggests an upstairs room, although the handbook marks which rooms are step-free. She will ask more about the venue today. What should she change?",
       "select": 1,
       "options": [
         {
-          "text": "Paste the handbook a second time so that Claude reads it once more.",
+          "text": "Send only the pages on dining rooms, keeping the rest of her message in the same order.",
           "correct": false,
-          "reason": "More of the same text adds bulk and leaves the need buried."
+          "reason": "Later questions need the rest, and the remark still sits ahead of the pasted text."
         },
         {
-          "text": "Ask Claude to read more carefully and to consider everything she wrote.",
+          "text": "Save the step-free need in her preferences so that every later chat applies it.",
           "correct": false,
-          "reason": "A general plea does not single out the requirement that was missed."
+          "reason": "A need of one event's guests does not belong in every chat."
         },
         {
-          "text": "Move to a more capable model and send the same message again.",
+          "text": "Move to a more capable model and send the same message once more.",
           "correct": false,
-          "reason": "The fault is where the requirement sits, which a new model leaves as it is."
+          "reason": "The fault is in how the message is laid out, which a new model leaves as it is."
         },
         {
-          "text": "State the step-free need clearly beside her question, apart from the handbook.",
+          "text": "Put the handbook first, then state the step-free need together with her question.",
           "correct": true,
-          "reason": "Material in the middle of a long input is easily missed, so the need belongs up front."
+          "reason": "Long material is best placed first, with the question and what it depends on after it."
         }
       ],
-      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/working-memory"
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
     }
   ]
 }
