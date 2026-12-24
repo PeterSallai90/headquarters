@@ -25,6 +25,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import app.headquarters.mobile.core.exam.DiscardDialog
 import app.headquarters.mobile.core.exam.ExamModel
 import app.headquarters.mobile.core.exam.ExamScreen
@@ -42,6 +44,8 @@ fun ExamScreen(exam: ExamModel, onBack: () -> Unit) {
             Text(screen.text, color = MaterialTheme.colorScheme.error)
         }
         is ExamScreen.Home -> Page("Exam practice", onBack) {
+            // The time left of a saved round is out of date when the app returns.
+            LifecycleEventEffect(Lifecycle.Event.ON_START) { exam.refreshOffers() }
             Notice(state.notice)
             screen.exams.forEach { entry ->
                 Heading(entry.name)

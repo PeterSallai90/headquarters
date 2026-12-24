@@ -301,8 +301,8 @@ class ExamModel(
     /** Loads once. A running round is never reset: Android may recreate the screen at any time. */
     fun open() {
         if (exams != null) {
-            // The section is opened again: a saved round may have run out meanwhile.
-            if (shown.value.screen is ExamScreen.Home) endOverdue()
+            // The section is opened again.
+            refreshOffers()
             return
         }
         if (loading) return
@@ -330,6 +330,16 @@ class ExamModel(
         }
     }
 
+    /**
+     * The first screen shows the time left now, and a saved round whose time is over ends. The screen
+     * calls it when the app returns. Any other screen and an open dialog stay.
+     */
+    fun refreshOffers() {
+        val all = exams ?: return
+        if (shown.value.screen !is ExamScreen.Home || endOverdue()) return
+        shown.value = shown.value.copy(screen = homeOf(all))
+    }
+
     private class Loaded(val exams: List<Exam>, val damaged: Boolean, val rounds: List<LoadedRound>)
 
     private class LoadedRound(val round: QuizRound? = null, val notice: String? = null)
@@ -342,7 +352,7 @@ class ExamModel(
         if (kept.ended != null) {
             // Never offered. When the results cannot be stored, the file stays for the next opening.
             runCatching {
-                storeEnd(exam.id, kept)
+                storeEnd(exam.id, kept, again = true)
                 rounds.delete(exam.id)
             }
             return LoadedRound()
@@ -369,10 +379,14 @@ class ExamModel(
         return LoadedRound(notice = UNREADABLE)
     }
 
-    /** The results of an ended round that are not stored yet, in one write. Repeating it changes nothing. */
-    private fun storeEnd(examId: String, kept: SavedRound) {
+    /**
+     * The results of an ended round that are not stored yet, in one write. [again] is for a later try from
+     * the round file: repeating it changes nothing, and a newer result stays.
+     */
+    private fun storeEnd(examId: String, kept: SavedRound, again: Boolean = false) {
         val end = kept.ended ?: return
-        if (end.right.isNotEmpty() || kept.mock != null) results.answerAll(examId, end.right, end.at, kept.mock)
+        if (end.right.isEmpty() && kept.mock == null) return
+        results.answerAll(examId, end.right, end.at, kept.mock, keepNewer = again)
     }
 
     /** "Continue" of the saved round. */
@@ -592,7 +606,7 @@ class ExamModel(
         )
         quiz = exam to started
         // First away with the old one, so that a failed save cannot bring it back.
-        delete(exam.id)
+        replaceOld(exam.id)
         save(exam.id, started)
         showQuiz()
     }
@@ -744,10 +758,12 @@ class ExamModel(
         discarding = null
         pendingStart = null
         if (endOverdue()) return
-        val entries = all.map { ExamEntry(it.id, it.name, saved[it.id]?.let(::offerOf)) }
         val notices = listOfNotNull(DAMAGED.takeIf { damaged }) + loadNotices
-        shown.value = ExamState(ExamScreen.Home(entries), notices.joinToString(" ").ifEmpty { null })
+        shown.value = ExamState(homeOf(all), notices.joinToString(" ").ifEmpty { null })
     }
+
+    private fun homeOf(all: List<Exam>) =
+        ExamScreen.Home(all.map { ExamEntry(it.id, it.name, saved[it.id]?.let(::offerOf)) })
 
     private fun offerOf(kept: QuizRound) = SavedOffer(
         label = kept.mock?.let { "mock exam ${it.number}" } ?: "quiz",
@@ -1060,6 +1076,19 @@ class ExamModel(
     private fun delete(examId: String) {
         scope.launch {
             withContext(writes) { runCatching { rounds.delete(examId) } }
+        }
+    }
+
+    /**
+     * Deletes the round file before a new round is saved. An ended round is still in it when its results
+     * could not be stored: they get one more try, in the same job.
+     */
+    private fun replaceOld(examId: String) {
+        scope.launch {
+            withContext(writes) {
+                runCatching { rounds.load(examId)?.let { storeEnd(examId, it, again = true) } }
+                runCatching { rounds.delete(examId) }
+            }
         }
     }
 

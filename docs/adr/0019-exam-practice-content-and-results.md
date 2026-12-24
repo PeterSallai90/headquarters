@@ -126,6 +126,9 @@ per exam, written like the results. An exam id has no dot, so the names never cl
   deleted. A round file with `ended` is never offered: at the next opening steps 2 and 3 are done again from
   it, with the same `at`, so repeating them changes nothing. This needs no content.
   If step 1 fails, 2 and 3 are still done; if 2 fails, the file stays for the next opening.
+  Before a new round of that exam replaces the file, step 2 is tried once more in the same write job; if it
+  fails again, those results are lost. A try from the file never replaces a result as new as `ended.at` or
+  newer.
 - **"Check" in Practice mode** stores the result first and saves the round second. If the app ends between
   the two, the question is open again and its next result replaces the first.
 - **History (#174)** is one more step between 2 and 3. `ended.at` identifies the round, so it is added once;

@@ -47,12 +47,22 @@ class ResultStore(private val folder: File) {
 
     /**
      * Several results in one write. [right] is keyed by question id. With [mock] that mock exam counts
-     * as taken from the same write. Throws when nothing can be written.
+     * as taken from the same write. With [keepNewer] only what has no result as new as [at] is written.
+     * Throws when nothing can be written.
      */
-    fun answerAll(examId: String, right: Map<String, Boolean>, at: Long, mock: Int? = null): Unit = synchronized(JsonFile.LOCK) {
+    fun answerAll(
+        examId: String,
+        right: Map<String, Boolean>,
+        at: Long,
+        mock: Int? = null,
+        keepNewer: Boolean = false,
+    ): Unit = synchronized(JsonFile.LOCK) {
         val results = read(examId)
-        val added = right.mapValues { QuestionResult(if (it.value) "right" else "wrong", at) }
-        val taken = mock?.let { mapOf(it.toString() to at) }.orEmpty()
+        fun wanted(stored: Long?) = !keepNewer || stored == null || stored < at
+        val added = right.filterKeys { wanted(results.questions[it]?.at) }
+            .mapValues { QuestionResult(if (it.value) "right" else "wrong", at) }
+        val taken = mock?.toString()?.takeIf { wanted(results.mocksTaken[it]) }?.let { mapOf(it to at) }.orEmpty()
+        if (keepNewer && added.isEmpty() && taken.isEmpty()) return
         write(examId, results.copy(questions = results.questions + added, mocksTaken = results.mocksTaken + taken))
     }
 

@@ -385,6 +385,7 @@ exam 1" (or "Continue quiz") with the question you were on and, with a time limi
   saved round per exam. Card rounds start without asking.
 - "Leave" in a running quiz still discards it. "Finish", the last "Next" and the end of the time remove it.
 - A saved mock is not taken yet, so its questions stay out of other quizzes and of "Repeat my mistakes".
+- If the round cannot be saved, the quiz goes on and the screen says "This round could not be saved.".
 - With a time limit the clock runs on while the app is closed. After a restart of the phone, the time the phone
   was off counts too, by the phone's clock; setting the clock back never gives more time than was left at the
   last save. When the time is over the next time you open "Exam practice", you see the result with "Time ran
@@ -809,6 +810,8 @@ check 19 and put it on the phone. If it is already installed, uninstall it first
 1. Start "Mock exam 1", answer a few questions, flag one and go to another. Swipe the app away from the list of
    recent apps, open it and tap "Exam practice".
    Expected: "Continue mock exam 1", the question number with the time left, "Continue" and "Discard".
+   Then press the home button, wait a minute and open the app again. Expected: the time left on this screen is
+   about a minute less.
 2. Tap "Continue".
    Expected: the same question; your ticks and the flag are there, and the time went on while the app was
    closed.
@@ -824,4 +827,3 @@ check 19 and put it on the phone. If it is already installed, uninstall it first
 6. Open "Quiz", choose "Own minutes" 1, tap "Start", swipe the app away, wait 2 minutes and open "Exam
    practice".
    Expected: the result with "Time ran out.".
-
