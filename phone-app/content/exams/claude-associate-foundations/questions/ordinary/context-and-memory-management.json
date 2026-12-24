@@ -148,32 +148,32 @@
       "source": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context"
     },
     {
-      "id": "context-and-memory-management-q007",
-      "scenario": "An events coordinator sends Claude one message holding, in this order, a greeting, a remark that two guests use wheelchairs, a long venue handbook and a question about rooms for dinner. Claude suggests an upstairs room, although the handbook marks which rooms are step-free. She will ask more about the venue today. What should she change?",
+      "id": "context-and-memory-management-q008",
+      "scenario": "A training officer's department was renamed last week. This morning, in a chat outside any project, Claude put the old name in a course notice. She opened Claude's memory in Settings and corrected the entry there. Back in the same chat, the next draft has the old name again. She has six more notices to write today, none of which builds on this chat. What should she do?",
       "select": 1,
       "options": [
         {
-          "text": "Send only the pages on dining rooms, keeping the rest of her message in the same order.",
+          "text": "Correct the entry in memory once more, then ask again in the same chat.",
           "correct": false,
-          "reason": "Later questions need the rest, and the remark still sits ahead of the pasted text."
+          "reason": "The entry is already right; the old name now stands in the chat itself."
         },
         {
-          "text": "Save the step-free need in her preferences so that every later chat applies it.",
+          "text": "Reset memory in Settings, so that nothing from before the change is left in it.",
           "correct": false,
-          "reason": "A need of one event's guests does not belong in every chat."
+          "reason": "It deletes everything Claude has saved, and the old name would still stand in this chat."
         },
         {
-          "text": "Move to a more capable model and send the same message once more.",
+          "text": "Stay in this chat and replace the old name by hand in each of the six drafts.",
           "correct": false,
-          "reason": "The fault is in how the message is laid out, which a new model leaves as it is."
+          "reason": "It repeats a repair that a new chat makes unnecessary."
         },
         {
-          "text": "State the step-free need with her question, kept apart from the pasted handbook.",
+          "text": "Start a new chat and write the six remaining notices there.",
           "correct": true,
-          "reason": "A need buried before a long paste is easily missed; set apart beside the question, it stands out."
+          "reason": "What Claude took from memory stays in the text of this chat, so the correction counts from the next chat on."
         }
       ],
-      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/working-memory"
+      "source": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context"
     }
   ]
 }

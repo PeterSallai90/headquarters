@@ -71,7 +71,7 @@
         {
           "text": "Send one such request with memory turned off for that chat, and compare the drafts.",
           "correct": true,
-          "reason": "Only memory differs, so the comparison shows whether it is the cause."
+          "reason": "If the old role is gone from that draft, what Claude remembers from earlier chats is the source."
         },
         {
           "text": "Add her new role to the request itself and see whether the draft then improves.",
@@ -84,7 +84,7 @@
           "reason": "Its own account of an earlier draft is not a test."
         }
       ],
-      "source": "https://support.claude.com/en/articles/12260368-use-incognito-chats"
+      "source": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context"
     },
     {
       "id": "configuration-lifecycle-and-degradation-q008",
