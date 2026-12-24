@@ -1,0 +1,90 @@
+{
+  "skill": "task-decomposition-and-sequencing",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "task-decomposition-and-sequencing-q201",
+      "scenario": "A driving school owner wants a forty-page instructor manual written from her scattered notes. Instructors will work from it for years, and she has firm views on the order of topics that the notes do not show. A first try in one request gave a long draft with the chapters in the wrong order. What sequence should she use now?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Agree the chapter outline with Claude first, then draft and check one chapter at a time.",
+          "correct": true,
+          "reason": "Order is what went wrong and only she knows it, so it is settled before forty pages are written."
+        },
+        {
+          "text": "Put all her views on order into one longer request and have the whole manual written again.",
+          "correct": false,
+          "reason": "Stating the order helps, but a second long draft still gets checked only after all the work is done."
+        },
+        {
+          "text": "Have Claude draft every chapter in a separate chat and join them together at the end.",
+          "correct": false,
+          "reason": "Separate chats keep each part focused, but none of them would know the order or what earlier chapters said."
+        },
+        {
+          "text": "Keep the first draft and ask Claude to move the chapters into the right order at the end.",
+          "correct": false,
+          "reason": "Moving chapters works for independent sections, but a manual builds on itself and references would break."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "task-decomposition-and-sequencing-q202",
+      "scenario": "A caterer preparing a wedding offer asks Claude in one request for menu ideas, the exact total for 140 guests from her price sheet and a warm covering letter. The ideas came out timid, and the total was wrong. She has an hour, and the couple have not yet chosen a menu. How should she split the work?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Get wide menu ideas first, then calculate the chosen menu with code, then write the letter.",
+          "correct": true,
+          "reason": "Each part needs its own way of working, and the total and the letter depend on the menu chosen."
+        },
+        {
+          "text": "Keep one request and add that the ideas should be bold and the total checked twice.",
+          "correct": false,
+          "reason": "More emphasis may help a little, but the sum still comes from free text and depends on a menu not yet chosen."
+        },
+        {
+          "text": "Write the letter first, then fit menu ideas and a total into what the letter promises.",
+          "correct": false,
+          "reason": "Starting from the message suits a fixed offer. Here the menu is open, so the letter would have to be redone."
+        },
+        {
+          "text": "Send the three parts to three chats at the same time and combine the three answers.",
+          "correct": false,
+          "reason": "Parallel chats suit independent parts, but the total cannot be worked out before a menu exists."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/building-effective-agents"
+    },
+    {
+      "id": "task-decomposition-and-sequencing-q203",
+      "scenario": "A librarian has Claude sort 300 reader suggestions into themes, then plans to have it rank the themes and draft a purchase plan. Checking the themes, she finds that requests for large-print books were filed under \"other\". The sorting took only a minute, and the plan goes to the board next week. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Correct the themes now, so that large print is its own group, and only then go on.",
+          "correct": true,
+          "reason": "Ranking and plan are built on the themes, so an error fixed here does not spread into either."
+        },
+        {
+          "text": "Go on to the ranking and plan, then add a paragraph about large print to the finished plan.",
+          "correct": false,
+          "reason": "A late paragraph mentions the need but leaves the ranking and budget built without it."
+        },
+        {
+          "text": "Finish all the steps and then ask Claude to review the whole plan for anything missed.",
+          "correct": false,
+          "reason": "A final review is worthwhile, but she already knows the fault and every later step would inherit it."
+        },
+        {
+          "text": "Drop the staged approach and ask for themes, ranking and plan in one new request.",
+          "correct": false,
+          "reason": "One request hides the step where she found the problem, so the next error would be harder to see."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/building-effective-agents"
+    }
+  ]
+}
