@@ -2,6 +2,8 @@
 // The domains and skills are those of the shipped exam; the items are invented filler.
 //
 // Run: node tools/phone-app/make-exam-content.ts --out phone-app/build/exam-content --cards 1000 --questions 1000
+// With --mocks it also writes two invented mock exams of 70 questions each (#173), so that "Mock exam"
+// can be tried without using up the real ones.
 // Then, in phone-app/: gradlew.bat assembleDebug -PciBuild -PexamContent=build/exam-content
 import fs from "node:fs";
 import path from "node:path";
@@ -19,6 +21,7 @@ const { values } = parseArgs({
     out: { type: "string" },
     cards: { type: "string", default: "1000" },
     questions: { type: "string", default: "1000" },
+    mocks: { type: "boolean", default: false },
   },
 });
 const out = path.resolve(values.out ?? fail("--out <folder> is missing"));
@@ -87,6 +90,25 @@ skills.forEach((skill, index) => {
     `exams/${id}/questions/ordinary/${skill}.json`,
     JSON.stringify({ skill, pool: "ordinary", questions: questionList }),
   );
+  if (!values.mocks) return;
+  for (const mock of [1, 2]) {
+    // Numbers from 101 and 201, apart from the ordinary questions.
+    const mockList = Array.from({ length: share(70, index) }, (_, i) => ({
+      id: `${skill}-q${number(mock * 100 + i + 1)}`,
+      scenario: `Test mock ${mock} question ${i + 1} of ${skill}?`,
+      select: 1,
+      options: Array.from({ length: 4 }, (_, n) => ({
+        text: `Test choice ${n + 1}`,
+        correct: n === 0,
+        reason: `Test reason ${n + 1}.`,
+      })),
+      source,
+    }));
+    write(
+      `exams/${id}/questions/mock-${mock}/${skill}.json`,
+      JSON.stringify({ skill, pool: `mock-${mock}`, questions: mockList }),
+    );
+  }
 });
 
 console.log(`${cards} cards and ${questions} questions in ${values.out}`);
