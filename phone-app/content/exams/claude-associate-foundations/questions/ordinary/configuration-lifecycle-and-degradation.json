@@ -71,7 +71,7 @@
         {
           "text": "Send one such request with memory turned off for that chat, and compare the drafts.",
           "correct": true,
-          "reason": "If the old role is gone from that draft, what Claude remembers from earlier chats is the source."
+          "reason": "That chat leaves out what Claude remembers about her, so if the old role disappears there, memory is the likely source."
         },
         {
           "text": "Add her new role to the request itself and see whether the draft then improves.",

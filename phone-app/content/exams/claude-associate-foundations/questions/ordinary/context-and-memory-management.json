@@ -170,7 +170,7 @@
         {
           "text": "Start a new chat and write the six remaining notices there.",
           "correct": true,
-          "reason": "What Claude took from memory stays in the text of this chat, so the correction counts from the next chat on."
+          "reason": "Text that Claude has already used stays in this chat, while a new chat works from the corrected entry."
         }
       ],
       "source": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context"
