@@ -179,7 +179,8 @@ class MockExamTest {
         beginMock()
         finish()
         assertEquals(70, quizResult.total)
-        assertEquals("This result could not be stored.", state.notice)
+        // The history is in the same folder, so it cannot be written either (#174, criterion 9).
+        assertEquals("This result could not be stored. $NOT_IN_HISTORY", state.notice)
     }
 
     @Test

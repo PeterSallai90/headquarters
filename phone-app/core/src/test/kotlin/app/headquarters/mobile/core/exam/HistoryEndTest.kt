@@ -151,6 +151,8 @@ class HistoryEndTest {
         now += 1_000
         finish()
         unblock(historyFile)
+        toHome()
+        assertFalse("not added before it is replaced", historyFile.exists())
         setUpQuiz()
         start()
         assertNull(state.confirmDiscard)
@@ -167,6 +169,8 @@ class HistoryEndTest {
         block(historyFile)
         finish()
         unblock(historyFile)
+        toHome()
+        assertFalse("not added before it is replaced", historyFile.exists())
         setUpQuiz()
         start()
         assertEquals(1, stored174().size)
