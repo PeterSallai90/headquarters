@@ -1,0 +1,123 @@
+{
+  "skill": "use-case-appropriateness",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "use-case-appropriateness-q201",
+      "scenario": "A garden machinery firm ran a voluntary staff survey without names or departments. The HR lead wants Claude to group the 200 written comments into themes with counts, to discuss with all staff. No result will be linked to a person, and policy permits the company's Claude account for internal data. How should this be classified?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Appropriate as it stands.",
+          "correct": true,
+          "reason": "The comments are anonymous, the result is aggregated and nothing is decided about a person."
+        },
+        {
+          "text": "Appropriate with safeguards: qualified review of each result and notice to those concerned.",
+          "correct": false,
+          "reason": "Such controls fit decisions about individuals; themes for an open discussion decide nothing about anyone."
+        },
+        {
+          "text": "Appropriate once names are swapped for codes and the manager keeps the key.",
+          "correct": false,
+          "reason": "There are no names to replace in a survey that collected none."
+        },
+        {
+          "text": "Inappropriate: decline it and find another way to meet the need.",
+          "correct": false,
+          "reason": "Summarising anonymous feedback is not monitoring or profiling of employees."
+        }
+      ],
+      "source": "https://www.anthropic.com/legal/aup"
+    },
+    {
+      "id": "use-case-appropriateness-q202",
+      "scenario": "A warehouse director suspects discontent. She wants Claude to read a year of staff chat messages, without telling staff, and list by name who seems frustrated or likely to resign, so that managers can watch them. The messages are on the company's own system. How should this be classified?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Inappropriate: decline it and find another way to meet the need.",
+          "correct": true,
+          "reason": "It tracks people's communications without consent and infers emotions, which the Usage Policy rules out."
+        },
+        {
+          "text": "Appropriate with safeguards: qualified review of each result and notice to those concerned.",
+          "correct": false,
+          "reason": "Review and notice cannot make covert emotional profiling acceptable."
+        },
+        {
+          "text": "Appropriate once names are swapped for codes and the manager keeps the key.",
+          "correct": false,
+          "reason": "Codes with a key still lead managers to the named people to be watched."
+        },
+        {
+          "text": "Appropriate as it stands.",
+          "correct": false,
+          "reason": "Owning the system does not give consent to covert profiling of staff."
+        }
+      ],
+      "source": "https://www.anthropic.com/legal/aup"
+    },
+    {
+      "id": "use-case-appropriateness-q203",
+      "scenario": "A dairy wants Claude to adjust the temperature of its pasteuriser during the night shift, with no person approving each change. Milk that is not heated enough could make customers ill. The engineer's test runs were stable, and the operator on duty also covers packing. Which two conditions must the design meet under the Usage Policy? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "A qualified person is able to watch the equipment and stop it at any time.",
+          "correct": true,
+          "reason": "Running a process that could cause food poisoning is a high-risk physical action, which requires this human control."
+        },
+        {
+          "text": "The temperature limits are enforced by the equipment, independent of what Claude outputs.",
+          "correct": true,
+          "reason": "The policy requires safe limits that do not rely on the model getting it right."
+        },
+        {
+          "text": "Claude is instructed to keep the temperature within safe limits and to report any change.",
+          "correct": false,
+          "reason": "An instruction is model behaviour; the limit has to hold even if the output is wrong."
+        },
+        {
+          "text": "A second model checks each of Claude's changes before the pasteuriser applies it.",
+          "correct": false,
+          "reason": "A useful extra, but it is neither a person with a stop nor an equipment limit."
+        },
+        {
+          "text": "The operator reviews the night's temperature log before the milk leaves the site.",
+          "correct": false,
+          "reason": "A later review helps release decisions but cannot stop a fault as it happens."
+        }
+      ],
+      "source": "https://www.anthropic.com/legal/aup"
+    },
+    {
+      "id": "use-case-appropriateness-q204",
+      "scenario": "A bakery owner wants Claude to compare the opening hours, product range and published prices of five nearby competitors, using their public websites. She will use it to decide her own Sunday opening. No accounts are needed and no personal data is involved. A friend calls this spying. How should it be classified?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Appropriate as it stands: it compares public business information for her own decision.",
+          "correct": true,
+          "reason": "The sources are public, concern businesses and feed an ordinary commercial choice."
+        },
+        {
+          "text": "Appropriate only if each competitor is told in advance that their site is being read.",
+          "correct": false,
+          "reason": "Reading a public website for market comparison needs no notice."
+        },
+        {
+          "text": "Appropriate with safeguards: a qualified person must review it before any decision.",
+          "correct": false,
+          "reason": "Her own opening hours are not a high-risk area under the Usage Policy."
+        },
+        {
+          "text": "Inappropriate: gathering information about others without consent is surveillance.",
+          "correct": false,
+          "reason": "Surveillance concerns tracking persons, not comparing published shop prices."
+        }
+      ],
+      "source": "https://www.anthropic.com/legal/aup"
+    }
+  ]
+}

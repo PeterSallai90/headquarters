@@ -1,0 +1,123 @@
+{
+  "skill": "data-protection-in-practice",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "data-protection-in-practice-q201",
+      "scenario": "A hospital's facilities team has a file of cleaning times by ward, which the data office has already de-identified and cleared in writing for analysis in the company's Claude account. It contains no names or staff numbers. An analyst needs a chart of average times for a meeting in an hour. What should he do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Upload the cleared file to the company account and ask for the chart.",
+          "correct": true,
+          "reason": "The protection the policy asks for has been applied and approved for this use."
+        },
+        {
+          "text": "Replace the ward names with codes before uploading, as an extra precaution.",
+          "correct": false,
+          "reason": "Ward names are what the chart must show, and the data office has cleared the file."
+        },
+        {
+          "text": "Make the chart by hand, since hospital data should not be put into AI tools.",
+          "correct": false,
+          "reason": "The data office approved this file for this account."
+        },
+        {
+          "text": "Upload only invented figures with the same columns and apply the steps to the real file.",
+          "correct": false,
+          "reason": "A sound method for data that may not be shared, but this data may."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/understanding-privacy-and-data"
+    },
+    {
+      "id": "data-protection-in-practice-q202",
+      "scenario": "A letting agent has a chat in which Claude helped settle a deposit dispute, with a tenant's bank statement attached and quoted. A colleague asks her to share the chat so he can reuse the method. Her company allows sharing inside the organisation. What should she do before sharing?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Send him a fresh description of the method without the tenant's details.",
+          "correct": true,
+          "reason": "He needs the method, and the shared chat would carry quoted bank details he has no need to see."
+        },
+        {
+          "text": "Share the chat, since attached files are left out of a shared snapshot.",
+          "correct": false,
+          "reason": "The quoted figures remain in the messages, and on work plans colleagues may reach the files."
+        },
+        {
+          "text": "Share the chat with him alone, and ask him to delete it once he has read it.",
+          "correct": false,
+          "reason": "This limits the audience but still hands over data he does not need."
+        },
+        {
+          "text": "Share the chat after telling Claude in it to treat the bank details as secret.",
+          "correct": false,
+          "reason": "An instruction does not remove text that is already in the chat."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/10593882-share-and-unshare-chats"
+    },
+    {
+      "id": "data-protection-in-practice-q203",
+      "scenario": "A recruiter pasted a candidate list with dates of birth and health notes into Claude, then realised that her company's policy forbids putting health data into AI tools at all. The company has a data protection contact. The chat is open and the work is not urgent. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Delete the chat, report it to the data protection contact and follow their advice.",
+          "correct": true,
+          "reason": "Removing the chat limits exposure, and the contact decides what else the breach requires."
+        },
+        {
+          "text": "Delete the chat and redo the work without the health notes, with no need to mention it.",
+          "correct": false,
+          "reason": "The data was already sent, and the company may have duties that depend on knowing."
+        },
+        {
+          "text": "Ask Claude to forget the health notes and continue with the rest of the list.",
+          "correct": false,
+          "reason": "A request in the chat does not undo what has been sent and stored."
+        },
+        {
+          "text": "Turn off memory, so that the health notes cannot appear in later chats.",
+          "correct": false,
+          "reason": "This addresses one side effect and neither removes the chat nor informs anyone."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/understanding-privacy-and-data"
+    },
+    {
+      "id": "data-protection-in-practice-q204",
+      "scenario": "A marketing agency's analyst gets a client's customer file to segment. The client contract forbids processing its data with outside AI services without written consent. The analyst's agency has a governed Claude plan that does not train on its data, and the deadline is near. Which two actions are right? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Ask the client, through the account lead, for written consent before any upload.",
+          "correct": true,
+          "reason": "The contract makes consent the condition, whatever the tool's own protections."
+        },
+        {
+          "text": "Meanwhile, plan the segmentation with Claude using column names and invented rows.",
+          "correct": true,
+          "reason": "The method can be prepared without any client data, which protects the deadline."
+        },
+        {
+          "text": "Upload the file, because the agency's plan does not use its data for training.",
+          "correct": false,
+          "reason": "Training terms do not change what the client contract forbids."
+        },
+        {
+          "text": "Remove names and emails and upload the rest without asking the client.",
+          "correct": false,
+          "reason": "The contract covers the client's data, not only the names in it."
+        },
+        {
+          "text": "Use an incognito chat, so that the client's file is not kept in history.",
+          "correct": false,
+          "reason": "Incognito still sends the data to an outside service."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/understanding-privacy-and-data"
+    }
+  ]
+}

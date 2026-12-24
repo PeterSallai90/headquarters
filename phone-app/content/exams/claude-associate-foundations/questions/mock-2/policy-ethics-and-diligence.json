@@ -1,0 +1,123 @@
+{
+  "skill": "policy-ethics-and-diligence",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "policy-ethics-and-diligence-q201",
+      "scenario": "A museum's AI policy says staff may use Claude for drafts but must check dates before publishing. One new guide, in her first week, thought that \"drafts\" excluded exhibition labels and asked a colleague to retype her AI text by hand to be safe. Nothing wrong was published. What should her manager do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Explain in a short talk what the policy covers, with an example or two.",
+          "correct": true,
+          "reason": "One newcomer misread a clear enough rule and no harm resulted, so explaining closes the gap."
+        },
+        {
+          "text": "Rewrite the policy to define every kind of text that counts as a draft.",
+          "correct": false,
+          "reason": "One misreading by a new starter does not show that the policy is unclear to staff."
+        },
+        {
+          "text": "Record the incident formally and arrange refresher training for all guides.",
+          "correct": false,
+          "reason": "Out of proportion to a single question with no harm."
+        },
+        {
+          "text": "Tell her to avoid Claude for labels until she has worked there for a year.",
+          "correct": false,
+          "reason": "This restricts a permitted use instead of clearing up the misunderstanding."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    },
+    {
+      "id": "policy-ethics-and-diligence-q202",
+      "scenario": "A think tank's researchers use Claude with web search and paste its cited claims into briefings. A reader found that a cited study said the opposite. The team admits that they rarely open the links, since citations look solid. The policy says authors are responsible for accuracy. What corrective action closes the gap?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Require each author to open and confirm cited sources, and record it before release.",
+          "correct": true,
+          "reason": "The lapse is that links go unopened, and a recorded step makes the existing duty happen."
+        },
+        {
+          "text": "Remind all staff by email that authors are responsible for what they publish.",
+          "correct": false,
+          "reason": "They already have that rule; a reminder adds no step that catches errors."
+        },
+        {
+          "text": "Ask Claude in every request to cite only sources that support the claim it makes.",
+          "correct": false,
+          "reason": "Worth asking, but only opening the source shows whether it did."
+        },
+        {
+          "text": "Stop using Claude for any briefing that needs citations from the web.",
+          "correct": false,
+          "reason": "This removes a useful tool when a check would address the fault."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    },
+    {
+      "id": "policy-ethics-and-diligence-q203",
+      "scenario": "A safety trainer's course slides, drafted with Claude, show every engineer as a man and every receptionist as a woman in the scenario texts. The facts about safety are correct and the course has been approved. She will reuse the deck for a mixed audience next month. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Revise the examples to vary the roles and ask for that in future requests.",
+          "correct": true,
+          "reason": "The stereotype is a fault of fairness even when the safety facts are right, and both now and later matter."
+        },
+        {
+          "text": "Keep the deck as approved, since the safety content is accurate and complete.",
+          "correct": false,
+          "reason": "Accuracy does not cover how the examples portray people."
+        },
+        {
+          "text": "Add a slide saying that AI-drafted examples may contain stereotypes.",
+          "correct": false,
+          "reason": "A warning leaves the biased examples in front of the audience."
+        },
+        {
+          "text": "Remove every scenario and present the safety rules as plain lists.",
+          "correct": false,
+          "reason": "This loses teaching value when the examples can be fixed."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
+    },
+    {
+      "id": "policy-ethics-and-diligence-q204",
+      "scenario": "A consultant used Claude to analyse survey data and draft part of a report for a town council. The council's officer now asks how AI was used. The consultant checked the figures against the data and rewrote the conclusions. Her contract says nothing about AI. Which two things should she tell the officer? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Which parts Claude helped with, such as the analysis and first drafting.",
+          "correct": true,
+          "reason": "An honest account of the AI's role is what the client has asked for."
+        },
+        {
+          "text": "What she checked and changed herself, and that she answers for the report.",
+          "correct": true,
+          "reason": "It tells the client how far to rely on the work and who stands behind it."
+        },
+        {
+          "text": "That AI use is not covered by the contract, so no account is owed.",
+          "correct": false,
+          "reason": "Silence in a contract does not justify avoiding an honest question."
+        },
+        {
+          "text": "That the work is hers, since she rewrote the conclusions before sending.",
+          "correct": false,
+          "reason": "This hides the AI's part in the analysis and drafting."
+        },
+        {
+          "text": "That the figures are reliable because Claude ran the analysis with code.",
+          "correct": false,
+          "reason": "Code execution does not replace her own checking, and it does not answer the question."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    }
+  ]
+}
