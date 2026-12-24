@@ -6,6 +6,9 @@ import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 
+/** The 140 mock questions and the ordinary pool, whose size is set in `OrdinaryQuestionCountsTest`. */
+private const val TOTAL = 140 + 70 * ORDINARY_SETS
+
 /**
  * The questions of the two mock exams (#172) as they ship in the app: what a machine can check. Facts,
  * originality and reworded repeats are checked by a second agent. The format, a reason per option and
@@ -177,7 +180,7 @@ class MockQuestionCountsTest {
     }
 
     @Test
-    fun `AC4 no scenario stands twice among all 210 questions`() {
+    fun `AC4 no scenario stands twice among all questions`() {
         // Case, spaces and punctuation do not make a scenario a different one.
         val questions = exam().questionBank
         val same = questions
@@ -185,11 +188,11 @@ class MockQuestionCountsTest {
             .values
             .filter { it.size > 1 }
         assertEquals(emptyList<List<String>>(), same.map { group -> group.map { it.id } })
-        assertEquals(210, questions.size)
+        assertEquals(TOTAL, questions.size)
     }
 
     @Test
-    fun `AC5 there are 210 questions in total`() {
-        assertEquals(210, exam().questionBank.size)
+    fun `AC5 the total is the 140 mock questions and 70 ordinary questions for every set`() {
+        assertEquals(TOTAL, exam().questionBank.size)
     }
 }

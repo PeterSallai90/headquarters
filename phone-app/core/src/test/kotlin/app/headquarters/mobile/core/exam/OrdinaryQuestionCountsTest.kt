@@ -7,14 +7,21 @@ import org.junit.Before
 import org.junit.Test
 
 /**
- * The ordinary questions of #171 as they ship in the app: what a machine can check. Facts, wording and
+ * How many times the per-skill table of #171 the ordinary pool holds: 1 for #171, 2 after #177. The next
+ * parts of the larger set raise only this value.
+ */
+internal const val ORDINARY_SETS = 2
+
+/**
+ * The ordinary questions of #171 and #177 as they ship in the app: what a machine can check. Facts, wording and
  * originality are checked by a second agent. The format, a reason per option and the source links are
  * checked by the tests of #167. The mock pools of #172 are not looked at here.
  *
  * The app shuffles the options, so their place in the file tells nothing. Their length does.
  */
 class OrdinaryQuestionCountsTest {
-    private val perSkill = mapOf(
+    /** One set: the "Ordinary" column of #171. */
+    private val perSet = mapOf(
         "prompt-construction" to 4,
         "task-decomposition-and-sequencing" to 3,
         "prompt-diagnosis-and-iteration" to 3,
@@ -37,6 +44,14 @@ class OrdinaryQuestionCountsTest {
         "data-protection-in-practice" to 4,
         "policy-ethics-and-diligence" to 4,
     )
+
+    /** As in `MockQuestionCountsTest`. */
+    private val giveaways = listOf(
+        "never", "always", "blindly", "simply", "automatically", "regardless", "entirely", "completely",
+    )
+
+    /** Written for #171, before the word rule; #177 does not rewrite existing questions. */
+    private val beforeTheWordRule = setOf("connector-and-knowledge-management-q004" to "always")
 
     @Before
     fun shippedContentOnly() {
@@ -67,22 +82,22 @@ class OrdinaryQuestionCountsTest {
     }
 
     @Test
-    fun `AC1 there are exactly 70 ordinary questions`() {
-        assertEquals(70, ordinary().size)
+    fun `AC1 the ordinary pool holds 70 questions for every set`() {
+        assertEquals(70 * ORDINARY_SETS, ordinary().size)
     }
 
     @Test
-    fun `AC1 every one of the 21 skills has its number of ordinary questions`() {
+    fun `AC1 every one of the 21 skills has its number of ordinary questions for every set`() {
         val count = ordinary().groupingBy { it.skill.id }.eachCount()
         val skills = exam().domains.flatMap { it.skills }.map { it.id }
-        assertEquals(perSkill, skills.associateWith { count[it] ?: 0 })
+        assertEquals(perSet.mapValues { it.value * ORDINARY_SETS }, skills.associateWith { count[it] ?: 0 })
     }
 
     @Test
-    fun `AC1 the six domains have 10, 14, 11, 13, 10 and 12 ordinary questions`() {
+    fun `AC1 the six domains have 10, 14, 11, 13, 10 and 12 ordinary questions for every set`() {
         val questions = ordinary()
         assertEquals(
-            listOf(10, 14, 11, 13, 10, 12),
+            listOf(10, 14, 11, 13, 10, 12).map { it * ORDINARY_SETS },
             exam().domains.map { domain -> questions.count { it.skill.domain.id == domain.id } },
         )
     }
@@ -97,9 +112,33 @@ class OrdinaryQuestionCountsTest {
     }
 
     @Test
-    fun `AC2 at least 10 ordinary questions are select two`() {
+    fun `AC4 at least 10 ordinary questions for every set are select two`() {
         val two = ordinary().count { it.select == 2 }
-        assertTrue("only $two are select two", two >= 10)
+        assertTrue("only $two are select two", two >= 10 * ORDINARY_SETS)
+    }
+
+    @Test
+    fun `AC4 every ordinary scenario has 35 to 110 words`() {
+        val questions = ordinary()
+        assertTrue("no ordinary question", questions.isNotEmpty())
+        val outside = questions
+            .map { it.id to it.scenario.trim().split(Regex("\\s+")).size }
+            .filterNot { (_, words) -> words in 35..110 }
+        assertEquals(emptyList<Pair<String, Int>>(), outside)
+    }
+
+    @Test
+    fun `AC4 no giveaway word stands only in the wrong options of an ordinary question`() {
+        val questions = ordinary()
+        assertTrue("no ordinary question", questions.isNotEmpty())
+        val found = questions.flatMap { question ->
+            giveaways.filter { word ->
+                val whole = Regex("\\b$word\\b", RegexOption.IGNORE_CASE)
+                val (right, wrong) = question.options.partition { it.correct }
+                wrong.any { whole.containsMatchIn(it.text) } && right.none { whole.containsMatchIn(it.text) }
+            }.map { question.id to it }
+        }
+        assertEquals(emptyList<Pair<String, String>>(), found - beforeTheWordRule)
     }
 
     @Test
