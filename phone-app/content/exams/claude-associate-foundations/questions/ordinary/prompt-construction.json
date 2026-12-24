@@ -118,6 +118,118 @@
         }
       ],
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "prompt-construction-q006",
+      "scenario": "A policy officer's consultation reply has been approved by her director, wording and all. She wants Claude to catch spelling and punctuation slips before it is sent. When she tried this on an earlier paper, Claude also rewrote sentences for flow. Which request fits best?",
+      "select": 1,
+      "options": [
+        {
+          "text": "\"Correct spelling and punctuation only, keep every sentence as worded, and list each change.\"",
+          "correct": true,
+          "reason": "It names the narrow action wanted, which protects the approved wording."
+        },
+        {
+          "text": "\"Proofread this carefully and improve it where needed, keeping our usual formal tone.\"",
+          "correct": false,
+          "reason": "\"Improve where needed\" invites the rewriting that the approval rules out."
+        },
+        {
+          "text": "\"Act as an experienced editor, tidy the text for publication and explain your main edits.\"",
+          "correct": false,
+          "reason": "An editor preparing a text for publication is expected to rework sentences."
+        },
+        {
+          "text": "\"Suggest how each paragraph could read more clearly, and mark any slips you notice.\"",
+          "correct": false,
+          "reason": "It asks for wording suggestions, which approved text no longer needs."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "prompt-construction-q007",
+      "scenario": "A new team leader has to tell a colleague tomorrow that his late handovers are causing trouble. She wants to rehearse the conversation with Claude. A first try produced a tidy script of both sides, which she read without having to say anything herself. What should she ask for now?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A fuller script with several ways the colleague might react and a good reply to each.",
+          "correct": false,
+          "reason": "It is still reading, while what she lacks is practice in answering."
+        },
+        {
+          "text": "That Claude plays the colleague, answers one turn at a time and waits for her reply.",
+          "correct": true,
+          "reason": "It states how Claude should behave during the exchange, so that she has to respond herself."
+        },
+        {
+          "text": "A short list of principles for giving feedback, with one worked example of each.",
+          "correct": false,
+          "reason": "Principles prepare her but give her no turn to practise."
+        },
+        {
+          "text": "That Claude writes her opening lines in her own style, based on a sample of her emails.",
+          "correct": false,
+          "reason": "A polished opening in her style is something to recite, not a rehearsal."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-description"
+    },
+    {
+      "id": "prompt-construction-q008",
+      "scenario": "A facilities manager asks Claude which of three cleaning rotas to adopt. The first answer picked one rota and argued for it, mentioning the others only in passing. She must show her own manager that night cover, cost and staff travel were each weighed for all three. What should her next request say?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Give the three rotas as a table with one column each, and put the chosen one first.",
+          "correct": false,
+          "reason": "A table sets the layout but does not require all three criteria for every rota."
+        },
+        {
+          "text": "Write as a workforce planning expert and justify the recommendation in more depth.",
+          "correct": false,
+          "reason": "More depth for one choice still leaves the other two rotas unweighed."
+        },
+        {
+          "text": "Assess every rota against night cover, cost and travel first, and only then recommend.",
+          "correct": true,
+          "reason": "It tells Claude how to approach the task, so the comparison comes before the choice."
+        },
+        {
+          "text": "Keep the recommendation, and add the strongest point in favour of each other rota.",
+          "correct": false,
+          "reason": "One point for each loser does not weigh the three criteria."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-description"
+    },
+    {
+      "id": "prompt-construction-q009",
+      "scenario": "A volunteer coordinator needs a welcome pack for new food bank helpers. She knows the site well but cannot tell which details a newcomer would need, and two drafts from her short prompts left out things that mattered. She has half an hour to spend on it today. How should she start?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Ask for a longer and more detailed draft, then delete whatever turns out not to apply.",
+          "correct": false,
+          "reason": "Claude cannot add details about this site that it has not been told."
+        },
+        {
+          "text": "Attach a welcome pack from another charity and ask Claude to follow its headings.",
+          "correct": false,
+          "reason": "Another charity's headings do not bring out what matters at this site."
+        },
+        {
+          "text": "Write down all she knows about the site in one long message and ask for the pack.",
+          "correct": false,
+          "reason": "She cannot tell which details matter, so the same gaps are likely to remain."
+        },
+        {
+          "text": "Ask Claude to question her about a helper's first shift before it drafts anything.",
+          "correct": true,
+          "reason": "Questions draw out what she knows but would not think to mention."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/effective-prompting-techniques"
     }
   ]
 }
