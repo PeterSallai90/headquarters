@@ -1,0 +1,123 @@
+{
+  "skill": "output-evaluation-and-fitness",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "output-evaluation-and-fitness-q101",
+      "scenario": "A warehouse supervisor has Claude translate the chemical spill instructions into a language spoken by several night-shift workers, which he cannot read. The notice will hang by the storage racks and be followed in an emergency. The English original is approved, and a colleague in the day shift speaks the language well. The notices are due to go up on Monday.",
+      "select": 1,
+      "options": [
+        {
+          "text": "Use the translation as it is, and ask for more only if something in it matters for the next step.",
+          "correct": false,
+          "reason": "He cannot tell whether it is right, and the workers would follow it in an emergency."
+        },
+        {
+          "text": "Have Claude translate the result back and use it if the meaning matches the original.",
+          "correct": false,
+          "reason": "A back translation can read well while the target text is unclear or wrong to a native reader."
+        },
+        {
+          "text": "Ask Claude to review its own translation and use the improved version it returns.",
+          "correct": false,
+          "reason": "Claude's review of its own work is not an independent check, and he still cannot judge the result."
+        },
+        {
+          "text": "Have a fluent speaker compare the translation with the original before it is used.",
+          "correct": true,
+          "reason": "A wrong step could injure someone and he cannot read the text, so a person who can must compare it with the original."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-for-small-businesses/ai-capabilities-and-limits"
+    },
+    {
+      "id": "output-evaluation-and-fitness-q102",
+      "scenario": "A receptionist receives an email from a supplier in a language she does not read. She needs to know which colleague should handle it, and she asks Claude for a translation. The gist shows a question about an invoice number. Whoever takes it on will read the original with the accounts system open, and nothing will be answered from the translation itself.",
+      "select": 1,
+      "options": [
+        {
+          "text": "Have a fluent speaker compare the translation with the original before it is used.",
+          "correct": false,
+          "reason": "Only the topic is needed to route it, and the colleague reads the original, so a full check would delay it for no gain."
+        },
+        {
+          "text": "Have Claude translate the result back and use it if the meaning matches the original.",
+          "correct": false,
+          "reason": "A back translation adds a step that would not change who the email goes to."
+        },
+        {
+          "text": "Use the translation as it is, and ask for more only if something in it matters for the next step.",
+          "correct": true,
+          "reason": "The translation only decides who gets the email, and a wrong guess is easily passed on."
+        },
+        {
+          "text": "Ask Claude to review its own translation and use the improved version it returns.",
+          "correct": false,
+          "reason": "A second pass polishes wording that nobody will quote or act on."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/workflow-augmentation"
+    },
+    {
+      "id": "output-evaluation-and-fitness-q103",
+      "scenario": "A project officer asks Claude to draft a response to a public tender from her notes and the tender document. The draft is fluent and well organised, and it reads as complete. The tender lists eleven mandatory points, and a response that misses one is rejected unread. Submission is tomorrow. Which two checks address this risk? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Read the draft through for flow and tone, and correct any sentence that sounds weak.",
+          "correct": false,
+          "reason": "Good flow does not show whether a mandatory point is missing."
+        },
+        {
+          "text": "For each point, check that the answer gives what is asked, not just mentions the topic.",
+          "correct": true,
+          "reason": "A heading or passing mention can look like an answer while the required content is absent."
+        },
+        {
+          "text": "List the eleven points from the tender itself and find where the draft answers each one.",
+          "correct": true,
+          "reason": "Completeness is judged against the requirement, and rejection follows from a single missing point."
+        },
+        {
+          "text": "Ask Claude whether the draft is complete and submit it if Claude confirms that it is.",
+          "correct": false,
+          "reason": "Claude's confirmation is not a check against the tender."
+        },
+        {
+          "text": "Compare its length and headings with last year's winning response to another tender.",
+          "correct": false,
+          "reason": "Another tender had other points, so a similar shape proves nothing about these eleven."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    },
+    {
+      "id": "output-evaluation-and-fitness-q104",
+      "scenario": "A council officer needs a short notice telling residents which street will be closed, on which days and how to reach their homes. Claude produced two drafts. The first is polished and explains the history and benefits of the road works over five paragraphs, with the access route near the end. The second is plain and short, with dates and route at the top. Which should she choose?",
+      "select": 1,
+      "options": [
+        {
+          "text": "The second, because residents need the dates and the route at once to act on them.",
+          "correct": true,
+          "reason": "The purpose is to let residents act, and the second draft serves it directly."
+        },
+        {
+          "text": "The first, because its fuller background shows care and prevents complaints about the works.",
+          "correct": false,
+          "reason": "The background hides the facts residents need, and the purpose is not to argue for the works."
+        },
+        {
+          "text": "The first, after moving its history section into a second page attached to the notice.",
+          "correct": false,
+          "reason": "This still keeps the access route low in a long text and adds a page nobody asked for."
+        },
+        {
+          "text": "Neither yet, until Claude has rated both drafts and named the stronger of the two.",
+          "correct": false,
+          "reason": "She can judge both against the purpose herself, and a rating adds no new fact."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
+    }
+  ]
+}

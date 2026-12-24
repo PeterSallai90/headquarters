@@ -1,0 +1,123 @@
+{
+  "skill": "hallucination-detection-and-verification",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "hallucination-detection-and-verification-q101",
+      "scenario": "An office assistant asks Claude how to lock the header row in the spreadsheet program her company uses. Claude gives a short series of menu clicks, though menus differ between versions. She has a scratch copy of the file open, the change can be undone with one click and nothing depends on it before next week. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Find the vendor's documentation for her version and confirm each step before trying.",
+          "correct": false,
+          "reason": "With a copy and an undo button, reading documentation first costs more than a wrong click."
+        },
+        {
+          "text": "Ask Claude how sure it is about the menu names, and follow them if it is confident.",
+          "correct": false,
+          "reason": "Stated confidence shows nothing about her version, while trying would."
+        },
+        {
+          "text": "Ask the IT help desk to confirm the steps before she changes anything in the file.",
+          "correct": false,
+          "reason": "The action is harmless and reversible, so a help desk request is not needed."
+        },
+        {
+          "text": "Try the steps on the copy, and tell Claude her version if a menu is not there.",
+          "correct": true,
+          "reason": "Trying is the check: it takes seconds, is undone easily and shows at once whether the menu exists."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/8525154-claude-is-providing-incorrect-or-misleading-responses-what-s-going-on"
+    },
+    {
+      "id": "hallucination-detection-and-verification-q102",
+      "scenario": "A policy adviser asks Claude to support a claim that shorter shifts reduce workplace accidents. Claude cites a named report by a national safety institute with a link. The adviser opens the link and finds that the report exists, has the right title and year and concerns shift work. The claim will appear in a paper to the board. What remains to be done?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Nothing further, since the report, its title, year and publisher have been confirmed.",
+          "correct": false,
+          "reason": "This shows the source exists, not that it supports the claim."
+        },
+        {
+          "text": "Ask Claude to quote the report from memory and use that quotation in the board paper.",
+          "correct": false,
+          "reason": "A quotation from memory can be invented; the open report is the thing to read."
+        },
+        {
+          "text": "Find the passage in the report that states the effect and compare it with the claim.",
+          "correct": true,
+          "reason": "A real source on the same topic may say something weaker or different from what is claimed."
+        },
+        {
+          "text": "Add a second report on shift work to the footnote, so that the claim rests on two.",
+          "correct": false,
+          "reason": "Two related sources that have not been read support the claim no better than one."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    },
+    {
+      "id": "hallucination-detection-and-verification-q103",
+      "scenario": "A staff officer gives Claude forty interview notes about a new booking system. The summary says that most staff find it slow and want the old one back. She knows that the night team, a small group, raised a different problem in vivid terms. The summary will decide whether the system is replaced. Which two steps should she take? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Ask Claude to confirm that the summary is balanced and represents the interviews fairly.",
+          "correct": false,
+          "reason": "Self-assessment does not show which notes stand behind the claims."
+        },
+        {
+          "text": "Ask what views the summary leaves out, and look for the night team's concern in the notes.",
+          "correct": true,
+          "reason": "A summary can drop a minority view that matters, and she knows one that should be there."
+        },
+        {
+          "text": "Have Claude list which interviews support each claim, then count them against the notes.",
+          "correct": true,
+          "reason": "The word most is a figure that can be checked, and the decision rests on it."
+        },
+        {
+          "text": "Regenerate the summary twice and report the points that appear in all three versions.",
+          "correct": false,
+          "reason": "Repeated summaries can share the same skew, and none of them is compared with the notes."
+        },
+        {
+          "text": "Replace the word most with the word some, so that the claim cannot be challenged.",
+          "correct": false,
+          "reason": "Softer wording hides the uncertainty instead of finding out what staff said."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    },
+    {
+      "id": "hallucination-detection-and-verification-q104",
+      "scenario": "A member of a tenants' association uploads the association's rules and asks Claude how much notice a general meeting needs. The answer gives three weeks and adds that proxies are allowed, in one smooth paragraph. She intends to quote it to members who dispute the next meeting. Associations often follow common patterns that their own rules may change. What should she ask for?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A quote from the rules for each point, with any point not found there marked as general.",
+          "correct": true,
+          "reason": "The dispute turns on these rules, so she must see which statements come from them."
+        },
+        {
+          "text": "A longer answer that explains how notice periods and proxies usually work in associations.",
+          "correct": false,
+          "reason": "Usual practice is what may differ from her rules, and more of it blurs the difference."
+        },
+        {
+          "text": "A statement of how confident Claude is that the rules contain both of the points.",
+          "correct": false,
+          "reason": "Confidence does not point to any text that members could be shown."
+        },
+        {
+          "text": "A rewrite of the answer in formal legal language that members will take seriously.",
+          "correct": false,
+          "reason": "Formal wording adds authority without showing where the points come from."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    }
+  ]
+}
