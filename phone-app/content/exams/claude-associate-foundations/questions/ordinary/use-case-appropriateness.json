@@ -121,7 +121,7 @@
     },
     {
       "id": "use-case-appropriateness-q007",
-      "scenario": "A communications officer received a house-style Skill from a contact at another charity. It is two pages of plain instructions on tone and headings, with no scripts, links or connected tools. She has read every line and agrees with it. She will use it on her own newsletter drafts. What is the sensible decision?",
+      "scenario": "A communications officer got a two-page house-style Skill from a contact at another charity, and her manager is wary because it comes from outside. It holds only instructions on tone and headings: no scripts, links or connected tools. She has read every line and agrees with it. It is for her own newsletter drafts, though her team also writes confidential bids. What is the sensible decision?",
       "select": 1,
       "options": [
         {
@@ -135,9 +135,9 @@
           "reason": "It refers to nothing outside its own files."
         },
         {
-          "text": "Run it on invented text first, and approve it if the drafts look right.",
+          "text": "Ask the contact to confirm in writing what it does, then approve it.",
           "correct": false,
-          "reason": "A trial can show quality, but she has already read all there is and will see each draft."
+          "reason": "She has read all of it, so another person's word adds nothing to what she knows."
         },
         {
           "text": "Approve it for public material and keep it away from confidential work.",
@@ -153,19 +153,19 @@
       "select": 1,
       "options": [
         {
-          "text": "Have the outside rules written into its files, and approve that version.",
-          "correct": true,
-          "reason": "Whatever the web page says tomorrow would be followed without any review."
-        },
-        {
           "text": "Use it as it is, since what she has read is all that the Skill does.",
           "correct": false,
           "reason": "What she has read is only part; the rest sits on a page that can change."
         },
         {
-          "text": "Run it on invented text first, and approve it if the drafts look right.",
+          "text": "Have the outside rules written into its files, and approve that version.",
+          "correct": true,
+          "reason": "Whatever the web page says tomorrow would be followed without any review."
+        },
+        {
+          "text": "Ask the contact to confirm in writing what it does, then approve it.",
           "correct": false,
-          "reason": "A trial shows what the page says today, not what it may say later."
+          "reason": "A confirmation today does not stop the web page from changing tomorrow."
         },
         {
           "text": "Approve it for public material and keep it away from confidential work.",
@@ -177,56 +177,56 @@
     },
     {
       "id": "use-case-appropriateness-q009",
-      "scenario": "A travel insurer has Claude assess baggage claims and recommend an outcome. For one claim it recommends paying the full amount claimed, as the policy covers it. Local law allows such payments without a person deciding, and the customer messages already state that AI is used. What may happen with this claim?",
+      "scenario": "A travel insurer has Claude assess baggage claims and recommend an outcome. For one claim it recommends paying the full amount claimed, as the policy covers it. Local law allows such payments without a person deciding, and the customer messages already state that AI is used. What does the Usage Policy require before the claim is paid?",
       "select": 1,
       "options": [
         {
-          "text": "Pay it at once, without a handler reviewing it first.",
+          "text": "No review by a handler: the payment may go ahead straight away.",
           "correct": true,
-          "reason": "The outcome is wholly favourable to the customer, so the policy does not require review before acting on it."
+          "reason": "Paying a claim in full is wholly favorable to the customer, so where law permits no review is needed before acting."
         },
         {
-          "text": "Have a qualified handler review it first, and tell the customer AI was used.",
+          "text": "A qualified handler's review first, and telling the customer that AI was used.",
           "correct": false,
-          "reason": "Review is not required for paying a claim in full where law permits, and AI use is already stated."
+          "reason": "Paying a claim falls under the exception for wholly favorable decisions, and AI use is already stated."
         },
         {
-          "text": "Take Claude out of claims and have handlers assess each one unaided.",
+          "text": "A handler's review only if the customer disputes the amount afterwards.",
           "correct": false,
-          "reason": "Insurance claims are a permitted use with safeguards."
+          "reason": "The policy does not make a dispute the condition for review of this payment."
         },
         {
-          "text": "Apply it now and have a handler check a sample of such cases monthly.",
+          "text": "A handler's check of a monthly sample that includes payments of this kind.",
           "correct": false,
-          "reason": "Sampling is good monitoring, but it is not needed before this payment and does not decide it."
+          "reason": "Sampling is good monitoring, but the policy does not require it before this payment."
         }
       ],
       "source": "https://www.anthropic.com/legal/aup"
     },
     {
       "id": "use-case-appropriateness-q010",
-      "scenario": "A travel insurer has Claude assess baggage claims and recommend an outcome. For one claim it recommends paying 60 per cent of the amount claimed, because some items lack receipts. Local law allows automated processing, and managers want claims settled within a day. What may happen with this claim?",
+      "scenario": "A travel insurer has Claude assess baggage claims and recommend an outcome. For one claim it recommends paying 60 per cent of the amount claimed, because some items lack receipts. Local law allows automated processing, and managers want claims settled within a day. What does the Usage Policy require before the claim is paid?",
       "select": 1,
       "options": [
         {
-          "text": "Have a qualified handler review it first, and tell the customer AI was used.",
+          "text": "No review by a handler: the payment may go ahead straight away.",
+          "correct": false,
+          "reason": "A reduced amount is not wholly favorable, so the exception does not cover it."
+        },
+        {
+          "text": "A qualified handler's review first, and telling the customer that AI was used.",
           "correct": true,
-          "reason": "A partial payment is not wholly favourable, so qualified review and disclosure apply."
+          "reason": "A partial approval is not wholly favorable, so qualified review and disclosure apply."
         },
         {
-          "text": "Pay it at once, without a handler reviewing it first.",
+          "text": "A handler's review only if the customer disputes the amount afterwards.",
           "correct": false,
-          "reason": "A reduced amount is not covered by the exception for favourable outcomes."
+          "reason": "The review has to come before the decision is carried out, not after a dispute."
         },
         {
-          "text": "Take Claude out of claims and have handlers assess each one unaided.",
+          "text": "A handler's check of a monthly sample that includes payments of this kind.",
           "correct": false,
-          "reason": "The use is allowed when the safeguards are in place."
-        },
-        {
-          "text": "Apply it now and have a handler check a sample of such cases monthly.",
-          "correct": false,
-          "reason": "A high-risk recommendation is reviewed before it is applied, not afterwards by sample."
+          "reason": "Each such recommendation is reviewed before it is applied, not afterwards by sample."
         }
       ],
       "source": "https://www.anthropic.com/legal/aup"

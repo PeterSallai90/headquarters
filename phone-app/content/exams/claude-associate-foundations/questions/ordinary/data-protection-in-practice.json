@@ -177,7 +177,7 @@
     },
     {
       "id": "data-protection-in-practice-q010",
-      "scenario": "A manager is allowed to use Claude on the company account for wording questions about staff absence. She has one quick question about a colleague's return from illness. She wants nothing of it in her chat history or in memory, and accepts that the company keeps data for its set period. What should she use?",
+      "scenario": "A manager may use Claude on the company account for questions about staff absence, and accepts that the company keeps the data for its set period. A colleague says that this makes incognito chats pointless. Today she has one quick question about a colleague's return from illness, will not need the answer again, and wants nothing of it in her history or memory. What should she use?",
       "select": 1,
       "options": [
         {
@@ -204,34 +204,34 @@
       "source": "https://support.claude.com/en/articles/12260368-use-incognito-chats"
     },
     {
-      "id": "data-protection-in-practice-q011",
-      "scenario": "A support lead wants Claude to find recurring product faults in a month of tickets. The export has names, email addresses, phone numbers, the product model and the customer's own description, which often mentions home addresses or health. The company account may process customer data for this purpose. Which two steps best limit the personal data shared? Select two.",
+      "id": "data-protection-in-practice-q012",
+      "scenario": "A support lead had Claude analyse a month of tickets, as company rules allow. The fault report is good, but it illustrates each fault with customers' own words, and some quotes mention an illness or a street. She is about to send it to all 200 staff, although only the product team will fix the faults. Which two steps should she take? Select two.",
       "select": 2,
       "options": [
         {
-          "text": "Leave the name, email and phone columns out of the export before uploading.",
+          "text": "Replace the quoted words with plain descriptions of each fault before it goes out.",
           "correct": true,
-          "reason": "Finding product faults does not need to know who reported them."
+          "reason": "The faults can be fixed without anything that points to a customer."
         },
         {
-          "text": "Clear addresses and health details out of the free-text descriptions first.",
+          "text": "Send the report to the product team and give other staff only what they need.",
           "correct": true,
-          "reason": "Personal details hide in the text even after the obvious columns are gone."
+          "reason": "It limits customers' details to the people who have a use for them."
         },
         {
-          "text": "Limit the Project that holds the export to the three people doing the analysis.",
+          "text": "Add a line asking readers not to pass the customers' words on outside the firm.",
           "correct": false,
-          "reason": "It limits who sees the data, not how much is shared with Claude."
+          "reason": "The words would still reach many people who do not need them."
         },
         {
-          "text": "Delete the export and its chats as soon as the fault list has been agreed.",
+          "text": "Remove the customers' names beside the quotes and keep their words as written.",
           "correct": false,
-          "reason": "It shortens how long data is held, after all of it was shared."
+          "reason": "The illness and the street are in the words themselves."
         },
         {
-          "text": "Tell Claude to leave customer details out of everything that it reports back.",
+          "text": "Delete the ticket export and its chats before the report is sent to anyone.",
           "correct": false,
-          "reason": "The details have already been uploaded by then."
+          "reason": "It does not change what the report itself shows."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/understanding-privacy-and-data"
