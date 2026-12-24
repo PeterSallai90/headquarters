@@ -158,7 +158,7 @@
           "reason": "It shows whether expired files or drafts get picked up, before anyone relies on an answer."
         },
         {
-          "text": "Write an instruction that answers must come from current contracts, never drafts.",
+          "text": "Write an instruction that answers must come from current contracts, not from drafts.",
           "correct": false,
           "reason": "Whether Claude then picks the right files is still unknown until it is tried."
         },
