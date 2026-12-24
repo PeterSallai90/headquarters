@@ -92,88 +92,88 @@
       "source": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude"
     },
     {
-      "id": "end-to-end-deliverable-workflows-q005",
-      "scenario": "A consultant must recommend to a museum board whether to open on Monday evenings. The director has said only that she wants to \"reach new people\", and has not said which people, what budget or what would count as success. The work will take several days of research, analysis and writing, and the board meets in two weeks. How should the work begin?",
+      "id": "end-to-end-deliverable-workflows-q008",
+      "scenario": "A catering trainer has eight food hygiene points, in a good order, that she taught from last year. National rules were revised this spring and she has not read the revision. Her manager wants a one-page handout for tomorrow's starters, and she will read it through before printing. How should the work begin?",
       "select": 1,
       "options": [
         {
-          "text": "Agree the question, success measures and outline with the director before the research starts.",
+          "text": "Ask Claude to draft the page from her points now, then adjust it after reading it.",
+          "correct": false,
+          "reason": "Her reading would rest on last year's rules, so a change would pass unnoticed."
+        },
+        {
+          "text": "Agree a short outline with Claude and approve it before any of the page is written.",
+          "correct": false,
+          "reason": "The order is already good; an outline would not show which points are out of date."
+        },
+        {
+          "text": "Run a cited research task on the current rules and compare her points with it first.",
           "correct": true,
-          "reason": "The goal is vague and everything later depends on it, so it is settled first."
+          "reason": "The rules have changed and she does not know how, so the content is checked before it is written up."
         },
         {
-          "text": "Draft the full recommendation from stated assumptions now, then revise it from her comments.",
+          "text": "Have Claude question her about the reader and aim before it writes anything.",
           "correct": false,
-          "reason": "With the audience and success unknown, a full draft may answer the wrong question."
-        },
-        {
-          "text": "Run a cited research task on evening opening at museums, then shape the recommendation from it.",
-          "correct": false,
-          "reason": "Research without a settled question may gather evidence about the wrong audience."
-        },
-        {
-          "text": "Have Claude write three complete recommendations for three audiences, and let her pick one.",
-          "correct": false,
-          "reason": "It multiplies days of work to discover something a short conversation settles."
+          "reason": "The reader and aim are clear; what is unsettled is whether the points still hold."
         }
       ],
-      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/project-planning-and-delegation"
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
     },
     {
       "id": "end-to-end-deliverable-workflows-q006",
-      "scenario": "A trainer has finished her own notes for tomorrow's induction: eight points in the right order, checked against the current rules last week. She wants them turned into a one-page handout in friendly, plain wording. New starters will get it, and she will read it through before printing. How should the work begin?",
+      "scenario": "A trainer has her own notes for tomorrow's induction: eight points on site safety, in order, which she checked against unchanged site rules last week. Her manager asks her to take care, because last year's handout was printed with an out-of-date rule in it. She wants one friendly page and will read it through before printing. How should the work begin?",
       "select": 1,
       "options": [
         {
-          "text": "Ask Claude to draft the page from the notes now, then adjust it after reading it.",
+          "text": "Ask Claude to draft the page from her points now, then adjust it after reading it.",
           "correct": true,
           "reason": "Content, order and reader are settled and checked, so drafting is the only step left."
         },
         {
-          "text": "Agree an outline with Claude and approve it before any of the page is written.",
+          "text": "Agree a short outline with Claude and approve it before any of the page is written.",
           "correct": false,
-          "reason": "The notes already are the outline, in the order she wants."
+          "reason": "Her notes already are the outline, in the order she wants."
         },
         {
-          "text": "Run a cited research task on induction handouts, then merge the findings with her notes.",
+          "text": "Run a cited research task on the current rules and compare her points with it first.",
           "correct": false,
-          "reason": "Her content is finished and checked; new findings would reopen it."
+          "reason": "The points were checked last week against rules that have not changed."
         },
         {
-          "text": "Have Claude question her about goals and success measures before it writes anything.",
+          "text": "Have Claude question her about the reader and aim before it writes anything.",
           "correct": false,
-          "reason": "Purpose and reader are already clear for a one-page handout."
+          "reason": "Who reads it and what it is for are already clear for a one-page handout."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/project-planning-and-delegation"
     },
     {
-      "id": "end-to-end-deliverable-workflows-q007",
-      "scenario": "A programme officer builds a funding proposal in steps with Claude: a summary of the funder's rules, then a budget built on that summary, then the narrative built on both. Last time a wrong eligibility rule in the summary was found only in the finished proposal, and two days of work had to be redone. Which change best addresses this?",
+      "id": "end-to-end-deliverable-workflows-q009",
+      "scenario": "A facilities officer asks Claude to help recommend whether to lease or buy two delivery vans. The work is nearly done and favours buying, but only if the vans can later be sold for about half their price. She can find no reliable figure for that, and the recommendation is due today. How should the deliverable deal with this?",
       "select": 1,
       "options": [
         {
-          "text": "Check the rule summary against the funder's document before the budget is started.",
+          "text": "State the resale figure as an assumption and show at what value leasing would win.",
           "correct": true,
-          "reason": "Later steps build on the summary, so an error there is cheapest to catch at once."
+          "reason": "The reader sees what the advice depends on and can judge that risk."
         },
         {
-          "text": "Add a full review of the finished proposal by a second officer before it is sent.",
+          "text": "Keep the half-price figure, as nothing better was found, and recommend buying.",
           "correct": false,
-          "reason": "It catches errors, but only after the budget and narrative are built on them."
+          "reason": "The reader would not know that the advice turns on an unconfirmed figure."
         },
         {
-          "text": "Ask for the summary, budget and narrative in one request so they stay consistent.",
+          "text": "Hold the recommendation back until a dealer has put a resale figure in writing.",
           "correct": false,
-          "reason": "A wrong rule would then run through everything with no point to stop it."
+          "reason": "It is due today, and a future resale value cannot be settled by waiting."
         },
         {
-          "text": "Reconcile the budget lines with the narrative figures once both have been drafted.",
+          "text": "Leave resale value out of the comparison, as no reliable figure could be found.",
           "correct": false,
-          "reason": "Both can agree with each other and still rest on the wrong rule."
+          "reason": "Leaving it out counts the vans as worth nothing, which is also an assumption."
         }
       ],
-      "source": "https://www.anthropic.com/research/building-effective-agents"
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
     }
   ]
 }

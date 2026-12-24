@@ -121,28 +121,28 @@
     },
     {
       "id": "repeatable-workflow-design-q007",
-      "scenario": "A shared Skill drafts a tender summary. The team's summaries must follow a layout with nine headings in a set order, which the Skill now describes in two paragraphs of prose. Drafts often merge headings or change their order, although the content is good. What change is most likely to help?",
+      "scenario": "A shared Skill drafts tender summaries. Two paragraphs in it explain which nine headings the team uses, in what order, and why. The content of the drafts is good across several tenders, but some merge two short headings or move one, and colleagues disagree on whether the explanation is clear. What change is most likely to help?",
       "select": 1,
       "options": [
         {
           "text": "Put the blank layout itself in the Skill and ask for it to be followed.",
           "correct": true,
-          "reason": "A template shows the exact structure that prose left open to interpretation."
+          "reason": "A template shows the exact structure that prose leaves open to interpretation."
         },
         {
-          "text": "Extend the two paragraphs with a sentence on the purpose of each heading.",
+          "text": "Move the two paragraphs to the top of the Skill and state that the order is required.",
           "correct": false,
-          "reason": "More description still leaves the structure to be reconstructed."
+          "reason": "The structure still has to be rebuilt from prose."
         },
         {
-          "text": "Split the Skill into two, one for the content and one for the layout.",
+          "text": "Add a sentence for each heading on what it is for and why it comes where it does.",
           "correct": false,
-          "reason": "The content is good; the fault is that the layout is not shown."
+          "reason": "More explanation does not show the layout, and the content is already good."
         },
         {
-          "text": "Add a last step in which a colleague rearranges the headings by hand.",
+          "text": "Add a last step in which Claude checks its draft against the two paragraphs.",
           "correct": false,
-          "reason": "It repairs each draft but leaves the cause in place."
+          "reason": "The check rests on the same prose that was misread."
         }
       ],
       "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices"

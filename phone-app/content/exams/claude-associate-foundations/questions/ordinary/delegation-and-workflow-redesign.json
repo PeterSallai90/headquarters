@@ -144,28 +144,28 @@
     },
     {
       "id": "delegation-and-workflow-redesign-q008",
-      "scenario": "A manager has to tell a colleague by message that tomorrow's catch-up moves from ten to eleven. To get a draft from Claude she would have to explain who the colleague is, how they usually write to each other and why the time changed. The message itself is one line. What is the sensible choice?",
+      "scenario": "A manager drafts most of her longer messages with Claude, and her firm encourages staff to use it more. She must tell a long-standing colleague that tomorrow's catch-up moves from ten to eleven. He dislikes late changes, and the two write in their own informal way, which a draft would need explained. What is the sensible choice?",
       "select": 1,
       "options": [
         {
-          "text": "Write the line herself and send it.",
+          "text": "Write the two lines herself and send them.",
           "correct": true,
-          "reason": "Explaining would take longer than the task, so delegating adds nothing."
+          "reason": "Explaining the colleague and their style would take longer than writing, and she knows both already."
         },
         {
-          "text": "Give Claude the background and edit its draft.",
+          "text": "Give Claude the background and some past messages, then edit its draft.",
           "correct": false,
           "reason": "The briefing is longer than the message it would produce."
         },
         {
-          "text": "Set up a Project that holds her colleagues' details.",
+          "text": "Ask Claude for three versions in different tones and pick the best one.",
           "correct": false,
-          "reason": "That is effort for recurring work, not for one line."
+          "reason": "Judging three versions costs more than writing two lines."
         },
         {
-          "text": "Ask Claude for three versions and pick one.",
+          "text": "Set up a Project on her colleagues' styles to draft messages like this.",
           "correct": false,
-          "reason": "Choosing among versions costs more than writing one line."
+          "reason": "That is effort for recurring work, and these notes are quick to write herself."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-delegation"

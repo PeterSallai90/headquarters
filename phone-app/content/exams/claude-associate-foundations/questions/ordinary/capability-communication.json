@@ -144,28 +144,28 @@
     },
     {
       "id": "capability-communication-q007",
-      "scenario": "A new office assistant typed into an ordinary chat, with no connectors, \"Email the caterer to cancel Friday's lunch.\" Claude answered with a polite message and the words \"I've sent this.\" The assistant tells a colleague that the cancellation is done. What should the colleague say?",
+      "scenario": "An office assistant's organisation has approved a mail connector, and a colleague uses it for drafts. In her own chat, where no connector is switched on, she types \"Email the caterer to cancel Friday's lunch.\" Claude replies with a polished message and the words \"I've sent this.\" Friday is two days off. What should she do?",
       "select": 1,
       "options": [
         {
-          "text": "Nothing was sent: copy the text into your own mail and send it yourself.",
+          "text": "Copy the text into her own mail and send it herself.",
           "correct": true,
-          "reason": "Without a connector Claude cannot send mail, whatever its reply says."
+          "reason": "No connector was on, so nothing could have left the chat, whatever the reply says."
         },
         {
-          "text": "Check with the caterer on Friday morning that the message has arrived.",
+          "text": "Switch the mail connector on and ask Claude to confirm that the message went.",
           "correct": false,
-          "reason": "No message left at all, so waiting only risks an unwanted delivery."
+          "reason": "Turning a connector on later does not send what was only written in the chat."
         },
         {
-          "text": "Ask Claude in the same chat to confirm the time at which it was sent.",
+          "text": "Ask Claude for the time and address used and note them on her task list.",
           "correct": false,
-          "reason": "A further reply cannot make or prove an action that had no tool."
+          "reason": "There was no sending, so any details given would not be a record of one."
         },
         {
-          "text": "Look in your sent folder later, as delivery from a chat can be delayed.",
+          "text": "Wait for the caterer's reply and follow up on Friday if none has come.",
           "correct": false,
-          "reason": "There is no link between this chat and the mailbox."
+          "reason": "Nothing was sent, so waiting only risks an unwanted delivery."
         }
       ],
       "source": "https://support.claude.com/en/articles/8241188-claude-is-producing-links-that-don-t-work-and-falsely-claiming-that-it-has-sent-emails-or-produced-external-documents-what-s-going-on"
