@@ -3,29 +3,29 @@
   "pool": "mock-1",
   "questions": [
     {
-      "id": "model-and-effort-selection-q104",
-      "scenario": "A support team wants to decide between its current model and a more capable one for answering staff queries. A colleague tried the capable model at high effort with a newly rewritten prompt and the current model at low effort with the old prompt, on different queries. The capable model's answers were better, and it costs more. What should the team do before deciding?",
+      "id": "model-and-effort-selection-q105",
+      "scenario": "A tourist board uses a faster model to tag visitor comments by topic, about 900 a week. Last month staff checked 200 tags by hand, and the few slips stayed within the limit the team had agreed. The tags feed a weekly trend chart. A stronger model has now come out, it costs more, and a director asks why the team is not using it. What should the team lead do?",
       "select": 1,
       "options": [
         {
-          "text": "Run both models with the new prompt on the same real queries and compare.",
+          "text": "Keep the model and settings, and explain that the tags meet the agreed limit.",
           "correct": true,
-          "reason": "The trial changed model, prompt, effort and queries at once, so the cause is unknown."
+          "reason": "The hand check shows no gap that a change would have to close."
         },
         {
-          "text": "Raise the effort on the current model and keep it if the answers then look good.",
+          "text": "Switch to the stronger model and review after a month whether the cost was worth it.",
           "correct": false,
-          "reason": "It changes one setting but still compares on a different prompt and queries."
+          "reason": "It spends more first and looks for a reason later, although the tags already meet the standard."
         },
         {
-          "text": "Switch to the more capable model and review the cost after a month of use.",
+          "text": "Keep the faster model but raise its effort level so that slips become even rarer.",
           "correct": false,
-          "reason": "The gain may come from the new prompt, which costs nothing extra."
+          "reason": "Higher effort costs time and usage, and the slips are already within the agreed limit."
         },
         {
-          "text": "Add the missing background to the old prompt and keep the current model.",
+          "text": "Add fuller background on the visitors to the prompt and tag last month's comments again.",
           "correct": false,
-          "reason": "It assumes the prompt was the cause, which the trial cannot show."
+          "reason": "This is rework on tags that passed the check, with no fault that missing background would explain."
         }
       ],
       "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"

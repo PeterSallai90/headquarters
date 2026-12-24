@@ -87,34 +87,34 @@
       "source": "https://www.anthropic.com/legal/aup"
     },
     {
-      "id": "policy-ethics-and-diligence-q204",
-      "scenario": "A consultant used Claude to analyse survey data and draft part of a report for a town council. The council's officer now asks how AI was used. The consultant checked the figures against the data and rewrote the conclusions. Her contract says nothing about AI. Which two things should she tell the officer? Select two.",
+      "id": "policy-ethics-and-diligence-q206",
+      "scenario": "A city's AI policy says that published reports must carry a note when Claude helped to write them. An audit finds the note on reports from three departments but on none of the housing team's eight online reports, all drafted with Claude. The team knows the rule and adds the note to each draft, but the layout editor removes it because the report template has no place for it. Which two actions put this right? Select two.",
       "select": 2,
       "options": [
         {
-          "text": "Which parts Claude helped with, such as the analysis and first drafting.",
+          "text": "Give the template a fixed place for the note and tell the layout editor why it must stay.",
           "correct": true,
-          "reason": "An honest account of the AI's role is what the client has asked for."
+          "reason": "The note is lost at layout, so the fix belongs there and not with the writers."
         },
         {
-          "text": "What she checked and changed herself, and that she answers for the report.",
+          "text": "Add the missing note to the eight reports that are already online.",
           "correct": true,
-          "reason": "It tells the client how far to rely on the work and who stands behind it."
+          "reason": "Readers of those reports still do not know about the AI's part, which the policy promises them."
         },
         {
-          "text": "That AI use is not covered by the contract, so no account is owed.",
+          "text": "Hold a training session for the housing team on when a report needs the note.",
           "correct": false,
-          "reason": "Silence in a contract does not justify avoiding an honest question."
+          "reason": "The team already knows the rule and follows it in each draft."
         },
         {
-          "text": "That the work is hers, since she rewrote the conclusions before sending.",
+          "text": "Ask the policy owner to reword the rule so that it names the template and the editor's role.",
           "correct": false,
-          "reason": "This hides the AI's part in the analysis and drafting."
+          "reason": "The rule is clear and works in three departments; the fault is in one step of the work."
         },
         {
-          "text": "That the figures are reliable because Claude ran the analysis with code.",
+          "text": "Put the note in the covering email each time a report is announced to residents.",
           "correct": false,
-          "reason": "Code execution does not replace her own checking, and it does not answer the question."
+          "reason": "The rule asks for the note on the report, and later readers do not see that email."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"

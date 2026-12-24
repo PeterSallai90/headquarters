@@ -36,7 +36,7 @@
       "select": 1,
       "options": [
         {
-          "text": "The same draft with the bold marks removed and the bullets kept as a short checklist.",
+          "text": "The same draft with only the bold marks removed, so that the bullets stay readable.",
           "correct": false,
           "reason": "It is still the long draft, with its heading and closing paragraph, on a small phone."
         },
