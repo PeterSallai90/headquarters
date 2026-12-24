@@ -204,37 +204,37 @@
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
     },
     {
-      "id": "output-evaluation-and-fitness-q009",
-      "scenario": "A recruiter has Claude draft an advertisement for a school kitchen assistant from last year's text. It reads well, and she has checked pay, hours and closing date against the post record. It asks for \"a young, energetic team player\" with a driving licence. The kitchen manager says the job involves no driving. Which TWO things should she do before publishing?",
+      "id": "output-evaluation-and-fitness-q010",
+      "scenario": "A leisure centre manager has Claude write a one-page report to the trustees on the new booking system from her monthly figures. Every figure quoted matches her records. The report calls the change a clear success, leads with a large rise in online bookings and does not mention total bookings, which fell slightly. On Monday the trustees will decide whether to extend the system to two other centres. Which TWO things should she do before sending it?",
       "select": 2,
       "options": [
         {
-          "text": "Compare each listed requirement with what the job actually involves.",
+          "text": "Recalculate each of the quoted figures once more against the booking records.",
+          "correct": false,
+          "reason": "The quoted figures already match, and the doubt is about what they leave out."
+        },
+        {
+          "text": "Check that the verdict of success follows from all her figures, not only those quoted.",
           "correct": true,
-          "reason": "A licence that the job does not need shuts out suitable applicants."
+          "reason": "Accurate figures can be picked so that they support more than the whole record does."
         },
         {
-          "text": "Read the wording as an applicant might, looking for groups it puts off.",
+          "text": "Ask Claude to confirm that the report is balanced and fair before she sends it on.",
+          "correct": false,
+          "reason": "Claude's view of its own report is not a check against her records."
+        },
+        {
+          "text": "Consider what the trustees need in order to decide, such as cost, and see it is there.",
           "correct": true,
-          "reason": "\"Young\" discourages people by age, whatever the other facts show."
+          "reason": "A report is fit for a decision only if it holds what the decision turns on."
         },
         {
-          "text": "Compare it with last year's advertisement to see that nothing was lost.",
+          "text": "Put the rise in online bookings into a chart so that the trustees see it at once.",
           "correct": false,
-          "reason": "Last year's text is where the requirements came from, so matching it keeps them."
-        },
-        {
-          "text": "Add a line saying that applicants of all ages and backgrounds are welcome.",
-          "correct": false,
-          "reason": "A welcoming line does not remove the words that still ask for a young person."
-        },
-        {
-          "text": "Have the head teacher confirm that it sounds like the school.",
-          "correct": false,
-          "reason": "Approval of the style does not test who is shut out."
+          "reason": "A chart gives more weight to the one figure that may mislead them."
         }
       ],
-      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
     }
   ]
 }

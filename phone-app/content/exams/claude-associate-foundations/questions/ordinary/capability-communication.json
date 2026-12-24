@@ -143,32 +143,32 @@
       "source": "https://platform.claude.com/docs/en/build-with-claude/vision"
     },
     {
-      "id": "capability-communication-q007",
-      "scenario": "An office assistant's organisation has approved a mail connector, and a colleague uses it for drafts. In her own chat, where no connector is switched on, she types \"Email the caterer to cancel Friday's lunch.\" Claude replies with a polished message and the words \"I've sent this.\" Friday is two days off. What should she do?",
+      "id": "capability-communication-q008",
+      "scenario": "A team lead is writing a short guide for colleagues who have started using Claude for work questions. The draft says: 'When Claude is unsure, it tells you, so an answer that carries no warning can be passed on without a check.' Colleagues will use the guide for answers that reach customers. What should the lead write instead?",
       "select": 1,
       "options": [
         {
-          "text": "Copy the text into her own mail and send it herself.",
+          "text": "Ask Claude after each answer whether it is sure, and use the ones it then confirms.",
+          "correct": false,
+          "reason": "Its confirmation is not an independent check."
+        },
+        {
+          "text": "A detailed answer that carries no warning can be passed on as it is to colleagues.",
+          "correct": false,
+          "reason": "Detail does not show that an answer is right."
+        },
+        {
+          "text": "A warning can help, but a wrong answer may come without one, so check what matters.",
           "correct": true,
-          "reason": "No connector was on, so nothing could have left the chat, whatever the reply says."
+          "reason": "Claude can write things that look right and are wrong, with nothing to mark them."
         },
         {
-          "text": "Switch the mail connector on and ask Claude to confirm that the message went.",
+          "text": "Claude cannot tell what it does not know, so readers can skip any warning it gives.",
           "correct": false,
-          "reason": "Turning a connector on later does not send what was only written in the chat."
-        },
-        {
-          "text": "Ask Claude for the time and address used and note them on her task list.",
-          "correct": false,
-          "reason": "There was no sending, so any details given would not be a record of one."
-        },
-        {
-          "text": "Wait for the caterer's reply and follow up on Friday if none has come.",
-          "correct": false,
-          "reason": "Nothing was sent, so waiting only risks an unwanted delivery."
+          "reason": "A stated doubt is still a useful reason to check."
         }
       ],
-      "source": "https://support.claude.com/en/articles/8241188-claude-is-producing-links-that-don-t-work-and-falsely-claiming-that-it-has-sent-emails-or-produced-external-documents-what-s-going-on"
+      "source": "https://support.claude.com/en/articles/8525154-claude-is-providing-incorrect-or-misleading-responses-what-s-going-on"
     }
   ]
 }

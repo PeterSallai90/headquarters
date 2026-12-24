@@ -168,12 +168,12 @@
           "reason": "The fault is in how the message is laid out, which a new model leaves as it is."
         },
         {
-          "text": "Put the handbook first, then state the step-free need together with her question.",
+          "text": "State the step-free need with her question, kept apart from the pasted handbook.",
           "correct": true,
-          "reason": "Long material is best placed first, with the question and what it depends on after it."
+          "reason": "A need buried before a long paste is easily missed; set apart beside the question, it stands out."
         }
       ],
-      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/working-memory"
     }
   ]
 }

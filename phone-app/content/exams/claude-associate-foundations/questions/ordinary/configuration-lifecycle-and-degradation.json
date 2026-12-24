@@ -59,32 +59,32 @@
       "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise"
     },
     {
-      "id": "configuration-lifecycle-and-degradation-q006",
-      "scenario": "An officer moved from sales support to procurement two months ago. Claude's drafts, useful before, are now often off: in new chats outside any project they still assume that she wants to win customers over. She rewrote her Instructions for Claude when she moved, and nothing from sales is left in them. Memory is on. What should she do first?",
+      "id": "configuration-lifecycle-and-degradation-q009",
+      "scenario": "An officer moved from sales support to procurement two months ago. Claude's drafts are now often off: in new chats outside any project they still assume that she wants to win customers over. She has rewritten her Instructions for Claude. Memory is on, and she suspects that it holds old facts, but wants to be sure before changing anything in it. What is the best check?",
       "select": 1,
       "options": [
         {
-          "text": "Look through Claude's memory and correct the entries that are out of date.",
+          "text": "Make the same request in another ordinary chat and see whether it happens again.",
+          "correct": false,
+          "reason": "Memory is used again, so nothing is isolated."
+        },
+        {
+          "text": "Send one such request with memory turned off for that chat, and compare the drafts.",
           "correct": true,
-          "reason": "Her instructions are current and the chats are new, so remembered context about the old role is the likely source."
+          "reason": "Only memory differs, so the comparison shows whether it is the cause."
         },
         {
-          "text": "Take the outdated facts out of the worked example in the instructions.",
+          "text": "Add her new role to the request itself and see whether the draft then improves.",
           "correct": false,
-          "reason": "Her instructions were rewritten and hold nothing from the old role."
+          "reason": "A better draft would not show where the old facts come from."
         },
         {
-          "text": "Replace the outdated documents in the project knowledge with current ones.",
+          "text": "Ask Claude whether anything from its memory played a part in the last draft.",
           "correct": false,
-          "reason": "These chats are outside any project, so there is no project knowledge involved."
-        },
-        {
-          "text": "Start a new chat for each task so that earlier turns do not carry over.",
-          "correct": false,
-          "reason": "The problem already appears in new chats."
+          "reason": "Its own account of an earlier draft is not a test."
         }
       ],
-      "source": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context"
+      "source": "https://support.claude.com/en/articles/12260368-use-incognito-chats"
     },
     {
       "id": "configuration-lifecycle-and-degradation-q008",

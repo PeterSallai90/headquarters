@@ -148,7 +148,7 @@
       "select": 1,
       "options": [
         {
-          "text": "Write the two lines herself and send them.",
+          "text": "Write the two lines herself, in their usual informal way, and send them.",
           "correct": true,
           "reason": "Explaining the colleague and their style would take longer than writing, and she knows both already."
         },

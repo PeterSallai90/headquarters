@@ -122,7 +122,7 @@
         {
           "text": "A Word document file.",
           "correct": true,
-          "reason": "Members can edit it in the program they use, with each change tracked to a name."
+          "reason": "Members can edit it in the program they use and can track each change under their name."
         },
         {
           "text": "Plain running text with no markup.",
