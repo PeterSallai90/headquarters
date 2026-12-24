@@ -1,0 +1,118 @@
+{
+  "skill": "model-and-effort-selection",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "model-and-effort-selection-q201",
+      "scenario": "A funeral director uses a fast model for daily letters and appointment notes, which serves her well. Today she must reconcile a family's pre-paid plan from 2011 with current fees and three later amendments. A mistake would mean charging a grieving family wrongly. The paid plan offers stronger models. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Switch to a more capable model for this chat and keep the fast one for daily work.",
+          "correct": true,
+          "reason": "One hard, costly-to-get-wrong task justifies the stronger model; the routine work does not."
+        },
+        {
+          "text": "Change her default to the most capable model, so that no hard case is missed.",
+          "correct": false,
+          "reason": "This serves today's task but spends more and waits longer on every routine letter."
+        },
+        {
+          "text": "Stay with the fast model and ask it to work through the amendments step by step.",
+          "correct": false,
+          "reason": "Step-by-step helps, but layered amendments with real consequences call for more capability."
+        },
+        {
+          "text": "Stay with the fast model and run the question several times to compare answers.",
+          "correct": false,
+          "reason": "Repeats can agree on the same misreading and do not add capability."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    },
+    {
+      "id": "model-and-effort-selection-q202",
+      "scenario": "A toy company's design team runs a lively naming session, throwing Claude a new theme every few seconds and asking for twenty names each time. Most are discarded, and the chosen few go to a trademark lawyer later. They have been using the most capable model at high effort, and people drift while waiting. What should they change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Move the session to a faster model, or lower the effort, to keep pace with the room.",
+          "correct": true,
+          "reason": "Quantity and quick turns matter here, and weak names cost nothing because they are discarded."
+        },
+        {
+          "text": "Keep the strong model and ask for a hundred names at once, so that they wait less often.",
+          "correct": false,
+          "reason": "Fewer waits, but the session depends on reacting to each new theme."
+        },
+        {
+          "text": "Keep the strong model and have it check each name for trademark conflicts too.",
+          "correct": false,
+          "reason": "This makes turns slower, and the lawyer does that check later."
+        },
+        {
+          "text": "Keep the settings and prepare the themes in advance, so names are ready beforehand.",
+          "correct": false,
+          "reason": "Preparation suits a fixed agenda; this session follows ideas as they arise."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/8664678-change-the-model-effort-and-thinking-settings"
+    },
+    {
+      "id": "model-and-effort-selection-q203",
+      "scenario": "An insurer's post room tested a faster model for routing incoming letters to departments. On 200 real letters it matched the capable model except on formal complaints, where it missed four of twenty. A missed complaint breaks a legal reply deadline. The faster model costs far less, and volume is high. What should they do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Keep the capable model for complaint detection and use the faster one where it matched.",
+          "correct": true,
+          "reason": "The test shows where quality differs and where the difference is costly, so the split follows it."
+        },
+        {
+          "text": "Adopt the faster model for all letters, since it matched on the great majority of the test.",
+          "correct": false,
+          "reason": "The overall rate hides that the misses fall on the letters with a legal deadline."
+        },
+        {
+          "text": "Reject the faster model and keep the capable one for every letter that comes in.",
+          "correct": false,
+          "reason": "Safe, but it pays the higher price on letters where the test showed no difference."
+        },
+        {
+          "text": "Adopt the faster model and ask department staff to forward any complaint they receive.",
+          "correct": false,
+          "reason": "Staff can catch some, but a misrouted complaint may sit past the deadline first."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    },
+    {
+      "id": "model-and-effort-selection-q204",
+      "scenario": "A civil engineering firm wants Claude to check 60 subcontract clauses against its standard terms overnight. No one is waiting for the answer, the clauses interact with one another and a lawyer will act on the findings in the morning. The extra usage is within budget. How should the model and effort be chosen?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Choose a highly capable model at high effort, since speed hardly matters here.",
+          "correct": true,
+          "reason": "The work is complex and consequential, and the usual reason to go faster is absent."
+        },
+        {
+          "text": "Choose the fastest model, so that the run can be repeated if the results look weak.",
+          "correct": false,
+          "reason": "Speed has no value overnight, and weak findings may not look weak."
+        },
+        {
+          "text": "Choose a middle model at low effort to leave usage spare for the next day's work.",
+          "correct": false,
+          "reason": "The budget covers this run, and low effort risks missing how clauses interact."
+        },
+        {
+          "text": "Split the clauses into 60 separate requests to a fast model to get through them quickly.",
+          "correct": false,
+          "reason": "Clauses that interact cannot be judged one at a time."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    }
+  ]
+}

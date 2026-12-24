@@ -1,0 +1,95 @@
+{
+  "skill": "capability-selection",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "capability-selection-q201",
+      "scenario": "A cycling charity's policy officer will spend two months preparing evidence on school-street schemes. She first needs a wide picture from many public sources with citations, and will then work through them with her own local survey files in many sittings. Her plan includes Research and Projects. Which two should she use? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Research for the first wide survey of public evidence, opening the key sources.",
+          "correct": true,
+          "reason": "A broad question across many sources with citations is what Research is for."
+        },
+        {
+          "text": "A Project that holds the survey files and the research report for later sittings.",
+          "correct": true,
+          "reason": "Two months of sittings on the same material need it kept in one place."
+        },
+        {
+          "text": "One long chat for the whole two months, so that nothing has to be set up twice.",
+          "correct": false,
+          "reason": "A single chat is easy at first but grows unwieldy and loses focus over months of work."
+        },
+        {
+          "text": "A custom Skill that stores the research findings for use in later chats.",
+          "correct": false,
+          "reason": "A Skill captures how to do a task, not the findings and files of one piece of work."
+        },
+        {
+          "text": "A plain web search for each new question as it comes up over the two months.",
+          "correct": false,
+          "reason": "Fine for single facts, but it does not give the wide, cited picture she needs first."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/11088861-use-research-on-claude"
+    },
+    {
+      "id": "capability-selection-q202",
+      "scenario": "A language school coordinator wants to understand the difference between the past simple and the present perfect well enough to explain it to a new teacher this afternoon. She knows English well and will check against the school's grammar book. Her plan includes Research, web search and Projects. What should she use?",
+      "select": 1,
+      "options": [
+        {
+          "text": "An ordinary chat, asking for a short explanation with a few examples.",
+          "correct": true,
+          "reason": "This is stable, well-covered knowledge with a book at hand, so nothing more is needed."
+        },
+        {
+          "text": "Research, so that the explanation rests on many cited sources.",
+          "correct": false,
+          "reason": "Research suits open or current questions that need many sources; a basic grammar point does not."
+        },
+        {
+          "text": "A new Project for teacher training, with the grammar book as knowledge.",
+          "correct": false,
+          "reason": "Worth it for recurring training work, not for one short explanation."
+        },
+        {
+          "text": "Web search, so that the explanation reflects the latest usage advice.",
+          "correct": false,
+          "reason": "The rule has not changed recently and she already has the school's reference."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/11095361-when-should-i-use-web-search-extended-thinking-and-research"
+    },
+    {
+      "id": "capability-selection-q203",
+      "scenario": "After a planning session, a community centre manager has a whiteboard covered in handwritten activities, rooms and times. She wants it as a tidy list for staff before the board is wiped this evening. Her phone takes clear photos, and nothing on the board is confidential. What is the simplest way?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Photograph the board, upload the picture and ask Claude for a list, then compare the two.",
+          "correct": true,
+          "reason": "Claude can read images, so nothing needs retyping, and a comparison catches misread words."
+        },
+        {
+          "text": "Type the board's contents into a chat first and ask Claude to tidy up the list.",
+          "correct": false,
+          "reason": "This works but repeats by hand what reading the photo would do."
+        },
+        {
+          "text": "Connect the centre's drive, save the photo there and ask Claude to find it.",
+          "correct": false,
+          "reason": "A connector serves files kept in a service, and this is one picture for one use."
+        },
+        {
+          "text": "Create a Project for planning sessions and add the photo to its knowledge.",
+          "correct": false,
+          "reason": "A Project helps if the material will be reused; here one list is needed tonight."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/8241126-upload-files-to-claude"
+    }
+  ]
+}
