@@ -214,8 +214,7 @@ class QuizRoundTest {
 
     @Test
     fun `AC10 when a result cannot be stored the quiz goes on and the screen says so`() = single {
-        folder.parentFile.mkdirs()
-        folder.writeText("in the way")
+        block(file)
         tickRight()
         check()
         assertEquals("This result could not be stored.", state.notice)

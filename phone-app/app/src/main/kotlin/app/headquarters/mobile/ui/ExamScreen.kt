@@ -3,6 +3,8 @@ package app.headquarters.mobile.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,8 +12,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -20,8 +25,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import app.headquarters.mobile.core.exam.DiscardDialog
 import app.headquarters.mobile.core.exam.ExamModel
 import app.headquarters.mobile.core.exam.ExamScreen
+import app.headquarters.mobile.core.exam.SavedOffer
 import kotlinx.coroutines.Dispatchers
 
 /** "Exam practice". [onBack] leaves the section. */
@@ -35,9 +44,12 @@ fun ExamScreen(exam: ExamModel, onBack: () -> Unit) {
             Text(screen.text, color = MaterialTheme.colorScheme.error)
         }
         is ExamScreen.Home -> Page("Exam practice", onBack) {
+            // The time left of a saved round is out of date when the app returns.
+            LifecycleEventEffect(Lifecycle.Event.ON_START) { exam.refreshOffers() }
             Notice(state.notice)
             screen.exams.forEach { entry ->
                 Heading(entry.name)
+                entry.saved?.let { SavedRound(entry.id, it, exam) }
                 Button(onClick = { exam.openCards(entry.id) }, modifier = Modifier.fillMaxWidth()) { Text("Cards") }
                 Button(onClick = { exam.openQuiz(entry.id) }, modifier = Modifier.fillMaxWidth()) { Text("Quiz") }
                 Button(onClick = { exam.openMock(entry.id) }, modifier = Modifier.fillMaxWidth()) {
@@ -64,6 +76,34 @@ fun ExamScreen(exam: ExamModel, onBack: () -> Unit) {
         is ExamScreen.QuizResult -> QuizResultPage(screen, state.notice, exam)
         is ExamScreen.Review -> ReviewPage(screen, state.notice, exam)
     }
+    // Asked on the first screen and on the setups of a quiz and a mock exam.
+    state.confirmDiscard?.let { DiscardConfirm(it, exam) }
+}
+
+/** The saved round of one exam, above the exam's buttons. What does not fit side by side wraps. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SavedRound(examId: String, saved: SavedOffer, exam: ExamModel) {
+    Text("Continue ${saved.label}", style = MaterialTheme.typography.titleMedium)
+    val left = saved.timeLeft?.let { ", $it left" }.orEmpty()
+    Text("Question ${saved.position} of ${saved.total}$left")
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Button(onClick = { exam.continueRound(examId) }) { Text("Continue") }
+        OutlinedButton(onClick = { exam.askDiscard(examId) }) { Text("Discard") }
+    }
+    HorizontalDivider()
+}
+
+@Composable
+private fun DiscardConfirm(dialog: DiscardDialog, exam: ExamModel) {
+    AlertDialog(
+        onDismissRequest = exam::keepGoing,
+        title = { Text(dialog.title) },
+        // Scrolls, so the buttons stay reachable with the phone sideways and a large font.
+        text = { Text(dialog.text, Modifier.verticalScroll(rememberScrollState())) },
+        confirmButton = { TextButton(onClick = exam::discardNow) { Text(dialog.confirm) } },
+        dismissButton = { TextButton(onClick = exam::keepGoing) { Text("Cancel") } },
+    )
 }
 
 /** A title with "Back" above scrolling content. */

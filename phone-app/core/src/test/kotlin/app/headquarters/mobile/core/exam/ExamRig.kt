@@ -12,6 +12,9 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertTrue
 
 internal const val NOW = 1_800_000_000_000L
@@ -22,23 +25,35 @@ internal class ExamRig(
     private val test: TestScope,
     val content: Fixture,
     seed: Int,
-    source: ExamContent = ExamContent(content),
+    private val source: ExamContent = ExamContent(content),
 ) : Closeable {
     private val root: File = Files.createTempDirectory("hq-exam").toFile()
     val folder = File(root, "exam-practice")
     val file = File(folder, "${Fixture.EXAM}.json")
     var now = NOW
     var elapsed = 5_000L
+
+    /** The number of the phone's start. */
+    var boot = 7
+    private var randomSeed = seed
     private val dispatcher = StandardTestDispatcher(test.testScheduler)
-    private val scope = CoroutineScope(dispatcher + SupervisorJob())
-    val model = ExamModel(
-        source,
-        ResultStore(folder),
-        scope,
-        dispatcher,
-        Random(seed),
+    private var scope = newScope()
+    var model = newModel()
+        private set
+
+    private fun newScope() = CoroutineScope(dispatcher + SupervisorJob())
+
+    private fun newModel() = ExamModel(
+        content = source,
+        results = ResultStore(folder),
+        rounds = RoundStore(folder),
+        scope = scope,
+        work = dispatcher,
+        random = Random(randomSeed),
         elapsed = { elapsed },
-    ) { now }
+        boot = { boot },
+        now = { now },
+    )
 
     val state: ExamState get() = model.state.value
     val screen: ExamScreen get() = state.screen
@@ -286,6 +301,68 @@ internal class ExamRig(
     }
 
     fun mocksTaken() = ResultStore(folder).load(Fixture.EXAM).mocksTaken
+
+    // ---- The saved round (#175) ----
+
+    val roundFile = File(folder, "${Fixture.EXAM}.round.json")
+
+    val home: ExamScreen.Home get() = screen as ExamScreen.Home
+
+    /** What the first screen offers for the fixture exam. */
+    val offer: SavedOffer? get() = home.exams.first { it.id == Fixture.EXAM }.saved
+
+    /** The app is gone; a new one stands on the same files and content. Nothing is opened yet. */
+    fun reopen() {
+        scope.cancel()
+        test.testScheduler.advanceUntilIdle()
+        // Another seed: what is kept must come from the file, not from the same random numbers.
+        randomSeed += 1_000
+        scope = newScope()
+        model = newModel()
+    }
+
+    /** The app is gone and "Exam practice" is opened again. */
+    fun relaunch() {
+        reopen()
+        act { open() }
+    }
+
+    /** The phone was off for [off] milliseconds and has been up for [up] when the app is opened again. */
+    fun restart(off: Long, up: Long = 30_000L) {
+        now += off
+        boot += 1
+        elapsed = up
+        reopen()
+    }
+
+    fun resume() = act { continueRound(Fixture.EXAM) }
+
+    /** Relaunches and taps "Continue". */
+    fun comeBack() {
+        relaunch()
+        resume()
+    }
+
+    fun askDiscard() = act { askDiscard(Fixture.EXAM) }
+
+    fun discardNow() = act { discardNow() }
+
+    /** "Leave" with its dialog. */
+    fun leaveNow() {
+        act { back() }
+        act { leave() }
+    }
+
+    fun savedJson(): JsonObject = Json.parseToJsonElement(roundFile.readText()).jsonObject
+
+    /** A folder in the place of the temporary file, so that writing [target] fails. */
+    fun block(target: File) {
+        File(target.path + ".tmp/in-the-way").mkdirs()
+    }
+
+    fun unblock(target: File) {
+        File(target.path + ".tmp").deleteRecursively()
+    }
 
     override fun close() {
         scope.cancel()

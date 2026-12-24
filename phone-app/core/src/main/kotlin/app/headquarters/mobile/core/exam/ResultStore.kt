@@ -1,11 +1,6 @@
 package app.headquarters.mobile.core.exam
 
 import java.io.File
-import java.io.FileOutputStream
-import java.io.IOException
-import java.nio.file.Files
-import java.nio.file.StandardCopyOption.ATOMIC_MOVE
-import java.nio.file.StandardCopyOption.REPLACE_EXISTING
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -33,16 +28,15 @@ class ResultStore(private val folder: File) {
     /** Exams whose file was unreadable; stays for this instance. */
     private val damaged = mutableSetOf<String>()
 
-    /** Exams whose damaged file could not be renamed: it must not be overwritten. */
-    private val blocked = mutableSetOf<String>()
+    private val files = JsonFile()
 
-    fun load(examId: String): StoredResults = synchronized(LOCK) {
+    fun load(examId: String): StoredResults = synchronized(JsonFile.LOCK) {
         val results = read(examId)
         StoredResults(results.cards, results.questions, results.mocksTaken, examId in damaged)
     }
 
     /** Throws when the rating cannot be written. */
-    fun rate(examId: String, cardId: String, rating: Rating, at: Long): Unit = synchronized(LOCK) {
+    fun rate(examId: String, cardId: String, rating: Rating, at: Long): Unit = synchronized(JsonFile.LOCK) {
         val results = read(examId)
         write(examId, results.copy(cards = results.cards + (cardId to CardResult(rating, at))))
     }
@@ -53,12 +47,22 @@ class ResultStore(private val folder: File) {
 
     /**
      * Several results in one write. [right] is keyed by question id. With [mock] that mock exam counts
-     * as taken from the same write. Throws when nothing can be written.
+     * as taken from the same write. With [keepNewer] only what has no result as new as [at] is written.
+     * Throws when nothing can be written.
      */
-    fun answerAll(examId: String, right: Map<String, Boolean>, at: Long, mock: Int? = null): Unit = synchronized(LOCK) {
+    fun answerAll(
+        examId: String,
+        right: Map<String, Boolean>,
+        at: Long,
+        mock: Int? = null,
+        keepNewer: Boolean = false,
+    ): Unit = synchronized(JsonFile.LOCK) {
         val results = read(examId)
-        val added = right.mapValues { QuestionResult(if (it.value) "right" else "wrong", at) }
-        val taken = mock?.let { mapOf(it.toString() to at) }.orEmpty()
+        fun wanted(stored: Long?) = !keepNewer || stored == null || stored < at
+        val added = right.filterKeys { wanted(results.questions[it]?.at) }
+            .mapValues { QuestionResult(if (it.value) "right" else "wrong", at) }
+        val taken = mock?.toString()?.takeIf { wanted(results.mocksTaken[it]) }?.let { mapOf(it to at) }.orEmpty()
+        if (keepNewer && added.isEmpty() && taken.isEmpty()) return
         write(examId, results.copy(questions = results.questions + added, mocksTaken = results.mocksTaken + taken))
     }
 
@@ -69,37 +73,21 @@ class ResultStore(private val folder: File) {
 
     private fun read(examId: String): ResultFile {
         val file = file(examId)
-        if (!file.exists()) return ResultFile(VERSION)
         return runCatching {
-            JSON.decodeFromString<ResultFile>(file.readText()).also { require(it.version == VERSION) }
+            val text = files.read(file) ?: return ResultFile(VERSION)
+            JSON.decodeFromString<ResultFile>(text).also { require(it.version == VERSION) }
         }.getOrElse {
             damaged += examId
-            val kept = runCatching {
-                Files.move(file.toPath(), File(file.path + ".bad").toPath(), REPLACE_EXISTING)
-            }.isSuccess
-            if (!kept) blocked += examId
+            files.setAside(file)
             ResultFile(VERSION)
         }
     }
 
-    private fun write(examId: String, results: ResultFile) {
-        val file = file(examId)
-        if (examId in blocked && file.exists()) throw IOException("the damaged results are still in place")
-        folder.mkdirs()
-        val temporary = File(file.path + ".tmp")
-        FileOutputStream(temporary).use { out ->
-            out.write(JSON.encodeToString(results).encodeToByteArray())
-            out.fd.sync()
-        }
-        Files.move(temporary.toPath(), file.toPath(), ATOMIC_MOVE, REPLACE_EXISTING)
-        blocked -= examId
-    }
+    private fun write(examId: String, results: ResultFile) = files.write(file(examId), JSON.encodeToString(results))
 
     private companion object {
         const val VERSION = 1
 
-        /** Shared by all instances: a read never meets a half-done change. */
-        val LOCK = Any()
         val JSON = Json {
             encodeDefaults = true
             ignoreUnknownKeys = true

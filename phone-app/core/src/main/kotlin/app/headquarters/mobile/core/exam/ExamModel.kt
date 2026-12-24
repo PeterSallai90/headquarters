@@ -10,20 +10,32 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** @param confirmFinish the text of the "Finish" dialog while it is open */
+/**
+ * @param confirmFinish the text of the "Finish" dialog while it is open
+ * @param confirmDiscard the question before a saved round is thrown away
+ */
 data class ExamState(
     val screen: ExamScreen,
     val notice: String? = null,
     val confirmLeave: Boolean = false,
     val confirmFinish: String? = null,
+    val confirmDiscard: DiscardDialog? = null,
 )
+
+data class DiscardDialog(val title: String, val text: String, val confirm: String)
+
+/**
+ * A saved round on the first screen: [label] is "mock exam 1" or "quiz", [position] counts from 1,
+ * [timeLeft] is null without a time limit.
+ */
+data class SavedOffer(val label: String, val position: Int, val total: Int, val timeLeft: String?)
 
 /** The time limit of a quiz: none, as fast as in the exam, or minutes of one's own. */
 enum class TimeLimit { None, ExamPace, Own }
 
 data class OverviewItem(val position: Int, val answered: Boolean, val flagged: Boolean)
 
-data class ExamEntry(val id: String, val name: String)
+data class ExamEntry(val id: String, val name: String, val saved: SavedOffer? = null)
 
 data class DomainChoice(val id: String, val name: String, val ticked: Boolean)
 
@@ -167,6 +179,9 @@ sealed interface ExamScreen {
 private const val NOT_LOADED = "The exam practice content could not be loaded."
 private const val DAMAGED = "Earlier results could not be read. They start empty."
 private const val NOT_STORED = "This result could not be stored."
+private const val NOT_SAVED = "This round could not be saved."
+private const val CHANGED = "The saved quiz cannot be continued because its questions changed."
+private const val UNREADABLE = "The saved quiz could not be read and was set aside."
 private const val MAX_DIGITS = 4
 private const val MAX_MINUTES = 240
 private const val WRONG_MINUTES = "Enter from 1 to 240 minutes."
@@ -186,20 +201,38 @@ private fun clockText(millis: Long): String {
 /** The numbers of questions that can be tapped; the first is chosen at the start. */
 private val PRESETS = listOf(10, 20, 40)
 
+/** The same warning that "Leave" gives for this kind of round. */
+private fun discardDialog(running: QuizRound, confirm: String): DiscardDialog {
+    val mock = running.mock
+    val title = if (mock == null) "Discard the saved quiz?" else "Discard the saved mock exam?"
+    val text = when {
+        mock?.seenBefore == true -> "Nothing from this attempt is stored. The mock exam stays taken."
+        mock != null -> "The questions you have seen are then no longer new. The mock exam stays not taken."
+        running.mode == QuizMode.Exam -> "Nothing from this quiz is stored."
+        else -> "The questions you checked stay stored."
+    }
+    return DiscardDialog(title, text, confirm)
+}
+
 /**
  * Screen state and actions of "Exam practice". It needs no PC, no key and no network. Used from the
  * main thread only; files are read and written on [work].
  *
  * [elapsed] is in milliseconds, counts through sleep and never jumps; only it measures a time limit.
  * [now] is the wall clock of the stored results. There is no timer here: the screen calls [tick].
+ *
+ * A running quiz is saved in [rounds] after every change, so that it can be continued after the app was
+ * closed. [boot] changes with every start of the phone.
  */
 class ExamModel(
     private val content: ExamContent,
     private val results: ResultStore,
+    private val rounds: RoundStore,
     private val scope: CoroutineScope,
     private val work: CoroutineDispatcher,
     private val random: Random = Random.Default,
     private val elapsed: () -> Long,
+    private val boot: () -> Int,
     private val now: () -> Long,
 ) {
     /** One write at a time, in the order of the answers. */
@@ -214,6 +247,17 @@ class ExamModel(
     private var loading = false
     private var damaged = false
     private var unstored = false
+    private var unsaved = false
+
+    /** The saved rounds that are not running now, by exam id. */
+    private val saved = mutableMapOf<String, QuizRound>()
+
+    /** What reading the saved rounds found; shown on the first screen until something is opened. */
+    private var loadNotices = emptyList<String>()
+
+    /** While the discard dialog is open: the exam, and the start that waits for the answer. */
+    private var discarding: String? = null
+    private var pendingStart: (() -> Unit)? = null
 
     /** The setup that is shown, and the card round or the quiz that runs. */
     private var setup: Choice? = null
@@ -256,14 +300,20 @@ class ExamModel(
 
     /** Loads once. A running round is never reset: Android may recreate the screen at any time. */
     fun open() {
-        if (exams != null || loading) return
+        if (exams != null) {
+            // The section is opened again.
+            refreshOffers()
+            return
+        }
+        if (loading) return
         loading = true
         shown.value = ExamState(ExamScreen.Loading)
         scope.launch {
             val read = runCatching {
                 withContext(work) {
                     val all = content.load()
-                    all to all.count { runCatching { results.load(it.id).damaged }.getOrDefault(true) }
+                    val damagedResults = all.count { runCatching { results.load(it.id).damaged }.getOrDefault(true) }
+                    Loaded(all, damagedResults > 0, all.map { loadRound(it) })
                 }
             }
             loading = false
@@ -271,18 +321,145 @@ class ExamModel(
             if (loaded == null) {
                 shown.value = ExamState(ExamScreen.Failed(NOT_LOADED))
             } else {
-                exams = loaded.first
-                damaged = loaded.second > 0
+                exams = loaded.exams
+                damaged = loaded.damaged
+                loaded.exams.zip(loaded.rounds).forEach { (exam, round) -> round.round?.let { saved[exam.id] = it } }
+                loadNotices = loaded.rounds.mapNotNull { it.notice }.distinct()
                 home()
             }
         }
+    }
+
+    /**
+     * The first screen shows the time left now, and a saved round whose time is over ends. The screen
+     * calls it when the app returns. Any other screen and an open dialog stay.
+     */
+    fun refreshOffers() {
+        val all = exams ?: return
+        if (shown.value.screen !is ExamScreen.Home || endOverdue()) return
+        shown.value = shown.value.copy(screen = homeOf(all))
+    }
+
+    private class Loaded(val exams: List<Exam>, val damaged: Boolean, val rounds: List<LoadedRound>)
+
+    private class LoadedRound(val round: QuizRound? = null, val notice: String? = null)
+
+    private fun reading() = ClockReading(elapsed(), now(), boot())
+
+    /** Reads the saved round of one exam, on [work]. A round that had ended is finished off here. */
+    private fun loadRound(exam: Exam): LoadedRound = runCatching {
+        val kept = rounds.load(exam.id) ?: return LoadedRound()
+        if (kept.ended != null) {
+            // Never offered. When the results cannot be stored, the file stays for the next opening.
+            runCatching {
+                storeEnd(exam.id, kept, again = true)
+                rounds.delete(exam.id)
+            }
+            return LoadedRound()
+        }
+        val clock = reading()
+        when (val restored = restore(kept, exam, clock)) {
+            is Restored.Running -> {
+                // Saved again at once, so that the phone's time does not matter from now on.
+                if (kept.clock != null && restarted(kept.clock, clock)) {
+                    runCatching { rounds.save(exam.id, savedOf(restored.round, clock)) }
+                }
+                LoadedRound(restored.round)
+            }
+            Restored.Changed -> {
+                runCatching { rounds.delete(exam.id) }
+                LoadedRound(notice = CHANGED)
+            }
+            Restored.Damaged -> setAside(exam.id)
+        }
+    }.getOrElse { setAside(exam.id) }
+
+    private fun setAside(examId: String): LoadedRound {
+        runCatching { rounds.setAside(examId) }
+        return LoadedRound(notice = UNREADABLE)
+    }
+
+    /**
+     * The results of an ended round that are not stored yet, in one write. [again] is for a later try from
+     * the round file: repeating it changes nothing, and a newer result stays.
+     */
+    private fun storeEnd(examId: String, kept: SavedRound, again: Boolean = false) {
+        val end = kept.ended ?: return
+        if (end.right.isEmpty() && kept.mock == null) return
+        results.answerAll(examId, end.right, end.at, kept.mock, keepNewer = again)
+    }
+
+    /** "Continue" of the saved round. */
+    fun continueRound(examId: String) {
+        if (shown.value.screen !is ExamScreen.Home || shown.value.confirmDiscard != null) return
+        if (overdue(examId)) return
+        if (examId !in saved) return
+        forgetNotices()
+        resume(examId)
+        showQuiz()
+    }
+
+    /** "Discard" of the saved round: asks first. */
+    fun askDiscard(examId: String) {
+        if (shown.value.screen !is ExamScreen.Home || overdue(examId)) return
+        ask(examId, "Discard", null)
+    }
+
+    /** "Discard" or "Discard and start" in the dialog. */
+    fun discardNow() {
+        val examId = discarding ?: return
+        if (shown.value.confirmDiscard == null || overdue(examId)) return
+        val start = pendingStart
+        discarding = null
+        pendingStart = null
+        saved.remove(examId)
+        delete(examId)
+        shown.value = shown.value.copy(confirmDiscard = null)
+        if (start != null) start() else home()
+    }
+
+    private fun ask(examId: String, confirm: String, start: (() -> Unit)?) {
+        val kept = saved[examId] ?: return
+        discarding = examId
+        pendingStart = start
+        shown.value = shown.value.copy(confirmDiscard = discardDialog(kept, confirm))
+    }
+
+    /** Runs [start] at once, or asks first when the exam has a saved round. */
+    private fun unlessSaved(exam: Exam, start: () -> Unit) {
+        if (exam.id !in saved) start() else if (!overdue(exam.id)) ask(exam.id, "Discard and start", start)
+    }
+
+    private fun resume(examId: String) {
+        val exam = exams?.find { it.id == examId } ?: return
+        val kept = saved.remove(examId) ?: return
+        setup = null
+        round = null
+        quiz = exam to kept
+    }
+
+    /** Ends the saved round of [examId] and shows its result when its time is over; true then. */
+    private fun overdue(examId: String): Boolean {
+        val deadline = saved[examId]?.deadline ?: return false
+        if (elapsed() < deadline) return false
+        resume(examId)
+        end(ranOut = true)
+        return true
+    }
+
+    private fun endOverdue() = saved.keys.toList().any { overdue(it) }
+
+    private fun forgetNotices() {
+        loadNotices = emptyList()
+        unstored = false
+        unsaved = false
     }
 
     /** "Cards" of one exam: all its domains are ticked. */
     fun openCards(examId: String) {
         if (shown.value.screen !is ExamScreen.Home) return
         val exam = exams?.find { it.id == examId } ?: return
-        unstored = false
+        forgetNotices()
         choose(Choice(exam, exam.domains.map { it.id }.toSet()))
     }
 
@@ -307,8 +484,11 @@ class ExamModel(
         val screen = shown.value.screen as? ExamScreen.MockSetup ?: return
         val offer = screen.offers.find { it.number == number } ?: return
         val exam = mockExam ?: return
-        val questions = exam.questionBank.filter { it.pool == Pool.Mock(number) }.shuffled(random)
-        run(exam, exam.domains, questions, QuizMode.Exam, exam.minutes, offer)
+        if (shown.value.confirmDiscard != null) return
+        unlessSaved(exam) {
+            val questions = exam.questionBank.filter { it.pool == Pool.Mock(number) }.shuffled(random)
+            run(exam, exam.domains, questions, QuizMode.Exam, exam.minutes, offer)
+        }
     }
 
     /** "Repeat my mistakes" of one exam. */
@@ -352,7 +532,7 @@ class ExamModel(
             if (shown.value.screen !is ExamScreen.Home) return@launch
             val stored = read ?: StoredResults(emptyMap(), emptyMap(), emptyMap(), damaged = true)
             if (stored.damaged) damaged = true
-            unstored = false
+            forgetNotices()
             then(exam, stored)
         }
     }
@@ -386,6 +566,7 @@ class ExamModel(
 
     fun start() {
         val choice = setup ?: return
+        if (shown.value.confirmDiscard != null) return
         val domains = choice.exam.domains.filter { it.id in choice.ticked }
         val asked = choice.quiz
         if (asked == null) {
@@ -398,10 +579,12 @@ class ExamModel(
         } else {
             val shownSetup = quizSetupOf(choice, asked)
             if (!shownSetup.startEnabled) return
-            val drawn = draw(asked.open, domains, shownSetup.roundSize, random) {
-                if (it.id in asked.answered) 1 else 0
+            unlessSaved(choice.exam) {
+                val drawn = draw(asked.open, domains, shownSetup.roundSize, random) {
+                    if (it.id in asked.answered) 1 else 0
+                }
+                run(choice.exam, domains, drawn.items, asked.mode, shownSetup.limitMinutes, repeat = choice.repeat)
             }
-            run(choice.exam, domains, drawn.items, asked.mode, shownSetup.limitMinutes)
         }
     }
 
@@ -413,11 +596,18 @@ class ExamModel(
         mode: QuizMode,
         minutes: Int?,
         mock: MockOffer? = null,
+        repeat: Boolean = false,
     ) {
         setup = null
         val orders = questions.map { it.options.indices.shuffled(random) }
         val deadline = minutes?.let { elapsed() + it * MINUTE_MILLIS }
-        quiz = exam to QuizRound(domains, questions, orders, mode = mode, deadline = deadline, mock = mock)
+        val started = QuizRound(
+            domains, questions, orders, mode = mode, deadline = deadline, mock = mock, repeat = repeat,
+        )
+        quiz = exam to started
+        // First away with the old one, so that a failed save cannot bring it back.
+        replaceOld(exam.id)
+        save(exam.id, started)
         showQuiz()
     }
 
@@ -472,7 +662,9 @@ class ExamModel(
         if (timedOut() || dialogOpen()) return
         val (exam, running) = quiz ?: return
         if (!running.inOverview) return
-        quiz = exam to running.jump(position)
+        val after = running.jump(position)
+        quiz = exam to after
+        saveIfChanged(exam.id, running, after)
         showQuiz()
     }
 
@@ -505,7 +697,7 @@ class ExamModel(
     fun review() {
         val running = quiz?.second ?: return
         if (shown.value.screen !is ExamScreen.QuizResult) return
-        shown.value = ExamState(reviewOf(running, onlyWrong = false), NOT_STORED.takeIf { unstored })
+        shown.value = ExamState(reviewOf(running, onlyWrong = false), runNotice())
     }
 
     /** The filter of the review. */
@@ -538,13 +730,19 @@ class ExamModel(
 
     /** "Leave" a round or quiz. What was rated or checked stays stored; Exam mode has stored nothing. */
     fun leave() {
-        if (!timedOut()) home()
+        if (timedOut()) return
+        quiz?.let { (exam, running) -> if (running.question != null) delete(exam.id) }
+        home()
     }
 
     /** "Keep going". */
     fun keepGoing() {
         if (timedOut()) return
-        shown.value = shown.value.copy(confirmLeave = false, confirmFinish = null)
+        val asked = discarding
+        if (shown.value.confirmDiscard != null && asked != null && overdue(asked)) return
+        discarding = null
+        pendingStart = null
+        shown.value = shown.value.copy(confirmLeave = false, confirmFinish = null, confirmDiscard = null)
     }
 
     /** "Done" below a result. */
@@ -557,8 +755,22 @@ class ExamModel(
         quiz = null
         mockExam = null
         misses = null
-        shown.value = ExamState(ExamScreen.Home(all.map { ExamEntry(it.id, it.name) }), DAMAGED.takeIf { damaged })
+        discarding = null
+        pendingStart = null
+        if (endOverdue()) return
+        val notices = listOfNotNull(DAMAGED.takeIf { damaged }) + loadNotices
+        shown.value = ExamState(homeOf(all), notices.joinToString(" ").ifEmpty { null })
     }
+
+    private fun homeOf(all: List<Exam>) =
+        ExamScreen.Home(all.map { ExamEntry(it.id, it.name, saved[it.id]?.let(::offerOf)) })
+
+    private fun offerOf(kept: QuizRound) = SavedOffer(
+        label = kept.mock?.let { "mock exam ${it.number}" } ?: "quiz",
+        position = kept.index + 1,
+        total = kept.questions.size,
+        timeLeft = kept.deadline?.let { clockText(it - elapsed()) },
+    )
 
     private fun change(with: (Choice) -> Choice) {
         setup?.let { choose(with(it)) }
@@ -670,7 +882,7 @@ class ExamModel(
                 running.turned,
             )
         }
-        shown.value = ExamState(screen, NOT_STORED.takeIf { unstored })
+        shown.value = ExamState(screen, runNotice())
     }
 
     private fun resultOf(running: CardRound): ExamScreen.Result {
@@ -704,18 +916,29 @@ class ExamModel(
         return true
     }
 
-    /** Ends the quiz and stores, in one write, the results that are not stored yet. */
+    /**
+     * Ends the quiz. In one job: the round is marked as ended, the results that are not stored yet are
+     * stored in one write, the round file is deleted. A mock counts as taken now.
+     */
     private fun end(ranOut: Boolean) {
         val (exam, running) = quiz ?: return
         val ended = running.end(ranOut)
         // In Practice mode a checked question was stored when it was checked.
-        val open = running.questions.indices.filter { !running.answers[it].explained }
-        // A mock counts as taken now, when it ends.
-        val mock = running.mock?.number
-        if (open.isNotEmpty()) {
-            val right = open.associate { running.questions[it].id to ended.isRight(it) }
-            val at = now()
-            store { results.answerAll(exam.id, right, at, mock) }
+        val right = running.questions.indices.filter { !running.answers[it].explained }
+            .associate { running.questions[it].id to ended.isRight(it) }
+        val writesResults = right.isNotEmpty() || running.mock != null
+        val last = savedOf(running, reading(), SavedEnd(now(), ranOut, right))
+        unsaved = false
+        scope.launch {
+            val stored = withContext(writes) {
+                runCatching { rounds.save(exam.id, last) }
+                val stored = runCatching { storeEnd(exam.id, last) }.isSuccess
+                if (stored) runCatching { rounds.delete(exam.id) }
+                stored
+            }
+            unsaved = false
+            if (writesResults) unstored = !stored
+            refreshNotice()
         }
         quiz = exam to ended
         showQuiz()
@@ -725,7 +948,11 @@ class ExamModel(
         if (timedOut() || dialogOpen()) return
         val (exam, running) = quiz ?: return
         if (running.question?.id != questionId || running.inOverview) return
-        quiz = exam to step(exam, running)
+        val after = step(exam, running)
+        // The last "Next" of a Practice quiz ends it.
+        if (after.question == null) return end(ranOut = false)
+        quiz = exam to after
+        saveIfChanged(exam.id, running, after)
         showQuiz()
     }
 
@@ -743,7 +970,7 @@ class ExamModel(
 
     private fun showQuiz() {
         val running = quiz?.second ?: return
-        shown.value = ExamState(screenOf(running), NOT_STORED.takeIf { unstored })
+        shown.value = ExamState(screenOf(running), runNotice())
     }
 
     /** The question, the overview or, when the quiz is over, the result. */
@@ -828,12 +1055,53 @@ class ExamModel(
         scope.launch {
             val stored = withContext(writes) { runCatching(write).isSuccess }
             unstored = !stored
-            when (shown.value.screen) {
-                is ExamScreen.Card, is ExamScreen.Result, is ExamScreen.Question,
-                is ExamScreen.Overview, is ExamScreen.QuizResult, is ExamScreen.Review,
-                -> shown.value = shown.value.copy(notice = NOT_STORED.takeIf { unstored })
-                else -> {}
+            refreshNotice()
+        }
+    }
+
+    /** The overview is not saved, so opening or closing it changes nothing. */
+    private fun saveIfChanged(examId: String, before: QuizRound, after: QuizRound) {
+        if (before.copy(inOverview = false) != after.copy(inOverview = false)) save(examId, after)
+    }
+
+    /** The round and the clocks are taken now; writing happens behind the pending writes. */
+    private fun save(examId: String, running: QuizRound) {
+        val snapshot = savedOf(running, reading())
+        scope.launch {
+            unsaved = !withContext(writes) { runCatching { rounds.save(examId, snapshot) }.isSuccess }
+            refreshNotice()
+        }
+    }
+
+    private fun delete(examId: String) {
+        scope.launch {
+            withContext(writes) { runCatching { rounds.delete(examId) } }
+        }
+    }
+
+    /**
+     * Deletes the round file before a new round is saved. An ended round is still in it when its results
+     * could not be stored: they get one more try, in the same job.
+     */
+    private fun replaceOld(examId: String) {
+        scope.launch {
+            withContext(writes) {
+                runCatching { rounds.load(examId)?.let { storeEnd(examId, it, again = true) } }
+                runCatching { rounds.delete(examId) }
             }
+        }
+    }
+
+    /** What could not be written during a round. */
+    private fun runNotice(): String? =
+        listOfNotNull(NOT_SAVED.takeIf { unsaved }, NOT_STORED.takeIf { unstored }).joinToString(" ").ifEmpty { null }
+
+    private fun refreshNotice() {
+        when (shown.value.screen) {
+            is ExamScreen.Card, is ExamScreen.Result, is ExamScreen.Question,
+            is ExamScreen.Overview, is ExamScreen.QuizResult, is ExamScreen.Review,
+            -> shown.value = shown.value.copy(notice = runNotice())
+            else -> {}
         }
     }
 }
