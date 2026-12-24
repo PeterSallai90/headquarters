@@ -51,9 +51,9 @@
           "reason": "It keeps the common case and gives the rare one a clear way through."
         },
         {
-          "text": "Add an exception that names account reviews and gives them a longer limit.",
+          "text": "Keep the limit and add that account reviews must still cover every key point.",
           "correct": false,
-          "reason": "It covers reviews only, while the lead or others may ask for detail on other things."
+          "reason": "The limit still applies, so a review told to cover every point stays cut or crammed."
         }
       ],
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"

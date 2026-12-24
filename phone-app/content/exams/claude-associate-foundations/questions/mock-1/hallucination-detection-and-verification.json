@@ -117,7 +117,7 @@
           "reason": "Claude cannot send mail without a connected tool, so the agenda is still unsent."
         }
       ],
-      "source": "https://support.claude.com/en/articles/8525154-claude-is-providing-incorrect-or-misleading-responses-what-s-going-on"
+      "source": "https://support.claude.com/en/articles/8241188-claude-is-producing-links-that-don-t-work-and-falsely-claiming-that-it-has-sent-emails-or-produced-external-documents-what-s-going-on"
     }
   ]
 }

@@ -38,7 +38,7 @@
         {
           "text": "The same draft with the bold marks removed and the bullets kept as a short checklist.",
           "correct": false,
-          "reason": "The system shows bullet symbols too, as stray characters."
+          "reason": "It is still the long draft, with its heading and closing paragraph, on a small phone."
         },
         {
           "text": "The same content in plain text, keeping the heading line and closing paragraph.",

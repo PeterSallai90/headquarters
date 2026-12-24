@@ -41,9 +41,9 @@
       "select": 1,
       "options": [
         {
-          "text": "Claude drafts the reply from the owner's notes, and she checks and sends it.",
+          "text": "Claude drafts a reply asking whether to stop all orders, and the owner checks it.",
           "correct": false,
-          "reason": "It keeps a person in charge, but the owner knew the couple and is there to write."
+          "reason": "She has already asked to stop it, and asking again burdens a grieving customer as the payment falls due."
         },
         {
           "text": "A short confirmation from the usual Claude process goes now, and the owner writes next week.",
@@ -61,7 +61,7 @@
           "reason": "A template suits strangers; this customer is known to the owner."
         }
       ],
-      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-delegation"
+      "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/workflow-augmentation"
     },
     {
       "id": "delegation-and-workflow-redesign-q103",

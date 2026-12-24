@@ -60,7 +60,7 @@
     },
     {
       "id": "capability-communication-q206",
-      "scenario": "A council records manager plans a Project holding 4,000 planning files and tells the committee that Claude will read every file before each answer. The Project is large enough that it searches its knowledge. Officers will ask both about single cases and how many cases mention flooding. Which two points should the project lead give the committee? Select two.",
+      "scenario": "A council records manager plans a Project holding 400 planning files and tells the committee that Claude will read every file before each answer. The Project is large enough that it searches its knowledge. Officers will ask both about single cases and how many cases mention flooding. Which two points should the project lead give the committee? Select two.",
       "select": 2,
       "options": [
         {

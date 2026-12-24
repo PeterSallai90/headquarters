@@ -23,9 +23,9 @@
           "reason": "Smaller steps help, but the amendments interact and this case calls for more capability."
         },
         {
-          "text": "Stay on the fast model and raise the effort where her plan allows it.",
+          "text": "Stay on the fast model and ask it to double-check its own answer.",
           "correct": false,
-          "reason": "More effort helps with careful steps, but a stronger model is the surer choice for this case."
+          "reason": "A second pass by the same fast model can repeat the same misreading of the amendments."
         }
       ],
       "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
@@ -56,7 +56,7 @@
           "reason": "The themes arise during the session, so preparation cannot follow them."
         }
       ],
-      "source": "https://support.claude.com/en/articles/8664678-change-the-model-effort-and-thinking-settings"
+      "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
     },
     {
       "id": "model-and-effort-selection-q205",
