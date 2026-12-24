@@ -3,29 +3,29 @@
   "pool": "ordinary",
   "questions": [
     {
-      "id": "task-decomposition-and-sequencing-q001",
-      "scenario": "An events manager needs a conference plan: audience analysis, programme, budget and invitation texts. The programme depends on who attends, and the budget and invitations depend on the programme. Her single large request produced polished parts that contradict each other, for example invitations naming sessions the programme lacks. The sponsor wants to see the plan in two weeks. What should she do?",
+      "id": "task-decomposition-and-sequencing-q004",
+      "scenario": "A project manager has one page of notes from a thirty-minute meeting and wants a summary with the agreed actions and owners for the six people who attended. They will reply if anything is wrong. Her last large deliverable went well because she split it into stages and checked each one. How should she ask this time?",
       "select": 1,
       "options": [
         {
-          "text": "Repeat the single request with a numbered list of the four parts and an instruction to check them against each other before answering.",
-          "correct": false,
-          "reason": "A self-check can help, but she still cannot correct the audience view before the rest is built on it."
-        },
-        {
-          "text": "Run four separate chats, one per part, each given the same full background, and reconcile the differences at the end.",
-          "correct": false,
-          "reason": "Parts produced side by side cannot use each other's decisions, although each depends on an earlier one."
-        },
-        {
-          "text": "Work in order from audience to programme to the rest, confirming each result before it is used as input for the next part.",
+          "text": "In one request that gives the notes and asks for a short summary with each action and its owner.",
           "correct": true,
-          "reason": "The parts depend on one another, so a confirmed step keeps a wrong assumption out of budget and invitations."
+          "reason": "One page and one simple product can be done and read through in a single step."
         },
         {
-          "text": "Draft the budget first as the fixed limit, then ask for programme, audience and invitations that fit inside that figure.",
+          "text": "In three stages for topics, decisions and actions, checking each result before asking for the next.",
           "correct": false,
-          "reason": "A budget limit matters, but costs cannot be worked out before the programme and audience are known."
+          "reason": "Checkpoints pay off where a large task builds on earlier parts; here they only add rounds."
+        },
+        {
+          "text": "In two separate chats, one for the summary and one for the actions, then comparing them for gaps.",
+          "correct": false,
+          "reason": "Splitting one page between two chats creates a reconciliation job that did not exist."
+        },
+        {
+          "text": "First asking for a plan of how the notes will be summarised, agreeing it and then asking for the summary.",
+          "correct": false,
+          "reason": "The wanted result is already clear, so there is nothing for a plan to settle."
         }
       ],
       "source": "https://www.anthropic.com/research/building-effective-agents"

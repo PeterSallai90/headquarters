@@ -3,32 +3,32 @@
   "pool": "ordinary",
   "questions": [
     {
-      "id": "prompt-diagnosis-and-iteration-q001",
-      "scenario": "A property manager pastes a tenant's long complaint about heating into Claude and writes, \"Can you look at this?\" Claude returns a tidy summary of the complaint and its main points. The manager, who handles forty flats and had already read the letter, wanted a reply that offers a repair visit next week. What best explains the result and fixes it?",
+      "id": "prompt-diagnosis-and-iteration-q005",
+      "scenario": "A property manager asked Claude for a reply offering a tenant a repair visit next week. The draft is accurate and in the right tone, but it proposes a morning, and she has just learned that the engineer can only come in the afternoon. The chat holds three short messages so far. What should she do next?",
       "select": 1,
       "options": [
         {
-          "text": "Claude lacked a role. Say that it is an experienced property manager who handles tenant relations, and send the letter again.",
-          "correct": false,
-          "reason": "A role can shape the tone, but it still would not say that a reply is the wanted product."
-        },
-        {
-          "text": "Claude lacked background. Add the building's history, the heating contract and earlier letters from this tenant, then ask again.",
-          "correct": false,
-          "reason": "Background may improve a reply, but the request still names no action to take with it."
-        },
-        {
-          "text": "The action was left open. Ask for a reply to the tenant, and say that it should offer a repair visit next week.",
+          "text": "Say in the same chat that the visit must be in the afternoon, and ask Claude to change that part.",
           "correct": true,
-          "reason": "\"Look at\" names no deliverable, so a summary was a fair reading; naming the reply and its aim closes that gap."
+          "reason": "The draft is right apart from one new fact, so a short follow-up is the quickest fix."
         },
         {
-          "text": "The long letter drew attention to itself. Put the question after it and ask Claude to concentrate on what needs action.",
+          "text": "Rewrite the whole request with every constraint included and send it in a new chat to get a clean draft.",
           "correct": false,
-          "reason": "Order helps with long material, but \"what needs action\" still does not ask for a letter to the tenant."
+          "reason": "Starting over suits a chat that has gone wrong, and this one has not."
+        },
+        {
+          "text": "Set up a Project with the engineer's working hours and past letters, then ask for the reply again there.",
+          "correct": false,
+          "reason": "One changed time in one letter does not call for a lasting setup."
+        },
+        {
+          "text": "Switch to a more capable model so that scheduling details are handled better, and ask for a new draft.",
+          "correct": false,
+          "reason": "The model could not know the fact; no stronger model supplies it."
         }
       ],
-      "source": "https://claude.com/resources/articles/best-practices-for-prompt-engineering"
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/the-description-discernment-loop"
     },
     {
       "id": "prompt-diagnosis-and-iteration-q004",

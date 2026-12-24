@@ -3,32 +3,32 @@
   "pool": "ordinary",
   "questions": [
     {
-      "id": "prompt-construction-q001",
-      "scenario": "A communications officer at a city library asks Claude to write an announcement about new opening hours, pasting in the old and new timetable. The draft is accurate and polished but reads like any institution's notice. It will be emailed to members on Friday. Many are older people who attend the morning reading groups, which will now start an hour later. What should the officer add to the request first?",
+      "id": "prompt-construction-q005",
+      "scenario": "An office manager wants a short message telling twelve colleagues that the shared fridge will be emptied on Friday at four and that labelled food may stay. She knows all the facts, will read the draft before posting it and needs it in the next few minutes. A colleague says a good prompt always has a role, examples and a set structure. What should she type?",
       "select": 1,
       "options": [
         {
-          "text": "A role for Claude as an experienced library communications writer, with a request to use a warm and welcoming voice suited to members.",
-          "correct": false,
-          "reason": "A role can set the voice, but Claude still would not know that the members' morning groups move."
-        },
-        {
-          "text": "Two of the library's best earlier announcements, with a request to follow their structure, length and tone closely in the new one.",
-          "correct": false,
-          "reason": "Examples carry the house style, but not which change matters most to these readers."
-        },
-        {
-          "text": "Who receives it, that their morning groups now start later, why the hours change and what members should do about it.",
+          "text": "Two sentences asking for a short, friendly note with the day, the time and the rule about labelled food.",
           "correct": true,
-          "reason": "The generic draft comes from missing facts about the readers: the later reading groups are what matters to them."
+          "reason": "The task is small and the facts fit in two sentences, so a plain request is enough and she can fix the draft at once."
         },
         {
-          "text": "The layout wanted: a clear subject line, a short opening, the two timetables side by side and a closing contact line.",
+          "text": "A full prompt with a role, background on the office, two sample notices and the layout that the note should have.",
           "correct": false,
-          "reason": "A layout makes the notice easier to scan but does not tell Claude what these members need to hear."
+          "reason": "These help where quality or consistency is at stake, which a one-off fridge note does not call for."
+        },
+        {
+          "text": "A request that Claude first interview her about the audience, tone and goals before it writes anything at all.",
+          "correct": false,
+          "reason": "She already knows everything the note needs, so questions only delay it."
+        },
+        {
+          "text": "A request for three versions in different tones, followed by a second prompt asking Claude to rank them.",
+          "correct": false,
+          "reason": "Comparing versions costs more time than reading and adjusting one short note."
         }
       ],
-      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+      "source": "https://claude.com/resources/articles/best-practices-for-prompt-engineering"
     },
     {
       "id": "prompt-construction-q002",
