@@ -44,6 +44,7 @@ data class ReviewedQuestion(
     val options: List<AnswerOption>,
     val right: Boolean,
     val source: SourceLink,
+    val checkedInTime: Boolean,
 )
 
 sealed interface ExamScreen {
@@ -689,6 +690,7 @@ class ExamModel(
                     optionsOf(running, it),
                     running.isRight(it),
                     question.source,
+                    running.answers[it].checkedInTime,
                 )
             },
         onlyWrong = onlyWrong,

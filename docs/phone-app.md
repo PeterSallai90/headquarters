@@ -299,8 +299,9 @@ question. In **Exam mode** you see the answers and explanations only after you f
    the chosen domains. A number above what exists gives all there are, and a domain with too few is filled up
    by the others; the screen says so. Questions you have not answered before come first. Questions kept for
    the mock exams do not appear.
-3. Leave "Mode" on "Practice", choose a time limit if you want one (below) and tap "Start". Each question says how many answers to select, one or two. Tick them and tap "Check". With
-   one to select, a tap on another answer moves the tick; with two ticked, untick one before you tick another.
+3. Leave "Mode" on "Practice", choose a time limit if you want one (below) and tap "Start".
+   Each question says how many answers to select, one or two. Tick them and tap "Check". With one to select, a
+   tap on another answer moves the tick; with two ticked, untick one before you tick another.
 4. You see which answers are right, why each one is right or wrong, and the link to the official page. The
    answer can no longer be changed. Tap "Next".
 5. If you do not know it, tap "Show answer" instead of "Check": you see the same explanation, and the question
@@ -689,17 +690,21 @@ Build it as described there and put it on the phone. Uninstall the test app afte
    Expected: the time counts down while you do nothing, and about 1 minute more is gone after unlocking.
 2. Start a quiz with "Own minutes" 1, switch to another app for 2 minutes and return.
    Expected: the result with "Time ran out.", not the question.
-3. During a timed quiz, set the phone's time 1 hour ahead in Android's settings, return to the app, then
-   choose another time zone and return again. Set both back to automatic afterwards.
+3. During a quiz with "Own minutes" 30, set the phone's time 1 hour ahead in Android's settings, return to
+   the app, then choose another time zone and return again. Set both back to automatic afterwards.
    Expected: the time left does not jump; only the time you spent in the settings is gone.
-4. During an Exam quiz, turn the phone and switch to another app and back: on a question, in the overview, and
-   with each of the dialogs "Leave the quiz?" and "Finish the quiz?" open.
+4. During an Exam quiz with "Own minutes" 30, turn the phone and switch to another app and back: on a
+   question, in the overview, and with each of the dialogs "Leave the quiz?" and "Finish the quiz?" open.
    Expected: answers, flags, position, the dialog and the clock are kept.
 5. Start an Exam quiz with "Own number" 140. Scroll the overview, jump to question 140, finish, tap "Review",
    scroll and switch "Only wrong answers" on and off.
    Expected: no stutter.
 6. In an Exam quiz look at a question in portrait, in landscape and with a large font size.
    Expected: no "Show answer", no right or wrong and no source link; "Back", "Next", "Flag", "Overview" and
-   "Finish" can be tapped, their labels are not cut, and the question still scrolls.
+   "Finish" can be tapped, their labels are not cut, and the question still scrolls. Set the font size back
+   afterwards.
 7. Press Back in an Exam quiz.
    Expected: the app asks, and says that nothing from this quiz is stored.
+8. Start a "Practice" quiz with "Own minutes" 1, tick an answer, do not tap "Check" and let the time run out.
+   Then tap "Review".
+   Expected: that question says "Not checked in time, so it counts as wrong." and still shows your choice.

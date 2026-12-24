@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
@@ -250,6 +251,7 @@ internal fun OverviewPage(
         // Wider cells for a larger font, so no word breaks.
         val cell = 96.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
         LazyVerticalGrid(
+            state = rememberLazyGridState(initialFirstVisibleItemIndex = overview.current - 1),
             columns = GridCells.Adaptive(cell),
             modifier = Modifier.weight(1f).fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -392,7 +394,11 @@ private fun Reviewed(question: ReviewedQuestion, total: Int) {
         HorizontalDivider()
         Text("Question ${question.position} of $total", style = MaterialTheme.typography.titleMedium)
         Text(question.scenario, style = MaterialTheme.typography.bodyLarge)
-        Verdict(question.right)
+        if (question.checkedInTime) {
+            Verdict(question.right)
+        } else {
+            Text("Not checked in time, so it counts as wrong.", style = MaterialTheme.typography.titleMedium)
+        }
         if (question.options.none { it.ticked }) Text("You chose no answer.")
         question.options.forEach { option ->
             Column {

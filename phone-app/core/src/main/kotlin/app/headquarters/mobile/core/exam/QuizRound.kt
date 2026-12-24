@@ -9,6 +9,7 @@ enum class QuizMode { Practice, Exam }
  * @param ticked places of the ticked options in the content file, not in the shown order
  * @param explained the answer is closed and the explanation is shown
  * @param gaveUp it counts as not right whatever is ticked: "Show answer", or time-out before "Check"
+ * @param checkedInTime false only for a Practice question still open when the time ran out
  * @param flagged marked to look at again, in Exam mode
  */
 internal data class Answer(
@@ -16,6 +17,7 @@ internal data class Answer(
     val explained: Boolean = false,
     val gaveUp: Boolean = false,
     val flagged: Boolean = false,
+    val checkedInTime: Boolean = true,
 )
 
 /**
@@ -106,7 +108,8 @@ internal data class QuizRound(
      */
     fun end(ranOut: Boolean) = copy(
         answers = answers.map {
-            if (it.explained) it else it.copy(explained = true, gaveUp = mode == QuizMode.Practice)
+            val missed = mode == QuizMode.Practice
+            if (it.explained) it else it.copy(explained = true, gaveUp = missed, checkedInTime = !missed)
         },
         index = questions.size,
         inOverview = false,
