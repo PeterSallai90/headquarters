@@ -8,6 +8,7 @@ import os from "node:os";
 import path from "node:path";
 import { after, describe, test } from "node:test";
 import { pathToFileURL } from "node:url";
+import { hasEnded } from "./helpers/process-end.ts";
 import "./helpers/quiet-night.ts";
 import { REPO } from "./helpers/temp-root.ts";
 
@@ -77,6 +78,65 @@ describe("#119 AC5: a process is known by its id and its start time", () => {
     const done = spawnSync(process.execPath, ["-e", ""]);
     assert.equal(openProcess(done.pid), null);
     assert.equal(openProcess(2_147_483_000), null);
+  });
+
+  // #182. A debugger holds the ending process at its last step, so the few milliseconds in which Windows has set
+  // the exit code (process.kill says gone) but has not finished the end (the starter says running) last as long
+  // as the test needs.
+  const windowsOnly = { skip: process.platform !== "win32" && "Windows only", timeout: 60_000 };
+  test("a test waits for the same end as the starter: an ending process has not ended", windowsOnly, async () => {
+    const { openProcess } = await processes();
+    const k = process.getBuiltinModule("node:ffi").dlopen("kernel32.dll", {
+      DebugActiveProcess: { arguments: ["u32"], return: "i32" },
+      WaitForDebugEvent: { arguments: ["pointer", "u32"], return: "i32" },
+      ContinueDebugEvent: { arguments: ["u32", "u32", "u32"], return: "i32" },
+      CloseHandle: { arguments: ["pointer"], return: "i32" },
+    }).functions;
+    const code = 'process.stdin.once("data", () => process.exit(0)); process.stdout.write("r")';
+    const child = spawn(process.execPath, ["-e", code], { stdio: ["pipe", "pipe", "ignore"], windowsHide: true });
+    children.add(child);
+    const exited = new Promise<void>((res) => child.once("close", () => res()));
+    await new Promise((res) => child.stdout.once("data", res));
+    const pid = child.pid as number;
+    const ref = openProcess(pid);
+    assert.ok(ref);
+    assert.ok(k.DebugActiveProcess(pid), "the debugger is attached");
+
+    const event = Buffer.alloc(176); // DEBUG_EVENT on 64 bit: code, process id, thread id, then the details at 16
+    const CREATE_PROCESS = 3;
+    const EXIT_PROCESS = 5;
+    const LOAD_DLL = 6;
+    const resume = (): void => {
+      const kind = event.readUInt32LE(0);
+      if (kind === CREATE_PROCESS || kind === LOAD_DLL) k.CloseHandle(event.readBigUInt64LE(16));
+      // an exception other than the debugger's own breakpoint stays the process's
+      const handled = kind !== 1 || event.readUInt32LE(16) === 0x80000003;
+      k.ContinueDebugEvent(event.readUInt32LE(4), event.readUInt32LE(8), handled ? 0x00010002 : 0x80010001);
+    };
+    while (k.WaitForDebugEvent(event, 500)) resume(); // the events of attaching
+
+    await new Promise((res) => child.stdin.write("x", res));
+    const t0 = Date.now();
+    for (;;) {
+      assert.ok(Date.now() - t0 < 30_000, "no end of the process");
+      if (!k.WaitForDebugEvent(event, 100)) continue;
+      if (event.readUInt32LE(0) === EXIT_PROCESS) break; // not resumed yet: the process is held here
+      resume();
+    }
+    try {
+      assert.throws(() => process.kill(pid, 0), "signal 0 reads the exit code, which is already set");
+      assert.equal(ref.running(), true, "the starter still sees it running");
+      const again = openProcess(pid);
+      assert.ok(again, "and can still open it");
+      again.close();
+      assert.equal(hasEnded(pid), false, "so a test must not count it as ended");
+    } finally {
+      resume();
+    }
+    await exited;
+    assert.equal(ref.running(), false);
+    assert.equal(hasEnded(pid), true);
+    ref.close();
   });
 
   test("endTree ends a process and its children", async () => {
