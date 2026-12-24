@@ -68,7 +68,9 @@ import kotlinx.serialization.json.JsonPrimitive
  * ExamScreen.Overview(questions: List<OverviewItem(position, answered, flagged)>, current (position),
  *   timeLeft).
  * ExamScreen.QuizResult also: timeRanOut.
- * ExamScreen.Review also: onlyWrong, total (of the quiz); ReviewedQuestion also: position (in the quiz).
+ * ExamScreen.Review also: onlyWrong, total (of the quiz); ReviewedQuestion also: position (in the quiz),
+ *   checkedInTime: Boolean (false only for a Practice question still open when the time ran out,
+ *   not for one closed with "Check" or "Show answer"; always true in Exam mode).
  *
  * Texts of the screens (#170):
  *   setup: "Mode", "Practice", "Exam", "Time limit", "No time limit", "Exam pace", "Own minutes",
@@ -78,6 +80,7 @@ import kotlinx.serialization.json.JsonPrimitive
  *   overview: "Overview", "Answered", "Unanswered", "Flagged"
  *   dialogs: "Finish the quiz?" with "Finish" and "Keep going"; "Leave the quiz?" in Exam mode says
  *     "Nothing from this quiz is stored."
+ *   review: "Not checked in time, so it counts as wrong." (checkedInTime is false)
  *   result: "Time ran out."
  *   review: "Only wrong answers", "No wrong answers."
  */

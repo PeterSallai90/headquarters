@@ -734,6 +734,7 @@ test("#170 Exam mode and the time limit have their texts", () => {
     "Only wrong answers",
     "No wrong answers.",
     "Enter from 1 to 240 minutes.",
+    "Not checked in time, so it counts as wrong.",
   ]) {
     assert.ok(text.includes(`"${label}"`), `no text "${label}" in the sources`);
   }

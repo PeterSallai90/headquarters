@@ -215,6 +215,15 @@ class QuizTimeLimitTest {
         act { review() }
         assertEquals(listOf(true) + List(9) { false }, review.questions.map { it.right })
         assertTrue(review.questions.all { q -> q.options.all { it.correct != null && it.reason != null } })
+        assertEquals(List(2) { true } + List(8) { false }, review.questions.map { it.checkedInTime })
+    }
+
+    @Test
+    fun `AC5 in Practice mode a question closed with Show answer was checked in time`() = practice {
+        showAnswer()
+        pass(10 * MINUTE)
+        act { review() }
+        assertEquals(listOf(true) + List(9) { false }, review.questions.map { it.checkedInTime })
     }
 
     @Test

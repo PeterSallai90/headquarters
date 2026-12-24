@@ -107,6 +107,7 @@ class QuizExamResultTest {
         pass(60_000)
         act { review() }
         assertEquals(10, review.questions.size)
+        assertTrue(review.questions.all { it.checkedInTime })
         act { back() }
         assertTrue(quizResult.timeRanOut)
         act { done() }
