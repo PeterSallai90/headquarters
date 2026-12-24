@@ -113,6 +113,123 @@
         }
       ],
       "source": "https://academy.claude.com/tutorials/claude-for-nonprofits-data-handling-and-your-ai-use-policy"
+    },
+    {
+      "id": "policy-ethics-and-diligence-q008",
+      "scenario": "A residents' association is finishing its report to the council on last winter's flooding. A member used an AI image tool to make a vivid picture of the flooded high street, and wants it on the cover without a caption. The association also holds several plainer photographs taken that night. What should the editor do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Put one of the real photographs on the cover instead.",
+          "correct": true,
+          "reason": "Readers would take an uncaptioned picture as evidence, and real evidence is at hand."
+        },
+        {
+          "text": "Keep the picture and add a line about AI tools inside the back page.",
+          "correct": false,
+          "reason": "Readers of the cover would still believe that it shows the night."
+        },
+        {
+          "text": "Keep the picture once a resident confirms that it looks about right.",
+          "correct": false,
+          "reason": "Looking right does not make it a record of what happened."
+        },
+        {
+          "text": "Keep the picture and name the member who made it beneath the title.",
+          "correct": false,
+          "reason": "A name does not tell readers that the scene was generated."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    },
+    {
+      "id": "policy-ethics-and-diligence-q009",
+      "scenario": "A parish clerk has Claude summarise 240 replies to a consultation on closing a footpath. The summary reads well and reports broad support. The clerk knows that a few households beside the path objected strongly. Councillors will vote on the basis of the summary alone. What should the clerk do before sending it?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Check the objections against the replies and see that the summary reports them fairly.",
+          "correct": true,
+          "reason": "A smooth summary can lose minority views, and those affected most depend on them being heard."
+        },
+        {
+          "text": "Check that the number of supporting replies in the summary matches a count of the forms.",
+          "correct": false,
+          "reason": "The total can be right while the objections are missing or softened."
+        },
+        {
+          "text": "Ask Claude to rewrite the summary in neutral language with no words of praise.",
+          "correct": false,
+          "reason": "Tone is not the fault; what is left out is."
+        },
+        {
+          "text": "Add a note that the summary was drafted with AI and may not be complete.",
+          "correct": false,
+          "reason": "A note does not put the objections before the councillors."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    },
+    {
+      "id": "policy-ethics-and-diligence-q010",
+      "scenario": "A funder asks a charity how AI was used in its annual report and how the content was checked. Claude summarised project notes and drafted two sections. A programme lead compared the figures with records, staff rewrote parts, and the director approved the final text. Which two things should the reply contain? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "That Claude summarised the project notes and drafted two of the sections.",
+          "correct": true,
+          "reason": "It answers how AI was used, plainly and at a useful level."
+        },
+        {
+          "text": "That staff checked figures against records and the director approved the text.",
+          "correct": true,
+          "reason": "It answers how the content was checked and who stands behind it."
+        },
+        {
+          "text": "That the final wording is the charity's own, since staff rewrote parts of it.",
+          "correct": false,
+          "reason": "It leaves the question of AI's part unanswered."
+        },
+        {
+          "text": "The full chat transcripts, so that the funder can judge every exchange itself.",
+          "correct": false,
+          "reason": "It was not asked for and may expose project notes."
+        },
+        {
+          "text": "The wording of the charity's AI policy, with the date the board adopted it.",
+          "correct": false,
+          "reason": "A policy says what should happen, not what was done here."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    },
+    {
+      "id": "policy-ethics-and-diligence-q011",
+      "scenario": "Her firm's AI policy says that a new kind of AI use needs the data lead's written approval. Last month the data lead approved, in writing, using Claude to tidy supplier meeting notes with no prices or personal data. An officer has another such set of notes today. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Use Claude under last month's approval and check the notes as usual.",
+          "correct": true,
+          "reason": "The approval covers this kind of task, and the notes meet its conditions."
+        },
+        {
+          "text": "Send the data lead a new request and wait before using Claude.",
+          "correct": false,
+          "reason": "The use is not new, so the policy does not call for another approval."
+        },
+        {
+          "text": "Ask a colleague to confirm that today's notes count as the same kind.",
+          "correct": false,
+          "reason": "The notes clearly meet the stated conditions."
+        },
+        {
+          "text": "Tidy these notes by hand and propose a wider approval for later.",
+          "correct": false,
+          "reason": "It gives up a use that is already approved."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
     }
   ]
 }

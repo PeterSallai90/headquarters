@@ -118,6 +118,123 @@
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/understanding-privacy-and-data"
+    },
+    {
+      "id": "data-protection-in-practice-q008",
+      "scenario": "On her company's Team account, an analyst gets a poor summary of a client's confidential contract and wants Anthropic to hear about it. The client agreement allows processing in this account but forbids leaving copies with others for longer. Submitted feedback is stored for years. How should she report the problem?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Recreate the fault with invented contract text and send feedback on that chat.",
+          "correct": true,
+          "reason": "Anthropic learns of the fault while no client text goes into long-term feedback storage."
+        },
+        {
+          "text": "Give the chat a thumbs-down and describe the fault without naming the client.",
+          "correct": false,
+          "reason": "The rating keeps the data of that chat, including the contract."
+        },
+        {
+          "text": "Delete the client's chat first and then rate the summary from memory of it.",
+          "correct": false,
+          "reason": "A deleted chat cannot be rated, and nothing about the fault would be shown."
+        },
+        {
+          "text": "Rate the chat after replacing the client's name in a follow-up message.",
+          "correct": false,
+          "reason": "The earlier messages with the contract stay in the chat."
+        }
+      ],
+      "source": "https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data"
+    },
+    {
+      "id": "data-protection-in-practice-q009",
+      "scenario": "A manager may use Claude on the company account to prepare a difficult conduct matter. She must be able to find the chat again in her history for the case notes. She does not want Claude to save anything about the employee to memory. Memory is on. What should she use?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A chat with memory turned off for it from the start.",
+          "correct": true,
+          "reason": "It stays in her history for the case notes, and nothing from it is saved to memory."
+        },
+        {
+          "text": "An incognito chat.",
+          "correct": false,
+          "reason": "An incognito chat is not saved to her history."
+        },
+        {
+          "text": "An ordinary chat that she deletes once she has finished.",
+          "correct": false,
+          "reason": "She needs the chat afterwards, and saved memory entries outlast a deleted chat."
+        },
+        {
+          "text": "A separate project that she keeps for sensitive matters.",
+          "correct": false,
+          "reason": "A project has its own memory, which chats outside it can draw on by default."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context"
+    },
+    {
+      "id": "data-protection-in-practice-q010",
+      "scenario": "A manager is allowed to use Claude on the company account for wording questions about staff absence. She has one quick question about a colleague's return from illness. She wants nothing of it in her chat history or in memory, and accepts that the company keeps data for its set period. What should she use?",
+      "select": 1,
+      "options": [
+        {
+          "text": "An incognito chat.",
+          "correct": true,
+          "reason": "An incognito chat is saved neither to history nor to memory."
+        },
+        {
+          "text": "A chat with memory turned off for it from the start.",
+          "correct": false,
+          "reason": "The chat would stay in her history."
+        },
+        {
+          "text": "An ordinary chat that she deletes once she has finished.",
+          "correct": false,
+          "reason": "It is in history until deleted, and memory saved from it would remain."
+        },
+        {
+          "text": "A separate project that she keeps for sensitive matters.",
+          "correct": false,
+          "reason": "A project stores its chats and keeps its own memory."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/12260368-use-incognito-chats"
+    },
+    {
+      "id": "data-protection-in-practice-q011",
+      "scenario": "A support lead wants Claude to find recurring product faults in a month of tickets. The export has names, email addresses, phone numbers, the product model and the customer's own description, which often mentions home addresses or health. The company account may process customer data for this purpose. Which two steps best limit the personal data shared? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Leave the name, email and phone columns out of the export before uploading.",
+          "correct": true,
+          "reason": "Finding product faults does not need to know who reported them."
+        },
+        {
+          "text": "Clear addresses and health details out of the free-text descriptions first.",
+          "correct": true,
+          "reason": "Personal details hide in the text even after the obvious columns are gone."
+        },
+        {
+          "text": "Limit the Project that holds the export to the three people doing the analysis.",
+          "correct": false,
+          "reason": "It limits who sees the data, not how much is shared with Claude."
+        },
+        {
+          "text": "Delete the export and its chats as soon as the fault list has been agreed.",
+          "correct": false,
+          "reason": "It shortens how long data is held, after all of it was shared."
+        },
+        {
+          "text": "Tell Claude to leave customer details out of everything that it reports back.",
+          "correct": false,
+          "reason": "The details have already been uploaded by then."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/understanding-privacy-and-data"
     }
   ]
 }

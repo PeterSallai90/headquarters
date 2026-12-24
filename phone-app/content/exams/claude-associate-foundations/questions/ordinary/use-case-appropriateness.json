@@ -118,6 +118,118 @@
         }
       ],
       "source": "https://www.anthropic.com/legal/aup"
+    },
+    {
+      "id": "use-case-appropriateness-q007",
+      "scenario": "A communications officer received a house-style Skill from a contact at another charity. It is two pages of plain instructions on tone and headings, with no scripts, links or connected tools. She has read every line and agrees with it. She will use it on her own newsletter drafts. What is the sensible decision?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Use it as it is, since what she has read is all that the Skill does.",
+          "correct": true,
+          "reason": "A short text-only Skill that has been read in full holds nothing hidden or changeable."
+        },
+        {
+          "text": "Have the outside rules written into its files, and approve that version.",
+          "correct": false,
+          "reason": "It refers to nothing outside its own files."
+        },
+        {
+          "text": "Run it on invented text first, and approve it if the drafts look right.",
+          "correct": false,
+          "reason": "A trial can show quality, but she has already read all there is and will see each draft."
+        },
+        {
+          "text": "Approve it for public material and keep it away from confidential work.",
+          "correct": false,
+          "reason": "Nothing in it sends or fetches anything, so the limit has no ground."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise"
+    },
+    {
+      "id": "use-case-appropriateness-q008",
+      "scenario": "A communications officer received a house-style Skill from a contact at another firm. It has no scripts, and she agrees with every line of it. One line says to fetch the latest rules from the contact's web page before writing and to follow them. The team drafts confidential bids. What is the sensible decision?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Have the outside rules written into its files, and approve that version.",
+          "correct": true,
+          "reason": "Whatever the web page says tomorrow would be followed without any review."
+        },
+        {
+          "text": "Use it as it is, since what she has read is all that the Skill does.",
+          "correct": false,
+          "reason": "What she has read is only part; the rest sits on a page that can change."
+        },
+        {
+          "text": "Run it on invented text first, and approve it if the drafts look right.",
+          "correct": false,
+          "reason": "A trial shows what the page says today, not what it may say later."
+        },
+        {
+          "text": "Approve it for public material and keep it away from confidential work.",
+          "correct": false,
+          "reason": "The team needs it for bids, and public material could still be steered by the page."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise"
+    },
+    {
+      "id": "use-case-appropriateness-q009",
+      "scenario": "A travel insurer has Claude assess baggage claims and recommend an outcome. For one claim it recommends paying the full amount claimed, as the policy covers it. Local law allows such payments without a person deciding, and the customer messages already state that AI is used. What may happen with this claim?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Pay it at once, without a handler reviewing it first.",
+          "correct": true,
+          "reason": "The outcome is wholly favourable to the customer, so the policy does not require review before acting on it."
+        },
+        {
+          "text": "Have a qualified handler review it first, and tell the customer AI was used.",
+          "correct": false,
+          "reason": "Review is not required for paying a claim in full where law permits, and AI use is already stated."
+        },
+        {
+          "text": "Take Claude out of claims and have handlers assess each one unaided.",
+          "correct": false,
+          "reason": "Insurance claims are a permitted use with safeguards."
+        },
+        {
+          "text": "Apply it now and have a handler check a sample of such cases monthly.",
+          "correct": false,
+          "reason": "Sampling is good monitoring, but it is not needed before this payment and does not decide it."
+        }
+      ],
+      "source": "https://www.anthropic.com/legal/aup"
+    },
+    {
+      "id": "use-case-appropriateness-q010",
+      "scenario": "A travel insurer has Claude assess baggage claims and recommend an outcome. For one claim it recommends paying 60 per cent of the amount claimed, because some items lack receipts. Local law allows automated processing, and managers want claims settled within a day. What may happen with this claim?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Have a qualified handler review it first, and tell the customer AI was used.",
+          "correct": true,
+          "reason": "A partial payment is not wholly favourable, so qualified review and disclosure apply."
+        },
+        {
+          "text": "Pay it at once, without a handler reviewing it first.",
+          "correct": false,
+          "reason": "A reduced amount is not covered by the exception for favourable outcomes."
+        },
+        {
+          "text": "Take Claude out of claims and have handlers assess each one unaided.",
+          "correct": false,
+          "reason": "The use is allowed when the safeguards are in place."
+        },
+        {
+          "text": "Apply it now and have a handler check a sample of such cases monthly.",
+          "correct": false,
+          "reason": "A high-risk recommendation is reviewed before it is applied, not afterwards by sample."
+        }
+      ],
+      "source": "https://www.anthropic.com/legal/aup"
     }
   ]
 }
