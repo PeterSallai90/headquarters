@@ -4,28 +4,28 @@
   "questions": [
     {
       "id": "persistent-instruction-design-q101",
-      "scenario": "A front-desk Project drafts replies to guests. Guests write in German or English, and colleagues at the desk type their requests to Claude in either language. Sometimes Claude answers an English request about a German email with an English draft. What should the Project instructions say?",
+      "scenario": "A front-desk Project drafts replies to guests. Guests write in German or English, and colleagues at the desk type their requests to Claude in either language. Sometimes Claude answers an English request about a German email with an English draft. Colleagues also ask Claude short questions about the draft before sending it. What should the Project instructions say?",
       "select": 1,
       "options": [
         {
-          "text": "Write every answer in German and English, so that the right one is there.",
+          "text": "Draft in the language of the guest's email and keep all other text in it too.",
           "correct": false,
-          "reason": "It doubles the text and leaves staff to cut it each time."
+          "reason": "Colleagues may not read their own answers easily in the guest's language."
         },
         {
-          "text": "Use the language of the request, so that colleagues can read each draft easily.",
+          "text": "Draft in the colleague's language first and translate once the text is approved.",
           "correct": false,
-          "reason": "That is the current fault: the draft goes to the guest, not the colleague."
+          "reason": "It adds a step and an unchecked translation to every reply."
         },
         {
-          "text": "Ask staff to translate each guest email into the language of their own request before they ask.",
+          "text": "Ask the colleague which language to use before drafting each reply.",
           "correct": false,
-          "reason": "It adds work to every reply when one rule can cover it."
+          "reason": "The guest's email already settles it, so asking only adds a turn."
         },
         {
-          "text": "Write the draft in the language of the guest's email, and notes to staff in their own.",
+          "text": "Draft in the language of the guest's email; answer colleagues in the one they use.",
           "correct": true,
-          "reason": "It settles both outputs by the right person, the guest for the draft and the colleague for notes."
+          "reason": "The draft follows the guest who reads it, and notes follow the colleague."
         }
       ],
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
@@ -36,14 +36,14 @@
       "select": 1,
       "options": [
         {
-          "text": "Raise the limit to 1,500 words for every answer, so that reviews fit comfortably.",
+          "text": "Keep the limit and have the lead start a separate Project for account reviews.",
           "correct": false,
-          "reason": "Daily queries would grow long."
+          "reason": "It works, but duplicates the material for one request a month."
         },
         {
-          "text": "Remove any mention of length, and let each user state it in every request.",
+          "text": "Remove the limit and ask for brief answers to daily queries in general terms.",
           "correct": false,
-          "reason": "The team would lose the default that suits most of its work."
+          "reason": "The daily default would become vaguer and answers would drift longer."
         },
         {
           "text": "Make 150 words the default and say that a request for more detail overrides it.",
@@ -51,9 +51,9 @@
           "reason": "It keeps the common case and gives the rare one a clear way through."
         },
         {
-          "text": "Add that the lead's account reviews are important and must be thorough.",
+          "text": "Add an exception that names account reviews and gives them a longer limit.",
           "correct": false,
-          "reason": "The fixed limit still stands beside it, so the two conflict."
+          "reason": "It covers reviews only, while the lead or others may ask for detail on other things."
         }
       ],
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"

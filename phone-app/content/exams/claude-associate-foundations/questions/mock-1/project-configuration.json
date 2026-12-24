@@ -59,29 +59,29 @@
       "source": "https://support.claude.com/en/articles/10185728-use-claude-s-personalization-features"
     },
     {
-      "id": "project-configuration-q103",
-      "scenario": "One person in a small charity writes both the quarterly member newsletter and the donor update. Both draw on the same programme reports, style guide and facts, both are public and no confidentiality rule separates them. She asks whether each needs its own Project. What is the simplest sound setup?",
+      "id": "project-configuration-q104",
+      "scenario": "One person in a small charity writes both the quarterly member newsletter and the donor update. Both draw on the same programme reports, style guide and facts, and both are public. Donors are addressed formally and members informally, and she has to restate this in each chat. She asks how to organise the work. What is the simplest sound setup?",
       "select": 1,
       "options": [
         {
-          "text": "Two Projects with the same files, so that the two audiences are not confused.",
-          "correct": false,
-          "reason": "The audience can be named in the request, and two copies must be kept current."
-        },
-        {
-          "text": "One Project with the shared material, saying in each request which text she wants.",
+          "text": "One Project with the shared material and a line on tone for each of the two texts.",
           "correct": true,
-          "reason": "Same background and no need to separate them, so one Project avoids keeping two sets of files."
+          "reason": "One set of files stays current, and the instructions end the repeated tone notes."
         },
         {
-          "text": "Two Projects with split files, so that each holds only what its text uses most.",
+          "text": "Two Projects with the same files, each with instructions for its own audience.",
           "correct": false,
-          "reason": "Both texts draw on the same facts, so splitting leaves each incomplete."
+          "reason": "It settles tone but leaves two copies of the material to keep current."
         },
         {
-          "text": "No Project, attaching the reports and style guide afresh to every new chat.",
+          "text": "One Project with the shared material and a saved tone note she pastes each time.",
           "correct": false,
-          "reason": "The material is reused each quarter, which a Project handles once."
+          "reason": "The tone rules are stable, so instructions can hold them without pasting."
+        },
+        {
+          "text": "A Skill for each tone, with the reports attached afresh in every new chat.",
+          "correct": false,
+          "reason": "The shared material is reused, which Project knowledge handles once."
         }
       ],
       "source": "https://support.claude.com/en/articles/9517075-what-are-projects"
