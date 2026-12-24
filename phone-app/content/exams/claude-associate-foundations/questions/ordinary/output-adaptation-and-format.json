@@ -85,6 +85,90 @@
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-description"
+    },
+    {
+      "id": "output-adaptation-and-format-q005",
+      "scenario": "A shift supervisor must explain to new cashiers what to do when a card payment fails. The route splits twice: by error message, and by whether the customer has another card. Staff misread the paragraph she wrote. She can show one page at the till. What should she ask Claude to make from it?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A shorter paragraph in plain words, with the two conditions written in bold.",
+          "correct": false,
+          "reason": "Readers still have to follow the branches through running text."
+        },
+        {
+          "text": "A numbered list of every step in the order in which they were written.",
+          "correct": false,
+          "reason": "A single numbered sequence hides that the route splits."
+        },
+        {
+          "text": "A flowchart that shows each question and where each answer leads.",
+          "correct": true,
+          "reason": "A branching route is easiest to follow when the branches are drawn."
+        },
+        {
+          "text": "A table of error messages with the matching phone number for help.",
+          "correct": false,
+          "reason": "It covers one of the two splits and leaves out what to do next."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them"
+    },
+    {
+      "id": "output-adaptation-and-format-q006",
+      "scenario": "A committee secretary has Claude draft a new set of club rules. Four members, all used to their word processor, will now each propose changes, and she must see who altered what before the general meeting. She has code execution and file creation switched on. In what form should she ask for the draft?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A PDF, so that the layout looks the same for all four members.",
+          "correct": false,
+          "reason": "A PDF suits a finished text and is awkward for tracked changes."
+        },
+        {
+          "text": "Formatted text in the chat, for members to copy into their replies.",
+          "correct": false,
+          "reason": "Copies pasted into replies make it hard to see who changed what."
+        },
+        {
+          "text": "A web page artifact with the rules under expandable headings.",
+          "correct": false,
+          "reason": "It reads well on screen but is not where members record changes."
+        },
+        {
+          "text": "A Word document file, which members can edit with tracked changes.",
+          "correct": true,
+          "reason": "It matches the tool they use and lets each alteration be traced."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude"
+    },
+    {
+      "id": "output-adaptation-and-format-q007",
+      "scenario": "A museum assistant needs a label text to paste into a collection database field that shows every character exactly as typed. Claude's first version came with asterisks around the title and hash signs before a heading. The content itself is fine and will be read by visitors online. What should she ask for?",
+      "select": 1,
+      "options": [
+        {
+          "text": "The same text as a Word file with the title in a proper heading style.",
+          "correct": false,
+          "reason": "Styles from a word processor do not carry into a plain text field."
+        },
+        {
+          "text": "Plain running text with no markup, the title on its own first line.",
+          "correct": true,
+          "reason": "The field displays symbols literally, so the text must contain none."
+        },
+        {
+          "text": "The same text in a code block, so that the formatting stays as it is.",
+          "correct": false,
+          "reason": "A code block keeps the asterisks and hash signs in the text."
+        },
+        {
+          "text": "A shorter version with fewer headings and less emphasis on the title.",
+          "correct": false,
+          "reason": "Fewer symbols still appear on the visitor's screen."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
     }
   ]
 }

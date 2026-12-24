@@ -118,6 +118,123 @@
         }
       ],
       "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/knowledge"
+    },
+    {
+      "id": "hallucination-detection-and-verification-q006",
+      "scenario": "An events officer asks Claude why the town council banned street music on the market square in 2023. Claude gives three tidy reasons. She has only heard of such a ban from a neighbour, and she is about to cite it in a letter turning down a busker. What should she do first?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Confirm in the council's records that such a ban exists and what it says.",
+          "correct": true,
+          "reason": "The question assumed a fact, and a fluent explanation does not confirm it."
+        },
+        {
+          "text": "Ask Claude which of the three reasons it considers the most important one.",
+          "correct": false,
+          "reason": "Ranking the reasons builds further on a ban that is unconfirmed."
+        },
+        {
+          "text": "Ask for the same explanation in a new chat and see whether the reasons match.",
+          "correct": false,
+          "reason": "Matching reasons would not show that the ban was ever adopted."
+        },
+        {
+          "text": "Keep the reasons but word them in the letter as what is generally understood.",
+          "correct": false,
+          "reason": "Softer wording still tells the busker about a ban that may not exist."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/knowledge"
+    },
+    {
+      "id": "hallucination-detection-and-verification-q007",
+      "scenario": "A grants assistant asks Claude what the deadline is in a funder's guidance that she attached. Claude answers \"30 April\". When she asks \"Are you sure?\", it apologises and says \"31 May\", with equal confidence. The application takes about three weeks to prepare. How should she settle the date?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Take the second answer, since Claude corrected itself after a closer look.",
+          "correct": false,
+          "reason": "A change under questioning does not show that the new date is right."
+        },
+        {
+          "text": "Ask a third time and go with whichever date Claude gives twice.",
+          "correct": false,
+          "reason": "Repetition is not evidence about what the funder wrote."
+        },
+        {
+          "text": "Plan for the earlier date, which keeps the application safe under either answer.",
+          "correct": false,
+          "reason": "Both dates may be wrong, so the earlier one is not surely safe."
+        },
+        {
+          "text": "Find the deadline in the funder's guidance and read the sentence around it.",
+          "correct": true,
+          "reason": "The document decides, and neither of Claude's answers replaces it."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    },
+    {
+      "id": "hallucination-detection-and-verification-q008",
+      "scenario": "A heritage officer asks Claude for the history of a minor local bylaw, attaching two council minutes. The answer is a smooth account with dates and names, some of them not in the minutes. She will print it on a public information board. Which TWO steps should she take?",
+      "select": 2,
+      "options": [
+        {
+          "text": "Ask which statements come from the minutes and which from Claude's own knowledge.",
+          "correct": true,
+          "reason": "This separates what she can trace from what needs another source."
+        },
+        {
+          "text": "Check the remaining dates and names in the council's archive, or leave them out.",
+          "correct": true,
+          "reason": "Niche local detail from memory is a known weak spot."
+        },
+        {
+          "text": "Ask Claude to shorten the account so that fewer details can be wrong.",
+          "correct": false,
+          "reason": "A shorter text may keep the unsupported dates and names."
+        },
+        {
+          "text": "Ask Claude to rate how confident it is in the account as a whole.",
+          "correct": false,
+          "reason": "An overall rating does not show which detail is wrong."
+        },
+        {
+          "text": "Compare the account with a second summary that Claude writes from the minutes.",
+          "correct": false,
+          "reason": "Claude's two accounts can share the same unsupported detail."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    },
+    {
+      "id": "hallucination-detection-and-verification-q009",
+      "scenario": "A toastmaster asks Claude for three analogies to explain to a club what compound interest does, such as a snowball. She knows the subject well from twenty years in banking, the analogies contain no figures or names, and she will tell them in her own words. What checking do they need?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Look up a published source for each analogy before using any of them.",
+          "correct": false,
+          "reason": "An analogy is an illustration, not a factual claim that needs a source."
+        },
+        {
+          "text": "Ask Claude to confirm that each analogy is mathematically exact.",
+          "correct": false,
+          "reason": "Her own expertise judges this better, and an analogy need not be exact."
+        },
+        {
+          "text": "Judge with her own knowledge whether each one gets the idea across rightly.",
+          "correct": true,
+          "reason": "There are no specific facts to trace, and she is able to judge the fit."
+        },
+        {
+          "text": "Ask a colleague in banking to review all three before the club evening.",
+          "correct": false,
+          "reason": "She has the expertise herself, and little depends on the talk."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/knowledge"
     }
   ]
 }

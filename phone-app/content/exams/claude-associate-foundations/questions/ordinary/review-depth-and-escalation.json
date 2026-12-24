@@ -85,6 +85,90 @@
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    },
+    {
+      "id": "review-depth-and-escalation-q006",
+      "scenario": "An office manager has Claude set up a mail merge that will send each of 600 members a letter with their own name, fee and renewal date. She has approved the letter's wording. A sent email cannot be recalled, and the member list was exported from an old system. What should she do before sending?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Read the approved letter once more from start to finish for wording errors.",
+          "correct": false,
+          "reason": "The wording is approved, and the risk lies in the merged details."
+        },
+        {
+          "text": "Send test copies from varied rows to herself and compare fields with the list.",
+          "correct": true,
+          "reason": "Errors would show in the filled fields, and nothing can be recalled after sending."
+        },
+        {
+          "text": "Send to all members, then correct any wrong fees that members report back.",
+          "correct": false,
+          "reason": "Wrong fees would already have reached members and cannot be recalled."
+        },
+        {
+          "text": "Ask a colleague to approve the wording of the letter a second time.",
+          "correct": false,
+          "reason": "A second approval of the text does not test what the merge fills in."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    },
+    {
+      "id": "review-depth-and-escalation-q007",
+      "scenario": "A physiotherapy clinic has its receptionist use Claude to draft an exercise and diet plan for a named patient recovering from knee surgery, based on her notes. The receptionist has no clinical training. The draft looks sensible and the patient collects it this afternoon. What must happen before it reaches her?",
+      "select": 1,
+      "options": [
+        {
+          "text": "The receptionist compares it with the clinic's printed leaflet and hands it over.",
+          "correct": false,
+          "reason": "A leaflet comparison by an untrained person does not judge this patient's case."
+        },
+        {
+          "text": "It goes out with a line saying it is general guidance and not medical advice.",
+          "correct": false,
+          "reason": "A plan built from her notes is individual advice, whatever the label says."
+        },
+        {
+          "text": "The receptionist reads it for errors and asks the patient to report any pain.",
+          "correct": false,
+          "reason": "Her reading is not qualified, and a report of pain comes after the harm."
+        },
+        {
+          "text": "A physiotherapist reviews and may change it, and the patient is told AI helped.",
+          "correct": true,
+          "reason": "Health advice to an individual needs qualified review before delivery, plus disclosure."
+        }
+      ],
+      "source": "https://www.anthropic.com/legal/aup"
+    },
+    {
+      "id": "review-depth-and-escalation-q008",
+      "scenario": "A physiotherapy clinic's receptionist uses Claude to draft a short seasonal item for the waiting room screen, reminding visitors to drink water and wear sensible shoes on icy days. It names no patient and gives no treatment advice. It can be changed at any moment. What review does it need?",
+      "select": 1,
+      "options": [
+        {
+          "text": "The receptionist reads it for errors and sense, then puts it up.",
+          "correct": true,
+          "reason": "General everyday reminders carry little risk and are easily changed."
+        },
+        {
+          "text": "A physiotherapist reviews and signs it off before it appears.",
+          "correct": false,
+          "reason": "This is not individual health advice, so clinical sign-off adds little."
+        },
+        {
+          "text": "It goes up with a line saying it is not medical advice.",
+          "correct": false,
+          "reason": "It gives no medical advice, and the line does not replace reading it."
+        },
+        {
+          "text": "The practice manager and a physiotherapist each approve it.",
+          "correct": false,
+          "reason": "Two approvals are out of proportion to a note about water and shoes."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
     }
   ]
 }

@@ -118,6 +118,123 @@
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
+    },
+    {
+      "id": "output-evaluation-and-fitness-q006",
+      "scenario": "A department head asked Claude which of two booking systems her team should take. The reply describes both accurately in a balanced overview and ends by saying that each has strengths. She has to name one to the finance office on Thursday, and she has already checked the facts. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Use the overview as her answer, since it is accurate and treats both systems fairly.",
+          "correct": false,
+          "reason": "Finance needs a choice, which a balanced overview does not give."
+        },
+        {
+          "text": "Check each description against the vendors' current documents before going further.",
+          "correct": false,
+          "reason": "She has checked the facts, and the gap lies in what was delivered."
+        },
+        {
+          "text": "Send it back for a recommendation that weighs both against her team's main needs.",
+          "correct": true,
+          "reason": "The output is correct but does not do the job it was asked for."
+        },
+        {
+          "text": "Ask for a longer overview with more detail on the strengths of each system.",
+          "correct": false,
+          "reason": "More description moves no closer to naming one system."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
+    },
+    {
+      "id": "output-evaluation-and-fitness-q007",
+      "scenario": "A depot manager asks Claude how long deliveries usually take, to set the promise printed for customers. Claude reports an average of two days, correctly calculated from the figures. Most orders arrive next day, but a few rural ones take nine days and pull the average up. What should she ask for before deciding?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A recalculation of the average by code, to confirm that two days is exact.",
+          "correct": false,
+          "reason": "The average is already correct, and exactness does not make it suit a promise."
+        },
+        {
+          "text": "The spread of delivery times, including how long the slowest areas wait.",
+          "correct": true,
+          "reason": "A promise to customers depends on the range, which one average hides."
+        },
+        {
+          "text": "The same average for each of the last three years, to see whether it is stable.",
+          "correct": false,
+          "reason": "A stable average would still hide the long rural deliveries."
+        },
+        {
+          "text": "A sentence under the figure explaining that it was worked out from past orders.",
+          "correct": false,
+          "reason": "Stating the method does not make two days true for rural customers."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
+    },
+    {
+      "id": "output-evaluation-and-fitness-q008",
+      "scenario": "A sales trainee practises price negotiations with Claude, which plays a buyer. She wants to be ready for a buyer known to push hard. So far Claude's buyer gives way after one polite reply, though the wording is natural and the facts about the product are right. What is the best response?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Carry on with more rounds, since the dialogue is natural and the product facts hold.",
+          "correct": false,
+          "reason": "The way Claude behaves does not prepare her for a hard buyer."
+        },
+        {
+          "text": "Start a new chat with the same request and see whether the next buyer is tougher.",
+          "correct": false,
+          "reason": "Nothing in the request asks for resistance, so a new chat leaves that to chance."
+        },
+        {
+          "text": "Check the product facts in each of the buyer's replies before the next round.",
+          "correct": false,
+          "reason": "The facts are right already and are not what makes the practice weak."
+        },
+        {
+          "text": "Tell Claude to hold out, reject weak arguments and concede only for a reason.",
+          "correct": true,
+          "reason": "The fault is in how Claude behaves in the exchange, which she can redirect."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
+    },
+    {
+      "id": "output-evaluation-and-fitness-q009",
+      "scenario": "A recruiter has Claude draft an advertisement for a school kitchen assistant from last year's text. It reads well, and pay, hours and closing date are correct. It asks for \"a young, energetic team player\" with a driving licence, although the job involves no driving. Which TWO checks matter most before publishing?",
+      "select": 2,
+      "options": [
+        {
+          "text": "Compare each listed requirement with what the job actually involves.",
+          "correct": true,
+          "reason": "A licence that the job does not need shuts out suitable applicants."
+        },
+        {
+          "text": "Read the wording as an applicant for wording that screens out groups unfairly.",
+          "correct": true,
+          "reason": "\"Young\" discourages people by age, whatever the other facts show."
+        },
+        {
+          "text": "Compare the advert's length and tone with other posts on the job board.",
+          "correct": false,
+          "reason": "Matching other adverts does not find an unfair or needless requirement."
+        },
+        {
+          "text": "Ask Claude for a livelier version and pick whichever draws more interest.",
+          "correct": false,
+          "reason": "A livelier style leaves the two problems in the requirements."
+        },
+        {
+          "text": "Run a spelling and layout check against the school's house style.",
+          "correct": false,
+          "reason": "Neat presentation does not address who is being shut out."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
     }
   ]
 }
