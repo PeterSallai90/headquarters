@@ -33,6 +33,12 @@ data class DomainResult(val name: String, val ratings: List<RatingRow>)
 
 data class DomainScore(val name: String, val correct: Int, val total: Int, val percent: Int)
 
+/** A mock exam that can be started. [seenBefore] when it was taken already. */
+data class MockOffer(val number: Int, val seenBefore: Boolean)
+
+/** How many mistakes of one kind there are to repeat. [note] says why it cannot be chosen. */
+data class RepeatOption(val count: Int, val enabled: Boolean, val note: String?)
+
 /** An answer option in its shown place. [correct] and [reason] are null until the question is explained. */
 data class AnswerOption(val text: String, val ticked: Boolean, val correct: Boolean?, val reason: String?)
 
@@ -54,6 +60,12 @@ sealed interface ExamScreen {
 
     data class Home(val exams: List<ExamEntry>) : ExamScreen
 
+    /** Before a mock exam. There is nothing to choose; [offers] is empty when there is no mock, see [note]. */
+    data class MockSetup(val offers: List<MockOffer>, val info: String, val note: String?) : ExamScreen
+
+    /** "Repeat my mistakes": as a quiz or as cards. */
+    data class RepeatChoice(val quiz: RepeatOption, val cards: RepeatOption) : ExamScreen
+
     /**
      * The choice before a card round. [number] is what was typed for "Own number", [available] the
      * cards of the ticked domains, [note] why the round is not as asked.
@@ -66,6 +78,8 @@ sealed interface ExamScreen {
         val roundSize: Int,
         val note: String?,
         val startEnabled: Boolean,
+        /** The round repeats mistakes. */
+        val repeat: Boolean,
     ) : ExamScreen
 
     /** [position] counts from 1. */
@@ -87,7 +101,10 @@ sealed interface ExamScreen {
         val weakSkills: List<SkillResult>,
     ) : ExamScreen
 
-    /** The choice before a quiz. [preset] is null for "Own number", then [number] is what was typed. */
+    /**
+     * The choice before a quiz. [preset] is null for "Own number", then [number] is what was typed, and
+     * for all questions ([allQuestions], only when mistakes are repeated).
+     */
     data class QuizSetup(
         val domains: List<DomainChoice>,
         val preset: Int?,
@@ -103,6 +120,9 @@ sealed interface ExamScreen {
         /** What "Start" will use; null for no limit or a wrong own number. */
         val limitMinutes: Int?,
         val timeNote: String?,
+        val allQuestions: Boolean,
+        /** The quiz repeats mistakes. */
+        val repeat: Boolean,
     ) : ExamScreen
 
     /** [position] counts from 1. [right] and [source] are null until the question is [explained]. */
@@ -121,6 +141,10 @@ sealed interface ExamScreen {
         val flagged: Boolean,
         /** Null without a time limit. */
         val timeLeft: String?,
+        /** The number of the mock exam; null for any other quiz. */
+        val mock: Int?,
+        /** The mock exam was taken before, so leaving it changes nothing. */
+        val mockTaken: Boolean,
     ) : ExamScreen
 
     /** All questions of a running Exam mode quiz. [current] is the position of the one shown before. */
@@ -147,6 +171,8 @@ private const val MAX_DIGITS = 4
 private const val MAX_MINUTES = 240
 private const val WRONG_MINUTES = "Enter from 1 to 240 minutes."
 private const val MINUTE_MILLIS = 60_000L
+private const val NO_MOCK = "No mock exam yet."
+private const val NO_MISTAKES = "No mistakes to repeat"
 
 /** "m:ss", from one hour "h:mm:ss". A started second counts as whole. */
 private fun clockText(millis: Long): String {
@@ -194,6 +220,14 @@ class ExamModel(
     private var round: Pair<Exam, CardRound>? = null
     private var quiz: Pair<Exam, QuizRound>? = null
 
+    /** What "Repeat my mistakes" found when it was opened. */
+    private var misses: Misses? = null
+
+    /** The exam whose "Mock exam" was opened. */
+    private var mockExam: Exam? = null
+
+    private class Misses(val exam: Exam, val questions: List<Question>, val cards: List<Card>)
+
     /** What only the setup of a quiz has. [preset] is null for "Own number". */
     private data class QuizChoice(
         val open: List<Question>,
@@ -202,15 +236,22 @@ class ExamModel(
         val mode: QuizMode = QuizMode.Practice,
         val timeLimit: TimeLimit = TimeLimit.None,
         val minutes: String = "",
+        val allQuestions: Boolean = false,
     )
 
-    /** @param quiz null for the setup of "Cards", which has [all] instead of a preset */
+    /**
+     * @param quiz null for the setup of "Cards", which has [all] instead of a preset
+     * @param cards those a card round may draw from
+     * @param repeat only mistakes are asked
+     */
     private data class Choice(
         val exam: Exam,
         val ticked: Set<String>,
         val all: Boolean = true,
         val number: String = "",
         val quiz: QuizChoice? = null,
+        val cards: List<Card> = exam.cards,
+        val repeat: Boolean = false,
     )
 
     /** Loads once. A running round is never reset: Android may recreate the screen at any time. */
@@ -246,7 +287,62 @@ class ExamModel(
     }
 
     /** "Quiz" of one exam: all its domains are ticked. The stored results are read first. */
-    fun openQuiz(examId: String) {
+    fun openQuiz(examId: String) = withResults(examId) { exam, stored ->
+        val quizChoice = QuizChoice(openQuestions(exam, stored), stored.questions.keys)
+        choose(Choice(exam, exam.domains.map { it.id }.toSet(), quiz = quizChoice))
+    }
+
+    /** "Mock exam" of one exam: the next mock not yet taken, or every one when all are taken. */
+    fun openMock(examId: String) = withResults(examId) { exam, stored ->
+        val numbers = exam.questionBank.mapNotNull { (it.pool as? Pool.Mock)?.number }.distinct().sorted()
+        val next = numbers.firstOrNull { it.toString() !in stored.mocksTaken }
+        val offers = if (next == null) numbers.map { MockOffer(it, true) } else listOf(MockOffer(next, false))
+        mockExam = exam
+        val info = "${exam.questionCount} questions, ${exam.minutes} minutes, no feedback until the end"
+        show(ExamScreen.MockSetup(offers, info, NO_MOCK.takeIf { offers.isEmpty() }))
+    }
+
+    /** "Start" of a mock exam: all its questions in random order, in Exam mode with the exam's time. */
+    fun startMock(number: Int) {
+        val screen = shown.value.screen as? ExamScreen.MockSetup ?: return
+        val offer = screen.offers.find { it.number == number } ?: return
+        val exam = mockExam ?: return
+        val questions = exam.questionBank.filter { it.pool == Pool.Mock(number) }.shuffled(random)
+        run(exam, exam.domains, questions, QuizMode.Exam, exam.minutes, offer)
+    }
+
+    /** "Repeat my mistakes" of one exam. */
+    fun openRepeat(examId: String) = withResults(examId) { exam, stored ->
+        val found = Misses(
+            exam,
+            // Questions of a mock not yet taken never appear.
+            openQuestions(exam, stored).filter { stored.questions[it.id]?.result == "wrong" },
+            exam.cards.filter { card -> stored.cards[card.id].let { it != null && it.rating != Rating.Knew } },
+        )
+        misses = found
+        fun option(count: Int) = RepeatOption(count, count > 0, NO_MISTAKES.takeIf { count == 0 })
+        show(ExamScreen.RepeatChoice(option(found.questions.size), option(found.cards.size)))
+    }
+
+    /** "Quiz" of "Repeat my mistakes": all of them are chosen at the start. */
+    fun repeatQuiz() {
+        val found = misses ?: return
+        if (shown.value.screen !is ExamScreen.RepeatChoice || found.questions.isEmpty()) return
+        val quizChoice = QuizChoice(found.questions, emptySet(), preset = null, allQuestions = true)
+        val all = found.exam.domains.map { it.id }.toSet()
+        choose(Choice(found.exam, all, quiz = quizChoice, repeat = true))
+    }
+
+    /** "Cards" of "Repeat my mistakes". */
+    fun repeatCards() {
+        val found = misses ?: return
+        if (shown.value.screen !is ExamScreen.RepeatChoice || found.cards.isEmpty()) return
+        val all = found.exam.domains.map { it.id }.toSet()
+        choose(Choice(found.exam, all, cards = found.cards, repeat = true))
+    }
+
+    /** Reads the stored results of one exam, then goes on if the first screen is still shown. */
+    private fun withResults(examId: String, then: (Exam, StoredResults) -> Unit) {
         if (shown.value.screen !is ExamScreen.Home) return
         val exam = exams?.find { it.id == examId } ?: return
         scope.launch {
@@ -257,8 +353,7 @@ class ExamModel(
             val stored = read ?: StoredResults(emptyMap(), emptyMap(), emptyMap(), damaged = true)
             if (stored.damaged) damaged = true
             unstored = false
-            val quizChoice = QuizChoice(openQuestions(exam, stored), stored.questions.keys)
-            choose(Choice(exam, exam.domains.map { it.id }.toSet(), quiz = quizChoice))
+            then(exam, stored)
         }
     }
 
@@ -266,13 +361,19 @@ class ExamModel(
         it.copy(ticked = if (domainId in it.ticked) it.ticked - domainId else it.ticked + domainId)
     }
 
-    fun useAll() = change { it.copy(all = true) }
-
-    fun usePreset(number: Int) = change {
-        if (number in PRESETS) it.copy(quiz = it.quiz?.copy(preset = number)) else it
+    /** All cards, or all mistakes of a quiz. */
+    fun useAll() = change {
+        val quiz = if (it.repeat) it.quiz?.copy(preset = null, allQuestions = true) else it.quiz
+        it.copy(all = true, quiz = quiz)
     }
 
-    fun useOwnNumber() = change { it.copy(all = false, quiz = it.quiz?.copy(preset = null)) }
+    fun usePreset(number: Int) = change {
+        if (number in PRESETS) it.copy(quiz = it.quiz?.copy(preset = number, allQuestions = false)) else it
+    }
+
+    fun useOwnNumber() = change {
+        it.copy(all = false, quiz = it.quiz?.copy(preset = null, allQuestions = false))
+    }
 
     fun setNumber(text: String) = change { it.copy(number = digits(text)) }
 
@@ -290,7 +391,7 @@ class ExamModel(
         if (asked == null) {
             val cards = cardSetupOf(choice)
             if (!cards.startEnabled) return
-            val drawn = draw(choice.exam.cards, domains, cards.roundSize, random)
+            val drawn = draw(choice.cards, domains, cards.roundSize, random)
             setup = null
             round = choice.exam to CardRound(domains, drawn.items)
             showRound()
@@ -305,11 +406,18 @@ class ExamModel(
     }
 
     /** Starts a quiz with these questions, apart from how they were chosen. The clock starts now. */
-    private fun run(exam: Exam, domains: List<Domain>, questions: List<Question>, mode: QuizMode, minutes: Int?) {
+    private fun run(
+        exam: Exam,
+        domains: List<Domain>,
+        questions: List<Question>,
+        mode: QuizMode,
+        minutes: Int?,
+        mock: MockOffer? = null,
+    ) {
         setup = null
         val orders = questions.map { it.options.indices.shuffled(random) }
         val deadline = minutes?.let { elapsed() + it * MINUTE_MILLIS }
-        quiz = exam to QuizRound(domains, questions, orders, mode = mode, deadline = deadline)
+        quiz = exam to QuizRound(domains, questions, orders, mode = mode, deadline = deadline, mock = mock)
         showQuiz()
     }
 
@@ -423,7 +531,8 @@ class ExamModel(
             }
             screen is ExamScreen.Review -> showQuiz()
             screen is ExamScreen.Setup || screen is ExamScreen.QuizSetup ||
-                screen is ExamScreen.Result || screen is ExamScreen.QuizResult -> home()
+                screen is ExamScreen.Result || screen is ExamScreen.QuizResult ||
+                screen is ExamScreen.MockSetup || screen is ExamScreen.RepeatChoice -> home()
         }
     }
 
@@ -446,6 +555,8 @@ class ExamModel(
         setup = null
         round = null
         quiz = null
+        mockExam = null
+        misses = null
         shown.value = ExamState(ExamScreen.Home(all.map { ExamEntry(it.id, it.name) }), DAMAGED.takeIf { damaged })
     }
 
@@ -455,7 +566,11 @@ class ExamModel(
 
     private fun choose(choice: Choice) {
         setup = choice
-        val screen = choice.quiz?.let { quizSetupOf(choice, it) } ?: cardSetupOf(choice)
+        show(choice.quiz?.let { quizSetupOf(choice, it) } ?: cardSetupOf(choice))
+    }
+
+    /** A screen before a round or quiz. */
+    private fun show(screen: ExamScreen) {
         shown.value = ExamState(screen, DAMAGED.takeIf { damaged })
     }
 
@@ -467,14 +582,19 @@ class ExamModel(
         val perDomain = quizChoice.open.groupingBy { it.skill.domain.id }.eachCount()
         val room = domains.map { perDomain[it.id] ?: 0 }
         val available = room.sum()
-        val asked = quizChoice.preset ?: choice.number.toIntOrNull() ?: 0
+        val asked = if (quizChoice.allQuestions) {
+            available
+        } else {
+            quizChoice.preset ?: choice.number.toIntOrNull() ?: 0
+        }
         val size = minOf(asked, available)
         // A chosen domain without any question counts as too few, too.
-        val filledUp = size > 0 &&
+        // Mistakes are spread as they are, so nothing is said about that.
+        val filledUp = !choice.repeat && size > 0 &&
             (0 in room || draw(quizChoice.open, domains, size, Random(0)).filledUp)
         val note = when {
             choice.ticked.isEmpty() -> "Tick at least one domain."
-            available == 0 -> "No question available for this choice."
+            available == 0 -> if (choice.repeat) NO_MISTAKES else "No question available for this choice."
             asked == 0 -> "Enter how many questions you want."
             asked > available ->
                 "Only $available ${if (available == 1) "question" else "questions"} for this choice. " +
@@ -504,16 +624,18 @@ class ExamModel(
             minutes = quizChoice.minutes,
             limitMinutes = minutes,
             timeNote = timeNote,
+            allQuestions = quizChoice.allQuestions,
+            repeat = choice.repeat,
         )
     }
 
     private fun cardSetupOf(choice: Choice): ExamScreen.Setup {
-        val available = choice.exam.cards.count { it.skill.domain.id in choice.ticked }
+        val available = choice.cards.count { it.skill.domain.id in choice.ticked }
         val own = choice.number.toIntOrNull() ?: 0
         val size = if (choice.all) available else minOf(own, available)
         val note = when {
             choice.ticked.isEmpty() -> "Tick at least one domain."
-            available == 0 -> "No cards for this choice yet"
+            available == 0 -> if (choice.repeat) NO_MISTAKES else "No cards for this choice yet"
             !choice.all && own == 0 -> "Enter how many cards you want."
             !choice.all && own > available ->
                 "Only $available ${if (available == 1) "card" else "cards"} for this choice. The round has $available."
@@ -527,6 +649,7 @@ class ExamModel(
             roundSize = size,
             note = note,
             startEnabled = size > 0,
+            repeat = choice.repeat,
         )
     }
 
@@ -587,10 +710,12 @@ class ExamModel(
         val ended = running.end(ranOut)
         // In Practice mode a checked question was stored when it was checked.
         val open = running.questions.indices.filter { !running.answers[it].explained }
+        // A mock counts as taken now, when it ends.
+        val mock = running.mock?.number
         if (open.isNotEmpty()) {
             val right = open.associate { running.questions[it].id to ended.isRight(it) }
             val at = now()
-            store { results.answerAll(exam.id, right, at) }
+            store { results.answerAll(exam.id, right, at, mock) }
         }
         quiz = exam to ended
         showQuiz()
@@ -646,6 +771,8 @@ class ExamModel(
             mode = running.mode,
             flagged = answer.flagged,
             timeLeft = timeLeft,
+            mock = running.mock?.number,
+            mockTaken = running.mock?.seenBefore == true,
         )
     }
 

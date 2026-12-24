@@ -44,7 +44,7 @@ import app.headquarters.mobile.core.exam.RatingRow
 /** The domains and the number of cards of a round. */
 @Composable
 internal fun CardSetup(setup: ExamScreen.Setup, notice: String?, exam: ExamModel) {
-    Page("Cards", exam::back) {
+    Page(if (setup.repeat) "Repeat mistakes: cards" else "Cards", exam::back) {
         Notice(notice)
         Heading("Domains")
         DomainTicks(setup.domains, exam::toggleDomain)
