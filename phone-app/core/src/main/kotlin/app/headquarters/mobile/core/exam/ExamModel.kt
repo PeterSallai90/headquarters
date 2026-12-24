@@ -1,5 +1,6 @@
 package app.headquarters.mobile.core.exam
 
+import java.time.ZoneId
 import kotlin.random.Random
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -51,6 +52,12 @@ data class MockOffer(val number: Int, val seenBefore: Boolean)
 /** How many mistakes of one kind there are to repeat. [note] says why it cannot be chosen. */
 data class RepeatOption(val count: Int, val enabled: Boolean, val note: String?)
 
+/** One round in the history: its end, its kind and "8 of 11 (73 %)". */
+data class HistoryRow(val date: String, val kind: String, val score: String)
+
+/** The rounds of one domain, newest first. [note] says that there are none. */
+data class HistoryDomain(val name: String, val rounds: List<HistoryRow>, val note: String?)
+
 /** An answer option in its shown place. [correct] and [reason] are null until the question is explained. */
 data class AnswerOption(val text: String, val ticked: Boolean, val correct: Boolean?, val reason: String?)
 
@@ -71,6 +78,12 @@ sealed interface ExamScreen {
     data class Failed(val text: String) : ExamScreen
 
     data class Home(val exams: List<ExamEntry>) : ExamScreen
+
+    /** The results over time by domain. [domains] is empty before the first round, see [note]. */
+    data class History(val domains: List<HistoryDomain>, val note: String?) : ExamScreen
+
+    /** "All rounds" of the history, newest first. */
+    data class HistoryRounds(val rounds: List<HistoryRow>) : ExamScreen
 
     /** Before a mock exam. There is nothing to choose; [offers] is empty when there is no mock, see [note]. */
     data class MockSetup(val offers: List<MockOffer>, val info: String, val note: String?) : ExamScreen
@@ -180,6 +193,8 @@ private const val NOT_LOADED = "The exam practice content could not be loaded."
 private const val DAMAGED = "Earlier results could not be read. They start empty."
 private const val NOT_STORED = "This result could not be stored."
 private const val NOT_SAVED = "This round could not be saved."
+private const val HISTORY_DAMAGED = "The history could not be read. It starts empty."
+private const val NOT_IN_HISTORY = "This round could not be added to the history."
 private const val CHANGED = "The saved quiz cannot be continued because its questions changed."
 private const val UNREADABLE = "The saved quiz could not be read and was set aside."
 private const val MAX_DIGITS = 4
@@ -222,18 +237,21 @@ private fun discardDialog(running: QuizRound, confirm: String): DiscardDialog {
  * [now] is the wall clock of the stored results. There is no timer here: the screen calls [tick].
  *
  * A running quiz is saved in [rounds] after every change, so that it can be continued after the app was
- * closed. [boot] changes with every start of the phone.
+ * closed. [boot] changes with every start of the phone. An ended quiz is added to [history], whose dates
+ * are shown in [zone].
  */
 class ExamModel(
     private val content: ExamContent,
     private val results: ResultStore,
     private val rounds: RoundStore,
+    private val history: HistoryStore,
     private val scope: CoroutineScope,
     private val work: CoroutineDispatcher,
     private val random: Random = Random.Default,
     private val elapsed: () -> Long,
     private val boot: () -> Int,
     private val now: () -> Long,
+    private val zone: ZoneId,
 ) {
     /** One write at a time, in the order of the answers. */
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -248,6 +266,11 @@ class ExamModel(
     private var damaged = false
     private var unstored = false
     private var unsaved = false
+    private var historyDamaged = false
+    private var unadded = false
+
+    /** The two history screens while one of them is shown. */
+    private var past: Pair<ExamScreen.History, ExamScreen.HistoryRounds>? = null
 
     /** The saved rounds that are not running now, by exam id. */
     private val saved = mutableMapOf<String, QuizRound>()
@@ -313,7 +336,10 @@ class ExamModel(
                 withContext(work) {
                     val all = content.load()
                     val damagedResults = all.count { runCatching { results.load(it.id).damaged }.getOrDefault(true) }
-                    Loaded(all, damagedResults > 0, all.map { loadRound(it) })
+                    val ended = all.map { loadRound(it) }
+                    // After the rounds: adding one of them may find a damaged history.
+                    val damagedHistory = all.any { runCatching { history.load(it.id).damaged }.getOrDefault(true) }
+                    Loaded(all, damagedResults > 0, damagedHistory, ended)
                 }
             }
             loading = false
@@ -323,6 +349,7 @@ class ExamModel(
             } else {
                 exams = loaded.exams
                 damaged = loaded.damaged
+                historyDamaged = loaded.historyDamaged
                 loaded.exams.zip(loaded.rounds).forEach { (exam, round) -> round.round?.let { saved[exam.id] = it } }
                 loadNotices = loaded.rounds.mapNotNull { it.notice }.distinct()
                 home()
@@ -340,7 +367,12 @@ class ExamModel(
         shown.value = shown.value.copy(screen = homeOf(all))
     }
 
-    private class Loaded(val exams: List<Exam>, val damaged: Boolean, val rounds: List<LoadedRound>)
+    private class Loaded(
+        val exams: List<Exam>,
+        val damaged: Boolean,
+        val historyDamaged: Boolean,
+        val rounds: List<LoadedRound>,
+    )
 
     private class LoadedRound(val round: QuizRound? = null, val notice: String? = null)
 
@@ -350,11 +382,10 @@ class ExamModel(
     private fun loadRound(exam: Exam): LoadedRound = runCatching {
         val kept = rounds.load(exam.id) ?: return LoadedRound()
         if (kept.ended != null) {
-            // Never offered. When the results cannot be stored, the file stays for the next opening.
-            runCatching {
-                storeEnd(exam.id, kept, again = true)
-                rounds.delete(exam.id)
-            }
+            // Never offered. When results or history cannot be written, the file stays for the next opening.
+            val stored = runCatching { storeEnd(exam.id, kept, again = true) }.isSuccess
+            val added = runCatching { addToHistory(exam.id, kept) }.isSuccess
+            if (stored && added) runCatching { rounds.delete(exam.id) }
             return LoadedRound()
         }
         val clock = reading()
@@ -387,6 +418,47 @@ class ExamModel(
         val end = kept.ended ?: return
         if (end.right.isEmpty() && kept.mock == null) return
         results.answerAll(examId, end.right, end.at, kept.mock, keepNewer = again)
+    }
+
+    /** Throws when an ended round cannot be added. Adding it again changes nothing. */
+    private fun addToHistory(examId: String, kept: SavedRound) {
+        historyOf(kept)?.let { history.add(examId, it) }
+    }
+
+    /** "History" of one exam, from the first screen. */
+    fun openHistory(examId: String) {
+        if (shown.value.screen !is ExamScreen.Home) return
+        val exam = exams?.find { it.id == examId } ?: return
+        scope.launch {
+            // Behind the pending writes, so that a round that just ended is there. The rows are built
+            // off the main thread too: there may be thousands.
+            val read = withContext(writes) {
+                runCatching {
+                    val stored = history.load(exam.id)
+                    val byDomain = historyScreen(exam, stored.rounds, zone)
+                    Triple(byDomain, historyRoundsScreen(stored.rounds, zone), stored.damaged)
+                }.getOrNull()
+            }
+            // Something else was opened meanwhile.
+            if (shown.value.screen !is ExamScreen.Home) return@launch
+            val (byDomain, all, unread) =
+                read ?: Triple(historyScreen(exam, emptyList(), zone), historyRoundsScreen(emptyList(), zone), true)
+            if (unread) historyDamaged = true
+            forgetNotices()
+            past = byDomain to all
+            showHistory(byDomain)
+        }
+    }
+
+    /** "All rounds", from a history that has rounds. */
+    fun allRounds() {
+        val byDomain = shown.value.screen as? ExamScreen.History ?: return
+        if (byDomain.note != null) return
+        past?.let { showHistory(it.second) }
+    }
+
+    private fun showHistory(screen: ExamScreen) {
+        shown.value = ExamState(screen, HISTORY_DAMAGED.takeIf { historyDamaged })
     }
 
     /** "Continue" of the saved round. */
@@ -453,6 +525,7 @@ class ExamModel(
         loadNotices = emptyList()
         unstored = false
         unsaved = false
+        unadded = false
     }
 
     /** "Cards" of one exam: all its domains are ticked. */
@@ -722,6 +795,8 @@ class ExamModel(
                 if (shown.value.confirmFinish == null) shown.value = shown.value.copy(confirmLeave = true)
             }
             screen is ExamScreen.Review -> showQuiz()
+            screen is ExamScreen.HistoryRounds -> past?.let { showHistory(it.first) }
+            screen is ExamScreen.History -> home()
             screen is ExamScreen.Setup || screen is ExamScreen.QuizSetup ||
                 screen is ExamScreen.Result || screen is ExamScreen.QuizResult ||
                 screen is ExamScreen.MockSetup || screen is ExamScreen.RepeatChoice -> home()
@@ -755,10 +830,12 @@ class ExamModel(
         quiz = null
         mockExam = null
         misses = null
+        past = null
         discarding = null
         pendingStart = null
         if (endOverdue()) return
-        val notices = listOfNotNull(DAMAGED.takeIf { damaged }) + loadNotices
+        val notices = listOfNotNull(DAMAGED.takeIf { damaged }, HISTORY_DAMAGED.takeIf { historyDamaged }) +
+            loadNotices
         shown.value = ExamState(homeOf(all), notices.joinToString(" ").ifEmpty { null })
     }
 
@@ -918,7 +995,8 @@ class ExamModel(
 
     /**
      * Ends the quiz. In one job: the round is marked as ended, the results that are not stored yet are
-     * stored in one write, the round file is deleted. A mock counts as taken now.
+     * stored in one write, the round is added to the history, the round file is deleted. A mock counts
+     * as taken now.
      */
     private fun end(ranOut: Boolean) {
         val (exam, running) = quiz ?: return
@@ -927,17 +1005,23 @@ class ExamModel(
         val right = running.questions.indices.filter { !running.answers[it].explained }
             .associate { running.questions[it].id to ended.isRight(it) }
         val writesResults = right.isNotEmpty() || running.mock != null
-        val last = savedOf(running, reading(), SavedEnd(now(), ranOut, right))
+        val score = running.questions.indices.groupBy { running.questions[it].skill.domain.id }
+            .mapValues { (_, own) -> RoundScore(own.count { ended.isRight(it) }, own.size) }
+        val last = savedOf(running, reading(), SavedEnd(now(), ranOut, right, score))
         unsaved = false
+        unadded = false
         scope.launch {
-            val stored = withContext(writes) {
-                runCatching { rounds.save(exam.id, last) }
+            val (stored, added) = withContext(writes) {
+                val marked = runCatching { rounds.save(exam.id, last) }.isSuccess
                 val stored = runCatching { storeEnd(exam.id, last) }.isSuccess
-                if (stored) runCatching { rounds.delete(exam.id) }
-                stored
+                val added = runCatching { addToHistory(exam.id, last) }.isSuccess
+                // Without the mark the file would offer the round again, so the history keeps nothing back.
+                if (stored && (added || !marked)) runCatching { rounds.delete(exam.id) }
+                stored to added
             }
             unsaved = false
             if (writesResults) unstored = !stored
+            unadded = !added
             refreshNotice()
         }
         quiz = exam to ended
@@ -1080,21 +1164,28 @@ class ExamModel(
     }
 
     /**
-     * Deletes the round file before a new round is saved. An ended round is still in it when its results
-     * could not be stored: they get one more try, in the same job.
+     * Deletes the round file before a new round is saved. An ended round is still in it when its results or
+     * its history entry could not be written: they get one more try, in the same job.
      */
     private fun replaceOld(examId: String) {
         scope.launch {
             withContext(writes) {
-                runCatching { rounds.load(examId)?.let { storeEnd(examId, it, again = true) } }
+                runCatching { rounds.load(examId) }.getOrNull()?.let { old ->
+                    runCatching { storeEnd(examId, old, again = true) }
+                    runCatching { addToHistory(examId, old) }
+                }
                 runCatching { rounds.delete(examId) }
             }
         }
     }
 
     /** What could not be written during a round. */
-    private fun runNotice(): String? =
-        listOfNotNull(NOT_SAVED.takeIf { unsaved }, NOT_STORED.takeIf { unstored }).joinToString(" ").ifEmpty { null }
+    private fun runNotice(): String? = listOfNotNull(
+        NOT_SAVED.takeIf { unsaved },
+        NOT_STORED.takeIf { unstored },
+        // Only below a result: there is no round and no open question.
+        NOT_IN_HISTORY.takeIf { unadded && round == null && quiz?.second?.question == null },
+    ).joinToString(" ").ifEmpty { null }
 
     private fun refreshNotice() {
         when (shown.value.screen) {

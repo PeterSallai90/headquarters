@@ -43,9 +43,24 @@ internal data class SavedQuestion(
 @Serializable
 internal data class SavedClock(val left: Long, val elapsed: Long, val at: Long, val boot: Int)
 
-/** A round that is over. [right] holds the results that are not stored yet, by question id. */
+/**
+ * A round that is over. [right] holds the results that are not stored yet, by question id. [score] counts
+ * all questions of the round by domain id, so that the history needs no content; it is empty in a round
+ * that ended before there was a history.
+ */
 @Serializable
-internal data class SavedEnd(val at: Long, val timeRanOut: Boolean, val right: Map<String, Boolean>)
+internal data class SavedEnd(
+    val at: Long,
+    val timeRanOut: Boolean,
+    val right: Map<String, Boolean>,
+    val score: Map<String, RoundScore> = emptyMap(),
+)
+
+/** What the history keeps of an ended round; null when there is nothing to add. */
+internal fun historyOf(saved: SavedRound): HistoryRound? {
+    val end = saved.ended?.takeIf { it.score.isNotEmpty() } ?: return null
+    return HistoryRound(end.at, saved.mode, saved.mock, saved.seenBefore, saved.repeat, end.timeRanOut, end.score)
+}
 
 /** What a saved round turns out to be against the content of today. */
 internal sealed interface Restored {

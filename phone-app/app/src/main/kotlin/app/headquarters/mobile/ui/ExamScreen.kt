@@ -58,12 +58,17 @@ fun ExamScreen(exam: ExamModel, onBack: () -> Unit) {
                 Button(onClick = { exam.openRepeat(entry.id) }, modifier = Modifier.fillMaxWidth()) {
                     Text("Repeat my mistakes")
                 }
+                Button(onClick = { exam.openHistory(entry.id) }, modifier = Modifier.fillMaxWidth()) {
+                    Text("History")
+                }
                 Text(
                     "These are practice items written by the team, not real exam questions.",
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
         }
+        is ExamScreen.History -> HistoryPage(screen, state.notice, exam)
+        is ExamScreen.HistoryRounds -> HistoryRoundsPage(screen, state.notice, exam)
         is ExamScreen.MockSetup -> MockSetupPage(screen, state.notice, exam)
         is ExamScreen.RepeatChoice -> RepeatPage(screen, state.notice, exam)
         is ExamScreen.Setup -> CardSetup(screen, state.notice, exam)

@@ -268,8 +268,8 @@ no fingerprint and no internet (only the source links open a web page). All item
 by the team, not real exam questions. When there is no question for the chosen domains, "Quiz" says "No question
 available for this choice."
 
-**Open it:** on the first screen tap "Exam practice", then "Cards", "Quiz", "Mock exam" or "Repeat my
-mistakes".
+**Open it:** on the first screen tap "Exam practice", then "Cards", "Quiz", "Mock exam", "Repeat my
+mistakes" or "History".
 
 **Cards**
 
@@ -393,13 +393,36 @@ exam 1" (or "Continue quiz") with the question you were on and, with a time limi
 - If an update removed a question of the saved round or changed its answers, the round is discarded and the
   screen says so.
 
+**History**
+
+"History" shows how your results change over time. It lists every domain of the exam with its rounds, the
+newest first, each with its date, its kind and the result, for example "8 of 11 (73 %)". "All rounds" lists the
+rounds themselves with the total of each. "Back" goes one step back.
+
+- A round is added when a quiz or mock exam ends, by the last "Next", by "Finish" or because the time ran out.
+  A quiz continued after the app was closed counts once. Card rounds and left or discarded quizzes are not
+  added.
+- The kind is "Practice", "Exam", "Mock exam 1" or "Mock exam 2" (with "seen before" when you took it again),
+  or "Repeat". "Repeat" rounds hold only mistakes, so they are in "All rounds" only, not under the domains.
+- A domain without any round says "No results yet". Rounds you finished before this version are not listed:
+  until the first new one the screen says "No history yet. It starts with quizzes and mock exams you finish
+  from now on."
+- There is no score prediction, average or trend.
+- If a round cannot be added, its result is still shown, with "This round could not be added to the history.".
+  A history that cannot be read starts empty, and the screen says so; your results and mocks taken stay.
+
 **Source links** open in the phone's browser and need internet. Without it the browser shows its own error;
 go back to the app and your round or quiz is still there.
 
 **What is stored:** the last answer for each card and the last result (right or not) for each question, with
 its time, in the app's private storage that is not part of any backup. Nothing is sent anywhere. An update of
-the app keeps the results; uninstalling the app deletes them. A finished mock exam is noted as taken. No screen lists the stored results; "Repeat
-my mistakes" and "Mock exam" use them. The saved round is kept in the same place until it ends or you discard it.
+the app keeps the results; uninstalling the app deletes them. A finished mock exam is noted as taken. No screen
+lists these last results; "Repeat my mistakes" and "Mock exam" use them. The saved round is kept in the same
+place until it ends or you discard it.
+
+For "History", each ended quiz or mock exam is also stored there once: its end time, the kind, whether the time
+ran out, and the number of correct and total questions per domain. All rounds are kept; there is no question or
+answer text.
 
 ## What is stored on the phone
 
@@ -411,9 +434,9 @@ my mistakes" and "Mock exam" use them. The saved round is kept in the same place
 - None of this is in a backup or on shared storage, and no message text or key is written to the
   phone's log. Removing a PC, or changing its address, deletes its copy. Uninstalling the app deletes
   everything.
-- For "Exam practice": the last results, and the saved round of a running quiz or mock exam (which questions,
-  your ticks and the clock, no question or answer text). Both are in the app's private storage, outside any
-  backup, and are not sent anywhere.
+- For "Exam practice": the last results, the saved round of a running quiz or mock exam (which questions,
+  your ticks and the clock, no question or answer text) and the history (per ended round the time, the kind and
+  the counts per domain). All are in the app's private storage, outside any backup, and are not sent anywhere.
 
 ## What the status of a PC means
 
@@ -827,3 +850,25 @@ check 19 and put it on the phone. If it is already installed, uninstall it first
 6. Open "Quiz", choose "Own minutes" 1, tap "Start", swipe the app away, wait 2 minutes and open "Exam
    practice".
    Expected: the result with "Time ran out.".
+
+### 22. History (#174)
+
+Use the test app from check 19, or ordinary quizzes in your own app. Do not finish a mock exam in your own app
+for this check: its questions would no longer be new.
+
+1. In your own app, update over the earlier version and open "Exam practice", then "History".
+   Expected: "No history yet. It starts with quizzes and mock exams you finish from now on." and no "All
+   rounds". If a quiz was saved before the update, continue and finish it: it then appears in "History".
+2. In the test app (uninstall it first if it is installed, then install it), finish a "Practice" quiz of 10
+   questions, an "Exam" quiz with one domain only ticked and no answer given, "Mock exam 1", and then one quiz
+   of "Repeat my mistakes". Open "History".
+   Expected: each domain with its rounds, the newest first, with the phone's date and time; "Mock exam 1"
+   among them, but no "Repeat". The domain of the one-domain quiz shows one round more than the others.
+3. Tap "All rounds".
+   Expected: the four rounds, the newest first, "Repeat" among them, each with correct, total and percentage.
+   The system Back gesture goes to "History", once more to "Exam practice".
+4. On both screens turn the phone sideways and set the largest font size, then scroll to the end.
+   Expected: the screen stays, all text can be read, "Back" and "All rounds" can be tapped, and the list
+   scrolls without stutter. Set the font size back.
+5. Swipe the app away, restart the phone and open "History".
+   Expected: the same rounds. Uninstall the test app.

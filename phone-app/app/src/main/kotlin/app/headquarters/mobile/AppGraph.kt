@@ -15,6 +15,7 @@ import app.headquarters.mobile.core.StatusChecker
 import app.headquarters.mobile.core.WriteModel
 import app.headquarters.mobile.core.exam.ExamContent
 import app.headquarters.mobile.core.exam.ExamModel
+import app.headquarters.mobile.core.exam.HistoryStore
 import app.headquarters.mobile.core.exam.ResultStore
 import app.headquarters.mobile.core.exam.RoundStore
 import app.headquarters.mobile.ui.Places
@@ -78,19 +79,21 @@ object AppGraph {
         val messages = MessagesModel(sync, scope, Dispatchers.IO, ZoneId.systemDefault())
         val writes = WriteModel(sync, messages, writer, checker, scope)
         val sessions = SessionsModel(sync, messages, writes, writer, checker, store, box, scope)
-        // Also in the no-backup folder: the results and the saved round of "Exam practice" stay on the phone.
+        // Also in the no-backup folder: results, saved round and history of "Exam practice" stay on the phone.
         val examFolder = File(context.noBackupFilesDir, "exam-practice")
         // A time limit needs a clock that counts through sleep and that the phone's time cannot move.
         val exam = ExamModel(
             ExamContent(),
             ResultStore(examFolder),
             RoundStore(examFolder),
+            HistoryStore(examFolder),
             scope,
             Dispatchers.IO,
             elapsed = SystemClock::elapsedRealtime,
             // Tells a restart of the phone apart, for the clock of a saved round.
             boot = { Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, -1) },
             now = System::currentTimeMillis,
+            zone = ZoneId.systemDefault(),
         )
         return Parts(model, messages, writes, sessions, Places(), exam)
     }
