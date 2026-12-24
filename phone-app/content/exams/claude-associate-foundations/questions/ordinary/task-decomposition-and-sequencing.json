@@ -4,89 +4,89 @@
   "questions": [
     {
       "id": "task-decomposition-and-sequencing-q001",
-      "scenario": "An events manager must deliver a conference plan: audience analysis, programme, budget and invitation texts. The programme depends on the audience, and the budget and invitations depend on the programme. Her single large request gave a plan whose parts do not match. What should she do?",
+      "scenario": "An events manager needs a conference plan: audience analysis, programme, budget and invitation texts. The programme depends on who attends, and the budget and invitations depend on the programme. Her single large request produced polished parts that contradict each other, for example invitations naming sessions the programme lacks. The sponsor wants to see the plan in two weeks. What should she do?",
       "select": 1,
       "options": [
         {
-          "text": "Ask for all four parts again in one request and add that they must be fully consistent.",
+          "text": "Repeat the single request with a numbered list of the four parts and an instruction to check them against each other before answering.",
           "correct": false,
-          "reason": "The instruction does not give her a point to correct the audience or programme before the rest is built on it."
+          "reason": "A self-check can help, but she still cannot correct the audience view before the rest is built on it."
         },
         {
-          "text": "Work in stages, check the audience and programme results, then build the next part on them.",
+          "text": "Run four separate chats, one per part, each given the same full background, and reconcile the differences at the end.",
+          "correct": false,
+          "reason": "Parts produced side by side cannot use each other's decisions, although each depends on an earlier one."
+        },
+        {
+          "text": "Work in order from audience to programme to the rest, confirming each result before it is used as input for the next part.",
           "correct": true,
-          "reason": "The parts depend on each other. Separate steps with a check in between keep a wrong assumption from spreading into budget and invitations."
+          "reason": "The parts depend on one another, so a confirmed step keeps a wrong assumption out of budget and invitations."
         },
         {
-          "text": "Open four separate chats at once, one for each part, and join the results at the end.",
+          "text": "Draft the budget first as the fixed limit, then ask for programme, audience and invitations that fit inside that figure.",
           "correct": false,
-          "reason": "Chats working side by side do not see each other's decisions, although the parts depend on one another."
-        },
-        {
-          "text": "Start with the invitation texts, because they are short, and let the other parts follow them.",
-          "correct": false,
-          "reason": "The invitations describe the programme, so writing them first reverses the order of dependence."
+          "reason": "A budget limit matters, but costs cannot be worked out before the programme and audience are known."
         }
       ],
       "source": "https://www.anthropic.com/research/building-effective-agents"
     },
     {
       "id": "task-decomposition-and-sequencing-q002",
-      "scenario": "An analyst asks Claude to clean a year of sales data, group it by region, find the causes of changes and write recommendations. She will present the recommendations to the board. Where do checkpoints give the most protection? Select two.",
+      "scenario": "An analyst asks Claude to clean a year of sales exports, group the sales by region, explain the changes and draft recommendations for the board. Two regions changed their product codes in June, and returns are recorded differently by each. She has used the same template for three years and can spare time to check two points before the final report. Which points protect most? Select two.",
       "select": 2,
       "options": [
         {
-          "text": "Only after the final report, by reading the recommendations very carefully.",
+          "text": "After the regional totals are formatted into the board template, to confirm that labels, rounding and order are presented consistently.",
           "correct": false,
-          "reason": "A late reading may miss an early data error, and fixing it then means redoing the whole chain."
+          "reason": "This catches presentation faults, but wrong codes or causes would pass through unchanged."
         },
         {
-          "text": "After every single sentence that Claude writes in the recommendations.",
-          "correct": false,
-          "reason": "This costs much time and still checks the wording and not the data and reasoning below it."
-        },
-        {
-          "text": "Before the task starts, by asking Claude to confirm that it can do analysis.",
-          "correct": false,
-          "reason": "A yes from Claude checks none of the results that the work will produce."
-        },
-        {
-          "text": "After the causes are proposed, before recommendations are written from them.",
+          "text": "After the causes of change are proposed, to test them against what she knows before any recommendation is written from them.",
           "correct": true,
-          "reason": "A cause is a judgment that can easily be wrong, and the recommendations rest entirely on it."
+          "reason": "A cause is a judgment that can easily be wrong, and every recommendation rests on it."
         },
         {
-          "text": "After cleaning, to check what was removed or changed in the data.",
+          "text": "Before the work starts, by having Claude restate the task and list the steps that it intends to follow with the exports.",
+          "correct": false,
+          "reason": "A useful start, but it checks the intention and none of the results from these exports."
+        },
+        {
+          "text": "After cleaning, to see how the changed product codes and returns were handled and which rows were altered or removed.",
           "correct": true,
-          "reason": "Every later step uses the cleaned data, so an error here travels into groups, causes and advice."
+          "reason": "The June code change and differing returns make cleaning a likely source of error for every later step."
+        },
+        {
+          "text": "After the recommendations are drafted, to check that each one is worded clearly and can be acted on by a regional manager.",
+          "correct": false,
+          "reason": "It comes late and checks wording, not the data and causes beneath the advice."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/steerability"
     },
     {
       "id": "task-decomposition-and-sequencing-q003",
-      "scenario": "A grant writer wants Claude to draft a funding application. She has the funder's scoring rules. A first full draft from one request reads well but scores low against several rules. Which sequence is most likely to improve it?",
+      "scenario": "A grant writer has a funder's scoring rules with seven weighted criteria and a folder of project notes. One request with all of this produced a draft that reads well but scores poorly on three criteria when she marks it herself. The deadline is in five days, and the funder's online form limits each section's length. Which sequence is most likely to improve it?",
       "select": 1,
       "options": [
         {
-          "text": "Ask Claude for three complete new drafts and choose the one that reads best of the three.",
-          "correct": false,
-          "reason": "Choosing by how it reads is what misled her; no draft is tested against the scoring rules."
-        },
-        {
-          "text": "Have Claude draft, then review the draft against each scoring rule, then revise from that review.",
+          "text": "Have Claude assess the draft criterion by criterion, citing the gaps, correct that review where needed and then revise from it.",
           "correct": true,
-          "reason": "Separate draft, review and revision steps make the rules an explicit test, and she can inspect the review before anything changes."
+          "reason": "A separate review makes the seven criteria an explicit test, and she can inspect it before the text changes."
         },
         {
-          "text": "Ask Claude to polish the style of the draft until it sounds more convincing to a reviewer.",
+          "text": "Ask for three fresh drafts from the same material, mark each against the rules herself and develop whichever scores highest.",
           "correct": false,
-          "reason": "Better style does not close gaps against the rules."
+          "reason": "This may find a better start, but nothing feeds the three known gaps back into the writing."
         },
         {
-          "text": "Send the draft to a colleague and ask Claude nothing more until the colleague has replied.",
+          "text": "Tell Claude the three weak criteria and ask it to add a paragraph on each at the end of the sections concerned.",
           "correct": false,
-          "reason": "A colleague's view is useful, but it leaves out a structured check against the rules that she can do now."
+          "reason": "Added paragraphs may break the section limits and do not check the other criteria after the change."
+        },
+        {
+          "text": "Move the scoring rules to the top of the request, stress their weights and ask again for a complete final draft.",
+          "correct": false,
+          "reason": "Clearer emphasis can help, but it gives no inspectable step that tests the result against each rule."
         }
       ],
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"

@@ -4,84 +4,84 @@
   "questions": [
     {
       "id": "prompt-diagnosis-and-iteration-q001",
-      "scenario": "A property manager asks Claude to \"look at\" a tenant's complaint letter. Claude returns a description of the complaint and its main points. The manager wanted a reply ready to send. What is the best explanation and fix?",
+      "scenario": "A property manager pastes a tenant's long complaint about heating into Claude and writes, \"Can you look at this?\" Claude returns a tidy summary of the complaint and its main points. The manager, who handles forty flats and had already read the letter, wanted a reply that offers a repair visit next week. What best explains the result and fixes it?",
       "select": 1,
       "options": [
         {
-          "text": "The model is too weak for letters: switch to the most capable model and send the same request.",
+          "text": "Claude lacked a role. Say that it is an experienced property manager who handles tenant relations, and send the letter again.",
           "correct": false,
-          "reason": "A stronger model still has to guess what \"look at\" means."
+          "reason": "A role can shape the tone, but it still would not say that a reply is the wanted product."
         },
         {
-          "text": "The letter was too long: cut it down to the key sentences and send the same request again.",
+          "text": "Claude lacked background. Add the building's history, the heating contract and earlier letters from this tenant, then ask again.",
           "correct": false,
-          "reason": "Length was not the problem; the summary shows that Claude read the letter."
+          "reason": "Background may improve a reply, but the request still names no action to take with it."
         },
         {
-          "text": "The instruction was unclear about the action: ask for a reply to the tenant and say what it should achieve.",
+          "text": "The action was left open. Ask for a reply to the tenant, and say that it should offer a repair visit next week.",
           "correct": true,
-          "reason": "\"Look at\" names no deliverable. Saying that a reply is wanted and what it should do closes exactly this gap."
+          "reason": "\"Look at\" names no deliverable, so a summary was a fair reading; naming the reply and its aim closes that gap."
         },
         {
-          "text": "The chat had no role: tell Claude that it is an experienced property manager and ask again.",
+          "text": "The long letter drew attention to itself. Put the question after it and ask Claude to concentrate on what needs action.",
           "correct": false,
-          "reason": "A role does not say that the wanted product is a reply."
+          "reason": "Order helps with long material, but \"what needs action\" still does not ask for a letter to the tenant."
         }
       ],
       "source": "https://claude.com/resources/articles/best-practices-for-prompt-engineering"
     },
     {
-      "id": "prompt-diagnosis-and-iteration-q002",
-      "scenario": "A marketing assistant has spent twenty messages steering a product description. Two directions were tried and dropped, and Claude now mixes them into every new version, although she corrected this twice. What should she do?",
+      "id": "prompt-diagnosis-and-iteration-q004",
+      "scenario": "A claims team uses one prompt to pull the policy number, date and damage type from incoming emails. It worked on the ten test emails, but now fails on messages that quote an earlier thread, taking the old date. The team lead has added a sentence telling Claude to use the newest message, and the failing example now works. What should she do before rolling it out?",
       "select": 1,
       "options": [
         {
-          "text": "Start a new chat with one improved request that states the chosen direction and what she learned.",
+          "text": "Run the failing email several more times, and release the change once the newest date is returned on each of those runs.",
+          "correct": false,
+          "reason": "This shows that one case is stable but not whether the new sentence broke other cases."
+        },
+        {
+          "text": "Rerun the earlier test emails together with several quoted-thread ones, and compare every field with the known values.",
           "correct": true,
-          "reason": "The old attempts stay in the context and keep influencing the answer. A fresh start removes them and keeps the lesson."
+          "reason": "A fix for one failure can change other results, so the old cases and the new kind need testing together."
         },
         {
-          "text": "Send a third correction that describes both dropped directions in detail and forbids them.",
+          "text": "Ask Claude to review the revised prompt for ambiguity and apply its suggested wording before the team starts using it.",
           "correct": false,
-          "reason": "Describing the dropped directions again puts even more of them into the context."
+          "reason": "A review may improve wording, but only results on real emails show how the prompt behaves."
         },
         {
-          "text": "Accept the latest version and remove the unwanted parts by hand every time it happens.",
+          "text": "Release it and have staff report wrong fields for two weeks, then refine the prompt from the errors that they collect.",
           "correct": false,
-          "reason": "This may rescue one text, but every further version brings the mixture back."
-        },
-        {
-          "text": "Raise the effort level and continue in the same chat with the same request as before.",
-          "correct": false,
-          "reason": "More thinking works on the same cluttered context and the same unclear history."
+          "reason": "This tests on live claims, and a wrong date that nobody notices would be processed."
         }
       ],
-      "source": "https://code.claude.com/docs/en/best-practices"
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
     },
     {
       "id": "prompt-diagnosis-and-iteration-q003",
-      "scenario": "A support team lead tests a prompt for short chat replies. The answers are accurate and in the right tone, but each takes too long to appear for live chat. The prompt is clear and already asks for brief replies. What should he try next?",
+      "scenario": "A support team lead tests a prompt for live chat replies on a highly capable model at high effort. The answers are accurate and in the right tone, but customers wait too long for them. The prompt is clear, includes two short examples and already asks for brief replies, which it gets. Most questions concern opening times and parcel status. What should he try next?",
       "select": 1,
       "options": [
         {
-          "text": "Add more detail to the prompt about how important fast replies are to the customers.",
+          "text": "Tighten the prompt with a firm word limit for each reply, so that there is less text to generate before the customer sees it.",
           "correct": false,
-          "reason": "The prompt is already clear and asks for brevity; stressing speed does not change how fast the model works."
+          "reason": "Replies are already brief, so a tighter limit gains little and may cut needed information."
         },
         {
-          "text": "Add several long example replies so that Claude learns the wanted style more exactly.",
+          "text": "Remove the two examples and the explanations from the prompt, so that the model has less to read before it can answer.",
           "correct": false,
-          "reason": "Tone is already right, and more material does not solve the waiting time."
+          "reason": "This saves little, and tone and accuracy that the examples support may suffer."
         },
         {
-          "text": "Test a faster model on the same examples and compare quality and response time.",
+          "text": "Run the same test set at lower effort and on a faster model, and compare reply quality with the time each one takes.",
           "correct": true,
-          "reason": "Not every failed requirement is a prompt problem. Speed can often be improved more easily by choosing another model."
+          "reason": "The prompt already works; the delay on simple questions points to model and effort, which a comparison can settle."
         },
         {
-          "text": "Ask for every reply in two words so that there is as little text to produce as possible.",
+          "text": "Ask for a short holding line first and the full answer in a second message, so that the customer sees something sooner.",
           "correct": false,
-          "reason": "This would probably destroy the accurate, helpful replies, and nobody has shown that length causes the delay."
+          "reason": "This hides part of the wait but adds a step and leaves the slow setting in place."
         }
       ],
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview"
