@@ -677,3 +677,11 @@ test("#169 AC13 the documentation describes the quiz and Practice mode", () => {
   const doc = read(DOC).replace(/\s+/g, " ");
   for (const need of [/Quiz/, /Practice mode/, /Show answer/, /Check/]) assert.match(doc, need);
 });
+
+// ---- #171: Exam practice, the ordinary quiz questions ----
+
+test("#171 the phone app guide no longer says that the quiz questions are not written", () => {
+  const doc = read(DOC).replace(/\s+/g, " ");
+  assert.match(doc, /## Exam practice/);
+  assert.doesNotMatch(doc, /quiz questions are not written/i);
+});

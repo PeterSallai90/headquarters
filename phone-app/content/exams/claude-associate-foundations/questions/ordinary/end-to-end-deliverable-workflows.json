@@ -1,0 +1,95 @@
+{
+  "skill": "end-to-end-deliverable-workflows",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "end-to-end-deliverable-workflows-q004",
+      "scenario": "A nonprofit director asks for a plan to raise the share of volunteers still active after three months from 40 to 60 per cent by June. She attaches the sign-up and attendance lists, states the budget and says the board wants options in six weeks. Her brief has been agreed with the board. What should happen first?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Have Claude analyse the lists to see when, and among which groups, volunteers stop coming.",
+          "correct": true,
+          "reason": "Goal, measure, limits and data are settled, so the work can start with the evidence."
+        },
+        {
+          "text": "Have Claude interview her about what growth should mean and agree a measure before any analysis.",
+          "correct": false,
+          "reason": "The measure and date are already agreed, so this reopens a settled question."
+        },
+        {
+          "text": "Ask each board member for their own goals and merge them into a new brief before Claude starts.",
+          "correct": false,
+          "reason": "The board has agreed the brief; collecting goals again costs weeks."
+        },
+        {
+          "text": "Run research on volunteering in general first, and turn to her lists once the field is understood.",
+          "correct": false,
+          "reason": "General studies cannot show where her own volunteers drop out, which the lists can."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/project-planning-and-delegation"
+    },
+    {
+      "id": "end-to-end-deliverable-workflows-q002",
+      "scenario": "A café owner asks Claude what she needs for outdoor seating. The answer is detailed, cites links and mixes rules that seem to come from different towns. She had mentioned her street but not the town. A supplier offers a discount on furniture if she orders this week. What should she do before ordering? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Ask Claude to remove anything that looks as if it belongs elsewhere, and follow the rules that remain.",
+          "correct": false,
+          "reason": "Editing the answer does not show that what is left applies in her town."
+        },
+        {
+          "text": "Confirm the permit, size and fee rules with the town's own office or website before committing money.",
+          "correct": true,
+          "reason": "She will spend on the basis of these rules, so the authority that sets them must confirm them."
+        },
+        {
+          "text": "Ask again stating the town, the type of business, the seating planned and when she wants to open.",
+          "correct": true,
+          "reason": "The mixed rules follow from missing context, which this supplies."
+        },
+        {
+          "text": "Open the cited links and rely on the rules whose pages clearly support what the answer says about them.",
+          "correct": false,
+          "reason": "A page can support a statement and still be the rule of another town."
+        },
+        {
+          "text": "Order furniture that meets the strictest of the listed rules, so that it will satisfy whichever one applies.",
+          "correct": false,
+          "reason": "The town may refuse the permit or require something that none of the listed rules mention."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-for-small-businesses/researching-with-ai"
+    },
+    {
+      "id": "end-to-end-deliverable-workflows-q003",
+      "scenario": "A marketing analyst must recommend next year's budget split by Monday. Claude has produced market research with cited sources. She also has a 2,000-row customer survey export, with some questions skipped by many respondents. Her manager favours spending more on events. What is the right next step before recommendations are written?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Paste the survey rows into the chat and ask Claude for the main themes and percentages to set beside the research.",
+          "correct": false,
+          "reason": "Figures estimated from pasted text are not computed reliably from the whole file."
+        },
+        {
+          "text": "Draft from the cited research, open its sources to confirm them, then add survey results that support each point.",
+          "correct": false,
+          "reason": "This checks one input only and picks survey results to fit conclusions already drawn."
+        },
+        {
+          "text": "Analyse the survey with code, check the results and skipped answers, then combine them with the checked research.",
+          "correct": true,
+          "reason": "Her customer data must be computed and checked before it can carry advice alongside outside findings."
+        },
+        {
+          "text": "Ask Claude to build the case for more event spending from both sources, so that her manager can respond to it.",
+          "correct": false,
+          "reason": "Starting from the preferred answer turns analysis into support for a view."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude"
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "skill": "review-depth-and-escalation",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "review-depth-and-escalation-q001",
+      "scenario": "A bank's service team uses Claude to draft answers to customers about loan hardship. One draft tells a customer that he does not qualify for a payment break, citing the bank's rules correctly as far as the advisor can see. The advisor on duty joined last month, has not been trained on eligibility, and the customer expects an answer today. What should happen?",
+      "select": 1,
+      "options": [
+        {
+          "text": "The advisor compares the draft line by line with the written rules, and sends it if each statement matches them.",
+          "correct": false,
+          "reason": "Matching text to rules is not judgment on eligibility, which this advisor is not trained to make."
+        },
+        {
+          "text": "The draft goes out today, marked as provisional, with an invitation to ask for a human review if he disagrees.",
+          "correct": false,
+          "reason": "The refusal reaches him before any qualified review, and the burden moves to the customer."
+        },
+        {
+          "text": "A trained colleague checks a weekly sample of such drafts, while this one is sent with a note that AI helped.",
+          "correct": false,
+          "reason": "Sampling after sending does not review this decision before it affects the customer."
+        },
+        {
+          "text": "A trained colleague with power to change it reviews it first, he is told AI was used and he hears today about timing.",
+          "correct": true,
+          "reason": "Refusing a payment break is a high-risk credit decision: it needs qualified review before delivery and disclosure."
+        }
+      ],
+      "source": "https://www.anthropic.com/legal/aup"
+    },
+    {
+      "id": "review-depth-and-escalation-q004",
+      "scenario": "A team lead has Claude word a reminder to her five colleagues that it is their turn to bring cake on Friday. She gave the day and the names in one line, and the draft is four sentences long. A mistake would be put right with a second message. Her company has lately stressed checking AI text, and she has a budget due today. What review fits?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Read it through once herself for obvious slips and send it.",
+          "correct": true,
+          "reason": "The stakes are trivial and a slip is easily put right, so a quick read is enough."
+        },
+        {
+          "text": "Check each date and name against the team calendar and staff list, then send it.",
+          "correct": false,
+          "reason": "She typed the few facts herself and sees them all at a glance, so record checks add nothing."
+        },
+        {
+          "text": "Have the department manager approve it before it goes out to the team.",
+          "correct": false,
+          "reason": "Approval is for matters with real consequences; this would take time from two people."
+        },
+        {
+          "text": "Have a second colleague read it for clarity and tone before it goes out.",
+          "correct": false,
+          "reason": "Four lines to her own team do not need another reader."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    },
+    {
+      "id": "review-depth-and-escalation-q005",
+      "scenario": "A property officer has Claude fill the approved water shut-off notice with dates and street names from a contractor's schedule. It goes to 400 tenants, some of whom rely on home care and will arrange help around those dates. The draft reads well and the approved wording is unchanged. What review fits?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Read it through once herself for obvious slips and send it.",
+          "correct": false,
+          "reason": "A wrong date reads as smoothly as a right one, so reading alone cannot find it."
+        },
+        {
+          "text": "Check each date and street name against the contractor's schedule, then send it.",
+          "correct": true,
+          "reason": "The filled-in facts are what can be wrong and what people will act on, and the source settles them."
+        },
+        {
+          "text": "Have the department manager approve it before it goes out to the tenants.",
+          "correct": false,
+          "reason": "The wording is already approved, and another signature does not compare the dates with the schedule."
+        },
+        {
+          "text": "Have a second colleague read it for clarity and tone before it goes out.",
+          "correct": false,
+          "reason": "Clarity and tone come from the approved text; the risk lies in the inserted details."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    }
+  ]
+}

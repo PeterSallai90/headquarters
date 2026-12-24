@@ -1,0 +1,123 @@
+{
+  "skill": "prompt-construction",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "prompt-construction-q005",
+      "scenario": "An office manager wants a short message telling twelve colleagues that the shared fridge will be emptied on Friday at four and that labelled food may stay. She knows all the facts, will read the draft before posting it and needs it in the next few minutes. A colleague says a good prompt always has a role, examples and a set structure. What should she type?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Two sentences asking for a short, friendly note with the day, the time and the rule about labelled food.",
+          "correct": true,
+          "reason": "The task is small and the facts fit in two sentences, so a plain request is enough and she can fix the draft at once."
+        },
+        {
+          "text": "A full prompt with a role, background on the office, two sample notices and the layout that the note should have.",
+          "correct": false,
+          "reason": "These help where quality or consistency is at stake, which a one-off fridge note does not call for."
+        },
+        {
+          "text": "A request that Claude first interview her about the audience, tone and goals before it writes anything at all.",
+          "correct": false,
+          "reason": "She already knows everything the note needs, so questions only delay it."
+        },
+        {
+          "text": "A request for three versions in different tones, followed by a second prompt asking Claude to rank them.",
+          "correct": false,
+          "reason": "Comparing versions costs more time than reading and adjusting one short note."
+        }
+      ],
+      "source": "https://claude.com/resources/articles/best-practices-for-prompt-engineering"
+    },
+    {
+      "id": "prompt-construction-q002",
+      "scenario": "A procurement lead pastes three long supplier proposals into one message, with her own notes and scoring priorities scattered between them. In the answer, Claude treats a delivery promise written by one supplier as if it were her own requirement, and says little about her priorities. She will run the same comparison again next quarter with new proposals. How should she rebuild the request? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Wrap each proposal, her notes and her instructions in separate labelled tags, and say which of them sets the requirements.",
+          "correct": true,
+          "reason": "The supplier's sentence was read as her wish because nothing marked whose text was whose."
+        },
+        {
+          "text": "Send each proposal in its own message with the priorities repeated, and ask for a short assessment after every one.",
+          "correct": false,
+          "reason": "This separates the suppliers but judges each alone, and her notes can still blend with proposal text."
+        },
+        {
+          "text": "Put the long proposals near the top of the message and place her priorities and the comparison question after them.",
+          "correct": true,
+          "reason": "With long documents, the request after the material helps Claude answer her question and keep her priorities in view."
+        },
+        {
+          "text": "Summarise each proposal herself into a short table of prices and dates, then ask Claude to compare the three tables.",
+          "correct": false,
+          "reason": "Her own summaries may drop terms that matter and repeat this work by hand every quarter."
+        },
+        {
+          "text": "Add a line telling Claude that supplier statements are claims to be assessed, while keeping the message arranged as it is.",
+          "correct": false,
+          "reason": "A sensible rule, but Claude still cannot tell reliably which sentences are supplier statements."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "prompt-construction-q003",
+      "scenario": "A training coordinator wants ten quiz items for new warehouse staff and gives Claude one sample item about forklift parking that she likes. All ten items that come back are about forklifts and follow the sample's wording closely. The course covers lifting, spills and fire exits too. The quiz will run on tablets, and she needs the items by Thursday. What should she change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Remove the sample and describe the wanted item in words: its length, the number of answers and the level of difficulty expected.",
+          "correct": false,
+          "reason": "A description may stop the copying, but it loses her working model and still names no topics."
+        },
+        {
+          "text": "Keep the sample, ask for thirty items instead of ten, and then pick those that cover the other parts of the course herself.",
+          "correct": false,
+          "reason": "More items do not say which topics are wanted, and the sample still pulls towards forklifts."
+        },
+        {
+          "text": "Keep the sample and add an instruction that no more than three of the ten items may deal with forklifts or vehicle movement.",
+          "correct": false,
+          "reason": "This caps one topic but does not say what the other seven should cover."
+        },
+        {
+          "text": "Give a few samples from different parts of the course and say what they share and which features are free to vary.",
+          "correct": true,
+          "reason": "Claude copied the accidental features of a single sample; varied ones show the pattern while the course topics change."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "prompt-construction-q004",
+      "scenario": "A clinic manager asks Claude for a leaflet for patients to read at home after a day procedure, adding only \"Do not use medical terms.\" The draft avoids the terms but drops the list of symptoms that should make a patient call the clinic. Patients are often tired when they read it, and the clinic prints it on one side of a page. Which instruction works better?",
+      "select": 1,
+      "options": [
+        {
+          "text": "\"Use plain words and keep it to one side of a page. Include every point from our clinical discharge notes, in the same order.\"",
+          "correct": false,
+          "reason": "Keeping every clinical point may crowd out the warnings on one page and ignores what a tired reader needs."
+        },
+        {
+          "text": "\"Patients read this at home, often tired. Use everyday words, and make it clear which symptoms mean they should call us.\"",
+          "correct": true,
+          "reason": "It gives the reader, the situation and what must be in it, so plain wording no longer costs the warning signs."
+        },
+        {
+          "text": "\"Write for a reader aged about twelve. Use short sentences, explain any medical word in brackets and use a friendly tone.\"",
+          "correct": false,
+          "reason": "The reading level helps, but nothing tells Claude that the warning symptoms must be included."
+        },
+        {
+          "text": "\"Use a heading for each stage of recovery, with bullet points under it, and avoid technical language wherever possible.\"",
+          "correct": false,
+          "reason": "A structure by stage is readable but still does not ask for the reasons to call the clinic."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    }
+  ]
+}

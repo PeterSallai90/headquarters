@@ -1,0 +1,90 @@
+{
+  "skill": "output-adaptation-and-format",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "output-adaptation-and-format-q004",
+      "scenario": "During a phone call a sales coordinator has to tell a customer the difference between two of the company's delivery options. She has the one-page terms open and wants to ask Claude, check the answer against the page and say it in her own words. Nothing needs to be kept or shared. Which form should she ask for?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A few sentences in the chat that set out the main differences between the two delivery options.",
+          "correct": true,
+          "reason": "A short answer used once and at once belongs in the chat, where she can read and check it quickly."
+        },
+        {
+          "text": "An artifact with a comparison table that she can revise, keep and share with colleagues later on.",
+          "correct": false,
+          "reason": "An artifact suits substantial content that will be reused, which this is not."
+        },
+        {
+          "text": "A downloadable document that lays out both options under headings and quotes the terms for each one.",
+          "correct": false,
+          "reason": "Opening and searching a file is slower than reading a few lines during a call."
+        },
+        {
+          "text": "A one-page slide in the company layout, made with a Skill, that shows the two options side by side.",
+          "correct": false,
+          "reason": "A polished layout serves an audience that will see it; the customer only hears her."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them"
+    },
+    {
+      "id": "output-adaptation-and-format-q002",
+      "scenario": "A training lead is writing a two-page onboarding guide with Claude. She will revise it over several days, send it to two colleagues for comments and then give it to new hires. So far each revision appears as a new full message, and she has twice copied an outdated version by mistake. Which form fits the work best?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A Project for onboarding, with the guide's latest text pasted into the instructions after each round of changes.",
+          "correct": false,
+          "reason": "A Project keeps context across chats, but instructions are not a place to edit a document."
+        },
+        {
+          "text": "An artifact, where the guide stands apart from the chat and is revised in place and shared from there.",
+          "correct": true,
+          "reason": "It is substantial content that will be revised and reused, and one standing version avoids old copies."
+        },
+        {
+          "text": "A chat in which Claude returns just the changed paragraphs, which she merges into her own master copy.",
+          "correct": false,
+          "reason": "This shortens messages but leaves her merging by hand, where old text can slip in again."
+        },
+        {
+          "text": "A downloadable file created afresh after each revision, named with the date and version number.",
+          "correct": false,
+          "reason": "Dated files help track versions but still pile up copies during several days of editing."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them"
+    },
+    {
+      "id": "output-adaptation-and-format-q003",
+      "scenario": "An engineer has Claude's detailed technical report on a server outage, ordered as timeline, root cause and fix. The managing director, who has no technical background, must decide by tomorrow whether to pay for a backup system. The engineer's colleagues have praised the report's accuracy. What should the engineer ask Claude to do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Condense the report to one page that keeps the same order, with each technical term explained in brackets.",
+          "correct": false,
+          "reason": "The order still serves engineers, and the decision and its cost do not come first."
+        },
+        {
+          "text": "Put a plain summary of the outage at the top of the report and keep the full text below for reference.",
+          "correct": false,
+          "reason": "A summary of what happened is not a case for the decision the director has to make."
+        },
+        {
+          "text": "Recast it for the director around the decision: recommendation, cost and risk on one page, which he then checks.",
+          "correct": true,
+          "reason": "The reader and purpose changed, so content and order must too, and the check guards the facts."
+        },
+        {
+          "text": "Turn the report into a short slide set with a diagram of the failure and a timeline of the outage.",
+          "correct": false,
+          "reason": "Visuals may help understanding, but the focus stays on the failure instead of the choice."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-description"
+    }
+  ]
+}

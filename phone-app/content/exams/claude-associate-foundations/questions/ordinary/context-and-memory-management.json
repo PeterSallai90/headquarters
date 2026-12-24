@@ -1,0 +1,90 @@
+{
+  "skill": "context-and-memory-management",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "context-and-memory-management-q001",
+      "scenario": "A researcher has worked with Claude in one chat for nine days on a survey study, pasting drafts, data notes and several abandoned ideas. Claude now suggests an analysis that contradicts the sampling decision made on the first day. The work continues for another week, and the decision still appears when she scrolls up. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Restate the sampling decision in her next message and continue, since the rest of the history is still available there.",
+          "correct": false,
+          "reason": "Other early decisions are buried in the same way, and the chat keeps growing for a week."
+        },
+        {
+          "text": "Paste the entire chat into a new conversation, so that the new one starts with the same detail as this one.",
+          "correct": false,
+          "reason": "The clutter and abandoned ideas move across with it."
+        },
+        {
+          "text": "Collect the decisions, current state and open points in a short summary, and continue from that in a fresh chat.",
+          "correct": true,
+          "reason": "A long, cluttered context buries early decisions; a summary of what still holds puts them in clear view."
+        },
+        {
+          "text": "Start a new chat with the latest draft, and let Claude infer the earlier decisions from the text itself.",
+          "correct": false,
+          "reason": "A draft does not reliably show why the sample was chosen or what was rejected."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/working-memory"
+    },
+    {
+      "id": "context-and-memory-management-q004",
+      "scenario": "A trainer has exchanged about a dozen short messages with Claude about one workshop agenda, and Claude is following her decisions well. One change is left: moving the lunch break. A colleague advises her to start a fresh chat with a summary first, because long chats can drift. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Ask for the change in the same chat, which is still short and on track.",
+          "correct": true,
+          "reason": "There is no sign of drift and the history is small, so restarting would only cost time."
+        },
+        {
+          "text": "Write a summary of the decisions and continue from it in a new chat, as the colleague advises.",
+          "correct": false,
+          "reason": "A summary and restart helps a long or confused chat, which this is not."
+        },
+        {
+          "text": "Save the agenda and the decisions to a new Project and make the change in a chat there.",
+          "correct": false,
+          "reason": "A Project is for work that continues across chats; one change is left."
+        },
+        {
+          "text": "Turn on memory and ask Claude to remember the decisions before she asks for the change.",
+          "correct": false,
+          "reason": "The decisions are already in this chat, so memory adds nothing to the last edit."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/working-memory"
+    },
+    {
+      "id": "context-and-memory-management-q003",
+      "scenario": "A sales manager moved from the northern to the southern region last month. Claude still writes her proposals with northern prices and references, even in new chats outside any Project. She has not attached an old price file, and the proposals are otherwise good. A large one is due on Friday. What is the right action?",
+      "select": 1,
+      "options": [
+        {
+          "text": "State the new region at the start of each proposal request, so that the current fact overrides the older one.",
+          "correct": false,
+          "reason": "This may work when she remembers it, but the outdated detail keeps affecting other requests."
+        },
+        {
+          "text": "Look at what memory holds about her work and correct or delete the entry about the old region.",
+          "correct": true,
+          "reason": "New chats with no old files still use it, which points to saved memory as the source."
+        },
+        {
+          "text": "Write her proposals in incognito chats from now on, so that no earlier detail can enter the drafts.",
+          "correct": false,
+          "reason": "This loses useful context and history, and the wrong entry remains."
+        },
+        {
+          "text": "Delete the old chats about northern customers, so that Claude has nothing from that region to draw on.",
+          "correct": false,
+          "reason": "Removing chats by hand is incomplete while the saved memory entry can still hold the region."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context"
+    }
+  ]
+}

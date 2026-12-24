@@ -1,0 +1,123 @@
+{
+  "skill": "capability-selection",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "capability-selection-q001",
+      "scenario": "A regional manager writes a store report every week for several months. Each time she opens a new chat, attaches the same price list and style notes and explains the background again. The price list changes quarterly. Her colleagues write their own reports differently, and she would like less repetition before the holiday season. What should she set up?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A Project for the report, holding the price list and style notes as knowledge and the background as instructions.",
+          "correct": true,
+          "reason": "The same files and background are needed in every chat on one piece of work, which a Project keeps available."
+        },
+        {
+          "text": "A Skill that describes how the report is written, while she continues to attach the price list to each new chat.",
+          "correct": false,
+          "reason": "A Skill carries the method, but she would still supply the files and background each week."
+        },
+        {
+          "text": "A single long chat for the season, adding each week's numbers beneath the files she attached at the start.",
+          "correct": false,
+          "reason": "Old weeks pile up in the context, and the chat gets harder to steer over months."
+        },
+        {
+          "text": "Memory, after telling Claude to remember the price list, the style notes and the background for later chats.",
+          "correct": false,
+          "reason": "Memory is not a controlled store for reference files that change each quarter."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/9517075-what-are-projects"
+    },
+    {
+      "id": "capability-selection-q005",
+      "scenario": "A strategy analyst is about to join a meeting and needs to know whether a named competitor announced a new price this week. The firm's own announcement would settle it. Her plan includes web search and Research, and her director likes thorough reports with many citations. What should she use?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A chat with web search, then opening the competitor's announcement that the answer links to.",
+          "correct": true,
+          "reason": "One current fact with one deciding source needs a quick search, not a long investigation."
+        },
+        {
+          "text": "Research, so that a series of linked searches produces a cited report on the competitor and its market.",
+          "correct": false,
+          "reason": "Research takes longer and suits broad questions; she needs one fact before a meeting."
+        },
+        {
+          "text": "A new Project for competitor tracking, holding her notes and instructions on which sources to trust.",
+          "correct": false,
+          "reason": "A lasting setup does not help to find this week's announcement."
+        },
+        {
+          "text": "A chat without web search, asking what Claude knows about the competitor's most recent pricing.",
+          "correct": false,
+          "reason": "Claude's training cannot be relied on for something announced this week."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/11095361-when-should-i-use-web-search-extended-thinking-and-research"
+    },
+    {
+      "id": "capability-selection-q003",
+      "scenario": "A logistics planner has a file of 30,000 delivery records from four depots and wants the average delay per depot and a chart for Monday's meeting. Some rows have blank arrival times. She has a Project with last year's performance reports, and the file is small enough to upload. Which approach should she use?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Add the file to her performance Project and ask Claude to read it alongside last year's reports and summarise delays.",
+          "correct": false,
+          "reason": "Project knowledge gives context, but reading rows does not compute exact averages."
+        },
+        {
+          "text": "Paste a representative sample of a few hundred rows and ask Claude to estimate the averages and describe the chart.",
+          "correct": false,
+          "reason": "An estimate from a sample is not the figure per depot that she needs."
+        },
+        {
+          "text": "Ask Claude to write spreadsheet formulas for the averages and chart, then apply them herself to the full file.",
+          "correct": false,
+          "reason": "This can work, but it adds manual steps although Claude can run the analysis on the file."
+        },
+        {
+          "text": "Upload the file and have Claude analyse it with code execution, stating how blank arrival times were treated.",
+          "correct": true,
+          "reason": "The figures must be computed from every row, and the blanks affect the result."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude"
+    },
+    {
+      "id": "capability-selection-q004",
+      "scenario": "A project coordinator wants to ask Claude what was agreed with a supplier. The agreements are spread over a shared Drive folder and her own email, are amended often and sometimes exist in several versions. Last month she quoted an outdated delivery term to a customer. Her organisation allows connectors. Which two things serve this need? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Upload the current contracts from the folder into a Project and refresh the uploads at the start of each month.",
+          "correct": false,
+          "reason": "A monthly copy lags behind frequent amendments, which caused last month's mistake."
+        },
+        {
+          "text": "Keep one long chat per supplier where she records each amendment as it arrives and asks questions about it.",
+          "correct": false,
+          "reason": "This depends on her entering every change and is not the source of record."
+        },
+        {
+          "text": "Connect Drive and Gmail, so that Claude searches the files and messages as they stand when she asks.",
+          "correct": true,
+          "reason": "The agreements live in two services and change often, so current access is needed."
+        },
+        {
+          "text": "Turn on memory, so that terms discussed in earlier chats are carried into her later questions.",
+          "correct": false,
+          "reason": "Remembered terms can be outdated and say nothing about amendments made elsewhere."
+        },
+        {
+          "text": "Ask for the source document or email and its date behind each term, and open it before quoting.",
+          "correct": true,
+          "reason": "Several versions exist, so she needs to see that the term quoted is the latest one."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities"
+    }
+  ]
+}

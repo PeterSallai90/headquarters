@@ -1,0 +1,118 @@
+{
+  "skill": "policy-ethics-and-diligence",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "policy-ethics-and-diligence-q007",
+      "scenario": "A consultant used Claude to tidy the wording of an agenda for an internal team meeting and then read it through. Her firm's AI policy requires disclosure on client deliverables and published material and asks nothing for internal notes. A colleague says all AI help must be declared. What does she need to do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Send the agenda as it is, since no statement is called for here, and stay responsible for it.",
+          "correct": true,
+          "reason": "The policy covers this case, nobody is misled about anything that matters and she has read the text."
+        },
+        {
+          "text": "Add a statement of AI use and ask colleagues to verify the times and items before relying on them.",
+          "correct": false,
+          "reason": "This adds a warning the policy does not ask for and passes her own checking to others."
+        },
+        {
+          "text": "Ask the policy owner for a ruling before sending, since her colleague reads the rule differently.",
+          "correct": false,
+          "reason": "The policy is clear on internal notes, so there is no gap for the owner to fill."
+        },
+        {
+          "text": "Rewrite the agenda without Claude, so that the question of declaring its use does not arise.",
+          "correct": false,
+          "reason": "The use is allowed, so redoing the work only wastes time."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    },
+    {
+      "id": "policy-ethics-and-diligence-q006",
+      "scenario": "A manager learns that two staff use their personal Claude accounts to draft funding letters that include donor details. The company has a governed account, but new uses there need an approval that takes three weeks, and the letters are good. The AI policy forbids personal accounts for work. What should the manager do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Remind the team that personal accounts are forbidden and ask each person to confirm compliance in writing.",
+          "correct": false,
+          "reason": "The rule was known; the slow route that drove people around it remains."
+        },
+        {
+          "text": "Allow personal accounts for this task if donor names are removed, until the approval has come through.",
+          "correct": false,
+          "reason": "This sets aside the policy and still puts work data outside the governed account."
+        },
+        {
+          "text": "Stop the personal use, report it and the slow route to the policy owner, and seek fast approval on the company account.",
+          "correct": true,
+          "reason": "Donor details have already been outside the governed account, so the use is reported; a quick approved route removes its cause."
+        },
+        {
+          "text": "Suspend AI drafting of funding letters until the policy owner has reviewed the whole policy.",
+          "correct": false,
+          "reason": "This removes a useful task although an approved account exists, and may push use further out of sight."
+        }
+      ],
+      "source": "https://academy.claude.com/tutorials/claude-for-nonprofits-data-handling-and-your-ai-use-policy"
+    },
+    {
+      "id": "policy-ethics-and-diligence-q003",
+      "scenario": "A recruiter notices that Claude's shortlist summaries describe candidates with career breaks in cooler terms than others with similar experience. The AI policy permits summaries and says nothing about tone or bias. Hiring managers find them useful, and the next shortlist is due on Wednesday. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Continue using them as the policy allows, and remind hiring managers to read the full applications as well.",
+          "correct": false,
+          "reason": "The known slant still shapes first impressions, and nobody has raised it for a rule."
+        },
+        {
+          "text": "Add an instruction to ignore career breaks, check that the wording improves and carry on with the shortlist.",
+          "correct": false,
+          "reason": "This may help, but it leaves the earlier effect unexamined and the gap in policy unreported."
+        },
+        {
+          "text": "Remove career dates from the applications before Claude summarises them, so that breaks cannot influence the wording.",
+          "correct": false,
+          "reason": "Masking changes the record and does not show that the summaries are now fair."
+        },
+        {
+          "text": "For this shortlist, check each summary against the job criteria and the application, and report the pattern.",
+          "correct": true,
+          "reason": "Silence in the policy does not make unequal treatment acceptable; fix the current list and raise the rule."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-for-k-12-educators/ethics-responsible-use"
+    },
+    {
+      "id": "policy-ethics-and-diligence-q004",
+      "scenario": "A team lead finds that staff send Claude's draft replies to the public without reading them properly. The AI policy clearly requires review, and staff have signed it. Asked why, they say they are unsure what to check and the queue is long. One wrong reply about fees has already gone out. What is the best corrective action?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Remind the team of the review rule and have each person confirm again in writing that they will follow it.",
+          "correct": false,
+          "reason": "They know the rule; what they lack is a way to carry it out."
+        },
+        {
+          "text": "Have the lead approve every reply before it goes out, in place of review by the person who drafted it.",
+          "correct": false,
+          "reason": "This creates a bottleneck and staff still do not learn how to review."
+        },
+        {
+          "text": "Train them to review with a short checklist of facts, fees and tone, and check early replies with them.",
+          "correct": true,
+          "reason": "The rule is clear but the skill is missing, so practice with feedback closes the gap."
+        },
+        {
+          "text": "Limit Claude to a small set of routine questions, where mistakes in unread replies would matter less.",
+          "correct": false,
+          "reason": "Unread replies would still go out against the policy, and the skill gap remains."
+        }
+      ],
+      "source": "https://academy.claude.com/tutorials/claude-for-nonprofits-data-handling-and-your-ai-use-policy"
+    }
+  ]
+}

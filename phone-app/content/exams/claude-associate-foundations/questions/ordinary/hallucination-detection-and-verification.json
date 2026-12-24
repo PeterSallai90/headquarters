@@ -1,0 +1,123 @@
+{
+  "skill": "hallucination-detection-and-verification",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "hallucination-detection-and-verification-q001",
+      "scenario": "A museum researcher asks Claude for background on a local potter and gets a note with three references, each with author, title and year. The first cannot be found in the library catalogue. The other two have familiar author names. The note goes into a printed exhibition catalogue next week, and the designer is waiting for the text. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Find the other two in the library catalogue by title, then print the claims that the note assigns to them.",
+          "correct": false,
+          "reason": "Finding that a work exists does not show that it says what the note claims."
+        },
+        {
+          "text": "Ask Claude to check the three references, correct any that are wrong and confirm which of them it is certain about.",
+          "correct": false,
+          "reason": "Claude's confirmation comes from the same source as the error and is not independent."
+        },
+        {
+          "text": "Keep the claims, drop the reference list and state in the catalogue that the text was prepared from general sources.",
+          "correct": false,
+          "reason": "The claims may be invented too, and removing references only hides that they are unsupported."
+        },
+        {
+          "text": "Look up each of the three, read what they say on each claim and print only the claims that a found source supports.",
+          "correct": true,
+          "reason": "One missing reference casts doubt on the others, and printed claims need sources that exist and support them."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/next-token-prediction"
+    },
+    {
+      "id": "hallucination-detection-and-verification-q002",
+      "scenario": "A policy officer asks Claude to summarise a 90-page consultation report for a minister's briefing due on Friday. She must be able to defend every statement if challenged, and the report is silent on rural areas, which the minister tends to ask about. The summary should fit two pages. Which instructions to Claude help most? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Tell it to say plainly where the report gives no information on a point the briefing would be expected to cover.",
+          "correct": true,
+          "reason": "The report is silent on rural areas, and permission to say so reduces the pull to fill the gap."
+        },
+        {
+          "text": "Ask it to add relevant background from general knowledge where the report is thin, in a clearly separate section.",
+          "correct": false,
+          "reason": "Labelled background still cannot be defended from the report and may be out of date."
+        },
+        {
+          "text": "Ask for a word-for-word quotation from the report behind each statement, and have statements without one removed.",
+          "correct": true,
+          "reason": "Quotations can be compared with the report, so each statement becomes checkable and defensible."
+        },
+        {
+          "text": "Ask it to reread the report after drafting and correct any statement that it now finds to be weakly supported.",
+          "correct": false,
+          "reason": "A second pass can help, but it leaves her nothing to trace each statement with."
+        },
+        {
+          "text": "Ask for the page range that each section of the summary draws on, listed under the section heading.",
+          "correct": false,
+          "reason": "A range for a section does not show which statements the report actually supports."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    },
+    {
+      "id": "hallucination-detection-and-verification-q005",
+      "scenario": "A finance assistant has Claude summarise a scanned supplier invoice. The line items Claude lists add up to 42,800, but the total it states is 48,200, which is exactly the amount on the purchase order. The scan is slightly crooked, the supplier is long established and payment is due today. What should the assistant do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Approve 48,200, because the stated total agrees with the purchase order, which was raised and approved independently of the scan.",
+          "correct": false,
+          "reason": "The match is tempting, but it does not show what the invoice bills or why the lines differ."
+        },
+        {
+          "text": "Approve 42,800, because it is the sum of the individual items, and ask the supplier to explain any balance later.",
+          "correct": false,
+          "reason": "A line may have been missed or misread, so the sum can be wrong as well."
+        },
+        {
+          "text": "Read the lines and total on the original invoice, then compare them with the order before approving any amount.",
+          "correct": true,
+          "reason": "The mismatch shows that something was misread or made up, and only the original invoice settles it."
+        },
+        {
+          "text": "Have Claude read the scan again and add the lines with code, then approve the figure if both results now agree.",
+          "correct": false,
+          "reason": "Code checks the addition, but a repeated reading of a crooked scan can repeat the same mistake."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    },
+    {
+      "id": "hallucination-detection-and-verification-q004",
+      "scenario": "A recruiter hiring a site safety officer in a small country asks Claude which certificates are usual for the role. The fluent answer names qualifications from one large country as if they applied everywhere, with a short explanation of each. The job advertisement closes the gap in a team that is already understaffed, so she wants to publish it this week. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Publish the listed certificates marked as preferred, and add that equivalent qualifications from elsewhere are also welcome.",
+          "correct": false,
+          "reason": "The other country's standard still frames the post, and a legally required local one may be missing."
+        },
+        {
+          "text": "Check that each listed certificate still exists on its issuer's website, then publish the list as it stands.",
+          "correct": false,
+          "reason": "A certificate can exist and still not be the one that this country and sector require."
+        },
+        {
+          "text": "Ask again naming the country and sector, then confirm the requirements with the national regulator or professional body.",
+          "correct": true,
+          "reason": "Coverage of small countries is weaker, so context corrects the default and a local authority confirms it."
+        },
+        {
+          "text": "Compare the answer with several recent advertisements for similar posts in the large country and keep what they share.",
+          "correct": false,
+          "reason": "This confirms the practice of the wrong country and says nothing about local rules."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/knowledge"
+    }
+  ]
+}

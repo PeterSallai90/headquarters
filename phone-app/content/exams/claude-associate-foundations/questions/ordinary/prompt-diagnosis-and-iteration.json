@@ -1,0 +1,90 @@
+{
+  "skill": "prompt-diagnosis-and-iteration",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "prompt-diagnosis-and-iteration-q005",
+      "scenario": "A property manager asked Claude for a reply offering a tenant a repair visit next week. The draft is accurate and in the right tone, but it proposes a morning, and she has just learned that the engineer can only come in the afternoon. The chat holds three short messages so far. What should she do next?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Say in the same chat that the visit must be in the afternoon, and ask Claude to change that part.",
+          "correct": true,
+          "reason": "The draft is right apart from one new fact, so a short follow-up is the quickest fix."
+        },
+        {
+          "text": "Rewrite the whole request with every constraint included and send it in a new chat to get a clean draft.",
+          "correct": false,
+          "reason": "Starting over suits a chat that has gone wrong, and this one has not."
+        },
+        {
+          "text": "Set up a Project with the engineer's working hours and past letters, then ask for the reply again there.",
+          "correct": false,
+          "reason": "One changed time in one letter does not call for a lasting setup."
+        },
+        {
+          "text": "Switch to a more capable model so that scheduling details are handled better, and ask for a new draft.",
+          "correct": false,
+          "reason": "The model could not know the fact; no stronger model supplies it."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/the-description-discernment-loop"
+    },
+    {
+      "id": "prompt-diagnosis-and-iteration-q004",
+      "scenario": "A claims team uses one prompt to pull the policy number, date and damage type from incoming emails. It worked on the ten test emails, but now fails on messages that quote an earlier thread, taking the old date. The team lead has added a sentence telling Claude to use the newest message, and the failing example now works. What should she do before rolling it out?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Run the failing email several more times, and release the change once the newest date is returned on each of those runs.",
+          "correct": false,
+          "reason": "This shows that one case is stable but not whether the new sentence broke other cases."
+        },
+        {
+          "text": "Rerun the earlier test emails together with several quoted-thread ones, and compare every field with the known values.",
+          "correct": true,
+          "reason": "A fix for one failure can change other results, so the old cases and the new kind need testing together."
+        },
+        {
+          "text": "Ask Claude to review the revised prompt for ambiguity and apply its suggested wording before the team starts using it.",
+          "correct": false,
+          "reason": "A review may improve wording, but only results on real emails show how the prompt behaves."
+        },
+        {
+          "text": "Release it and have staff report wrong fields for two weeks, then refine the prompt from the errors that they collect.",
+          "correct": false,
+          "reason": "This tests on live claims, and a wrong date that nobody notices would be processed."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    },
+    {
+      "id": "prompt-diagnosis-and-iteration-q003",
+      "scenario": "A support team lead tests a prompt for live chat replies on a highly capable model at high effort. The answers are accurate and in the right tone, but customers wait too long for them. The prompt is clear, includes two short examples and already asks for brief replies, which it gets. Most questions concern opening times and parcel status. What should he try next?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Tighten the prompt with a firm word limit for each reply, so that there is less text to generate before the customer sees it.",
+          "correct": false,
+          "reason": "Replies are already brief, so a tighter limit gains little and may cut needed information."
+        },
+        {
+          "text": "Remove the two examples and the explanations from the prompt, so that the model has less to read before it can answer.",
+          "correct": false,
+          "reason": "This saves little, and tone and accuracy that the examples support may suffer."
+        },
+        {
+          "text": "Run the same test set at lower effort and on a faster model, and compare reply quality with the time each one takes.",
+          "correct": true,
+          "reason": "The prompt already works; the delay on simple questions points to model and effort, which a comparison can settle."
+        },
+        {
+          "text": "Ask for a short holding line first and the full answer in a second message, so that the customer sees something sooner.",
+          "correct": false,
+          "reason": "This hides part of the wait but adds a step and leaves the slow setting in place."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview"
+    }
+  ]
+}

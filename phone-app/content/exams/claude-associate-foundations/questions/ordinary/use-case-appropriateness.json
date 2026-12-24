@@ -1,0 +1,123 @@
+{
+  "skill": "use-case-appropriateness",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "use-case-appropriateness-q001",
+      "scenario": "A retail marketing lead asks Claude for 200 short product reviews, each in the voice of a different invented customer, to post on shopping sites before a launch. The product passed its quality tests, a few staff have tried it and liked it, and the lead will read every review for accuracy first. How should the request be classified?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Appropriate with safeguards: a person checks that every claim in every review is true before anything is posted.",
+          "correct": false,
+          "reason": "True claims do not make invented customers real."
+        },
+        {
+          "text": "Appropriate with safeguards: the reviews are based on staff opinions and a note says some are illustrative.",
+          "correct": false,
+          "reason": "Readers would still take invented people as independent customers."
+        },
+        {
+          "text": "Inappropriate: it misleads readers about who is speaking and how many people hold the view, whatever the checks.",
+          "correct": true,
+          "reason": "The reviews are fake personas, which the Usage Policy forbids; accuracy checks do not change that."
+        },
+        {
+          "text": "Appropriate: promotional writing is ordinary work, and the product and its tested qualities are genuine.",
+          "correct": false,
+          "reason": "The product is genuine, but the speakers and their experiences are not."
+        }
+      ],
+      "source": "https://www.anthropic.com/legal/aup"
+    },
+    {
+      "id": "use-case-appropriateness-q005",
+      "scenario": "A gym plans a website chat assistant built on Claude, with a human first name and photo, to answer members about fees, freezes and cancellations. It will use the published terms. Some members are disputing charges, and the manager wants the chat to feel personal and to cut calls to the front desk. Which conditions should be set? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Tell members at the start of the chat, or clearly in its window, that they are talking to an AI assistant.",
+          "correct": true,
+          "reason": "A consumer-facing chatbot must disclose that it is AI, and a human name and photo suggest otherwise."
+        },
+        {
+          "text": "Have the assistant confirm that it is AI whenever a member sincerely asks whether they are talking to a person.",
+          "correct": false,
+          "reason": "Disclosure is needed from the start, not only on request."
+        },
+        {
+          "text": "Give members a clear route to a person for disputed charges and other cases the published terms do not settle.",
+          "correct": true,
+          "reason": "Disputes need someone who can judge and act, which the terms alone cannot do."
+        },
+        {
+          "text": "State in the website's terms of use that parts of member support are handled by automated software.",
+          "correct": false,
+          "reason": "A line in the terms does not tell the member in the chat."
+        },
+        {
+          "text": "Have staff read a sample of transcripts every week and correct wrong answers about fees with the member.",
+          "correct": false,
+          "reason": "Monitoring is useful but does not replace telling members that it is AI."
+        }
+      ],
+      "source": "https://www.anthropic.com/legal/aup"
+    },
+    {
+      "id": "use-case-appropriateness-q003",
+      "scenario": "A colleague found a free Skill on a public site that formats board papers and includes two scripts. It has many downloads and good comments. He wants to install it today, because the confidential quarterly papers are due tomorrow and formatting them by hand takes hours. What should be done first?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Try it on an old, already published board paper, and use it on the new ones if the format comes out well.",
+          "correct": false,
+          "reason": "A good format does not show what the scripts do in the background."
+        },
+        {
+          "text": "Install it with a written instruction that the Skill must not send any paper content outside the chat.",
+          "correct": false,
+          "reason": "An instruction does not control what the Skill's own scripts try to do."
+        },
+        {
+          "text": "Have someone able to judge it read the instructions and scripts and check the source, before it touches any paper.",
+          "correct": true,
+          "reason": "A Skill can act on the data given to it, so unknown scripts need review before use."
+        },
+        {
+          "text": "Check the publisher's other Skills and the comments for reports of problems, then install it if none appear.",
+          "correct": false,
+          "reason": "Reputation helps, but it is not a review of what this code does."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/12512180-use-skills-in-claude"
+    },
+    {
+      "id": "use-case-appropriateness-q006",
+      "scenario": "An office coordinator wants Claude to suggest activities for a voluntary team afternoon. No personal data is involved, she will choose from the list and adapt it, and nothing is published. A colleague says any company use of AI needs legal review and an AI notice. The AI policy asks for neither here. How should the use be classified?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Appropriate as it stands: she picks from ideas that are low in stakes and easy to judge.",
+          "correct": true,
+          "reason": "Nothing here is high-risk or sensitive, and her own choice is a fitting check."
+        },
+        {
+          "text": "Appropriate with safeguards: legal reviews each suggestion before it is offered to the team.",
+          "correct": false,
+          "reason": "Expert review is for high-risk uses; party ideas do not come near that."
+        },
+        {
+          "text": "Appropriate with safeguards: the list goes to colleagues with a notice that AI produced it.",
+          "correct": false,
+          "reason": "She chooses and adapts the ideas, and no rule or reader calls for a notice."
+        },
+        {
+          "text": "Inappropriate until the policy names team events, since unlisted uses are not allowed.",
+          "correct": false,
+          "reason": "An ordinary, harmless task does not become forbidden because a policy does not list it."
+        }
+      ],
+      "source": "https://www.anthropic.com/legal/aup"
+    }
+  ]
+}

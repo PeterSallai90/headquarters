@@ -1,0 +1,118 @@
+{
+  "skill": "model-and-effort-selection",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "model-and-effort-selection-q006",
+      "scenario": "A marketing assistant wants fifteen subject line ideas for this month's staff newsletter. She will pick one herself or write her own if none appeals, and it goes out in an hour. The company pays for every model, and her manager is keen to get the most out of the new AI tools. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Use the faster, lower-cost model and look over what it returns.",
+          "correct": true,
+          "reason": "Ideas that she will sift herself are a simple, low-stakes task that the faster tier handles well."
+        },
+        {
+          "text": "Use the most capable model at high effort and look over what it returns.",
+          "correct": false,
+          "reason": "Paying for more waiting and more usage brings little to a list of subject lines."
+        },
+        {
+          "text": "Use the faster model, run the request twice and compare the two results.",
+          "correct": false,
+          "reason": "There is no right answer to confirm; she only needs one line that she likes."
+        },
+        {
+          "text": "First compare both models on saved examples against a set accuracy target.",
+          "correct": false,
+          "reason": "A model test is worth it for repeated work, and costs more than this whole task."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    },
+    {
+      "id": "model-and-effort-selection-q007",
+      "scenario": "A facilities planner must advise by Friday whether the company can leave three linked leases early. The break clauses refer to each other and to side letters, and a wrong date would commit another year of rent. It is a one-off, the company pays for every model and a solicitor will review the conclusion. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Use the faster, lower-cost model and look over what it returns.",
+          "correct": false,
+          "reason": "Interlocking clauses need careful reasoning, and a missed link may not show on a look over."
+        },
+        {
+          "text": "Use the most capable model at high effort and look over what it returns.",
+          "correct": true,
+          "reason": "Complex, costly reasoning done once justifies the stronger model, with the solicitor still reviewing."
+        },
+        {
+          "text": "Use the faster model, run the request twice and compare the two results.",
+          "correct": false,
+          "reason": "Two runs of the same model can agree on the same misreading."
+        },
+        {
+          "text": "First compare both models on saved examples against a set accuracy target.",
+          "correct": false,
+          "reason": "She has no saved cases for a one-off, and building them would use up the time."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    },
+    {
+      "id": "model-and-effort-selection-q003",
+      "scenario": "A communications assistant uses a capable model at the highest effort to shorten internal notices to a set length. The results are good, but she keeps reaching her usage limit by early afternoon, when she also needs Claude for a demanding annual report. The notices are simple, and there are about thirty a day. What should she do first?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Put the thirty notices into one long chat each morning, so that the instructions are given a single time for the batch.",
+          "correct": false,
+          "reason": "The highest effort stays on, and a growing chat also adds to what each reply must read."
+        },
+        {
+          "text": "Keep the setting for the notices and move the annual report to a faster model to leave more of the limit free.",
+          "correct": false,
+          "reason": "This weakens the demanding task to protect a heavy setting on the simple one."
+        },
+        {
+          "text": "Lower the effort for the notices, check a few results against the earlier ones and keep the high level for the report.",
+          "correct": true,
+          "reason": "Higher effort uses more of the limit, and routine shortening usually does well at a lower level."
+        },
+        {
+          "text": "Ask for only the shortened notices without explanations, and check the first few for missing details.",
+          "correct": false,
+          "reason": "Shorter replies save a little, while the highest effort remains the larger cost."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/8664678-change-the-model-effort-and-thinking-settings"
+    },
+    {
+      "id": "model-and-effort-selection-q005",
+      "scenario": "A service desk assistant built on Claude handles two steps: tagging every incoming ticket by topic, about 2,000 a day, and drafting a diagnosis for the thirty hardest faults, where engineers act on the reasoning. It runs on the most capable model for both, and the monthly cost has drawn questions. Response time for tagging matters. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Move both steps to a mid-range model, which balances cost against capability across the whole of the service.",
+          "correct": false,
+          "reason": "One compromise may overpay for tagging and weaken the diagnoses that engineers act on."
+        },
+        {
+          "text": "Keep one model for both steps and lower its effort, so that behaviour stays consistent while the cost falls.",
+          "correct": false,
+          "reason": "This saves some cost, but the capable model remains on 2,000 simple tags and hard faults get less effort."
+        },
+        {
+          "text": "Test a faster model on the tagging step and keep the capable one for diagnoses, judging each step on its own cases.",
+          "correct": true,
+          "reason": "The two steps differ in volume, speed need and difficulty, so each can have its own model."
+        },
+        {
+          "text": "Keep tagging as it is and move the thirty diagnoses to a faster model, since they are a tiny share of requests.",
+          "correct": false,
+          "reason": "This changes the step that needs the capability and leaves the high volume untouched."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    }
+  ]
+}

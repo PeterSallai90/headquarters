@@ -1,0 +1,95 @@
+{
+  "skill": "connector-and-knowledge-management",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "connector-and-knowledge-management-q004",
+      "scenario": "A new employee wants to ask Claude questions about the staff travel handbook while planning one trip. The handbook is a single PDF that he has saved, it is reissued each January and he will not need it after the trip. His account could also connect the company drive. What is the simplest suitable way?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Attach the PDF to a chat and ask his questions about it there.",
+          "correct": true,
+          "reason": "One stable file for one short task is easiest to upload, and nothing has to stay current."
+        },
+        {
+          "text": "Connect the company drive, so that Claude always reaches the latest handbook and related files.",
+          "correct": false,
+          "reason": "This opens far more than the task needs, for a file that will not change during it."
+        },
+        {
+          "text": "Create a travel Project with the handbook as knowledge and instructions on how to answer.",
+          "correct": false,
+          "reason": "A Project pays off for repeated work, and he has one trip to plan."
+        },
+        {
+          "text": "Ask the drive owner to turn the handbook into a linked document, then connect and add that.",
+          "correct": false,
+          "reason": "This involves another person to keep current something that is reissued once a year."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/8241126-upload-files-to-claude"
+    },
+    {
+      "id": "connector-and-knowledge-management-q002",
+      "scenario": "A research group's Project has grown to hundreds of files: final reports, superseded drafts, duplicates and scans named \"scan1\" to \"scan90\". Claude often answers from an old draft. The project switched to searching its knowledge some weeks ago, and the group still has room to add files. What should the owner do? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Remove superseded drafts and duplicates from the project, keeping them in the group's own archive.",
+          "correct": true,
+          "reason": "Old and repeated versions compete with the current ones when the knowledge is searched."
+        },
+        {
+          "text": "Add an instruction that final reports outrank drafts, and leave the existing files in place.",
+          "correct": false,
+          "reason": "Many files do not show from their names which is final, so the rule cannot be applied reliably."
+        },
+        {
+          "text": "Upload an index that lists every file and its status, and ask the group to keep it updated.",
+          "correct": false,
+          "reason": "An index can help, but old drafts stay searchable and the list soon falls behind."
+        },
+        {
+          "text": "Give the files descriptive names with their status, and name the document when asking about it.",
+          "correct": true,
+          "reason": "Clear names help Claude find the right passage and tell versions apart."
+        },
+        {
+          "text": "Raise the effort level for questions on this project, so that more of the material is weighed.",
+          "correct": false,
+          "reason": "Effort does not tell Claude which of two similar documents is current."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/11473015-retrieval-augmented-generation-rag-for-projects"
+    },
+    {
+      "id": "connector-and-knowledge-management-q003",
+      "scenario": "An operations lead plans to connect the company's file service so that staff can ask Claude about supplier contracts. Each person signs in with their own account. Salary folders are meant for managers, but the service was reorganised last year and many links are shared broadly. The connector will only read files. What should she do first?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Connect it, and add an organisation instruction that tells Claude to leave salary and personnel folders out of answers.",
+          "correct": false,
+          "reason": "An instruction is not access control, and a broadly shared file stays reachable."
+        },
+        {
+          "text": "Connect it as planned, since it only reads files and therefore cannot change or delete the salary data.",
+          "correct": false,
+          "reason": "Reading salary files is itself the exposure to prevent."
+        },
+        {
+          "text": "Review who can open the sensitive folders and fix broad sharing, because Claude reaches what each user can reach.",
+          "correct": true,
+          "reason": "The connector follows each user's rights, so loose sharing would become easy to search."
+        },
+        {
+          "text": "Connect it for managers only, since they are the people whose accounts are allowed to see the salary folders.",
+          "correct": false,
+          "reason": "Staff need contract answers, and broad links still need fixing whoever connects first."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities"
+    }
+  ]
+}

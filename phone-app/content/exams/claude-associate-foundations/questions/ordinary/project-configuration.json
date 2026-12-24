@@ -1,0 +1,62 @@
+{
+  "skill": "project-configuration",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "project-configuration-q003",
+      "scenario": "A bid manager on a Team plan has a Project with tender instructions and past bids. Sales colleagues need to ask it questions while drafting. Last quarter, in another shared workspace, a well-meaning colleague rewrote the instructions and drafts changed for everyone. Two bid writers maintain the material. How should she share the Project?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Make it public in the organisation, so that colleagues can find it, and ask them not to change anything.",
+          "correct": false,
+          "reason": "Sales needs access, not the whole organisation, and past bids may be sensitive."
+        },
+        {
+          "text": "Keep it private, give the two writers edit rights and give the sales colleagues view rights.",
+          "correct": true,
+          "reason": "View access lets sales chat with the material while changes stay with the people who maintain it."
+        },
+        {
+          "text": "Invite everyone involved with edit rights, so that errors in instructions or bids can be fixed quickly.",
+          "correct": false,
+          "reason": "This repeats the problem of last quarter, when an outsider to the upkeep changed the instructions."
+        },
+        {
+          "text": "Give each sales colleague a private copy of the Project with the same instructions and past bids.",
+          "correct": false,
+          "reason": "Copies drift apart and each would need updating whenever the material changes."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/9519189-manage-project-visibility-and-sharing"
+    },
+    {
+      "id": "project-configuration-q002",
+      "scenario": "An agency consultant advises two competing retailers and also chats with Claude about her own training and travel. Memory is on because it saves her repeating herself. Both clients' contracts require that their information stays apart, and she often switches between them within an hour. Which setup helps most?",
+      "select": 1,
+      "options": [
+        {
+          "text": "One Project holding both clients, with sections in the instructions saying which files belong to which client.",
+          "correct": false,
+          "reason": "Files and project memory sit together, and instructions do not separate them."
+        },
+        {
+          "text": "Ordinary chats for both clients, each begun by naming the client and asking Claude to ignore the other.",
+          "correct": false,
+          "reason": "Account memory can still carry details across, whatever a chat asks."
+        },
+        {
+          "text": "One Project per client, with account memory left on so that her general working preferences carry over.",
+          "correct": false,
+          "reason": "Details from general chats, which may mention either client, can then feed into a project."
+        },
+        {
+          "text": "One Project per client with that client's files, and account memory turned off for both of them.",
+          "correct": true,
+          "reason": "Separate files and project memory, without account memory feeding in, keep the clients apart."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects"
+    }
+  ]
+}

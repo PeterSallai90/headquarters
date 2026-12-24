@@ -1,0 +1,95 @@
+{
+  "skill": "task-decomposition-and-sequencing",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "task-decomposition-and-sequencing-q004",
+      "scenario": "A project manager has one page of notes from a thirty-minute meeting and wants a summary with the agreed actions and owners for the six people who attended. They will reply if anything is wrong. Her last large deliverable went well because she split it into stages and checked each one. How should she ask this time?",
+      "select": 1,
+      "options": [
+        {
+          "text": "In one request that gives the notes and asks for a short summary with each action and its owner.",
+          "correct": true,
+          "reason": "One page and one simple product can be done and read through in a single step."
+        },
+        {
+          "text": "In three stages for topics, decisions and actions, checking each result before asking for the next.",
+          "correct": false,
+          "reason": "Checkpoints pay off where a large task builds on earlier parts; here they only add rounds."
+        },
+        {
+          "text": "In two separate chats, one for the summary and one for the actions, then comparing them for gaps.",
+          "correct": false,
+          "reason": "Splitting one page between two chats creates a reconciliation job that did not exist."
+        },
+        {
+          "text": "First asking for a plan of how the notes will be summarised, agreeing it and then asking for the summary.",
+          "correct": false,
+          "reason": "The wanted result is already clear, so there is nothing for a plan to settle."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/building-effective-agents"
+    },
+    {
+      "id": "task-decomposition-and-sequencing-q002",
+      "scenario": "An analyst asks Claude to clean a year of sales exports, group the sales by region, explain the changes and draft recommendations for the board. Two regions changed their product codes in June, and returns are recorded differently by each. She has used the same template for three years and can spare time to check two points before the final report. Which points protect most? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "After the regional totals are formatted into the board template, to confirm that labels, rounding and order are presented consistently.",
+          "correct": false,
+          "reason": "This catches presentation faults, but wrong codes or causes would pass through unchanged."
+        },
+        {
+          "text": "After the causes of change are proposed, to test them against what she knows before any recommendation is written from them.",
+          "correct": true,
+          "reason": "A cause is a judgment that can easily be wrong, and every recommendation rests on it."
+        },
+        {
+          "text": "Before the work starts, by having Claude restate the task and list the steps that it intends to follow with the exports.",
+          "correct": false,
+          "reason": "A useful start, but it checks the intention and none of the results from these exports."
+        },
+        {
+          "text": "After cleaning, to see how the changed product codes and returns were handled and which rows were altered or removed.",
+          "correct": true,
+          "reason": "The June code change and differing returns make cleaning a likely source of error for every later step."
+        },
+        {
+          "text": "After the recommendations are drafted, to check that each one is worded clearly and can be acted on by a regional manager.",
+          "correct": false,
+          "reason": "It comes late and checks wording, not the data and causes beneath the advice."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/steerability"
+    },
+    {
+      "id": "task-decomposition-and-sequencing-q003",
+      "scenario": "A grant writer has a funder's scoring rules with seven weighted criteria and a folder of project notes. One request with all of this produced a draft that reads well but scores poorly on three criteria when she marks it herself. The deadline is in five days, and the funder's online form limits each section's length. Which sequence is most likely to improve it?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Have Claude assess the draft criterion by criterion, citing the gaps, correct that review where needed and then revise from it.",
+          "correct": true,
+          "reason": "A separate review makes the seven criteria an explicit test, and she can inspect it before the text changes."
+        },
+        {
+          "text": "Ask for three fresh drafts from the same material, mark each against the rules herself and develop whichever scores highest.",
+          "correct": false,
+          "reason": "This may find a better start, but nothing feeds the three known gaps back into the writing."
+        },
+        {
+          "text": "Tell Claude the three weak criteria and ask it to add a paragraph on each at the end of the sections concerned.",
+          "correct": false,
+          "reason": "Added paragraphs may break the section limits and do not check the other criteria after the change."
+        },
+        {
+          "text": "Move the scoring rules to the top of the request, stress their weights and ask again for a complete final draft.",
+          "correct": false,
+          "reason": "Clearer emphasis can help, but it gives no inspectable step that tests the result against each rule."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    }
+  ]
+}

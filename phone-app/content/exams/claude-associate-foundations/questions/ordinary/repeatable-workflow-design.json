@@ -1,0 +1,90 @@
+{
+  "skill": "repeatable-workflow-design",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "repeatable-workflow-design-q001",
+      "scenario": "Five account managers prompt Claude in their own ways to produce the monthly client report. The method is the same for every client, but the reports differ in order and in how figures are compared, and one client has noticed. The team meets monthly and keeps a shared folder of good examples. What is the best fix?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Store the best manager's prompt in the shared folder and ask the others to copy it for each month's report.",
+          "correct": false,
+          "reason": "Copies get edited and drift apart, and improvements do not reach everyone."
+        },
+        {
+          "text": "Create a shared Project with the good examples, let each manager ask in their own words and compare the results.",
+          "correct": false,
+          "reason": "Examples and comparing afterwards do not fix the method, so reports can still differ."
+        },
+        {
+          "text": "Capture the method, order and comparisons in one shared Skill with a clear description, and test it on past reports.",
+          "correct": true,
+          "reason": "The same method repeats across people, which is what a tested, shared Skill holds."
+        },
+        {
+          "text": "Agree a report template in the team meeting and have each manager check Claude's result against it by hand.",
+          "correct": false,
+          "reason": "A template checks the outcome but leaves five different methods producing it."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/claude-101/working-with-skills"
+    },
+    {
+      "id": "repeatable-workflow-design-q002",
+      "scenario": "Each Friday a workflow has Claude take a sales export, apply a tiered commission formula and write a comment per salesperson. Twice the commission for the same figures has differed between runs, and payroll uses the result. The comments have been well received, and the formula changes once a year. What should change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Put the formula and a worked example for each tier into the instructions, so that Claude applies it consistently.",
+          "correct": false,
+          "reason": "Clearer instructions reduce errors but do not make a calculation run the same way every time."
+        },
+        {
+          "text": "Have Claude calculate twice in each run and flag any salesperson for whom the two results do not agree.",
+          "correct": false,
+          "reason": "Two results can agree and be wrong, and payroll needs a fixed calculation."
+        },
+        {
+          "text": "Run the formula as a script whose results Claude then comments on, and update the script at the yearly change.",
+          "correct": true,
+          "reason": "A calculation that payroll relies on must be identical each time, which code gives; comments keep judgment."
+        },
+        {
+          "text": "Have Claude write new calculation code each Friday from the described formula and run it on the export.",
+          "correct": false,
+          "reason": "Fresh code can differ from week to week, so it should be written once and tested."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices"
+    },
+    {
+      "id": "repeatable-workflow-design-q005",
+      "scenario": "An administrator plans the seating for a retirement dinner from a guest list and a few wishes, such as who should not sit together. She does this about once a year, each venue differs and last year's request took ten minutes to write. A colleague suggests building a Skill for it. What fits best?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Write an ordinary request with this year's list, room and wishes, then adjust the result.",
+          "correct": true,
+          "reason": "A rare task that changes each time and is quick to describe does not repay a reusable setup."
+        },
+        {
+          "text": "Build a Skill for seating plans from the rules of past dinners, and test it on last year's list.",
+          "correct": false,
+          "reason": "Building and testing would take far longer than the ten minutes it could save each year."
+        },
+        {
+          "text": "Create a shared Project with past guest lists and plans, so that each new dinner starts from them.",
+          "correct": false,
+          "reason": "Old lists and other rooms add noise and keep personal wishes longer than needed."
+        },
+        {
+          "text": "Have Claude write a script that assigns seats by fixed rules, and update it for each new venue.",
+          "correct": false,
+          "reason": "The rules change with every event, so the script would need rework each time."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/claude-101/working-with-skills"
+    }
+  ]
+}

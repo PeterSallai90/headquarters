@@ -1,0 +1,118 @@
+{
+  "skill": "delegation-and-workflow-redesign",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "delegation-and-workflow-redesign-q001",
+      "scenario": "A housing association's help desk plans to use AI on tenant email. Most messages ask about office hours or bin collection, many need a reply about repairs, and a few come from families facing eviction. Staff are two people short, and complaints about slow answers have risen. Which assignment of the steps is most sensible?",
+      "select": 1,
+      "options": [
+        {
+          "text": "AI answers factual and repair messages alone, staff sample them weekly, and eviction messages go to a person.",
+          "correct": false,
+          "reason": "Repair replies commit the association to things, and a weekly sample comes after they are sent."
+        },
+        {
+          "text": "AI answers documented factual questions, drafts repair replies for staff review, and people handle eviction cases.",
+          "correct": true,
+          "reason": "Each step is matched to its stakes and need for judgment, which also eases the staff shortage."
+        },
+        {
+          "text": "AI drafts replies to the three kinds of message, and a staff member reviews and approves each draft before it is sent.",
+          "correct": false,
+          "reason": "Reviewing routine facts spends scarce staff time, and eviction cases need more than approving a draft."
+        },
+        {
+          "text": "AI sends replies when its stated confidence is high and passes the rest, including unclear cases, to staff.",
+          "correct": false,
+          "reason": "Claude's confidence does not measure what is at stake for the tenant."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/workflow-augmentation"
+    },
+    {
+      "id": "delegation-and-workflow-redesign-q005",
+      "scenario": "An office's shared mailbox receives newsletters, event invitations and supplier offers. Someone spends an hour each week filing them into folders. Nothing is deleted or answered, a misfiled item is moved back in seconds and staff search across all folders anyway. How should the filing be assigned?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Claude does the step by itself, and anyone who notices a slip puts it right.",
+          "correct": true,
+          "reason": "Filing here is low in stakes and undone in seconds, so a person need not approve each item before it is filed."
+        },
+        {
+          "text": "Claude drafts each one, and a staff member approves it before it takes effect.",
+          "correct": false,
+          "reason": "Approving every folder choice takes about as long as filing by hand."
+        },
+        {
+          "text": "Staff do the step themselves and ask Claude only to gather the relevant facts.",
+          "correct": false,
+          "reason": "No judgment or missing facts stand in the way, so the hour would stay with staff."
+        },
+        {
+          "text": "Claude follows a fixed written rule for each one and tells the sender the outcome.",
+          "correct": false,
+          "reason": "Senders of newsletters and offers have no use for a message about which folder was chosen."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/workflow-augmentation"
+    },
+    {
+      "id": "delegation-and-workflow-redesign-q006",
+      "scenario": "A hotel group's service team answers written requests to change or cancel bookings, and many answers offer a refund or credit. The right amount depends on the reason and on the guest's history, a sent offer binds the company and there are too many to write from nothing. How should the replies be assigned?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Claude does the step by itself, and anyone who notices a slip puts it right.",
+          "correct": false,
+          "reason": "A sent offer binds the company, so a slip cannot simply be put right afterwards."
+        },
+        {
+          "text": "Claude drafts each one, and a staff member approves it before it takes effect.",
+          "correct": true,
+          "reason": "Drafting saves the time, while a person judges each offer before it becomes a commitment."
+        },
+        {
+          "text": "Staff do the step themselves and ask Claude only to gather the relevant facts.",
+          "correct": false,
+          "reason": "This keeps the judgment but leaves every reply to be written by hand, which the volume rules out."
+        },
+        {
+          "text": "Claude follows a fixed written rule for each one and tells the sender the outcome.",
+          "correct": false,
+          "reason": "The amounts depend on circumstances that one rule would not weigh, with nobody checking."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/workflow-augmentation"
+    },
+    {
+      "id": "delegation-and-workflow-redesign-q004",
+      "scenario": "A department head reports a success: Claude now drafts, checks and sends the monthly performance notes to 60 staff, saving two days. Managers supply bullet points but no longer read the finished notes. No one has complained in three months, and the notes are considered when promotions are decided. What is the main problem?",
+      "select": 1,
+      "options": [
+        {
+          "text": "The checking step uses the same model as the drafting, so a different model should verify the notes before they go.",
+          "correct": false,
+          "reason": "A second model adds a check but still leaves no person accountable for judgments about staff."
+        },
+        {
+          "text": "Three months without complaints is too short a trial, so the saving should be measured again after a full year.",
+          "correct": false,
+          "reason": "A longer trial does not restore the missing review of each note."
+        },
+        {
+          "text": "The managers' bullet points are too thin an input, so they should write fuller ones for Claude to work from.",
+          "correct": false,
+          "reason": "Better input helps drafts, but still nobody judges what is sent."
+        },
+        {
+          "text": "Judgments that affect people's careers go out with no manager reviewing them or answering for what they say.",
+          "correct": true,
+          "reason": "The notes feed promotions, so oversight and accountability cannot be delegated away, whatever time is saved."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/capabilities-limitations"
+    }
+  ]
+}

@@ -26,6 +26,11 @@ sourceSets.main {
     resources.include("exams/**/*.json")
 }
 
+// The count tests of the shipped content are skipped when another folder is given.
+tasks.withType<Test>().configureEach {
+    if (providers.gradleProperty("examContent").isPresent) systemProperty("examContent", examContent)
+}
+
 dependencies {
     api(libs.coroutines.core)
     implementation(libs.okhttp)

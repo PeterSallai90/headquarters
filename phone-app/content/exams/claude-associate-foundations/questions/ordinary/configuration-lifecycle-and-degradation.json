@@ -1,0 +1,62 @@
+{
+  "skill": "configuration-lifecycle-and-degradation",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "configuration-lifecycle-and-degradation-q005",
+      "scenario": "Yesterday a team member added one line to a Project's instructions asking for \"fuller detail\", and today's drafts of the weekly internal update are twice as long. The files, Skill and model are unchanged, the earlier wording is saved and no draft has gone out. What should the owner do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Remove or reword the new line, then try one update to see that the length is back to normal.",
+          "correct": true,
+          "reason": "The change in output matches one known, reversible edit, so undoing it and looking once is enough."
+        },
+        {
+          "text": "Run the full set of saved test cases on the old and new setups before touching the instructions.",
+          "correct": false,
+          "reason": "A full comparison helps when the cause is unclear; here it is known and nothing is at risk."
+        },
+        {
+          "text": "Rebuild the instructions from the beginning, since the Project may have drifted in other ways too.",
+          "correct": false,
+          "reason": "Nothing suggests other faults, and a rewrite could introduce some."
+        },
+        {
+          "text": "Start a new Project with the same files, so that nothing built up over time can affect the drafts.",
+          "correct": false,
+          "reason": "This discards a working setup without addressing what in fact changed."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "configuration-lifecycle-and-degradation-q003",
+      "scenario": "A contract summary Skill passed its tests for months. Two weeks after the team moved to a newer model, several summaries left out notice periods. The Skill has not been edited, the contracts are the usual kind and the move also brought a change of default effort level. What should the Skill's owner do first?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Add a firm instruction to the Skill that notice periods must be listed, and release it to the team at once.",
+          "correct": false,
+          "reason": "This patches the one omission seen, without testing what else changed."
+        },
+        {
+          "text": "Return the team to the previous model for good, since the Skill was proven to work with that model.",
+          "correct": false,
+          "reason": "Going back may tide things over, but it does not show what the Skill needs."
+        },
+        {
+          "text": "Run the saved test cases on the old and new setup, compare the gaps and revise the Skill from what differs.",
+          "correct": true,
+          "reason": "The change came with model and effort, so the same tests show what differs and what to fix."
+        },
+        {
+          "text": "Restore an earlier version of the Skill, since rolling back is the quickest way to regain quality.",
+          "correct": false,
+          "reason": "The Skill did not change, so an older version does not explain the omissions."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise"
+    }
+  ]
+}

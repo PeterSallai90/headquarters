@@ -1,6 +1,8 @@
 package app.headquarters.mobile.core.exam
 
 import org.junit.Assert.assertEquals
+import org.junit.Assume.assumeTrue
+import org.junit.Before
 import org.junit.Test
 
 /**
@@ -8,6 +10,11 @@ import org.junit.Test
  * checked by a second agent. The content format and the sources are checked by the tests of #167.
  */
 class CardCountsTest {
+    @Before
+    fun shippedContentOnly() {
+        assumeTrue("the content of -PexamContent is invented", System.getProperty("examContent") == null)
+    }
+
     private fun exam() = ExamContent().load().single { it.id == "claude-associate-foundations" }
 
     private val quoted = Regex("\"[^\"]*\"|“[^”]*”")

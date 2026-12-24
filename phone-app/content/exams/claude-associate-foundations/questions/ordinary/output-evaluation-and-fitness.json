@@ -1,0 +1,123 @@
+{
+  "skill": "output-evaluation-and-fitness",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "output-evaluation-and-fitness-q005",
+      "scenario": "An analyst asks Claude for a short note to her own team listing this month's four changes to the expense rules, taken from the approved policy memo. She compares it with the memo and finds all four changes there, correct and in plain words. The wording is a little stiffer than her own, and the team meeting starts soon. How should she treat the note?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Ready to use: it does its job and has been compared with the memo, so she can send it as it is.",
+          "correct": true,
+          "reason": "It meets the need of an internal note; a slightly stiff style does not affect that."
+        },
+        {
+          "text": "Needs revision: ask Claude for a warmer version, then compare that version with the memo once more.",
+          "correct": false,
+          "reason": "Another round adds work and a fresh chance of error for a difference that does not matter here."
+        },
+        {
+          "text": "Needs human correction: rewrite it in her own words, since a note under her name should sound like her.",
+          "correct": false,
+          "reason": "Nothing in it is wrong, and voice matters little for a list of rule changes."
+        },
+        {
+          "text": "Needs a second review: have a colleague compare it with the memo as well before the team relies on it.",
+          "correct": false,
+          "reason": "She has already checked four items against the source, which is enough for this use."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/the-description-discernment-loop"
+    },
+    {
+      "id": "output-evaluation-and-fitness-q002",
+      "scenario": "A head teacher asks Claude to draft a letter to a family about a pupil's behaviour. It reads well and follows the school's usual form, but says the family \"has often ignored\" earlier messages. The head teacher knows that just one message went unanswered, during an illness at home that was mentioned to her privately. The letter is due today. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Give Claude the message log and ask it to correct the sentence and report anything else in the letter that the log contradicts.",
+          "correct": false,
+          "reason": "A log shows one unanswered message, not why, and the sensitivity of the illness needs her judgment."
+        },
+        {
+          "text": "Tell Claude that only one message went unanswered, because of illness, and ask it to rewrite the passage to say so.",
+          "correct": false,
+          "reason": "This puts privately shared health news into a discipline letter without her having weighed that."
+        },
+        {
+          "text": "Delete the sentence about earlier messages and send the rest, since the remaining text follows the school's usual form.",
+          "correct": false,
+          "reason": "The false claim goes, but the tone of the rest may rest on the same assumption."
+        },
+        {
+          "text": "Rewrite the passage herself from what she knows, then reread the whole letter for a tone that fits the family's situation.",
+          "correct": true,
+          "reason": "The truth and the delicacy rest on private knowledge that she holds, so this part needs human correction."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/the-description-discernment-loop"
+    },
+    {
+      "id": "output-evaluation-and-fitness-q003",
+      "scenario": "A team lead asks three experienced colleagues whether Claude's customer reply drafts are good enough to send. On the same twenty drafts they disagree on nearly half: one minds length, another warmth, the third whether the refund rule is quoted. She must report next week whether the drafts can be used, and may change the prompt afterwards. Which step comes first?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Have the colleague who knows the refund rules best mark the twenty drafts, and use that marking as the team's standard.",
+          "correct": false,
+          "reason": "This gives consistency from one view, but the team has not agreed what a good reply must do."
+        },
+        {
+          "text": "Collect customer satisfaction scores for drafts that are sent, and let those results settle what counts as good enough.",
+          "correct": false,
+          "reason": "Customer scores are useful later, but they miss rule errors and need drafts to go out first."
+        },
+        {
+          "text": "Agree written pass criteria tied to the purpose, such as correct rule, every question answered and tone, then mark the drafts again.",
+          "correct": true,
+          "reason": "The disagreement comes from unstated standards, and checkable criteria let different people judge alike."
+        },
+        {
+          "text": "Improve the prompt with the three colleagues' wishes about length, warmth and rules, then ask them to judge new drafts.",
+          "correct": false,
+          "reason": "Changing the drafts before agreeing a standard leaves each reviewer judging by a different one."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    },
+    {
+      "id": "output-evaluation-and-fitness-q004",
+      "scenario": "A product manager asks Claude for a launch timeline from her task list. The result is tidy, every task appears and the dates fit neatly before the trade fair. Claude was not told the team's size or that two developers are on leave in August. She will commit three teams to these dates on Monday. Which further checks matter most? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Compare the layout and level of detail with the last launch plan that the three teams accepted and worked from successfully.",
+          "correct": false,
+          "reason": "A familiar form helps adoption but does not show whether these dates can be met."
+        },
+        {
+          "text": "Ask Claude to rate how confident it is in each date and to mark the tasks that it regards as most likely to slip.",
+          "correct": false,
+          "reason": "Claude's confidence rests on the same missing facts and is no test of them."
+        },
+        {
+          "text": "Confirm that every task on her original list appears once, has an owner named and falls before the date of the fair.",
+          "correct": false,
+          "reason": "Completeness was already met and says nothing about whether the durations and order work."
+        },
+        {
+          "text": "Find what Claude assumed about staffing, leave and review times, and test each assumption against the real situation.",
+          "correct": true,
+          "reason": "Claude did not know team size or the August leave, so the neat dates may rest on wrong assumptions."
+        },
+        {
+          "text": "Trace whether the order respects real dependencies, such as testing and approval finishing before release work begins.",
+          "correct": true,
+          "reason": "A tidy list can hide an impossible sequence, and the dates depend on the order being right."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
+    }
+  ]
+}

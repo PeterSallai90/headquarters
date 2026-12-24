@@ -1,0 +1,95 @@
+{
+  "skill": "persistent-instruction-design",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "persistent-instruction-design-q005",
+      "scenario": "A lawyer's assistant works in a matter's Project whose instructions set a formal memo layout that the team relies on. Today one partner wants a single answer as five bullet points to read on a train. The assistant does not expect this to come up again. Where should that wish go?",
+      "select": 1,
+      "options": [
+        {
+          "text": "In today's request, saying that this answer should be five bullet points.",
+          "correct": true,
+          "reason": "A one-off wish belongs in the prompt, where it affects this answer and nothing else."
+        },
+        {
+          "text": "In the Project instructions, as a rule that answers for this partner come as bullet points.",
+          "correct": false,
+          "reason": "This changes a shared setup for something that will not recur."
+        },
+        {
+          "text": "In her account instructions, so that Claude knows short bullet points are sometimes wanted.",
+          "correct": false,
+          "reason": "Account instructions reach all her chats and do not state when the exception applies."
+        },
+        {
+          "text": "In a separate Project for this partner, with the matter's files and a bullet point layout.",
+          "correct": false,
+          "reason": "A second Project duplicates the files and must be kept in step, all for one answer."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/10185728-use-claude-s-personalization-features"
+    },
+    {
+      "id": "persistent-instruction-design-q002",
+      "scenario": "Six support agents use one Project to draft complaint replies. The product knowledge is current, but replies differ in structure from agent to agent, and when a customer gives no order number Claude sometimes guesses one from earlier examples. New agents join next month. What should the project instructions gain? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "The team's quality values, such as being empathetic, consistent and accurate in every reply to a customer.",
+          "correct": false,
+          "reason": "Values are worthwhile but define neither a structure nor the handling of gaps."
+        },
+        {
+          "text": "A fixed reply structure with named parts, illustrated by one good example that uses placeholders.",
+          "correct": true,
+          "reason": "A defined form makes replies alike across agents, and placeholders avoid copied details."
+        },
+        {
+          "text": "A collection of twenty recent replies from the best agent, to be imitated as closely as possible.",
+          "correct": false,
+          "reason": "Many real replies add bulk and more details that could be copied into new ones."
+        },
+        {
+          "text": "What to do when details are missing: ask the customer for them and leave the field unfilled.",
+          "correct": true,
+          "reason": "Guessing comes from having no rule for incomplete input."
+        },
+        {
+          "text": "A request that each agent state their preferred tone and structure at the start of every chat.",
+          "correct": false,
+          "reason": "This keeps the replies dependent on the individual agent."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency"
+    },
+    {
+      "id": "persistent-instruction-design-q004",
+      "scenario": "A support Project's instructions say to quote the relevant internal policy section in every answer, and also never to show internal material to customers. Staff use it both to research cases and to draft emails to customers. Drafts sometimes include policy extracts, while research answers sometimes omit them. How should the instructions change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Move the confidentiality rule to the top and mark it as overriding every other instruction in the Project.",
+          "correct": false,
+          "reason": "Priority may protect drafts but leaves unclear whether research answers should quote policy."
+        },
+        {
+          "text": "Remove the quoting rule, and ask staff to request the policy section when they need it for a case.",
+          "correct": false,
+          "reason": "This loses a useful default for research and depends on each person asking."
+        },
+        {
+          "text": "Say which rule applies when: quote policy in internal research, and leave it out of customer drafts, with the reason.",
+          "correct": true,
+          "reason": "The two rules collide across two uses, so each use needs its own stated behaviour."
+        },
+        {
+          "text": "Keep both rules and add that Claude should use good judgment about which of them fits each request.",
+          "correct": false,
+          "reason": "The instructions still do not say what distinguishes a draft from research."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    }
+  ]
+}
