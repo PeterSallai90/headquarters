@@ -4,7 +4,7 @@
   "questions": [
     {
       "id": "prompt-construction-q101",
-      "scenario": "A support agent at an appliance maker has to answer a customer who asks whether limescale damage is covered. She attaches the current warranty text and will send Claude's answer after a quick read. The maker is bound by what its staff tell customers, and the company's terms differ from what is common in the industry.",
+      "scenario": "A support agent at an appliance maker has to answer a customer who asks whether limescale damage is covered. She attaches the current warranty text and will send Claude's answer after a quick read. The maker is bound by what its staff tell customers, and the company's terms differ from what is common in the industry. What should the agent ask Claude to do?",
       "select": 1,
       "options": [
         {
@@ -32,7 +32,7 @@
     },
     {
       "id": "prompt-construction-q102",
-      "scenario": "A team assistant is planning this year's summer get-together for colleagues and wants a long list of fresh ideas to choose from. She attaches last year's programme so that Claude knows the group size, the season and what people are used to. She does not want a repeat of last year, and nothing is booked until the team has voted.",
+      "scenario": "A team assistant is planning this year's summer get-together for colleagues and wants a long list of fresh ideas to choose from. She attaches last year's programme so that Claude knows the group size, the season and what people are used to. She does not want a repeat of last year, and nothing is booked until the team has voted. What should the assistant ask Claude to do?",
       "select": 1,
       "options": [
         {
@@ -92,32 +92,32 @@
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
     },
     {
-      "id": "prompt-construction-q104",
-      "scenario": "A newly appointed team lead wants to write a working agreement for her six colleagues. She feels something is wrong with how the team hands work over, but cannot yet say what the agreement should cover. She has twenty minutes now and the text will be discussed with the team before anything is adopted. How should she start with Claude?",
+      "id": "prompt-construction-q105",
+      "scenario": "A membership clerk wants Claude to check a new member's form for gaps, then draft the welcome letter only if the form is complete, and last list the items to enclose. The clerk put all this in one flowing paragraph mixed with background about the society. In trial runs Claude drafted letters for forms with missing fields. What change to the request fits?",
       "select": 1,
       "options": [
         {
-          "text": "Say what bothers her and ask Claude to put questions to her before it drafts anything.",
+          "text": "Keep the paragraph and add a sentence stressing how important complete forms are.",
+          "correct": false,
+          "reason": "Emphasis does not show the order of steps or what happens at a gap."
+        },
+        {
+          "text": "Add two examples of good welcome letters, so that Claude sees what is expected.",
+          "correct": false,
+          "reason": "Examples show the letter, not that it must wait for a complete form."
+        },
+        {
+          "text": "Give Claude the role of an experienced membership secretary with careful habits.",
+          "correct": false,
+          "reason": "A role does not state the order or the condition."
+        },
+        {
+          "text": "Number the steps in order and say drafting starts only if the form has no gaps.",
           "correct": true,
-          "reason": "She does not yet know the content, and answering questions draws out the facts the draft needs."
-        },
-        {
-          "text": "Write a detailed request with role, audience, sections, length and examples before she sends it.",
-          "correct": false,
-          "reason": "She cannot name the content yet, so a detailed specification would mostly be guesses."
-        },
-        {
-          "text": "Ask for a complete working agreement based on good practice, then adopt the parts that fit.",
-          "correct": false,
-          "reason": "A generic agreement would not address the handover problem that Claude has not heard about."
-        },
-        {
-          "text": "Use Research to collect how other organisations write such agreements before she describes her team.",
-          "correct": false,
-          "reason": "The gap is knowledge of her own team, which outside sources cannot supply, and she has little time."
+          "reason": "Order and a condition matter here, and numbered steps make both plain."
         }
       ],
-      "source": "https://claude.com/resources/articles/best-practices-for-prompt-engineering"
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
     }
   ]
 }

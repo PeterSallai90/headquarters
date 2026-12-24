@@ -60,28 +60,28 @@
     },
     {
       "id": "prompt-diagnosis-and-iteration-q103",
-      "scenario": "A sales analyst asks Claude why orders from one region fell last quarter and gets vague reasons such as competition and seasonality. She has twice rewritten the prompt, adding a role and asking for depth. The attached file holds order totals by month and region, and nothing about prices, delivery problems, staff changes or lost customers. What should she do next?",
+      "scenario": "A sales analyst asks Claude why orders from one region fell last quarter and gets vague reasons such as competition and seasonality. She has twice rewritten the prompt, adding a role and asking for depth. The attached file holds order totals by month and region. Delivery records and a list of lost accounts exist but were not attached. What should she do next?",
       "select": 1,
       "options": [
         {
-          "text": "Rewrite the prompt again, asking Claude to reason step by step through each possible cause.",
+          "text": "Ask Claude to list possible causes and, for each, what data would test it.",
           "correct": false,
-          "reason": "Better reasoning over monthly totals still has no evidence about why the orders fell."
+          "reason": "A sound step if no data existed, but the records are already at hand."
         },
         {
-          "text": "Add the information that could explain the fall, such as delivery records and lost accounts.",
+          "text": "Attach the delivery records and lost accounts and ask which of them fit the fall.",
           "correct": true,
-          "reason": "The causes are not in the material, so no wording can make Claude find them there."
+          "reason": "The causes are not in the current file, so the records that could show them must be added."
         },
         {
-          "text": "Switch to the most capable model at high effort and ask the same question once more.",
+          "text": "Ask Claude to break the totals down by month and product before naming causes.",
           "correct": false,
-          "reason": "A stronger model cannot read causes from data that does not contain them."
+          "reason": "More cuts of the same totals still say nothing about why orders fell."
         },
         {
-          "text": "Tell Claude to name the single most likely cause and state it with full confidence.",
+          "text": "Give Claude two examples of a good cause analysis to follow in its answer.",
           "correct": false,
-          "reason": "It would force a firm claim without support, which is worse than a vague answer."
+          "reason": "A better form does not supply evidence that is missing."
         }
       ],
       "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"

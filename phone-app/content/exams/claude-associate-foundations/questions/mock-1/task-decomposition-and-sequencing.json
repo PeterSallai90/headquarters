@@ -88,28 +88,28 @@
     },
     {
       "id": "task-decomposition-and-sequencing-q104",
-      "scenario": "A programme coordinator built a six-month training plan with Claude in several steps. Her manager has read it and is content with everything except the section on evaluation, which lists surveys but says nothing about how results will change the next round. The other sections were already checked against the budget and calendar. The manager wants the revision this afternoon. What should she do?",
+      "scenario": "A programme coordinator built a six-month training plan with Claude in several steps. Her manager is content with everything except the section on evaluation, which lists surveys but says nothing about how results will change the next round. The other sections were already checked against the budget and calendar. The manager wants the revision this afternoon. What should she do?",
       "select": 1,
       "options": [
         {
-          "text": "Ask Claude to revise that one section, saying what is missing, and keep the rest as it is.",
+          "text": "Ask Claude to revise that section, saying how results should feed the next round.",
           "correct": true,
-          "reason": "The fault is confined to one section and named, so a targeted follow-up fixes it without disturbing checked work."
+          "reason": "The fault is confined and named, so a targeted follow-up fixes it without disturbing checked work."
         },
         {
-          "text": "Rerun the staged process from the outline, so that the whole plan stays consistent.",
+          "text": "Ask Claude to revise that section and then recheck the whole plan against the budget.",
           "correct": false,
-          "reason": "The other sections are approved and checked. Regenerating them invites new changes that need checking again."
+          "reason": "The other sections did not change, so rechecking them all is extra work."
         },
         {
-          "text": "Ask Claude to improve the whole plan, with special attention to the evaluation section.",
+          "text": "Ask Claude to outline the whole plan again around evaluation, then fill it in.",
           "correct": false,
-          "reason": "A general request may alter sections that were already agreed."
+          "reason": "The plan's structure was accepted; only one section falls short."
         },
         {
-          "text": "Start a fresh chat for the section without the plan, so earlier text does not limit it.",
+          "text": "Ask Claude what is weak in the section and apply each of its suggestions.",
           "correct": false,
-          "reason": "The evaluation section has to fit the plan's activities and budget, which a fresh chat would not know."
+          "reason": "The gap is already known, and applying all suggestions may add things nobody asked for."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/the-description-discernment-loop"
