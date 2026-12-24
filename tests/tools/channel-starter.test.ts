@@ -11,6 +11,7 @@ import os from "node:os";
 import path from "node:path";
 import { after, afterEach, before, describe, test } from "node:test";
 import { pathToFileURL } from "node:url";
+import { hasEnded } from "./helpers/process-end.ts";
 import "./helpers/quiet-night.ts";
 import { isolateChannelHome } from "./helpers/temp-home.ts";
 import { REPO } from "./helpers/temp-root.ts";
@@ -45,7 +46,7 @@ const alive = (pid: number): boolean => {
     return false;
   }
 };
-const gone = (pid: number, what: string) => until(`${what} (${pid}) has ended`, () => !alive(pid), 10_000);
+const gone = (pid: number, what: string) => until(`${what} (${pid}) has ended`, () => hasEnded(pid), 10_000);
 
 // ---- a temporary checkout ----
 interface Copy {
@@ -356,6 +357,7 @@ interface FakeProcesses {
   running: boolean; // what every process says until the test ends it
   looksLeft: number; // how often a session process can still be found
   ended: number[];
+  stillRuns?: () => boolean; // instead of "running", for an end that takes a while
 }
 interface FakedStarter {
   start(body: Record<string, unknown>): Promise<{ status: number; id?: string }>;
@@ -381,7 +383,12 @@ async function withFakeProcesses(
       processes: {
         openProcess: (pid: number) => {
           if (pid !== process.pid && fake.looksLeft-- <= 0) return null;
-          return { start: "1", startedAtMs: Date.now(), running: () => fake.running, close: () => {} };
+          return {
+            start: "1",
+            startedAtMs: Date.now(),
+            running: () => fake.stillRuns?.() ?? fake.running,
+            close: () => {},
+          };
         },
         endTree: async (pid: number) => {
           fake.ended.push(pid);
@@ -1498,6 +1505,25 @@ describe("#139 AC11, AC13, AC14: nothing is started without an ended session, an
         starter.list().sessions.map((s) => s.id),
         [id],
       );
+    });
+  });
+
+  // #182: between asking for the end and the end there is a moment in which the process still counts as running.
+  test("the new session starts only when the ended one is really gone", async () => {
+    await withFakeProcesses(async (fake, starter, w, id) => {
+      let looks = 3;
+      const launchedMeanwhile: number[] = [];
+      fake.stillRuns = () => {
+        if (looks === 0) return false;
+        looks -= 1;
+        launchedMeanwhile.push(calls(w).length);
+        return true;
+      };
+      const res = await starter.startFresh(id);
+      assert.equal(res.status, 201, JSON.stringify(res));
+      assert.deepEqual(launchedMeanwhile, [1, 1, 1], "only the old session's launch, while it still runs");
+      assert.equal(fake.ended.length, 1);
+      assert.equal(calls(w).length, 2);
     });
   });
 
