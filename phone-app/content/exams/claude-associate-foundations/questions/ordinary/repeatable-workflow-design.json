@@ -59,32 +59,32 @@
       "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices"
     },
     {
-      "id": "repeatable-workflow-design-q004",
-      "scenario": "A research assistant wants to turn her briefing work into a Skill. She has done it four times with Claude, and each time the sections, sources and length changed because her new director was still deciding what he wants. The next briefing is in two weeks, and colleagues are asking to use the Skill. What should she do?",
+      "id": "repeatable-workflow-design-q005",
+      "scenario": "An administrator plans the seating for a retirement dinner from a guest list and a few wishes, such as who should not sit together. She does this about once a year, each venue differs and last year's request took ten minutes to write. A colleague suggests building a Skill for it. What fits best?",
       "select": 1,
       "options": [
         {
-          "text": "Write the Skill from the fourth briefing now, since it reflects the director's most recent wishes, and share it.",
-          "correct": false,
-          "reason": "The latest version may change again, and colleagues would copy an unsettled method."
-        },
-        {
-          "text": "Write one Skill that lists the four variants and lets Claude choose whichever suits each new request.",
-          "correct": false,
-          "reason": "Claude cannot know which variant the director wants, so the output stays unpredictable."
-        },
-        {
-          "text": "Agree the stable requirements with the director first, then build the Skill around them and test it before sharing.",
+          "text": "Write an ordinary request with this year's list, room and wishes, then adjust the result.",
           "correct": true,
-          "reason": "The method is still moving, and a Skill pays off once there is a settled way to capture."
+          "reason": "A rare task that changes each time and is quick to describe does not repay a reusable setup."
         },
         {
-          "text": "Keep using ordinary prompting for good and share her prompts with colleagues as they change from week to week.",
+          "text": "Build a Skill for seating plans from the rules of past dinners, and test it on last year's list.",
           "correct": false,
-          "reason": "Loose prompts suit the unsettled period, but the work recurs and will merit a Skill once stable."
+          "reason": "Building and testing would take far longer than the ten minutes it could save each year."
+        },
+        {
+          "text": "Create a shared Project with past guest lists and plans, so that each new dinner starts from them.",
+          "correct": false,
+          "reason": "Old lists and other rooms add noise and keep personal wishes longer than needed."
+        },
+        {
+          "text": "Have Claude write a script that assigns seats by fixed rules, and update it for each new venue.",
+          "correct": false,
+          "reason": "The rules change with every event, so the script would need rework each time."
         }
       ],
-      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices"
+      "source": "https://academy.claude.com/courses/claude-101/working-with-skills"
     }
   ]
 }

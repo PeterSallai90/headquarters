@@ -3,29 +3,29 @@
   "pool": "ordinary",
   "questions": [
     {
-      "id": "end-to-end-deliverable-workflows-q001",
-      "scenario": "A nonprofit director asks Claude for a plan to grow volunteering and attaches three years of sign-up lists. The board meets in six weeks. Staff disagree on whether the problem is too few newcomers or too many people leaving after a month, and she has not said what growth should mean. What should happen before research starts?",
+      "id": "end-to-end-deliverable-workflows-q004",
+      "scenario": "A nonprofit director asks for a plan to raise the share of volunteers still active after three months from 40 to 60 per cent by June. She attaches the sign-up and attendance lists, states the budget and says the board wants options in six weeks. Her brief has been agreed with the board. What should happen first?",
       "select": 1,
       "options": [
         {
-          "text": "Have Claude analyse the sign-up lists for patterns first, and choose the goal from whatever stands out most.",
-          "correct": false,
-          "reason": "Analysis without a question may follow whatever is easiest to see rather than what she wants."
-        },
-        {
-          "text": "Have Claude research how similar organisations grow volunteering, then pick the goal that their results support.",
-          "correct": false,
-          "reason": "Outside practice can inform a goal but cannot say which problem hers is."
-        },
-        {
-          "text": "Have Claude question her about the outcome wanted, its measure and its date, and agree these before the analysis.",
+          "text": "Have Claude analyse the lists to see when, and among which groups, volunteers stop coming.",
           "correct": true,
-          "reason": "The goal is undecided and disputed, and research and data work can only be aimed once it is set."
+          "reason": "Goal, measure, limits and data are settled, so the work can start with the evidence."
         },
         {
-          "text": "Ask for a draft plan that covers both recruiting and keeping volunteers, then narrow it after the board reacts.",
+          "text": "Have Claude interview her about what growth should mean and agree a measure before any analysis.",
           "correct": false,
-          "reason": "This spends the six weeks on a broad plan resting on no agreed measure."
+          "reason": "The measure and date are already agreed, so this reopens a settled question."
+        },
+        {
+          "text": "Ask each board member for their own goals and merge them into a new brief before Claude starts.",
+          "correct": false,
+          "reason": "The board has agreed the brief; collecting goals again costs weeks."
+        },
+        {
+          "text": "Run research on volunteering in general first, and turn to her lists once the field is understood.",
+          "correct": false,
+          "reason": "General studies cannot show where her own volunteers drop out, which the lists can."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/project-planning-and-delegation"
@@ -74,9 +74,9 @@
           "reason": "Figures estimated from pasted text are not computed reliably from the whole file."
         },
         {
-          "text": "Draft the recommendations from the cited research, then add survey results where they support each point.",
+          "text": "Draft from the cited research, open its sources to confirm them, then add survey results that support each point.",
           "correct": false,
-          "reason": "Picking results that fit hides what customers may say against the draft."
+          "reason": "This checks one input only and picks survey results to fit conclusions already drawn."
         },
         {
           "text": "Analyse the survey with code, check the results and skipped answers, then combine them with the checked research.",
