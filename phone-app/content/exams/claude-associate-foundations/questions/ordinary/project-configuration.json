@@ -57,6 +57,62 @@
         }
       ],
       "source": "https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects"
+    },
+    {
+      "id": "project-configuration-q004",
+      "scenario": "A five-person team's shared Project for the spring fundraising campaign has done its job and will be used again next year. Head office has asked teams to tidy up finished work. One member, a freelance designer, has no work until then, but her contract covers next year and the lead wants everyone to keep their access. What should the lead do now?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Archive the project as it is.",
+          "correct": true,
+          "reason": "Archiving keeps members, permissions and knowledge for next year, and nobody needs removing."
+        },
+        {
+          "text": "Remove one member's access, then archive the project.",
+          "correct": false,
+          "reason": "Nobody on the list has left or should lose access."
+        },
+        {
+          "text": "Delete the project along with its chats and files.",
+          "correct": false,
+          "reason": "The material is wanted again next year."
+        },
+        {
+          "text": "Copy the files to a new private project and work from there.",
+          "correct": false,
+          "reason": "A copy adds work and gains nothing when the current members are the right ones."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/9519189-manage-project-visibility-and-sharing"
+    },
+    {
+      "id": "project-configuration-q005",
+      "scenario": "A five-person team's shared Project for the spring fundraising campaign has done its job. The campaign will run again next year, and the lead wants everything kept. One member was a freelance writer with edit rights; her contract has ended, although her organisation account stays open for other work. What should the lead do now?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Remove one member's access, then archive the project.",
+          "correct": true,
+          "reason": "Archiving does not remove members, so her access has to be revoked as a separate step."
+        },
+        {
+          "text": "Archive the project as it is.",
+          "correct": false,
+          "reason": "An archived project keeps its members and their permissions."
+        },
+        {
+          "text": "Delete the project along with its chats and files.",
+          "correct": false,
+          "reason": "The material is wanted again next year."
+        },
+        {
+          "text": "Copy the files to a new private project and work from there.",
+          "correct": false,
+          "reason": "The old project would still hold the material and still be open to her."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/9519189-manage-project-visibility-and-sharing"
     }
   ]
 }

@@ -118,6 +118,123 @@
         }
       ],
       "source": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities"
+    },
+    {
+      "id": "capability-selection-q008",
+      "scenario": "Each morning an office coordinator prepares a briefing on that day's room bookings, which change hourly in the company calendar. The briefing must follow a fixed set of rules on what to flag. Today she pastes the bookings and retypes the rules by hand. Which TWO would help most?",
+      "select": 2,
+      "options": [
+        {
+          "text": "A calendar connector, so that Claude reads the bookings as they now stand.",
+          "correct": true,
+          "reason": "The data lives in the calendar and changes, so it should be read there."
+        },
+        {
+          "text": "A Skill holding the briefing layout and the rules on what to flag.",
+          "correct": true,
+          "reason": "A fixed procedure is what a Skill packages for repeated use."
+        },
+        {
+          "text": "A Project knowledge file with an export of this month's bookings.",
+          "correct": false,
+          "reason": "An export goes stale as bookings change during the day."
+        },
+        {
+          "text": "Research, so that Claude can gather and compare the booking information.",
+          "correct": false,
+          "reason": "The bookings are in one internal calendar, not spread over public sources."
+        },
+        {
+          "text": "Memory, so that Claude recalls yesterday's bookings and builds on them.",
+          "correct": false,
+          "reason": "Yesterday's bookings are no basis for what is booked today."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities"
+    },
+    {
+      "id": "capability-selection-q009",
+      "scenario": "Five members of a grants team, on a Team plan, will draft bids for two months against one funder's guidance page, which stays fixed for this round, in one house tone. Today each pastes their own copy of the guidance and tone notes, and these have drifted apart. The team lead wants one place to keep up to date. What should she set up?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Give Claude the page's address in a chat with web search on, and ask there.",
+          "correct": false,
+          "reason": "Each member would still ask in a separate chat and bring their own tone notes."
+        },
+        {
+          "text": "Set up a shared Project holding a copy of the page and written instructions.",
+          "correct": true,
+          "reason": "Everyone drafts from one set of material and instructions that the lead keeps current."
+        },
+        {
+          "text": "Save a copy of the page to the shared drive and connect the drive to Claude.",
+          "correct": false,
+          "reason": "A connected file gives no shared instructions on the house tone."
+        },
+        {
+          "text": "Run Research on the subject and work from the report that it produces.",
+          "correct": false,
+          "reason": "The guidance is already known and fixed, so there is nothing to search out."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/9519189-manage-project-visibility-and-sharing"
+    },
+    {
+      "id": "capability-selection-q010",
+      "scenario": "A site supervisor wrote next week's task plan on a whiteboard, copying it from a spreadsheet on his laptop, and then changed three entries by hand, which he circled. The board will be wiped this afternoon, and he wants a tidy typed version for the team. He has Claude on his laptop and phone. What is the simplest reliable way?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Attach the spreadsheet, give the three changes and check those entries.",
+          "correct": true,
+          "reason": "The typed file is exact already, so only the three circled changes are new."
+        },
+        {
+          "text": "Photograph the board, attach the picture and ask for a typed table of it.",
+          "correct": false,
+          "reason": "Claude would have to read all the handwriting, although most of it exists as typed text."
+        },
+        {
+          "text": "Dictate the whole board into a chat and ask Claude to set it out.",
+          "correct": false,
+          "reason": "Reading out a full plan is slow and invites slips that the file does not have."
+        },
+        {
+          "text": "Set up a Project for weekly plans and add this week's spreadsheet to it.",
+          "correct": false,
+          "reason": "One tidy version before the afternoon does not need a lasting workspace."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/8241126-upload-files-to-claude"
+    },
+    {
+      "id": "capability-selection-q011",
+      "scenario": "A leisure officer has the web address of a county guidance page on running outdoor events. Before a meeting this afternoon she wants its main requirements as a short list, taken from that page alone. Web search is switched on, no connector holds the page, and she does not expect to return to the subject. What is the simplest suitable way?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Give Claude the page's address in a chat with web search on, and ask there.",
+          "correct": true,
+          "reason": "With web search on, Claude can read a page from its address, which covers a one-off question."
+        },
+        {
+          "text": "Set up a shared Project holding a copy of the page and written instructions.",
+          "correct": false,
+          "reason": "A lasting, shared workspace brings nothing to a single question of her own."
+        },
+        {
+          "text": "Save a copy of the page to the shared drive and connect the drive to Claude.",
+          "correct": false,
+          "reason": "Copying and connecting is set-up for a page that Claude can read directly."
+        },
+        {
+          "text": "Run Research on the subject and work from the report that it produces.",
+          "correct": false,
+          "reason": "A wide survey of sources is more than a question about one known page needs."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/10684626-enable-and-use-web-search"
     }
   ]
 }

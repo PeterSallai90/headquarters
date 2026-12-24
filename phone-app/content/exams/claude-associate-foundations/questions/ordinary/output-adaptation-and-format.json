@@ -85,6 +85,90 @@
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-description"
+    },
+    {
+      "id": "output-adaptation-and-format-q005",
+      "scenario": "A shift supervisor must show new cashiers what to do when a card payment fails. The first action depends on the error message, the next on whether the customer has another card, and one route goes back to try again. Staff misread her paragraph. She has room for one page at the till. What should she ask Claude to make?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A numbered checklist of every action, in the order she wrote them.",
+          "correct": false,
+          "reason": "One fixed order hides that the next step depends on what happened."
+        },
+        {
+          "text": "A table with one row for each error message and what to do.",
+          "correct": false,
+          "reason": "A table by message does not show the second question or the way back."
+        },
+        {
+          "text": "A short guide with a heading and a few lines for each error.",
+          "correct": false,
+          "reason": "Cashiers would still have to follow the conditions through running text."
+        },
+        {
+          "text": "A flowchart that shows each question and where each answer leads.",
+          "correct": true,
+          "reason": "Choices that depend on each other and loop back are easiest to follow when drawn."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them"
+    },
+    {
+      "id": "output-adaptation-and-format-q006",
+      "scenario": "A committee secretary has Claude draft new club rules. Four members will each propose changes, and all use the same word processor. Last year they sent back retyped versions, and nobody could tell who had changed what. She has file creation switched on. In what form should she ask for the draft?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A Word document file.",
+          "correct": true,
+          "reason": "Members can edit it in the program they use and can track each change under their name."
+        },
+        {
+          "text": "Plain running text with no markup.",
+          "correct": false,
+          "reason": "Text without structure invites the retyping that hid the changes last year."
+        },
+        {
+          "text": "A PDF file.",
+          "correct": false,
+          "reason": "A PDF suits a finished text and is awkward for proposing changes."
+        },
+        {
+          "text": "A web page artifact.",
+          "correct": false,
+          "reason": "It reads well on screen but is not where these members record changes."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude"
+    },
+    {
+      "id": "output-adaptation-and-format-q007",
+      "scenario": "A museum assistant needs a label text to paste into a collection database field that shows every character exactly as typed. Claude's first version came with asterisks around the title and hash signs before a heading. The content itself is fine and will be read by visitors online. What should she ask for?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A Word document file.",
+          "correct": false,
+          "reason": "Styles from a word processor do not carry into a plain text field."
+        },
+        {
+          "text": "Plain running text with no markup.",
+          "correct": true,
+          "reason": "The field displays symbols literally, so the text must contain none."
+        },
+        {
+          "text": "A PDF file.",
+          "correct": false,
+          "reason": "A PDF cannot be pasted cleanly as field text."
+        },
+        {
+          "text": "A web page artifact.",
+          "correct": false,
+          "reason": "An artifact is a page of its own, not text for a database field."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
     }
   ]
 }

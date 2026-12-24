@@ -90,6 +90,90 @@
         }
       ],
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "task-decomposition-and-sequencing-q005",
+      "scenario": "A contracts assistant asks Claude to check a supplier agreement for data protection wording, payment terms and termination rights. The three checks do not depend on each other. In one combined request the payment points were thorough, but the termination review was thin and missed a clause. What should she change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Run the combined request again and compare the two answers for anything the first one missed.",
+          "correct": false,
+          "reason": "A second combined pass divides attention in the same way."
+        },
+        {
+          "text": "Put the termination questions at the top and ask for extra care with that part.",
+          "correct": false,
+          "reason": "This shifts attention toward one part at the cost of another."
+        },
+        {
+          "text": "Run each of the three checks as its own request on the full agreement, then combine them.",
+          "correct": true,
+          "reason": "Independent concerns each get full attention when handled separately."
+        },
+        {
+          "text": "Ask for a summary of the agreement first, then run all three checks on that summary.",
+          "correct": false,
+          "reason": "A summary can drop the clauses that the checks need to see."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/building-effective-agents"
+    },
+    {
+      "id": "task-decomposition-and-sequencing-q006",
+      "scenario": "A team assistant must plan a new layout for a shared stockroom. Her colleagues say they cannot tell what they want until they see a proposal, though they are quick to say what is wrong with one. A new sketch takes Claude a minute and nothing moves until they agree. How should she proceed?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Have Claude sketch a rough version now and refine the needs from people's reactions.",
+          "correct": true,
+          "reason": "People who can react but not specify are best given something cheap to react to."
+        },
+        {
+          "text": "Agree with those who decide what it must do and which facts apply, then draft.",
+          "correct": false,
+          "reason": "Her colleagues have said that they cannot state their needs without seeing a proposal."
+        },
+        {
+          "text": "Have Claude write criteria for a good result, get them approved, then draft.",
+          "correct": false,
+          "reason": "Approving abstract criteria asks for the same judgement that they cannot yet give."
+        },
+        {
+          "text": "Have Claude produce one complete and detailed version and ask for sign-off.",
+          "correct": false,
+          "reason": "A finished plan asks for approval before their needs have come out."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/the-description-discernment-loop"
+    },
+    {
+      "id": "task-decomposition-and-sequencing-q007",
+      "scenario": "A marketing lead wants permanent wayfinding signs for a museum wing, which are costly to remake once engraved. The two people who decide can say what visitors must find and which names are official, but they have not yet done so. Claude can draft sign text quickly. How should she proceed?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Have Claude sketch a rough version now and refine the needs from people's reactions.",
+          "correct": false,
+          "reason": "The two can state what they need, so a sketch built on guesses invites rework near a costly step."
+        },
+        {
+          "text": "Agree with those who decide what it must do and which facts apply, then draft.",
+          "correct": true,
+          "reason": "What is needed can be known up front, and mistakes after engraving are expensive."
+        },
+        {
+          "text": "Have Claude write criteria for a good result, get them approved, then draft.",
+          "correct": false,
+          "reason": "General criteria do not supply the destinations or the official names."
+        },
+        {
+          "text": "Have Claude produce one complete and detailed version and ask for sign-off.",
+          "correct": false,
+          "reason": "A complete set built without those facts asks them to approve guesses."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-delegation"
     }
   ]
 }

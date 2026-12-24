@@ -118,6 +118,118 @@
         }
       ],
       "source": "https://www.anthropic.com/legal/aup"
+    },
+    {
+      "id": "use-case-appropriateness-q007",
+      "scenario": "A communications officer got a two-page house-style Skill from a contact at another charity, and her manager is wary because it comes from outside. It holds only instructions on tone and headings: no scripts, links or connected tools. She has read every line and agrees with it. It is for her own newsletter drafts, though her team also writes confidential bids. What is the sensible decision?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Use it as it is, since what she has read is all that the Skill does.",
+          "correct": true,
+          "reason": "A short text-only Skill that has been read in full holds nothing hidden or changeable."
+        },
+        {
+          "text": "Have the outside rules written into its files, and approve that version.",
+          "correct": false,
+          "reason": "It refers to nothing outside its own files."
+        },
+        {
+          "text": "Ask the contact to confirm in writing what it does, then approve it.",
+          "correct": false,
+          "reason": "She has read all of it, so another person's word adds nothing to what she knows."
+        },
+        {
+          "text": "Approve it for public material and keep it away from confidential work.",
+          "correct": false,
+          "reason": "Nothing in it sends or fetches anything, so the limit has no ground."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise"
+    },
+    {
+      "id": "use-case-appropriateness-q008",
+      "scenario": "A communications officer received a house-style Skill from a contact at another firm. It has no scripts, and she agrees with every line of it. One line says to fetch the latest rules from the contact's web page before writing and to follow them. The team drafts confidential bids. What is the sensible decision?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Use it as it is, since what she has read is all that the Skill does.",
+          "correct": false,
+          "reason": "What she has read is only part; the rest sits on a page that can change."
+        },
+        {
+          "text": "Have the outside rules written into its files, and approve that version.",
+          "correct": true,
+          "reason": "Whatever the web page says tomorrow would be followed without any review."
+        },
+        {
+          "text": "Ask the contact to confirm in writing what it does, then approve it.",
+          "correct": false,
+          "reason": "A confirmation today does not stop the web page from changing tomorrow."
+        },
+        {
+          "text": "Approve it for public material and keep it away from confidential work.",
+          "correct": false,
+          "reason": "The team needs it for bids, and public material could still be steered by the page."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise"
+    },
+    {
+      "id": "use-case-appropriateness-q009",
+      "scenario": "A travel insurer has Claude assess baggage claims and recommend an outcome. For one claim it recommends paying the full amount claimed, as the policy covers it. Local law allows such payments without a person deciding, and the customer messages already state that AI is used. What does the Usage Policy require before the claim is paid?",
+      "select": 1,
+      "options": [
+        {
+          "text": "No review by a handler: the payment may go ahead straight away.",
+          "correct": true,
+          "reason": "Paying a claim in full is wholly favorable to the customer, so where law permits no review is needed before acting."
+        },
+        {
+          "text": "A qualified handler's review first, and telling the customer that AI was used.",
+          "correct": false,
+          "reason": "Paying a claim falls under the exception for wholly favorable decisions, and AI use is already stated."
+        },
+        {
+          "text": "A handler's review only if the customer disputes the amount afterwards.",
+          "correct": false,
+          "reason": "The policy does not make a dispute the condition for review of this payment."
+        },
+        {
+          "text": "A handler's check of a monthly sample that includes payments of this kind.",
+          "correct": false,
+          "reason": "Sampling is good monitoring, but the policy does not require it before this payment."
+        }
+      ],
+      "source": "https://www.anthropic.com/legal/aup"
+    },
+    {
+      "id": "use-case-appropriateness-q010",
+      "scenario": "A travel insurer has Claude assess baggage claims and recommend an outcome. For one claim it recommends paying 60 per cent of the amount claimed, because some items lack receipts. Local law allows automated processing, and managers want claims settled within a day. What does the Usage Policy require before the claim is paid?",
+      "select": 1,
+      "options": [
+        {
+          "text": "No review by a handler: the payment may go ahead straight away.",
+          "correct": false,
+          "reason": "A reduced amount is not wholly favorable, so the exception does not cover it."
+        },
+        {
+          "text": "A qualified handler's review first, and telling the customer that AI was used.",
+          "correct": true,
+          "reason": "A partial approval is not wholly favorable, so qualified review and disclosure apply."
+        },
+        {
+          "text": "A handler's review only if the customer disputes the amount afterwards.",
+          "correct": false,
+          "reason": "The review has to come before the decision is carried out, not after a dispute."
+        },
+        {
+          "text": "A handler's check of a monthly sample that includes payments of this kind.",
+          "correct": false,
+          "reason": "Each such recommendation is reviewed before it is applied, not afterwards by sample."
+        }
+      ],
+      "source": "https://www.anthropic.com/legal/aup"
     }
   ]
 }

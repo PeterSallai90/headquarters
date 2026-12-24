@@ -90,6 +90,90 @@
         }
       ],
       "source": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude"
+    },
+    {
+      "id": "end-to-end-deliverable-workflows-q008",
+      "scenario": "A catering trainer has eight food hygiene points, in a good order, that she taught from last year. National rules were revised this spring and she has not read the revision. Her manager wants a one-page handout for tomorrow's starters, and she will read it through before printing. How should the work begin?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Ask Claude to draft the page from her points now, then adjust it after reading it.",
+          "correct": false,
+          "reason": "Her reading would rest on last year's rules, so a change would pass unnoticed."
+        },
+        {
+          "text": "Agree a short outline with Claude and approve it before any of the page is written.",
+          "correct": false,
+          "reason": "The order is already good; an outline would not show which points are out of date."
+        },
+        {
+          "text": "Run a cited research task on the current rules and compare her points with it first.",
+          "correct": true,
+          "reason": "The rules have changed and she does not know how, so the content is checked before it is written up."
+        },
+        {
+          "text": "Have Claude question her about the reader and aim before it writes anything.",
+          "correct": false,
+          "reason": "The reader and aim are clear; what is unsettled is whether the points still hold."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    },
+    {
+      "id": "end-to-end-deliverable-workflows-q006",
+      "scenario": "A trainer has her own notes for tomorrow's induction: eight points on site safety, in order, which she checked against unchanged site rules last week. Her manager asks her to take care, because last year's handout was printed with an out-of-date rule in it. She wants one friendly page and will read it through before printing. How should the work begin?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Ask Claude to draft the page from her points now, then adjust it after reading it.",
+          "correct": true,
+          "reason": "Content, order and reader are settled and checked, so drafting is the only step left."
+        },
+        {
+          "text": "Agree a short outline with Claude and approve it before any of the page is written.",
+          "correct": false,
+          "reason": "Her notes already are the outline, in the order she wants."
+        },
+        {
+          "text": "Run a cited research task on the current rules and compare her points with it first.",
+          "correct": false,
+          "reason": "The points were checked last week against rules that have not changed."
+        },
+        {
+          "text": "Have Claude question her about the reader and aim before it writes anything.",
+          "correct": false,
+          "reason": "Who reads it and what it is for are already clear for a one-page handout."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/project-planning-and-delegation"
+    },
+    {
+      "id": "end-to-end-deliverable-workflows-q009",
+      "scenario": "A facilities officer asks Claude to help recommend whether to lease or buy two delivery vans. The work is nearly done and favours buying, but only if the vans can later be sold for about half their price. She can find no reliable figure for that, and the recommendation is due today. How should the deliverable deal with this?",
+      "select": 1,
+      "options": [
+        {
+          "text": "State the resale figure as an assumption and show at what value leasing would win.",
+          "correct": true,
+          "reason": "The reader sees what the advice depends on and can judge that risk."
+        },
+        {
+          "text": "Keep the half-price figure, as nothing better was found, and recommend buying.",
+          "correct": false,
+          "reason": "The reader would not know that the advice turns on an unconfirmed figure."
+        },
+        {
+          "text": "Hold the recommendation back until a dealer has put a resale figure in writing.",
+          "correct": false,
+          "reason": "It is due today, and a future resale value cannot be settled by waiting."
+        },
+        {
+          "text": "Leave resale value out of the comparison, as no reliable figure could be found.",
+          "correct": false,
+          "reason": "Leaving it out counts the vans as worth nothing, which is also an assumption."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
     }
   ]
 }
