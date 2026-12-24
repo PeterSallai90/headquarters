@@ -2,7 +2,7 @@
 
 - Status: Proposed in the pull request of #167; accepted with it.
 - Date: 2026-12-23
-- Issues: #167; used by #168 to #173
+- Issues: #167; used by #168 to #173; section 6 added with #175 (2026-12-24)
 - Elaborates: D34, ADR 0016 (the Android app stack; no new dependency)
 
 ## Context
@@ -81,6 +81,56 @@ No new permission, dependency, relay call or key. The section sends nothing. The
 place only, with a `SourceLink`, which only a link to an official host over https can be. Content is shown
 as plain text. File names come only from checked ids.
 
+### 6. The saved round (#175)
+
+A running quiz of any kind is saved in `<noBackupFilesDir>/exam-practice/<exam id>.round.json`, at most one
+per exam, written like the results. An exam id has no dot, so the names never clash.
+
+```json
+{
+  "version": 1,
+  "mode": "exam",
+  "mock": 1,
+  "seenBefore": false,
+  "repeat": false,
+  "domains": ["<domain id>"],
+  "index": 11,
+  "optionsHash": "<SHA-256, hex>",
+  "questions": [
+    { "id": "<question id>", "order": [2, 0, 3, 1], "ticked": [2],
+      "explained": false, "gaveUp": false, "flagged": true }
+  ],
+  "clock": { "left": 5530000, "elapsed": 91200000, "at": 1798099200000, "boot": 41 },
+  "ended": null
+}
+```
+
+- `mode` is `practice` or `exam`; `mock` is null for any other quiz; `clock` is null without a time limit.
+  `order` and `ticked` are places in the content file. There is no question or answer text in it.
+- **When:** at the start and after every change of the round. Leaving or discarding deletes the file.
+- **Unreadable:** a file that cannot be parsed, has another `version` or does not fit together is renamed to
+  `.bad`, with a notice. A round lives for hours, so an old version is not converted. A new key with a
+  default keeps the version.
+- **Changed questions:** `optionsHash` covers, for the questions in round order, the id, `select` and each
+  option's text and `correct` in file order. If a question or domain is missing or the hash differs, the
+  round is discarded with a notice. Scenario, reasons and source are not in the hash.
+- **The clock:** `left` is the time left at the save, `elapsed` the clock since the phone's start, `at` the
+  wall clock and `boot` Android's `Settings.Global.BOOT_COUNT` (no permission). In the same boot the time
+  passed is the difference of `elapsed`, so the phone's time does not matter. After a restart (another
+  `boot`, or `elapsed` smaller than saved) it is the largest of the difference of the wall clock, the time
+  since the start of the phone, and 0. So the time left never grows. After a restart the round is saved again
+  at once with the new readings; from then on the phone's time does not matter again.
+- **The end** takes three steps, in this order: (1) the file is saved with
+  `"ended": {"at", "timeRanOut", "right": {"<question id>": true}}`, where `right` has the results not stored
+  yet; (2) these results and `mocksTaken` go into the results file in one write; (3) the round file is
+  deleted. A round file with `ended` is never offered: at the next opening steps 2 and 3 are done again from
+  it, with the same `at`, so repeating them changes nothing. This needs no content.
+  If step 1 fails, 2 and 3 are still done; if 2 fails, the file stays for the next opening.
+- **"Check" in Practice mode** stores the result first and saves the round second. If the app ends between
+  the two, the question is open again and its next result replaces the first.
+- **History (#174)** is one more step between 2 and 3. `ended.at` identifies the round, so it is added once;
+  `mode`, `mock`, `seenBefore`, `repeat` and `domains` are there for it.
+
 ## Options rejected
 
 - One large file per exam: merge conflicts between parallel writers.
@@ -88,6 +138,12 @@ as plain text. File names come only from checked ids.
 - Android assets: a second reading path that the JVM tests do not cover.
 - A database: a new dependency.
 - Encrypted results: there is nothing secret in them.
+- The saved round inside the results file: every tick would rewrite the results, and a damaged round would
+  take them along.
+- The id of the last ended round in the results file, instead of `ended`: it covers one file only, not the
+  history as a second one.
+- Detecting a restart by comparing the wall clock with the time since the start: a changed clock looks the
+  same.
 
 ## Consequences
 
