@@ -2,7 +2,8 @@
 
 - Status: Proposed in the pull request of #167; accepted with it.
 - Date: 2026-12-23
-- Issues: #167; used by #168 to #173; section 6 added with #175 (2026-12-24)
+- Issues: #167; used by #168 to #173; section 6 added with #175 (2026-12-24),
+  section 7 with #174 (2026-12-25)
 - Elaborates: D34, ADR 0016 (the Android app stack; no new dependency)
 
 ## Context
@@ -105,6 +106,8 @@ per exam, written like the results. An exam id has no dot, so the names never cl
 }
 ```
 
+`ended` is null while the quiz runs (its keys: "The end" below).
+
 - `mode` is `practice` or `exam`; `mock` is null for any other quiz; `clock` is null without a time limit.
   `order` and `ticked` are places in the content file. There is no question or answer text in it.
 - **When:** at the start and after every change of the round. Leaving or discarding deletes the file.
@@ -121,18 +124,42 @@ per exam, written like the results. An exam id has no dot, so the names never cl
   since the start of the phone, and 0. So the time left never grows. After a restart the round is saved again
   at once with the new readings; from then on the phone's time does not matter again.
 - **The end** takes three steps, in this order: (1) the file is saved with
-  `"ended": {"at", "timeRanOut", "right": {"<question id>": true}}`, where `right` has the results not stored
-  yet; (2) these results and `mocksTaken` go into the results file in one write; (3) the round file is
-  deleted. A round file with `ended` is never offered: at the next opening steps 2 and 3 are done again from
-  it, with the same `at`, so repeating them changes nothing. This needs no content.
-  If step 1 fails, 2 and 3 are still done; if 2 fails, the file stays for the next opening.
+  `"ended": {"at", "timeRanOut", "right": {"<question id>": true}, "score": {"<domain id>": {"correct": 8,
+  "total": 11}}}`, where `right` has the results not stored yet and `score` counts all questions of the round;
+  (2) these results and `mocksTaken` go into the results file in one write, and then the round goes into the
+  history (section 7), whether or not the results were written; (3) the round file is deleted. A round file
+  with `ended` is never offered: at the next opening steps 2 and 3 are done again from it, with the same `at`,
+  so repeating them changes nothing. This needs no content.
+  If step 1 fails, 2 and 3 are still done, and a failing history write does not keep the file, because it would
+  offer the round again. If a write of step 2 fails, the file stays for the next opening.
   Before a new round of that exam replaces the file, step 2 is tried once more in the same write job; if it
-  fails again, those results are lost. A try from the file never replaces a result as new as `ended.at` or
-  newer.
+  fails again, what was not written is lost. A try from the file never replaces a result as new as `ended.at`
+  or newer.
+  `score` has an empty default, so the version stays 1; an ended round without it (from an earlier app) adds
+  nothing to the history. A round saved by an earlier app and ended now is added like any other.
 - **"Check" in Practice mode** stores the result first and saves the round second. If the app ends between
   the two, the question is open again and its next result replaces the first.
-- **History (#174)** is one more step between 2 and 3. `ended.at` identifies the round, so it is added once;
-  `mode`, `mock`, `seenBefore`, `repeat` and `domains` are there for it.
+
+### 7. The history (#174)
+
+`<noBackupFilesDir>/exam-practice/<exam id>.history.json`, one per exam, written and set aside like the
+results:
+
+```json
+{
+  "version": 1,
+  "rounds": [
+    { "at": 1798099200000, "mode": "exam", "mock": 1, "seenBefore": false, "repeat": false,
+      "timeRanOut": false, "domains": { "<domain id>": { "correct": 8, "total": 11 } } }
+  ]
+}
+```
+
+`at` is `ended.at` and identifies the round: a known `at` is not added again. `domains` has only the domains
+with questions in the round. All rounds are kept, in no required order. Another `version` counts as damaged;
+unknown keys are ignored (and dropped at the next write). There is no question, answer or domain text: the names
+come from today's content, and a domain that it no longer has counts in the total of its round only. There is
+no history of earlier rounds, because the results keep only the last answer per item.
 
 ## Options rejected
 

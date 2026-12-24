@@ -692,9 +692,11 @@ test("#170 the time limit runs on a clock that counts through sleep", () => {
   const graph = read("phone-app/app/src/main/kotlin/app/headquarters/mobile/AppGraph.kt");
   assert.match(graph, /elapsed\s*=\s*(\{\s*)?SystemClock(::|\.)elapsedRealtime\b/);
   // The wall clock can be changed; uptimeMillis and nanoTime stand still while the phone sleeps.
+  // Of java.time only ZoneId is allowed: it reads no clock and shows the dates of the history (#174).
   for (const s of allSources()) {
     if (!/[\\/]core[\\/]exam[\\/]/.test(s.file)) continue;
-    assert.doesNotMatch(s.text, /currentTimeMillis|uptimeMillis|nanoTime|java\.time/, s.file);
+    const wallClock = /currentTimeMillis|uptimeMillis|nanoTime|java\.time(?!\.ZoneId\b)/;
+    assert.doesNotMatch(s.text, wallClock, s.file);
   }
 });
 

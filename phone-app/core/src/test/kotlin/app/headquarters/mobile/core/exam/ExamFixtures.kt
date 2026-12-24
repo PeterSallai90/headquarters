@@ -144,6 +144,54 @@ import kotlinx.serialization.json.JsonPrimitive
  *   leave dialog of a mock: "Leave the mock exam?" with
  *     "The questions you have seen are then no longer new. The mock exam stays not taken."
  *   repeat: "Quiz", "Cards", "No mistakes to repeat"
+ *
+ * Added for the history (#174, ADR 0019 section 6).
+ * ExamModel(content, results, rounds, history: HistoryStore, scope, work, random, elapsed, boot, now,
+ *   zone: ZoneId); the tests pass all of them by name, the app passes ZoneId.systemDefault().
+ * HistoryStore(folder): the same folder, one file per exam "<exam id>.history.json" (temporary
+ *   "<file>.tmp", set aside as "<file>.bad"), written like the results:
+ *     {"version": 1, "rounds": [{"at": 1798099200000, "mode": "practice" | "exam", "mock": 1 | null,
+ *       "seenBefore": false, "repeat": false, "timeRanOut": false,
+ *       "domains": {"<domain id>": {"correct": 8, "total": 11}}}]}
+ *   All keys are written; "domains" has only the domains with questions in the round. No question,
+ *   answer or domain text. "at" is ended.at and identifies the round: a known "at" is not added again.
+ *   Another "version" counts as damaged; an unknown key is ignored. The order in the file is free. All
+ *   rounds are kept.
+ * Round file: "ended" gets one more key with an empty default (the version stays 1),
+ *   "score": {"<domain id>": {"correct": 8, "total": 11}}, over all questions of the round. So the
+ *   history step needs no content. An ended round without it (written before) adds nothing.
+ * The end of a round: (1) mark as ended, (2) results, (2b) history, (3) delete the round file.
+ *   2b is tried whether 2 worked or not. With step 1 done, the file is deleted only when 2 and 2b
+ *   worked; else it stays, and the next opening does 2, 2b and 3 again. Before a new round replaces the
+ *   file, 2 and 2b are tried once more. When step 1 failed, a failing 2b keeps nothing back: the file
+ *   must not offer the round again.
+ * ExamModel actions: openHistory(examId) (from Home only), allRounds() (from History with rounds only).
+ *   back(): HistoryRounds to History, History to Home.
+ * ExamScreen.History(domains: List<HistoryDomain>, note: String?): every domain of the exam in the
+ *   content's order, note null. Without any stored round, domains is empty and note is set.
+ *   HistoryDomain(name, rounds: List<HistoryRow>, note: String?), rounds newest first; repeat rounds
+ *   are left out; a domain without rounds has the note.
+ * ExamScreen.HistoryRounds(rounds: List<HistoryRow>): all rounds, newest first. Domains that the
+ *   content no longer has count in the totals here and have no section on History.
+ * HistoryRow(date, kind, score):
+ *   date: "yyyy-MM-dd HH:mm" in [zone], as for messages
+ *   kind: "Practice", "Exam", "Mock exam 1", "Mock exam 1, seen before", "Repeat"
+ *   score: "8 of 11 (73 %)", the percent rounded as on the result screens
+ *   "time ran out" is stored and not shown.
+ * Texts (ui): "History" (button below "Repeat my mistakes", and the title), "All rounds" (button below
+ *   the domains, and the title of the list), "Back".
+ * Texts of the model:
+ *   "No history yet. It starts with quizzes and mock exams you finish from now on."
+ *   "No results yet"
+ * Notices:
+ *   "The history could not be read. It starts empty." on the first screen (read at open(), like the
+ *     results) and on both history screens
+ *   "This round could not be added to the history." on the screens of a result, after "This result
+ *     could not be stored." when both are shown
+ * docs (tests/repo/phone-app-exam-history.test.ts): in docs/phone-app.md "Exam practice" describes
+ *   "History", "All rounds" and what is stored of a round; "What is stored on the phone" names the
+ *   "history"; there is a check "### 22." with "History", "All rounds" and "Repeat". ADR 0019 names
+ *   ".history.json" and "score".
  */
 
 internal const val SOURCE = "https://platform.claude.com/docs/en/build-with-claude/overview"

@@ -3,6 +3,7 @@ package app.headquarters.mobile.core.exam
 import java.io.Closeable
 import java.io.File
 import java.nio.file.Files
+import java.time.ZoneId
 import kotlin.random.Random
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -35,6 +36,9 @@ internal class ExamRig(
 
     /** The number of the phone's start. */
     var boot = 7
+
+    /** The phone's time zone; a change counts for the next model. Neither UTC nor a whole hour off. */
+    var zone: ZoneId = ZoneId.of("Asia/Kolkata")
     private var randomSeed = seed
     private val dispatcher = StandardTestDispatcher(test.testScheduler)
     private var scope = newScope()
@@ -47,12 +51,14 @@ internal class ExamRig(
         content = source,
         results = ResultStore(folder),
         rounds = RoundStore(folder),
+        history = HistoryStore(folder),
         scope = scope,
         work = dispatcher,
         random = Random(randomSeed),
         elapsed = { elapsed },
         boot = { boot },
         now = { now },
+        zone = zone,
     )
 
     val state: ExamState get() = model.state.value
