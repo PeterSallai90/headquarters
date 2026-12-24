@@ -120,57 +120,29 @@
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
     },
     {
-      "id": "prompt-construction-q006",
-      "scenario": "A policy officer's consultation reply has been approved by her director, wording and all. She wants Claude to catch spelling and punctuation slips before it is sent. When she tried this on an earlier paper, Claude also rewrote sentences for flow. Which request fits best?",
-      "select": 1,
-      "options": [
-        {
-          "text": "\"Correct spelling and punctuation only, keep every sentence as worded, and list each change.\"",
-          "correct": true,
-          "reason": "It names the narrow action wanted, which protects the approved wording."
-        },
-        {
-          "text": "\"Proofread this carefully and improve it where needed, keeping our usual formal tone.\"",
-          "correct": false,
-          "reason": "\"Improve where needed\" invites the rewriting that the approval rules out."
-        },
-        {
-          "text": "\"Act as an experienced editor, tidy the text for publication and explain your main edits.\"",
-          "correct": false,
-          "reason": "An editor preparing a text for publication is expected to rework sentences."
-        },
-        {
-          "text": "\"Suggest how each paragraph could read more clearly, and mark any slips you notice.\"",
-          "correct": false,
-          "reason": "It asks for wording suggestions, which approved text no longer needs."
-        }
-      ],
-      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
-    },
-    {
       "id": "prompt-construction-q007",
-      "scenario": "A new team leader has to tell a colleague tomorrow that his late handovers are causing trouble. She wants to rehearse the conversation with Claude. A first try produced a tidy script of both sides, which she read without having to say anything herself. What should she ask for now?",
+      "scenario": "A new team leader must tell a mild, fair-minded colleague tomorrow that his late handovers cause trouble. What she fears is finding no words once it starts, so she wants one unbroken run of the talk with Claude, as it will happen. A first try produced a finished script, which she only read. What should she ask for now?",
       "select": 1,
       "options": [
         {
-          "text": "A fuller script with several ways the colleague might react and a good reply to each.",
-          "correct": false,
-          "reason": "It is still reading, while what she lacks is practice in answering."
-        },
-        {
-          "text": "That Claude plays the colleague, answers one turn at a time and waits for her reply.",
+          "text": "Tell Claude to play the other person, one turn at a time, and wait for her replies.",
           "correct": true,
-          "reason": "It states how Claude should behave during the exchange, so that she has to respond herself."
+          "reason": "She has to find her own words at each turn, and the run is not interrupted."
         },
         {
-          "text": "A short list of principles for giving feedback, with one worked example of each.",
+          "text": "Tell Claude to push back hard, reject weak points and give way only for good reasons.",
           "correct": false,
-          "reason": "Principles prepare her but give her no turn to practise."
+          "reason": "He is mild and fair-minded, so a fight rehearses a talk that is unlikely to happen."
         },
         {
-          "text": "That Claude writes her opening lines in her own style, based on a sample of her emails.",
+          "text": "Ask Claude for a script of both sides, with strong replies to likely objections.",
           "correct": false,
-          "reason": "A polished opening in her style is something to recite, not a rehearsal."
+          "reason": "A script is still something to read, which gives her no practice in replying."
+        },
+        {
+          "text": "Ask Claude to stop after each of her turns and comment on how she put it.",
+          "correct": false,
+          "reason": "Comments after each turn break up the single run that she wants."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-description"
@@ -221,7 +193,7 @@
         {
           "text": "Write down all she knows about the site in one long message and ask for the pack.",
           "correct": false,
-          "reason": "She cannot tell which details matter, so the same gaps are likely to remain."
+          "reason": "She is likely to leave out what feels obvious to her, which is what a newcomer lacks."
         },
         {
           "text": "Ask Claude to question her about a helper's first shift before it drafts anything.",
@@ -230,6 +202,34 @@
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/effective-prompting-techniques"
+    },
+    {
+      "id": "prompt-construction-q010",
+      "scenario": "A policy officer's consultation reply was approved by her director, wording and all, and goes out tomorrow. She wants slips caught, and has not checked for sentences that readers could take two ways. The director can still answer a short question today, but cannot review an edited text. Claude once rewrote sentences when asked to proofread. Which request fits best?",
+      "select": 1,
+      "options": [
+        {
+          "text": "\"Correct spelling and punctuation only, list each change, and change nothing else at all.\"",
+          "correct": false,
+          "reason": "This protects the wording but would not tell her about a sentence that could be misread."
+        },
+        {
+          "text": "\"Correct spelling and punctuation only, and list apart, unchanged, any sentence open to two readings.\"",
+          "correct": true,
+          "reason": "The wording stays approved, and each doubtful sentence can go to the director as a short question."
+        },
+        {
+          "text": "\"Make any unclear sentences clearer, and mark every change so that it can be accepted or rejected.\"",
+          "correct": false,
+          "reason": "It edits approved wording, and the director cannot review an edited text."
+        },
+        {
+          "text": "\"Leave the reply as it is and give a clearer version of each paragraph beside it for comparison.\"",
+          "correct": false,
+          "reason": "New versions of every paragraph cannot be approved in the time and do not catch slips."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
     }
   ]
 }

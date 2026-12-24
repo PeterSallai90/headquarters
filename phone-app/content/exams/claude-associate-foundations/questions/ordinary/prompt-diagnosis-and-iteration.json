@@ -115,34 +115,6 @@
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
     },
     {
-      "id": "prompt-diagnosis-and-iteration-q007",
-      "scenario": "A buyer's prompt asks Claude for a quotation to a customer using today's price for a metal that changes daily. Web search is off, and Claude gives an outdated figure. She has reworded the request three times, asking for the current price more firmly each time. What should she do next?",
-      "select": 1,
-      "options": [
-        {
-          "text": "Put today's price from her trading screen into the prompt, or switch on web search.",
-          "correct": true,
-          "reason": "The fault is missing information, which no wording can create."
-        },
-        {
-          "text": "Add an example of a correct quotation so that Claude sees how a price should appear.",
-          "correct": false,
-          "reason": "An example shows the form of a quotation but not today's figure."
-        },
-        {
-          "text": "Ask Claude to state the date of its price and to flag it as possibly out of date.",
-          "correct": false,
-          "reason": "A flag is honest, but the quotation still needs today's figure."
-        },
-        {
-          "text": "Move to the most capable model and ask it to reason carefully about the market.",
-          "correct": false,
-          "reason": "A stronger model also lacks today's price without a source."
-        }
-      ],
-      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/knowledge"
-    },
-    {
       "id": "prompt-diagnosis-and-iteration-q008",
       "scenario": "A team lead runs the same prompt each Friday to turn colleagues' notes into a status report. The sections come out in a different order each week, and the list of \"notable issues\" ranges from one item to fifteen. The notes themselves are similar in kind from week to week. Which TWO changes should she make?",
       "select": 2,
@@ -174,6 +146,34 @@
         }
       ],
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "prompt-diagnosis-and-iteration-q009",
+      "scenario": "A buyer's prompt asks Claude for a customer quotation with today's metal price. Her firm's rule is that quotations use the morning figure shown on her trading screen, which differs from prices on public websites. She has reworded the request three times and still gets an old price. Web search is off, though she may switch it on. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Switch on web search and ask for today's price, with its source and date.",
+          "correct": false,
+          "reason": "A dated public price is still not the figure that the firm's rule requires."
+        },
+        {
+          "text": "Connect the shared drive that holds the price sheets of earlier weeks.",
+          "correct": false,
+          "reason": "Earlier sheets do not contain this morning's figure."
+        },
+        {
+          "text": "Put this morning's figure from her screen into the prompt and ask again.",
+          "correct": true,
+          "reason": "The fault is missing information, and only her screen has the figure the rule requires."
+        },
+        {
+          "text": "Add a past quotation with its price as an example for Claude to follow.",
+          "correct": false,
+          "reason": "An example shows the form of a quotation but not today's figure."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/knowledge"
     }
   ]
 }

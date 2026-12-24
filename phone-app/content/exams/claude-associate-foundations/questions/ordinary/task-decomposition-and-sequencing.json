@@ -125,24 +125,24 @@
       "select": 1,
       "options": [
         {
-          "text": "Have Claude sketch a rough layout, collect reactions and refine the needs from them.",
+          "text": "Have Claude sketch a rough version now and refine the needs from people's reactions.",
           "correct": true,
           "reason": "People who can react but not specify are best given something cheap to react to."
         },
         {
-          "text": "Interview each colleague on their needs and agree a written list before any sketch.",
+          "text": "Agree with those who decide what it must do and which facts apply, then draft.",
           "correct": false,
-          "reason": "They have said that they cannot state needs without seeing a proposal."
+          "reason": "Her colleagues have said that they cannot state their needs without seeing a proposal."
         },
         {
-          "text": "Have Claude write criteria for a good stockroom, have them approved, then sketch.",
+          "text": "Have Claude write criteria for a good result, get them approved, then draft.",
           "correct": false,
-          "reason": "Approving abstract criteria asks for the same judgment they cannot yet give."
+          "reason": "Approving abstract criteria asks for the same judgement that they cannot yet give."
         },
         {
-          "text": "Have Claude produce one detailed final plan with measurements and ask for sign-off.",
+          "text": "Have Claude produce one complete and detailed version and ask for sign-off.",
           "correct": false,
-          "reason": "A finished plan asks for approval before their needs have surfaced."
+          "reason": "A finished plan asks for approval before their needs have come out."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/the-description-discernment-loop"
@@ -153,24 +153,24 @@
       "select": 1,
       "options": [
         {
-          "text": "Have Claude draft a full set of signs now and let the two of them react to it.",
+          "text": "Have Claude sketch a rough version now and refine the needs from people's reactions.",
           "correct": false,
-          "reason": "They can state what they need, so drafting on guesses invites rework near an expensive step."
+          "reason": "The two can state what they need, so a sketch built on guesses invites rework near a costly step."
         },
         {
-          "text": "Settle with those two what each sign must do and which names apply, then draft.",
+          "text": "Agree with those who decide what it must do and which facts apply, then draft.",
           "correct": true,
           "reason": "What is needed can be known up front, and mistakes after engraving are expensive."
         },
         {
-          "text": "Have Claude draft three complete sets in different styles and let them choose one.",
+          "text": "Have Claude write criteria for a good result, get them approved, then draft.",
           "correct": false,
-          "reason": "A choice of style does not supply the destinations or the official names."
+          "reason": "General criteria do not supply the destinations or the official names."
         },
         {
-          "text": "Draft and engrave the entrance signs first, and use what is learned for the rest.",
+          "text": "Have Claude produce one complete and detailed version and ask for sign-off.",
           "correct": false,
-          "reason": "A trial that is engraved already pays the cost she wants to avoid."
+          "reason": "A complete set built without those facts asks them to approve guesses."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-delegation"
