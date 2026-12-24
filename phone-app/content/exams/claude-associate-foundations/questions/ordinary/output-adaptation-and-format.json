@@ -4,84 +4,84 @@
   "questions": [
     {
       "id": "output-adaptation-and-format-q001",
-      "scenario": "A charity treasurer has a list of 900 donations and needs totals by campaign for the auditors. Claude gives totals in a chat answer. How should the totals be produced?",
+      "scenario": "A charity treasurer pastes 900 donation rows into a chat and asks for totals by campaign, which the auditors will test next month. Claude returns a neat table whose campaign totals add up to the grand total it states. Two campaigns have similar names, and last year's auditors asked how figures were derived. How should the totals be produced?",
       "select": 1,
       "options": [
         {
-          "text": "Upload the list and have Claude calculate with code, then spot-check against the records.",
+          "text": "Keep the table, and ask Claude to check each campaign total again step by step and show its additions.",
+          "correct": false,
+          "reason": "Additions written as text can contain errors however many steps are shown."
+        },
+        {
+          "text": "Keep the table, since the totals agree with the grand total, and spot-check several donations against the bank records.",
+          "correct": false,
+          "reason": "Totals that agree with each other can all come from misassigned or miscalculated rows."
+        },
+        {
+          "text": "Upload the rows as a file, have Claude total them with code, then check campaign mapping and control sums against records.",
           "correct": true,
-          "reason": "A program run on the data gives exact and repeatable sums, and a check confirms that the right rows went in."
+          "reason": "Code gives exact, repeatable sums the auditors can follow, and the check covers the similar campaign names."
         },
         {
-          "text": "Ask Claude to add the donations in the chat again, slowly and step by step, to be sure.",
+          "text": "Ask a second chat to total the pasted rows independently, and use the figures where the two tables agree.",
           "correct": false,
-          "reason": "Figures written as text are not a reliable calculation, even when done step by step."
-        },
-        {
-          "text": "Ask Claude to present the same totals in a neat table that the auditors can read easily.",
-          "correct": false,
-          "reason": "A table changes the look, not how the numbers were obtained."
-        },
-        {
-          "text": "Round all totals to the nearest thousand so that small calculation errors do not show.",
-          "correct": false,
-          "reason": "Auditors need exact figures, and rounding hides errors instead of removing them."
+          "reason": "Two text calculations can share errors and give no derivation for the auditors."
         }
       ],
       "source": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude"
     },
     {
       "id": "output-adaptation-and-format-q002",
-      "scenario": "A training lead builds a two-page onboarding guide with Claude. She will revise it over several days and share it with new hires. The text is growing inside the chat and is hard to follow between her comments. Which form fits best?",
+      "scenario": "A training lead is writing a two-page onboarding guide with Claude. She will revise it over several days, send it to two colleagues for comments and then give it to new hires. So far each revision appears as a new full message, and she has twice copied an outdated version by mistake. Which form fits the work best?",
       "select": 1,
       "options": [
         {
-          "text": "A longer chat answer that repeats the whole guide after each comment that she makes.",
+          "text": "A Project for onboarding, with the guide's latest text pasted into the instructions after each round of changes.",
           "correct": false,
-          "reason": "Repeating it in the chat keeps the document buried among the messages."
+          "reason": "A Project keeps context across chats, but instructions are not a place to edit a document."
         },
         {
-          "text": "A list of short bullet points in the chat that new hires can copy into their own notes.",
-          "correct": false,
-          "reason": "Bullets lose the guide and give new hires extra work."
-        },
-        {
-          "text": "An artifact, where the guide stands on its own and can be edited and shared.",
+          "text": "An artifact, where the guide stands apart from the chat and is revised in place and shared from there.",
           "correct": true,
-          "reason": "Substantial content that will be revised and reused is what an artifact is for."
+          "reason": "It is substantial content that will be revised and reused, and one standing version avoids old copies."
         },
         {
-          "text": "A table with one row for each change she asked for, without the full text of the guide.",
+          "text": "A chat in which Claude returns just the changed paragraphs, which she merges into her own master copy.",
           "correct": false,
-          "reason": "A change list may help her, but it is not the guide the new hires need."
+          "reason": "This shortens messages but leaves her merging by hand, where old text can slip in again."
+        },
+        {
+          "text": "A downloadable file created afresh after each revision, named with the date and version number.",
+          "correct": false,
+          "reason": "Dated files help track versions but still pile up copies during several days of editing."
         }
       ],
       "source": "https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them"
     },
     {
       "id": "output-adaptation-and-format-q003",
-      "scenario": "An engineer has a detailed technical report from Claude about a server outage. The managing director must decide by tomorrow whether to pay for a backup system. What should the engineer ask Claude to do?",
+      "scenario": "An engineer has Claude's detailed technical report on a server outage, ordered as timeline, root cause and fix. The managing director, who has no technical background, must decide by tomorrow whether to pay for a backup system. The engineer's colleagues have praised the report's accuracy. What should the engineer ask Claude to do?",
       "select": 1,
       "options": [
         {
-          "text": "Rewrite it for the director: the decision, cost, risk and recommendation on one page. Then check it.",
+          "text": "Condense the report to one page that keeps the same order, with each technical term explained in brackets.",
+          "correct": false,
+          "reason": "The order still serves engineers, and the decision and its cost do not come first."
+        },
+        {
+          "text": "Put a plain summary of the outage at the top of the report and keep the full text below for reference.",
+          "correct": false,
+          "reason": "A summary of what happened is not a case for the decision the director has to make."
+        },
+        {
+          "text": "Recast it for the director around the decision: recommendation, cost and risk on one page, which he then checks.",
           "correct": true,
-          "reason": "Naming the reader, the purpose and the form adapts the content to the decision, and the check guards against lost or changed facts."
+          "reason": "The reader and purpose changed, so content and order must too, and the check guards the facts."
         },
         {
-          "text": "Make the technical report shorter by removing every second paragraph from it throughout.",
+          "text": "Turn the report into a short slide set with a diagram of the failure and a timeline of the outage.",
           "correct": false,
-          "reason": "Cutting by position ignores what the director needs and can remove the key facts."
-        },
-        {
-          "text": "Add a glossary of the technical terms at the end of the full report and send the whole report.",
-          "correct": false,
-          "reason": "The director still has to search a technical report for the decision."
-        },
-        {
-          "text": "Put the report into slides with the same headings and text, so that it looks more executive.",
-          "correct": false,
-          "reason": "A new format with the same content does not serve a different reader."
+          "reason": "Visuals may help understanding, but the focus stays on the failure instead of the choice."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-description"

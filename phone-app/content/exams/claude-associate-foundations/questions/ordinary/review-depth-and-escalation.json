@@ -4,84 +4,84 @@
   "questions": [
     {
       "id": "review-depth-and-escalation-q001",
-      "scenario": "A bank's service team uses Claude to draft answers on loan hardship. One draft tells a customer that he does not qualify for a payment break. The advisor on duty is new and cannot judge eligibility. What should happen before anything reaches the customer?",
+      "scenario": "A bank's service team uses Claude to draft answers to customers about loan hardship. One draft tells a customer that he does not qualify for a payment break, citing the bank's rules correctly as far as the advisor can see. The advisor on duty joined last month, has not been trained on eligibility, and the customer expects an answer today. What should happen?",
       "select": 1,
       "options": [
         {
-          "text": "The new advisor reads it for spelling and tone, then sends it in the bank's normal format.",
+          "text": "The advisor compares the draft line by line with the written rules, and sends it if each statement matches them.",
           "correct": false,
-          "reason": "A review without the knowledge to judge eligibility is not meaningful."
+          "reason": "Matching text to rules is not judgment on eligibility, which this advisor is not trained to make."
         },
         {
-          "text": "The draft is sent with a line saying that the customer may call if he disagrees with it.",
+          "text": "The draft goes out today, marked as provisional, with an invitation to ask for a human review if he disagrees.",
           "correct": false,
-          "reason": "This moves the check to the person affected, after the advice has been given."
+          "reason": "The refusal reaches him before any qualified review, and the burden moves to the customer."
         },
         {
-          "text": "Claude is asked to check the draft against the rules again, and it is sent if Claude agrees.",
+          "text": "A trained colleague checks a weekly sample of such drafts, while this one is sent with a note that AI helped.",
           "correct": false,
-          "reason": "A second pass by Claude is not a qualified person who is accountable."
+          "reason": "Sampling after sending does not review this decision before it affects the customer."
         },
         {
-          "text": "A qualified colleague reviews it with power to change it, and the customer is told AI was used.",
+          "text": "A trained colleague with power to change it reviews it first, he is told AI was used and he hears today about timing.",
           "correct": true,
-          "reason": "A recommendation about a person's finances is high-risk use: it needs meaningful review by a qualified person and disclosure."
+          "reason": "Refusing a payment break is a high-risk credit decision: it needs qualified review before delivery and disclosure."
         }
       ],
       "source": "https://www.anthropic.com/legal/aup"
     },
     {
       "id": "review-depth-and-escalation-q002",
-      "scenario": "A project manager uses Claude for two things: a list of ideas for a team lunch, and a cost forecast that the steering committee will use to release money. She has one hour for checking. How should she spend it?",
+      "scenario": "A project manager has one hour to check two things Claude produced: a detailed list of venue ideas for a team lunch, which colleagues will vote on, and a three-line cost forecast that the steering committee will use to release money. The forecast total looks close to last year's, and a finance analyst sits on the committee. How should she spend the hour?",
       "select": 1,
       "options": [
         {
-          "text": "Half an hour on each, so that everything that Claude produced gets the same careful review.",
+          "text": "Divide it in proportion to length, since the long list contains far more statements that could turn out to be wrong.",
           "correct": false,
-          "reason": "Equal time wastes effort on a harmless list and leaves less for the risky work."
+          "reason": "The number of statements is not the measure; an error in the short forecast has far larger effects."
         },
         {
-          "text": "Mostly on the forecast: its figures, assumptions and formulas. The lunch list needs a glance.",
+          "text": "Trace the forecast's inputs, assumptions and formulas first, and give the lunch list a quick look with the time left.",
           "correct": true,
-          "reason": "Review depth follows the consequences of an error. A wrong forecast moves money and she stands behind it."
+          "reason": "Depth follows the consequences: the forecast releases money and she answers for it, however plausible its total."
         },
         {
-          "text": "Mostly on the lunch list, because colleagues will notice mistakes in it sooner than others.",
+          "text": "Compare the forecast total with last year's, and spend the rest confirming that the venues exist and are open.",
           "correct": false,
-          "reason": "Being noticed is not the same as doing harm."
+          "reason": "A similar total can hide wrong assumptions, and the lunch list carries little risk."
         },
         {
-          "text": "On neither: the committee has experts who will find any problem in the forecast themselves.",
+          "text": "Ask the finance analyst to check the forecast at the meeting, and use the hour to make the list reliable.",
           "correct": false,
-          "reason": "Passing on unchecked work does not move her responsibility to the readers."
+          "reason": "A reader's later look does not replace her own check of what she submits."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
     },
     {
       "id": "review-depth-and-escalation-q003",
-      "scenario": "An HR generalist has Claude summarise interview notes and suggest which of five candidates to reject. She finds the summaries helpful. Her manager says the list can be used directly, because it is only an internal document. What is the right view?",
+      "scenario": "An HR generalist has Claude summarise interview notes for five candidates and suggest whom to reject. The summaries are accurate where she checked them, and the hiring manager is away until Monday. A director says the suggestions can be acted on because the list is an internal document that candidates will not see. What is the right view?",
       "select": 1,
       "options": [
         {
-          "text": "The manager is right: internal documents never need the controls that apply to external advice.",
+          "text": "It may be acted on once she has confirmed that each summary matches the notes, since the facts are then sound.",
           "correct": false,
-          "reason": "What counts is whether it is used to decide about individuals, not where the file is stored."
+          "reason": "Accurate summaries do not make the judgment about whom to reject reviewed or accountable."
         },
         {
-          "text": "The list may be used if the summaries are accurate, since the facts are the only real risk.",
+          "text": "It may be acted on if the hiring manager approves the whole list by message before candidates are informed.",
           "correct": false,
-          "reason": "Accurate summaries do not make an unreviewed rejection fair or accountable."
+          "reason": "One approval of a list is not a meaningful review of each decision, with power to change it."
         },
         {
-          "text": "Claude may decide, provided that the HR generalist keeps a copy of all the interview notes.",
+          "text": "It is a draft until a rejection is sent, so review and disclosure apply to the letters rather than the list.",
           "correct": false,
-          "reason": "Keeping notes gives no one authority or duty to review the decision before it takes effect."
+          "reason": "The decision is made from the list, so checking letters afterwards comes too late."
         },
         {
-          "text": "The suggestion decides about people, so a qualified person must review it and they are told of AI.",
+          "text": "A qualified person must weigh each case before any rejection, and candidates must be told that AI was used.",
           "correct": true,
-          "reason": "Rejecting candidates is a high-risk employment decision. Being internal does not make it a mere draft once it is used to decide."
+          "reason": "The list is used to reject people, a high-risk employment decision, whether or not it stays internal."
         }
       ],
       "source": "https://www.anthropic.com/legal/aup"

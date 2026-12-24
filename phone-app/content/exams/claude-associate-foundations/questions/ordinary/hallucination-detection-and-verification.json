@@ -4,117 +4,117 @@
   "questions": [
     {
       "id": "hallucination-detection-and-verification-q001",
-      "scenario": "A museum researcher gets a note from Claude with three references, each with author and year. She looks up the first and cannot find that it exists. The note will be printed in an exhibition catalogue. What should she do?",
+      "scenario": "A museum researcher asks Claude for background on a local potter and gets a note with three references, each with author, title and year. The first cannot be found in the library catalogue. The other two have familiar author names. The note goes into a printed exhibition catalogue next week, and the designer is waiting for the text. What should she do?",
       "select": 1,
       "options": [
         {
-          "text": "Check all three: that each exists and says what the note claims, and use only those that do.",
+          "text": "Remove the first reference and the sentences that rest on it, and keep the other two, whose authors she recognises.",
+          "correct": false,
+          "reason": "A familiar name does not show that the work exists or says what the note claims."
+        },
+        {
+          "text": "Ask Claude to check the three references, correct any that are wrong and confirm which of them it is certain about.",
+          "correct": false,
+          "reason": "Claude's confirmation comes from the same source as the error and is not independent."
+        },
+        {
+          "text": "Keep the claims, drop the reference list and state in the catalogue that the text was prepared from general sources.",
+          "correct": false,
+          "reason": "The claims may be invented too, and removing references only hides that they are unsupported."
+        },
+        {
+          "text": "Look up each of the three, read what they say on each claim and print only the claims that a found source supports.",
           "correct": true,
-          "reason": "One reference that cannot be found casts doubt on the others, and an existing source may still not support the claim."
-        },
-        {
-          "text": "Delete the first reference and print the note with the other two, which were not found to be wrong.",
-          "correct": false,
-          "reason": "Not yet checked is not the same as correct."
-        },
-        {
-          "text": "Ask Claude for a different reference to replace the first one and put it straight into the note.",
-          "correct": false,
-          "reason": "The replacement can be just as invented and would also go out unchecked."
-        },
-        {
-          "text": "Keep all three and add a line saying that one of the sources could not be located by the museum.",
-          "correct": false,
-          "reason": "This prints a claim that may be false and leaves the other two unverified."
+          "reason": "One missing reference casts doubt on the others, and printed claims need sources that exist and support them."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/next-token-prediction"
     },
     {
       "id": "hallucination-detection-and-verification-q002",
-      "scenario": "A policy officer asks Claude to summarise a long consultation report for a minister's briefing. She needs to be able to defend every claim. Which instructions to Claude help most? Select two.",
+      "scenario": "A policy officer asks Claude to summarise a 90-page consultation report for a minister's briefing due on Friday. She must be able to defend every statement if challenged, and the report is silent on rural areas, which the minister tends to ask about. The summary should fit two pages. Which instructions to Claude help most? Select two.",
       "select": 2,
       "options": [
         {
-          "text": "Say clearly where the report does not give enough information to answer.",
+          "text": "Tell it to say plainly where the report gives no information on a point the briefing would be expected to cover.",
           "correct": true,
-          "reason": "Permission to admit a gap reduces the pull to fill it with something plausible."
+          "reason": "The report is silent on rural areas, and permission to say so reduces the pull to fill the gap."
         },
         {
-          "text": "Write in a confident and authoritative tone throughout the whole briefing.",
+          "text": "Ask it to add relevant background from general knowledge where the report is thin, in a clearly separate section.",
           "correct": false,
-          "reason": "A confident tone makes invented content harder to notice."
+          "reason": "Labelled background still cannot be defended from the report and may be out of date."
         },
         {
-          "text": "Add general knowledge wherever the report is thin, without marking it.",
-          "correct": false,
-          "reason": "Unmarked additions would be read as findings of the report."
-        },
-        {
-          "text": "Give a word-for-word quote from the report for each claim, and drop claims without one.",
+          "text": "Ask for a word-for-word quotation from the report behind each statement, and have statements without one removed.",
           "correct": true,
-          "reason": "Quotes can be compared with the report, so unsupported claims become visible."
+          "reason": "Quotations can be compared with the report, so each statement becomes checkable and defensible."
         },
         {
-          "text": "Confirm at the end that the summary contains no errors.",
+          "text": "Ask it to reread the report after drafting and correct any statement that it now finds to be weakly supported.",
           "correct": false,
-          "reason": "Such a confirmation is not evidence; the claims still have to be compared with the report."
+          "reason": "A second pass can help, but it leaves her nothing to trace each statement with."
+        },
+        {
+          "text": "Ask for the page range that each section of the summary draws on, listed under the section heading.",
+          "correct": false,
+          "reason": "A range for a section does not show which statements the report actually supports."
         }
       ],
       "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
     },
     {
-      "id": "hallucination-detection-and-verification-q003",
-      "scenario": "A finance assistant asks Claude twice to read the same scanned invoice summary. The first answer gives a total of 48,200 and the second 42,800. What is the sound next step?",
+      "id": "hallucination-detection-and-verification-q005",
+      "scenario": "A finance assistant has Claude summarise a scanned supplier invoice. The line items Claude lists add up to 42,800, but the total it states is 48,200, which is exactly the amount on the purchase order. The scan is slightly crooked, the supplier is long established and payment is due today. What should the assistant do?",
       "select": 1,
       "options": [
         {
-          "text": "Read the total in the original document, and check the other figures taken from it too.",
+          "text": "Approve 48,200, because the stated total agrees with the purchase order, which was raised and approved independently of the scan.",
+          "correct": false,
+          "reason": "The match is tempting, but it does not show what the invoice bills or why the lines differ."
+        },
+        {
+          "text": "Approve 42,800, because it is the sum of the individual items, and ask the supplier to explain any balance later.",
+          "correct": false,
+          "reason": "A line may have been missed or misread, so the sum can be wrong as well."
+        },
+        {
+          "text": "Read the lines and total on the original invoice, then compare them with the order before approving any amount.",
           "correct": true,
-          "reason": "Two different answers are a warning sign. Only the original settles it, and other figures from the same scan may be affected."
+          "reason": "The mismatch shows that something was misread or made up, and only the original invoice settles it."
         },
         {
-          "text": "Ask a third time and take whichever total appears in two of the three answers.",
+          "text": "Have Claude read the scan again and add the lines with code, then approve the figure if both results now agree.",
           "correct": false,
-          "reason": "Agreement lowers some risk but is not proof; the same misreading can happen twice."
-        },
-        {
-          "text": "Take the second total, because a later answer has had the chance to correct the first.",
-          "correct": false,
-          "reason": "A later answer is not more reliable than an earlier one unless something new was given."
-        },
-        {
-          "text": "Take the lower total so that the company cannot pay the supplier more than it owes.",
-          "correct": false,
-          "reason": "This may be wrong in the other direction and leaves the real figure unknown."
+          "reason": "Code checks the addition, but a repeated reading of a crooked scan can repeat the same mistake."
         }
       ],
       "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
     },
     {
       "id": "hallucination-detection-and-verification-q004",
-      "scenario": "A recruiter asks Claude which certificates are usual for a job. The answer treats the qualifications of one large country as the worldwide norm. She hires in a smaller country. What should she do?",
+      "scenario": "A recruiter hiring a site safety officer in a small country asks Claude which certificates are usual for the role. The fluent answer names qualifications from one large country as if they applied everywhere, with a short explanation of each. The job advertisement closes the gap in a team that is already understaffed, so she wants to publish it this week. What should she do?",
       "select": 1,
       "options": [
         {
-          "text": "Use the answer, because the largest market usually sets the standard for all the others.",
+          "text": "Publish the listed certificates marked as preferred, and add that equivalent qualifications from elsewhere are also welcome.",
           "correct": false,
-          "reason": "Local rules and qualifications differ, so this could shut out suitable candidates."
+          "reason": "The other country's standard still frames the post, and a legally required local one may be missing."
         },
         {
-          "text": "Ask Claude for a longer list so that the local certificates are probably somewhere in it.",
+          "text": "Ask Claude for the international equivalents of each certificate and publish the combined list for candidates to choose from.",
           "correct": false,
-          "reason": "A longer list built on the same default does not show which entries apply locally."
+          "reason": "Equivalents built on the same default do not show what her country requires."
         },
         {
-          "text": "State the country and sector, give local requirements if she has them, and check them.",
+          "text": "Ask again naming the country and sector, then confirm the requirements with the national regulator or professional body.",
           "correct": true,
-          "reason": "Training data covers some places much better than others. Naming the real context and verifying locally counters that one-sided default."
+          "reason": "Coverage of small countries is weaker, so context corrects the default and a local authority confirms it."
         },
         {
-          "text": "Ask Claude to confirm that the list is unbiased before she writes the job advertisement.",
+          "text": "Compare the answer with several recent advertisements for similar posts in the large country and keep what they share.",
           "correct": false,
-          "reason": "Claude may not see its own default, so its confirmation adds nothing she can rely on."
+          "reason": "This confirms the practice of the wrong country and says nothing about local rules."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/knowledge"
