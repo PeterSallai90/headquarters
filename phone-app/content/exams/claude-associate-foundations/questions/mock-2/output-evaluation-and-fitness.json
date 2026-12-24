@@ -41,24 +41,24 @@
       "select": 1,
       "options": [
         {
-          "text": "It needs revision: the facts hold, but the form does not work where it will be used.",
+          "text": "Have it revised: the facts hold, but the form does not work where it will be used.",
           "correct": true,
-          "reason": "Fitness for purpose covers use at the parlour wall, not only agreement with the manual."
+          "reason": "Fitness for purpose covers use on the parlour wall, not only agreement with the manual."
         },
         {
-          "text": "It is ready to use: it agrees with the maker's manual and nothing is missing.",
+          "text": "Use it as it is: it agrees with the maker's manual and nothing is missing.",
           "correct": false,
-          "reason": "Accuracy and completeness are necessary, but workers could not follow dense paragraphs while cleaning."
+          "reason": "Workers could not follow dense paragraphs with wet hands."
         },
         {
-          "text": "It needs human correction: a specialist should rewrite the cleaning method itself.",
+          "text": "Have a specialist correct it: the cleaning method itself needs expert judgment.",
           "correct": false,
           "reason": "The method matches the manual. What fails is the layout and wording."
         },
         {
-          "text": "It should be discarded: an accurate text that is hard to read shows a poor start.",
+          "text": "Discard it and start again: a text this hard to read shows a poor start.",
           "correct": false,
-          "reason": "The content is sound and can be reshaped, so starting again wastes it."
+          "reason": "The content is sound and can be reshaped."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
@@ -69,24 +69,24 @@
       "select": 1,
       "options": [
         {
-          "text": "Use them as they are, because the flaws do not touch what the test is checking.",
+          "text": "Use it as it is: the flaws do not touch what the test is checking.",
           "correct": true,
-          "reason": "The test is about name length and characters; towns and ages play no part and the data is thrown away."
+          "reason": "The test is about names and characters; towns and ages play no part and the data is thrown away."
         },
         {
-          "text": "Ask Claude to redo the records with real town names and realistic ages before testing.",
+          "text": "Have it revised: ask for real town names and believable ages before testing.",
           "correct": false,
-          "reason": "Realism matters when the test reads those fields or people see the data, which is not so here."
+          "reason": "Realism matters when the test reads those fields, which it does not here."
         },
         {
-          "text": "Correct the odd towns and ages by hand, so that the test data is accurate throughout.",
+          "text": "Correct it herself: fix the odd towns and ages by hand so the data is accurate.",
           "correct": false,
           "reason": "This spends time on fields that have no effect on the result."
         },
         {
-          "text": "Have a colleague review all 50 records before they are loaded into the test system.",
+          "text": "Discard it and write records by hand: invented data cannot be trusted for tests.",
           "correct": false,
-          "reason": "Review is proportionate for data that reaches customers, not for throwaway input to a form."
+          "reason": "Invented data is what the test needs."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"

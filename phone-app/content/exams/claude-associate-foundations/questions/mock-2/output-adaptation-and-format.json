@@ -8,24 +8,24 @@
       "select": 1,
       "options": [
         {
-          "text": "A spreadsheet file with input cells and working formulas, which he tests before the meeting.",
+          "text": "A spreadsheet file with input cells and working formulas.",
           "correct": true,
-          "reason": "Totals that follow changed inputs need formulas in a real file, not figures written in a chat."
+          "reason": "Totals that follow changed inputs need formulas in a real file."
         },
         {
-          "text": "The same table in the chat with each calculation written out beside its total.",
+          "text": "The chat table with each calculation written out beside its total.",
           "correct": false,
-          "reason": "This makes the sums checkable, but nothing updates when the committee changes a figure."
+          "reason": "The sums can be checked, but nothing updates when a figure changes."
         },
         {
-          "text": "A document with tables for three likely combinations of player numbers and pitch fees.",
+          "text": "A file with tables for three likely combinations of numbers and fees.",
           "correct": false,
-          "reason": "Fixed scenarios help planning, yet the committee will change values during the meeting."
+          "reason": "Fixed scenarios help planning, but the committee will try other values."
         },
         {
-          "text": "A slide with a chart of income against costs for the current player numbers and fees.",
+          "text": "An artifact with a chart of income and costs that he revises by asking Claude.",
           "correct": false,
-          "reason": "A chart presents one state clearly and cannot be recalculated at the table."
+          "reason": "Each change would need a new request, while he can edit cells himself."
         }
       ],
       "source": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude"
@@ -59,29 +59,29 @@
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
     },
     {
-      "id": "output-adaptation-and-format-q203",
-      "scenario": "A florist wants two lines of wording for a shop window sign. She designs signs in her own drawing program with her own fonts and colours, and the sign is for this weekend only. Claude can also create documents and artifacts with layouts. What is the best thing to ask for?",
+      "id": "output-adaptation-and-format-q205",
+      "scenario": "A community hall manager is choosing between three cleaning firms. She has their offers open and wants to see price, hours, notice period and insurance side by side while she decides this afternoon. She will not send or keep the result, and will check entries against the offers. What should she ask Claude for?",
       "select": 1,
       "options": [
         {
-          "text": "A few short wording options in the chat, to copy into her own design program.",
+          "text": "A table in the chat.",
           "correct": true,
-          "reason": "She needs only words; the layout is made in her own tool."
+          "reason": "A small side-by-side view for one reading needs no file."
         },
         {
-          "text": "A finished sign as a PDF file with a layout, colours and fonts chosen by Claude.",
+          "text": "A spreadsheet file with a column for each firm.",
           "correct": false,
-          "reason": "A file is useful without a design tool, but she would have to undo its styling to use her own."
+          "reason": "Worth it if she had to sort, calculate or keep figures; she only reads them once."
         },
         {
-          "text": "An artifact with the sign design, revised together until the layout looks right.",
+          "text": "A document artifact with a section on each firm.",
           "correct": false,
-          "reason": "Revision in place suits a longer piece; here the design happens elsewhere."
+          "reason": "Sections per firm make her jump between them to compare."
         },
         {
-          "text": "A short Word document with the wording set out under a heading and design notes.",
+          "text": "A short paragraph on each firm with a recommendation.",
           "correct": false,
-          "reason": "The wrapper adds a step between her and two lines of text."
+          "reason": "She wants the facts side by side and will decide herself."
         }
       ],
       "source": "https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them"

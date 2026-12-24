@@ -8,24 +8,24 @@
       "select": 1,
       "options": [
         {
-          "text": "Find the deposit clause in the agreement itself, including any exceptions, and answer from that.",
+          "text": "Read the deposit clause and its exceptions in the agreement and answer from that.",
           "correct": true,
           "reason": "The two figures cannot both be taken as given, and at seven weeks the difference decides the refund."
         },
         {
-          "text": "Ask Claude which of the two figures is right and give the couple the one it confirms.",
+          "text": "Ask Claude to quote the clause word for word and answer from the quotation.",
           "correct": false,
-          "reason": "Claude may pick one confidently; a second answer from the same source of error is not verification."
+          "reason": "A quote helps to find the place, but one summary has already slipped and the agreement is at hand."
         },
         {
-          "text": "Tell the couple the stricter figure, 60 days, so that the venue is safe whichever is right.",
+          "text": "Tell the couple that the terms are being confirmed and ask the supplier which figure applies.",
           "correct": false,
-          "reason": "Caution for the venue could deny the couple money they are owed, on a figure nobody has checked."
+          "reason": "The signed agreement answers this, and the supplier has its own interest."
         },
         {
           "text": "Ask for a fresh summary in a new chat and use it if it gives one consistent figure.",
           "correct": false,
-          "reason": "A consistent summary can still be wrong, and the agreement is at hand."
+          "reason": "A consistent summary can still be wrong."
         }
       ],
       "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"

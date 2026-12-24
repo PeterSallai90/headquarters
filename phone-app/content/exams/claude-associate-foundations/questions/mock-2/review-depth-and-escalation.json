@@ -56,7 +56,7 @@
           "reason": "Two passes can misread the same note; a trained person must compare each label with the recipe."
         }
       ],
-      "source": "https://www.anthropic.com/legal/aup"
+      "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/workflow-augmentation"
     },
     {
       "id": "review-depth-and-escalation-q203",
@@ -66,22 +66,22 @@
         {
           "text": "Compare it with yesterday's checked text for changes in meaning, prices or names.",
           "correct": true,
-          "reason": "The facts were verified already, so only what the rewrite may have altered needs attention."
+          "reason": "Only what the rewrite may have altered needs attention."
         },
         {
-          "text": "Check every price and product fact against the stock system once more from the start.",
+          "text": "Check every price and product fact against the stock system once more.",
           "correct": false,
-          "reason": "Repeating the full check adds little when a verified version exists to compare against."
+          "reason": "This repeats yesterday's work when a checked version is there to compare with."
         },
         {
-          "text": "Send it to the printer, since the facts were verified and only the style was changed.",
+          "text": "Spot-check a few descriptions against the stock system before printing.",
           "correct": false,
-          "reason": "A rewrite can drop or shift a detail even when asked not to, so it needs a comparison."
+          "reason": "A sample can miss a changed detail, and the text is short enough to compare."
         },
         {
-          "text": "Ask a second colleague to read the new text and say whether it sounds right to them.",
+          "text": "Have a colleague read the new text for tone and clarity.",
           "correct": false,
-          "reason": "A fresh reader judges tone well but cannot tell whether a price has changed."
+          "reason": "A fresh reader judges tone but cannot tell whether a fact has changed."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
