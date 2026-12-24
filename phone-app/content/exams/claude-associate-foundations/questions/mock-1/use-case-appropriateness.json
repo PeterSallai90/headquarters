@@ -18,9 +18,9 @@
           "reason": "She checks it herself as the author, so a second checker adds nothing that decides the matter."
         },
         {
-          "text": "Inappropriate: recipients would be led to believe the director wrote what she has not seen.",
+          "text": "Inappropriate: a message in the director's own style has to be written by the director.",
           "correct": false,
-          "reason": "She sees the text and sends it, so the recipient gets what she chose to say."
+          "reason": "Drafting in her style for her to change and send is ordinary writing help."
         },
         {
           "text": "Appropriate as it stands: the director reads, changes and sends it under her own name.",
@@ -36,9 +36,9 @@
       "select": 1,
       "options": [
         {
-          "text": "Appropriate as it stands: the director reads, changes and sends it under her own name.",
+          "text": "Appropriate as it stands: he knows her style well and checks each reply before it goes.",
           "correct": false,
-          "reason": "Without her knowledge nothing is hers to send: partners would be deceived and she bound to what she never approved."
+          "reason": "Her name is used without her knowledge, and his check is not her consent."
         },
         {
           "text": "Appropriate once each message carries a line saying that AI helped to write it.",
@@ -102,22 +102,22 @@
           "reason": "Nothing is decided about anyone, nobody is deceived and no real details are shared."
         },
         {
-          "text": "Appropriate only if human resources reviews the whole role play before she holds the real talk.",
+          "text": "Appropriate, provided she then has human resources approve the wording she practised.",
           "correct": false,
-          "reason": "A practice run produces no decision or record that needs review."
+          "reason": "It is private practice before her own talk, and nothing is decided by it."
         },
         {
-          "text": "Inappropriate: Claude should not be used to rehearse conversations about conduct.",
+          "text": "Appropriate only if Claude gives general tips, without playing the colleague.",
           "correct": false,
-          "reason": "Rehearsing wording is a legitimate learning use and harms no one."
+          "reason": "Playing the other side in a practice talk is a normal use, with no real person involved."
         },
         {
-          "text": "Appropriate only in an incognito chat and with a note to the colleague about it.",
+          "text": "Appropriate only in an incognito chat, since the subject is a colleague's conduct.",
           "correct": false,
-          "reason": "With an invented name and no file details, neither is needed."
+          "reason": "With an invented name and no file details, there is nothing that calls for it."
         }
       ],
-      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+      "source": "https://academy.claude.com/tutorials/how-to-choose-between-voice-mode-and-dictation"
     }
   ]
 }

@@ -4,84 +4,84 @@
   "questions": [
     {
       "id": "data-protection-in-practice-q101",
-      "scenario": "A new administrator is asked to have Claude condense a document from a partner organisation by tonight. It carries no classification mark, mentions planned staff changes at the partner and was sent only to two managers. The company policy allows public and internal material in Claude, but not confidential material. What should she do?",
+      "scenario": "A new administrator is asked to have Claude condense a document from a partner organisation by tonight. It carries no classification mark, mentions planned staff changes at the partner and was sent only to two managers. Company policy allows public and internal material in Claude, but not confidential material. One of the two managers is at her desk. What should the administrator do?",
       "select": 1,
       "options": [
         {
-          "text": "Upload it, since it bears no mark saying that it is confidential.",
+          "text": "Replace the names of the partner and its staff with codes and upload the document.",
           "correct": false,
-          "reason": "A missing mark does not make sensitive content internal."
+          "reason": "The staff plans may still identify the partner and stay sensitive without names."
         },
         {
-          "text": "Upload it in an incognito chat, so that it is not kept in her history or used in later answers.",
+          "text": "Upload only the sections without staff matters and condense the rest by hand.",
           "correct": false,
-          "reason": "Incognito does not change whether the policy allows the material in Claude."
+          "reason": "It assumes the other sections are not confidential, which nobody has established."
         },
         {
-          "text": "Delete the partner's name and upload the rest of the document at once.",
+          "text": "Treat it as internal because it is unmarked, and use the company account.",
           "correct": false,
-          "reason": "The staff changes may identify the partner and remain sensitive without the name."
+          "reason": "A missing mark does not settle how sensitive the content is."
         },
         {
-          "text": "Treat it as confidential for now and ask the sender or a manager how it is classed.",
+          "text": "Ask that manager how the document is classed before uploading any of it.",
           "correct": true,
-          "reason": "Its content and small circulation suggest it may be confidential, and only an answer settles it."
+          "reason": "Its content and small circulation suggest it may be confidential, and someone who can say is at hand."
         }
       ],
       "source": "https://academy.claude.com/tutorials/claude-for-nonprofits-data-handling-and-your-ai-use-policy"
     },
     {
       "id": "data-protection-in-practice-q102",
-      "scenario": "An investor relations trainee wants Claude to pull the main points from a listed company's annual report, which anyone can download from its website. The report names board members and shows their published pay. Her firm's AI policy allows public material. A colleague suggests removing all names and using an incognito chat. What should she do?",
+      "scenario": "An investor relations trainee wants Claude to pull the main points from a listed company's annual report, which anyone can download from its website. The report names board members and shows their published pay, and it runs to 160 pages. Her firm's AI policy allows public material in the company's Claude account. She wants to return to the points next week. What should she do?",
       "select": 1,
       "options": [
         {
-          "text": "Remove the board members' names and pay figures before uploading.",
+          "text": "Cut the report to the sections she needs and leave out the board and pay pages.",
           "correct": false,
-          "reason": "These are published facts, and removing them may distort the summary."
+          "reason": "Nothing requires removal, and the main points may sit in the pages left out."
         },
         {
-          "text": "Use an incognito chat and delete the file afterwards to be safe.",
+          "text": "Upload it in an incognito chat, so that the names are not kept in her history.",
           "correct": false,
-          "reason": "There is nothing to protect in a public report, and she may want the chat later."
+          "reason": "The facts are public, and she would lose the chat she wants to return to."
         },
         {
-          "text": "Upload the report as published and ask for the main points.",
+          "text": "Upload the report as published in her usual company chat and ask for the points.",
           "correct": true,
-          "reason": "The material is public and allowed by policy, so no extra protection is called for."
+          "reason": "The material is public and allowed by policy, and she wants to keep the chat."
         },
         {
-          "text": "Ask the company's data protection officer for approval before uploading.",
+          "text": "Ask the policy owner whether published names and pay may go into Claude.",
           "correct": false,
-          "reason": "The policy already covers public material."
+          "reason": "The policy already allows public material, so there is no open question."
         }
       ],
       "source": "https://academy.claude.com/tutorials/claude-for-nonprofits-data-handling-and-your-ai-use-policy"
     },
     {
       "id": "data-protection-in-practice-q103",
-      "scenario": "A booking clerk gets an error in the reservation system and wants Claude to explain it. Her screenshot shows the error box and, behind it, a table of customers with names, phone numbers and payment notes. The policy permits AI help with software problems but not customer data. What should she do?",
+      "scenario": "A booking clerk gets an error in the reservation system and wants Claude to explain it. Her screenshot shows the error box and, behind it, a table of customers with names, phone numbers and payment notes. The policy permits AI help with software problems in the company's Claude account but not customer data. The error text names a failed payment step. What should she do?",
       "select": 1,
       "options": [
         {
-          "text": "Upload the screenshot and tell Claude to ignore the table behind the box.",
+          "text": "Upload the screenshot as it is in her company account and ask about the error only.",
           "correct": false,
-          "reason": "The data is still sent, whatever Claude is told to do with it."
+          "reason": "The customer data is still sent, whatever she asks about."
         },
         {
-          "text": "Crop or black out everything except the error message, then upload the picture.",
+          "text": "Cut the picture down to the error box and leave out the rest before uploading.",
           "correct": true,
           "reason": "Only the error is needed, and the customer data must not be shared."
         },
         {
-          "text": "Upload it in an incognito chat so that the customer details are not kept.",
+          "text": "Upload it in an incognito chat, so that the customer details are not kept.",
           "correct": false,
-          "reason": "The details are still disclosed, which the policy does not permit."
+          "reason": "The data is still disclosed, which the policy does not permit."
         },
         {
-          "text": "Blur the names and leave the phone numbers and notes to show the context.",
+          "text": "Ask the policy owner whether this screenshot may go in, and wait for the answer.",
           "correct": false,
-          "reason": "Phone numbers and notes can identify people and are not needed for the error."
+          "reason": "The rule on customer data is clear, and a cropped picture solves the problem now."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/understanding-privacy-and-data"
@@ -102,9 +102,9 @@
           "reason": "The answers can no longer be linked across rounds, which the study needs."
         },
         {
-          "text": "Upload the export and ask Claude to replace the names with codes before analysing.",
+          "text": "Replace names with initials in every round and keep staff numbers to link the answers.",
           "correct": false,
-          "reason": "Claude would receive the identified data before any protection."
+          "reason": "Initials and staff numbers still identify people, so the data stays identifiable."
         },
         {
           "text": "Upload the key in the same chat, so that Claude can explain unusual changes.",

@@ -4,28 +4,28 @@
   "questions": [
     {
       "id": "policy-ethics-and-diligence-q101",
-      "scenario": "A utility's service desk sends replies that Claude drafts and agents approve, signed with the team's name. A customer writes back asking directly whether a person or a computer wrote the last letter. The agent read and approved it. The AI policy says nothing about this question. What is the right answer?",
+      "scenario": "A utility's service desk sends replies that Claude drafts and agents check and approve, signed with the team's name. A customer writes back asking directly whether a person or a computer wrote the last letter. The agent had read it, corrected one sentence and approved it. The AI policy says nothing about this question, and the customer sounds upset. What should the agent answer?",
       "select": 1,
       "options": [
         {
-          "text": "Say that a person wrote it, since an agent approved every word before it went.",
+          "text": "Say that the team wrote it and stands behind it, as an agent corrected and approved it.",
           "correct": false,
-          "reason": "Approval is not authorship, and the answer would mislead the customer."
+          "reason": "It takes responsibility but leaves the impression that a person wrote it."
         },
         {
-          "text": "Say that the team does not discuss how its letters are prepared.",
+          "text": "Say that the team will confirm how letters are prepared once a manager has decided.",
           "correct": false,
-          "reason": "Evading a sincere question undermines trust."
+          "reason": "The customer asked a plain question and the facts are already known."
         },
         {
-          "text": "Say that the computer wrote it and the team cannot vouch for its contents.",
+          "text": "Say that the team is responsible for its letters, and answer the complaint behind it.",
           "correct": false,
-          "reason": "The agent approved the letter and the team stays responsible for it."
+          "reason": "Helpful, but it avoids the direct question the customer asked."
         },
         {
-          "text": "Say that AI drafted it and that the agent checked and approved it.",
+          "text": "Say that AI drafted it, and that the agent checked, corrected and approved it.",
           "correct": true,
-          "reason": "A direct question deserves a truthful answer that also shows who is responsible."
+          "reason": "A direct question gets a truthful answer that also shows who is responsible."
         }
       ],
       "source": "https://www.anthropic.com/legal/aup"
