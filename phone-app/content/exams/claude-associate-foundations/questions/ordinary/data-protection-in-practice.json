@@ -51,7 +51,7 @@
           "reason": "Working from only what the task needs leaves far less that could point to anyone."
         },
         {
-          "text": "Use a Project restricted to the HR team, so that only colleagues with a right to see the case can open it.",
+          "text": "Use a Project restricted to the HR team, and confirm that only colleagues with a right to see the case can open it.",
           "correct": false,
           "reason": "Restricting who sees it does not make identifiable data permitted."
         },
