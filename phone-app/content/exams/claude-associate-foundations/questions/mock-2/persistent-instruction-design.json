@@ -41,22 +41,22 @@
       "select": 1,
       "options": [
         {
-          "text": "Add it to the instructions with its start and end dates, and set a reminder to remove it.",
+          "text": "Put it in the project instructions with its start and end dates, and set a reminder.",
           "correct": true,
-          "reason": "It applies to all drafts for a limited time, and the dates and reminder deal with the leftover risk."
+          "reason": "It applies to all drafts for a limited time, and the dates and reminder cover removal."
         },
         {
-          "text": "Ask each of the five staff to type the note into their requests during those weeks.",
+          "text": "Put it in the project instructions and review all the instructions each April.",
           "correct": false,
-          "reason": "Five people typing it will not be consistent."
+          "reason": "A two-week note would stay far too long, as the Christmas notice did."
         },
         {
-          "text": "Add it to the instructions as a permanent rule about delivery times.",
+          "text": "Give the five staff a shared wording to add to their requests during those weeks.",
           "correct": false,
-          "reason": "It would outlive the move, as the Christmas notice did."
+          "reason": "Five people adding it by hand will not be consistent."
         },
         {
-          "text": "Add a file about the warehouse move to the project knowledge and leave the instructions.",
+          "text": "Add a dated file about the move to the project knowledge.",
           "correct": false,
           "reason": "A file informs answers but does not require the note on every email."
         }

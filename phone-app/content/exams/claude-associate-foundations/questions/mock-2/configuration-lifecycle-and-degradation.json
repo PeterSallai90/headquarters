@@ -8,24 +8,24 @@
       "select": 1,
       "options": [
         {
-          "text": "Which version of the Skill each of them is actually running.",
+          "text": "Which version of the Skill the second adjuster is actually running.",
           "correct": true,
-          "reason": "A copy installed by hand does not update itself, which fits the old wording on one side only."
+          "reason": "A copy installed by hand does not update itself, which fits old wording on one side only."
         },
         {
-          "text": "Whether the second adjuster's requests are worded less clearly than the first's.",
+          "text": "Whether the same claim, run again in a new chat, gives the old wording once more.",
           "correct": false,
-          "reason": "Requests are similar, and unclear wording would not produce the exact old text."
+          "reason": "The old wording has appeared on similar claims since the update, so it is not a one-off."
         },
         {
-          "text": "Whether the second adjuster's account has memory entries with the old wording.",
+          "text": "Whether her account memory or preferences still hold the old wording.",
           "correct": false,
-          "reason": "Possible, but her old copy of the Skill is the known difference to rule out first."
+          "reason": "A fair later check, but her hand-installed copy is the known difference."
         },
         {
-          "text": "Whether the updated Skill needs stronger wording to override older habits.",
+          "text": "Whether the Skill's description makes it start for both adjusters' requests.",
           "correct": false,
-          "reason": "Editing a Skill she may not be running would change nothing for her."
+          "reason": "Her letters follow the old wording of the Skill, which points to an old copy rather than none."
         }
       ],
       "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise"
@@ -36,24 +36,24 @@
       "select": 1,
       "options": [
         {
-          "text": "Run the same input again and note whether the fault repeats.",
+          "text": "Run the same sentence again and see whether the fault repeats.",
           "correct": true,
           "reason": "One odd result on an unusual sentence may be chance, so it is reproduced before anything changes."
         },
         {
-          "text": "Rewrite the instructions with a rule that covers sentences like the unusual one.",
+          "text": "Check which version of the project instructions and files this chat is using.",
           "correct": false,
-          "reason": "A rule made from one unconfirmed case may harm the entries that work."
+          "reason": "Nothing has changed and the next entries were fine, so an old setup does not fit."
         },
         {
-          "text": "Delete the project's memory, since it may have collected something misleading.",
+          "text": "Check the project's memory for an entry that could have misled the translation.",
           "correct": false,
-          "reason": "Nothing points to memory, and the next entries were fine."
+          "reason": "Worth a look if the fault repeats, but the next entries were fine."
         },
         {
-          "text": "Move the Project to a different model and compare a week of glossary entries.",
+          "text": "Add an example of this kind of sentence to the instructions and test it.",
           "correct": false,
-          "reason": "A large change for a single fault that has not been shown to recur."
+          "reason": "A change based on one unconfirmed case may harm the entries that work."
         }
       ],
       "source": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
@@ -64,24 +64,24 @@
       "select": 1,
       "options": [
         {
-          "text": "Merge the rules into one consistent set and test it against the past cases.",
+          "text": "Merge the rules into one consistent set and test it on the past cases.",
           "correct": true,
           "reason": "The patches contradict each other, and the past cases show whether the clean version works."
         },
         {
-          "text": "Add a further line saying that the newest rule wins whenever two rules disagree.",
+          "text": "Add a line saying which voucher rule wins, and test it on the past cases.",
           "correct": false,
-          "reason": "The order of patches is unclear to readers, and the clutter remains."
+          "reason": "This settles one pair and leaves the other contradictions in place."
         },
         {
-          "text": "Delete all the instructions and write new ones from memory of what the shops need.",
+          "text": "Go back to the instructions as they were a year ago and test them on the past cases.",
           "correct": false,
-          "reason": "A fresh start may lose rules that were learned from real complaints."
+          "reason": "A year of real complaints would be lost along with the contradictions."
         },
         {
-          "text": "Keep the instructions and have staff correct each erratic draft before sending.",
+          "text": "Move the rules into a knowledge file and ask Claude to apply the relevant ones.",
           "correct": false,
-          "reason": "This treats every symptom and leaves the cause."
+          "reason": "The rules would still contradict each other wherever they are kept."
         }
       ],
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"

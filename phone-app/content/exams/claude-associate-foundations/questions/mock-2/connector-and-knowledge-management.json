@@ -8,24 +8,24 @@
       "select": 1,
       "options": [
         {
-          "text": "Turn off the connectors and work from the attached fact sheet.",
+          "text": "Turn off the connectors for this chat and work from the attached sheet.",
           "correct": true,
           "reason": "The task needs one source, and the others only add noise and private material."
         },
         {
-          "text": "Leave the connectors on and tell Claude to ignore anything from donor emails.",
+          "text": "Keep only the shared drive on, limited to the folder of approved leaflets.",
           "correct": false,
-          "reason": "An instruction can help, but switching off what is not needed removes the problem."
+          "reason": "Useful when house wording is needed, but the leaflet is to come from the one sheet."
         },
         {
-          "text": "Remove the old donor emails from her mailbox, so they cannot be found again.",
+          "text": "Keep them on and say in the request to use the attached sheet and nothing else.",
           "correct": false,
-          "reason": "Deleting records to tidy one chat is out of proportion."
+          "reason": "An instruction helps, but switching off what is not needed removes the problem."
         },
         {
-          "text": "Leave them on, so that Claude can check the leaflet against the drive's files.",
+          "text": "Start a Project for leaflets with the fact sheet as its knowledge.",
           "correct": false,
-          "reason": "The fact sheet is the source; a wide search invites the same mixing."
+          "reason": "A Project does not by itself switch off connectors, and this is one task."
         }
       ],
       "source": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities"

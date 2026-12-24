@@ -31,29 +31,29 @@
       "source": "https://support.claude.com/en/articles/12512176-what-are-skills"
     },
     {
-      "id": "project-configuration-q202",
-      "scenario": "A dental group's front desk Project answers staff questions and drafts patient messages. The practice manager wants every draft that mentions a price to say that it is an estimate until the dentist has examined the patient. The rule is one sentence and applies to this Project only. Where should it go?",
+      "id": "project-configuration-q204",
+      "scenario": "A dental group's one Project drafts patient messages and supplier dispute letters. Its instructions demand a warm tone and no talk of money, which weakens the disputes. Supplier contracts in the knowledge have also surfaced in patient messages. Supplier work is now daily and done by the same two people. How should the setup change?",
       "select": 1,
       "options": [
         {
-          "text": "Put it in the project instructions.",
+          "text": "Give supplier work its own Project.",
           "correct": true,
-          "reason": "A short rule that must hold in every chat of this Project belongs in its instructions."
+          "reason": "Two daily jobs with conflicting rules and separate material are cleaner in two workspaces."
         },
         {
-          "text": "Package it as a Skill with its steps and script.",
+          "text": "Package the supplier rules as a Skill.",
           "correct": false,
-          "reason": "A Skill is loaded when its task comes up; one standing sentence does not need that machinery."
+          "reason": "A Skill brings the method when needed, but the contracts and money rule stay mixed."
         },
         {
-          "text": "Add it as a document in the project knowledge.",
+          "text": "Add to the instructions when each tone applies.",
           "correct": false,
-          "reason": "Knowledge is reference material, and a rule placed there is less sure to be applied as a rule."
+          "reason": "This can settle the tone, but the contracts would still surface in patient messages."
         },
         {
-          "text": "Type it into the request on the occasions it applies.",
+          "text": "Type the supplier rules into each dispute request.",
           "correct": false,
-          "reason": "Staff would forget it, and the point is that each draft carries it."
+          "reason": "Daily retyping is easily forgotten and leaves the contracts in place."
         }
       ],
       "source": "https://support.claude.com/en/articles/9517075-what-are-projects"
