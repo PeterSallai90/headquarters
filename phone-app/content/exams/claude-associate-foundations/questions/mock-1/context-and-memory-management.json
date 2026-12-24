@@ -1,0 +1,90 @@
+{
+  "skill": "context-and-memory-management",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "context-and-memory-management-q101",
+      "scenario": "An events planner settled the budget split, supplier choices and accessibility rules for a yearly conference in one long chat inside her Project. Over the next months she will open new chats for invitations, the programme and the signage, and each must respect those decisions. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Continue all later tasks in the original chat, where the decisions are already known.",
+          "correct": false,
+          "reason": "One chat for months grows long and mixes unrelated tasks."
+        },
+        {
+          "text": "Rely on the new chats picking the decisions up from the original chat by themselves.",
+          "correct": false,
+          "reason": "Content of one chat should not be assumed to be present in another; knowledge is the reliable place."
+        },
+        {
+          "text": "Paste the whole original chat into the first message of each new chat she opens.",
+          "correct": false,
+          "reason": "It carries discarded ideas and fills the context each time."
+        },
+        {
+          "text": "Put a short record of the decisions into the Project knowledge for later chats to use.",
+          "correct": true,
+          "reason": "Project knowledge is available to the Project's chats, so the decisions travel without being retyped."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/9517075-what-are-projects"
+    },
+    {
+      "id": "context-and-memory-management-q102",
+      "scenario": "A clerk has just spent a long chat with Claude working through a difficult complaint from a resident, with letters and several draft replies. The complaint is closed. She now wants help planning the layout of a staff noticeboard, which has nothing to do with it. What is the best way to continue?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Ask Claude to summarise the complaint work and carry the summary into a new chat.",
+          "correct": false,
+          "reason": "Nothing from the complaint is needed for a noticeboard."
+        },
+        {
+          "text": "Continue in the same chat and tell Claude to ignore everything said before.",
+          "correct": false,
+          "reason": "The old letters stay in the context, while a new chat removes them cleanly."
+        },
+        {
+          "text": "Open a new chat for the noticeboard and describe what she wants there.",
+          "correct": true,
+          "reason": "The topics are unrelated, so the old material would only fill the context and could colour the answer."
+        },
+        {
+          "text": "Create a Project for the noticeboard and move the earlier chat into it as background.",
+          "correct": false,
+          "reason": "A small unrelated job needs no Project, and the complaint is no background for it."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/working-memory"
+    },
+    {
+      "id": "context-and-memory-management-q103",
+      "scenario": "A report writer's chat has grown long, and she asks Claude for a summary to start a new one. The summary is tidy and short. Early on, she had ruled that no individual school may be named and that figures before 2024 are not comparable. The next step is drafting the findings. What should she do before moving on?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Start the new chat with the summary, since Claude wrote it from the full conversation.",
+          "correct": false,
+          "reason": "Claude had the full chat, but the short summary may still omit a rule."
+        },
+        {
+          "text": "Check the summary for those two rules and add whatever is missing before using it.",
+          "correct": true,
+          "reason": "A summary can drop constraints, and the new chat will know nothing that it leaves out."
+        },
+        {
+          "text": "Ask for an even shorter summary, so that the new chat starts with as little as possible.",
+          "correct": false,
+          "reason": "Shortening further raises the chance of losing a constraint."
+        },
+        {
+          "text": "Stay in the long chat for good, so that nothing can be lost in a handover.",
+          "correct": false,
+          "reason": "The chat is already long, and a checked summary keeps what matters."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    }
+  ]
+}
