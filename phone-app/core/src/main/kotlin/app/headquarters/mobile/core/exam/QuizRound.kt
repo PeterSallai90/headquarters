@@ -29,6 +29,7 @@ internal data class Answer(
  * @param index of the question shown now; the size of [questions] when the quiz is over
  * @param deadline when the time is over, on the clock that measures it; null without a time limit
  * @param inOverview the list of all questions is shown instead of the question
+ * @param mock the mock exam this quiz is, null for any other quiz
  */
 internal data class QuizRound(
     val domains: List<Domain>,
@@ -40,6 +41,7 @@ internal data class QuizRound(
     val deadline: Long? = null,
     val timeRanOut: Boolean = false,
     val inOverview: Boolean = false,
+    val mock: MockOffer? = null,
 ) {
     /** The question shown now, null when the quiz is over. */
     val question: Question? get() = questions.getOrNull(index)

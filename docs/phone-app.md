@@ -263,12 +263,13 @@ The other texts (write code, key, offline, locked, busy, cancelled) are the ones
 
 ## Exam practice
 
-Knowledge cards and a quiz for the exam "Claude Certified Associate - Foundations". The section needs no PC,
+Knowledge cards, a quiz, mock exams and a round of your mistakes for the exam "Claude Certified Associate - Foundations". The section needs no PC,
 no fingerprint and no internet (only the source links open a web page). All items are practice items written
 by the team, not real exam questions. When there is no question for the chosen domains, "Quiz" says "No question
 available for this choice."
 
-**Open it:** on the first screen tap "Exam practice", then "Cards" or "Quiz".
+**Open it:** on the first screen tap "Exam practice", then "Cards", "Quiz", "Mock exam" or "Repeat my
+mistakes".
 
 **Cards**
 
@@ -334,6 +335,35 @@ Turning the phone or switching to another app keeps your answers, flags, positio
 first, and then nothing from the quiz is stored: the results are stored only when the quiz ends. When Android
 ends the app, or you close it, a running quiz is lost.
 
+**Mock exam**
+
+A mock exam is a fixed set of questions that ordinary quizzes leave out, so that they are new to you.
+
+1. Tap "Mock exam". The screen names the mock that comes next (1, then 2) and says "70 questions, 120
+   minutes, no feedback until the end". There is nothing to set.
+2. Tap "Start". It runs like an Exam mode quiz with these 70 questions in random order, from all domains, and
+   with 120 minutes. The clock is the same as under "Time limit" below.
+3. The result shows the total, each domain and the weak skills, and "Review" explains every question.
+
+A mock counts as taken when it ends, by "Finish" or because the time ran out. From then on its questions can
+also appear in ordinary quizzes. Leaving a running mock asks first: the questions you have seen are then no
+longer new, the mock stays not taken, nothing is stored and its questions stay out of ordinary quizzes. The
+same happens when Android ends the app, or you close it. When both mocks are taken, you can take either one
+again; each is marked "seen before".
+
+**Repeat my mistakes**
+
+1. Tap "Repeat my mistakes". "Quiz" and "Cards" each name how many there are to repeat. A question is a
+   mistake when its last result was not correct (also after "Show answer", or unanswered at the end). A card
+   is one when your last answer was "Unsure" or "Didn't know". Without any, the button cannot be tapped and
+   says "No mistakes to repeat". Questions of a mock not yet taken never appear.
+2. Tap "Quiz" or "Cards". All mistakes are chosen, in all domains. You can untick domains or choose a smaller
+   number. The quiz is in Practice mode unless you choose "Exam".
+3. Tap "Start". The order is random.
+
+What you answer right (a card: "Knew it") leaves the list; what you get wrong again stays. Results you gave
+in earlier versions of the app count.
+
 **Time limit** (both modes): "No time limit" (preselected), "Exam pace" or "Own minutes" (1 to 240). Exam
 pace is 120 minutes for 70 questions, rounded up to whole minutes (10 questions: 18). The setup shows the
 minutes before "Start", and every question shows the time left. The time is real time: it runs on while the
@@ -347,7 +377,8 @@ go back to the app and your round or quiz is still there.
 
 **What is stored:** the last answer for each card and the last result (right or not) for each question, with
 its time, in the app's private storage that is not part of any backup. Nothing is sent anywhere. An update of
-the app keeps the results; uninstalling the app deletes them. No screen shows stored results yet.
+the app keeps the results; uninstalling the app deletes them. A finished mock exam is noted as taken. No screen lists the stored results; "Repeat
+my mistakes" and "Mock exam" use them.
 
 ## What is stored on the phone
 
@@ -639,10 +670,10 @@ Keep the relay's log open as in check 5.
    the three buttons show on the back only.
 4. Press Back during a round.
    Expected: the app asks "Leave" or "Keep going".
-5. Answer some cards, close the app, install a newer build.
-   Expected: the app starts and the section works. The update keeps the results. No screen shows stored
-   results yet, so this cannot be checked here; check them by hand once a later issue (#173) shows them
-   on a screen. Uninstalling the app deletes the results.
+5. Answer a card with "Unsure", note the number under "Repeat my mistakes", close the app and install a
+   newer build.
+   Expected: the app starts, the section works and the number is the same: the update keeps the results.
+   Uninstalling the app deletes the results.
 
 ### 16. Exam practice with 1000 cards (#167, criterion 17)
 
@@ -708,3 +739,41 @@ Build it as described there and put it on the phone. Uninstall the test app afte
 8. Start a "Practice" quiz with "Own minutes" 1, tick an answer, do not tap "Check" and let the time run out.
    Then tap "Review".
    Expected: that question says "Not checked in time, so it counts as wrong." and still shows your choice.
+
+### 19. Mock exam (#173)
+
+These checks use the test app, so that your own mock exams stay unseen. Build it as in check 16, but add
+`--mocks` to the first command: it then also writes two invented mock exams. Put it on the phone. If the test
+app is already installed, uninstall it first, so that no mock is taken yet.
+
+1. Open "Exam practice", then "Mock exam".
+   Expected: "Mock exam 1", "70 questions, 120 minutes, no feedback until the end" and "Start", nothing else
+   to set.
+2. Tap "Start", answer a few questions, then press Back. Turn the phone sideways and set the largest font
+   size while the app asks.
+   Expected: "Leave the mock exam?" with the sentence that the seen questions are no longer new and the mock
+   stays not taken. The text can be read to its end and both buttons can be tapped.
+3. Tap "Leave", then "Mock exam" again. Expected: still "Mock exam 1".
+4. Start it, lock the screen for 1 minute, unlock, tap "Finish" and "Finish".
+   Expected: about 1 minute more is gone than you spent answering; then the result with "By domain" and "Weak
+   skills". "Mock exam" now shows "Mock exam 2".
+5. Start mock 2 and finish it at once, then open "Mock exam".
+   Expected: mock 1 and mock 2, both marked "seen before", each with "Start". Set the font size back.
+
+### 20. Repeat my mistakes (#173)
+
+These checks use the test app from check 19. Uninstall it afterwards.
+
+1. Uninstall the test app, install it again and open "Exam practice", then "Repeat my mistakes".
+   Expected: "Quiz" and "Cards" cannot be tapped, each with "No mistakes to repeat".
+2. Do a round of 2 cards with "Own number": rate one "Knew it" and one "Unsure". Do a quiz of 10 questions in
+   "Exam" mode and tap "Finish" without an answer. Open "Repeat my mistakes".
+   Expected: "Questions to repeat: 10" and "Cards to repeat: 1".
+3. Tap "Quiz", then "Start", answer one question right (the right one of the invented questions is "Test
+   choice 1", with two to select also "Test choice 2"), tap "Check", then "Leave".
+   Expected: before "Start", "All (10)" and "Practice" are chosen. Afterwards the number is 9.
+4. Tap "Repeat my mistakes", "Cards", "Start", turn the card and tap "Knew it", then "Done" and "Repeat my
+   mistakes".
+   Expected: "Cards" cannot be tapped any more and says "No mistakes to repeat".
+5. Finish a mock exam without an answer, then open "Repeat my mistakes".
+   Expected: 70 more questions. "Quiz" and "Start" begin in less than 2 seconds.

@@ -51,11 +51,15 @@ class ResultStore(private val folder: File) {
     fun answer(examId: String, questionId: String, right: Boolean, at: Long) =
         answerAll(examId, mapOf(questionId to right), at)
 
-    /** Several results in one write. [right] is keyed by question id. Throws when nothing can be written. */
-    fun answerAll(examId: String, right: Map<String, Boolean>, at: Long): Unit = synchronized(LOCK) {
+    /**
+     * Several results in one write. [right] is keyed by question id. With [mock] that mock exam counts
+     * as taken from the same write. Throws when nothing can be written.
+     */
+    fun answerAll(examId: String, right: Map<String, Boolean>, at: Long, mock: Int? = null): Unit = synchronized(LOCK) {
         val results = read(examId)
         val added = right.mapValues { QuestionResult(if (it.value) "right" else "wrong", at) }
-        write(examId, results.copy(questions = results.questions + added))
+        val taken = mock?.let { mapOf(it.toString() to at) }.orEmpty()
+        write(examId, results.copy(questions = results.questions + added, mocksTaken = results.mocksTaken + taken))
     }
 
     private fun file(examId: String): File {

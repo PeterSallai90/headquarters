@@ -23,6 +23,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
@@ -66,16 +67,20 @@ import kotlinx.coroutines.delay
 /** The domains and the number of questions of a quiz. */
 @Composable
 internal fun QuizSetupPage(setup: ExamScreen.QuizSetup, notice: String?, exam: ExamModel) {
-    Page("Quiz", exam::back) {
+    Page(if (setup.repeat) "Repeat mistakes: quiz" else "Quiz", exam::back) {
         Notice(notice)
         Heading("Domains")
         DomainTicks(setup.domains, exam::toggleDomain)
         Heading("Number of questions")
+        if (setup.repeat) {
+            Option("All (${setup.available})", selected = setup.allQuestions, enabled = true, onClick = exam::useAll)
+        }
         listOf(10, 20, 40).forEach { number ->
             Option("$number", selected = setup.preset == number, enabled = true) { exam.usePreset(number) }
         }
-        Option("Own number", selected = setup.preset == null, enabled = true, onClick = exam::useOwnNumber)
-        if (setup.preset == null) {
+        val ownNumber = setup.preset == null && !setup.allQuestions
+        Option("Own number", selected = ownNumber, enabled = true, onClick = exam::useOwnNumber)
+        if (ownNumber) {
             OutlinedTextField(
                 value = setup.number,
                 onValueChange = exam::setNumber,
@@ -124,6 +129,36 @@ internal fun QuizSetupPage(setup: ExamScreen.QuizSetup, notice: String?, exam: E
         Button(onClick = exam::start, enabled = setup.startEnabled, modifier = Modifier.fillMaxWidth()) {
             Text("Start")
         }
+    }
+}
+
+/** Which mock exam comes next, or both again. There is nothing to set. */
+@Composable
+internal fun MockSetupPage(setup: ExamScreen.MockSetup, notice: String?, exam: ExamModel) {
+    Page("Mock exam", exam::back) {
+        Notice(notice)
+        Text(setup.info)
+        setup.offers.forEach { offer ->
+            Heading("Mock exam ${offer.number}" + if (offer.seenBefore) ", seen before" else "")
+            Button(onClick = { exam.startMock(offer.number) }, modifier = Modifier.fillMaxWidth()) { Text("Start") }
+        }
+        setup.note?.let { Text(it) }
+    }
+}
+
+/** "Repeat my mistakes": each way names how many there are. */
+@Composable
+internal fun RepeatPage(choice: ExamScreen.RepeatChoice, notice: String?, exam: ExamModel) {
+    Page("Repeat my mistakes", exam::back) {
+        Notice(notice)
+        Button(onClick = exam::repeatQuiz, enabled = choice.quiz.enabled, modifier = Modifier.fillMaxWidth()) {
+            Text("Quiz")
+        }
+        Text(choice.quiz.note ?: "Questions to repeat: ${choice.quiz.count}")
+        Button(onClick = exam::repeatCards, enabled = choice.cards.enabled, modifier = Modifier.fillMaxWidth()) {
+            Text("Cards")
+        }
+        Text(choice.cards.note ?: "Cards to repeat: ${choice.cards.count}")
     }
 }
 
@@ -209,14 +244,18 @@ internal fun QuestionPage(
     if (confirmLeave) {
         AlertDialog(
             onDismissRequest = exam::keepGoing,
-            title = { Text("Leave the quiz?") },
+            title = { Text(if (question.mock == null) "Leave the quiz?" else "Leave the mock exam?") },
             text = {
+                // Scrolls, so the buttons stay reachable with the phone sideways and a large font.
                 Text(
-                    if (question.mode == QuizMode.Exam) {
-                        "Nothing from this quiz is stored."
-                    } else {
-                        "The questions you checked stay stored."
+                    when {
+                        question.mockTaken -> "Nothing from this attempt is stored. The mock exam stays taken."
+                        question.mock != null ->
+                            "The questions you have seen are then no longer new. The mock exam stays not taken."
+                        question.mode == QuizMode.Exam -> "Nothing from this quiz is stored."
+                        else -> "The questions you checked stay stored."
                     },
+                    Modifier.verticalScroll(rememberScrollState()),
                 )
             },
             confirmButton = { TextButton(onClick = exam::leave) { Text("Leave") } },

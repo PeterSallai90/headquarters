@@ -18,7 +18,12 @@ internal const val NOW = 1_800_000_000_000L
 
 /** The section's model on virtual time, with content in memory and results in a temporary folder. */
 @OptIn(ExperimentalCoroutinesApi::class)
-internal class ExamRig(private val test: TestScope, val content: Fixture, seed: Int) : Closeable {
+internal class ExamRig(
+    private val test: TestScope,
+    val content: Fixture,
+    seed: Int,
+    source: ExamContent = ExamContent(content),
+) : Closeable {
     private val root: File = Files.createTempDirectory("hq-exam").toFile()
     val folder = File(root, "exam-practice")
     val file = File(folder, "${Fixture.EXAM}.json")
@@ -27,7 +32,7 @@ internal class ExamRig(private val test: TestScope, val content: Fixture, seed: 
     private val dispatcher = StandardTestDispatcher(test.testScheduler)
     private val scope = CoroutineScope(dispatcher + SupervisorJob())
     val model = ExamModel(
-        ExamContent(content),
+        source,
         ResultStore(folder),
         scope,
         dispatcher,
@@ -202,6 +207,85 @@ internal class ExamRig(private val test: TestScope, val content: Fixture, seed: 
         act { finish() }
         act { finishNow() }
     }
+
+    // ---- Mock exam and "Repeat my mistakes" (#173) ----
+
+    val mockSetup: ExamScreen.MockSetup get() = screen as ExamScreen.MockSetup
+    val repeatChoice: ExamScreen.RepeatChoice get() = screen as ExamScreen.RepeatChoice
+
+    /** Opens the section, or goes back to its first screen from a setup, a choice or a result. */
+    fun toHome() {
+        if (screen is ExamScreen.Loading) act { open() }
+        if (screen is ExamScreen.Review) act { back() }
+        if (screen !is ExamScreen.Home) act { done() }
+    }
+
+    fun setUpMock() {
+        toHome()
+        act { openMock(Fixture.EXAM) }
+    }
+
+    fun beginMock(number: Int = 1) {
+        setUpMock()
+        act { startMock(number) }
+    }
+
+    /** Ticks each question of a running Exam mode quiz (null: no answer), then finishes. */
+    fun sitExam(right: (String) -> Boolean? = { true }): List<String> {
+        val seen = mutableListOf<String>()
+        val total = question.total
+        for (position in 1..total) {
+            assertTrue("the quiz does not go on", question.position == position)
+            seen += question.questionId
+            when (right(question.questionId)) {
+                true -> tickRight()
+                false -> tickWrong()
+                null -> {}
+            }
+            if (position < total) next()
+        }
+        finish()
+        return seen
+    }
+
+    fun setUpRepeat() {
+        toHome()
+        act { openRepeat(Fixture.EXAM) }
+    }
+
+    /** The setup of the repeat quiz. */
+    fun repeatQuizSetup() {
+        setUpRepeat()
+        act { repeatQuiz() }
+    }
+
+    fun repeatCardsSetup() {
+        setUpRepeat()
+        act { repeatCards() }
+    }
+
+    /** The numbers that "Repeat my mistakes" names, as quiz to cards. */
+    fun missCounts(): Pair<Int, Int> {
+        setUpRepeat()
+        return repeatChoice.quiz.count to repeatChoice.cards.count
+    }
+
+    /** A results file as it is stored since the first build. */
+    fun seed(
+        questions: Map<String, Boolean> = emptyMap(),
+        cards: Map<String, String> = emptyMap(),
+        mocksTaken: List<Int> = emptyList(),
+    ) {
+        folder.mkdirs()
+        val q = questions.entries.joinToString(",") {
+            """"${it.key}":{"result":"${if (it.value) "right" else "wrong"}","at":1}"""
+        }
+        val c = cards.entries.joinToString(",") { """"${it.key}":{"rating":"${it.value}","at":1}""" }
+        val m = mocksTaken.joinToString(",") { """"$it":1""" }
+        file.writeText("""{"version":1,"cards":{$c},"questions":{$q},"mocksTaken":{$m}}""")
+    }
+
+    fun mocksTaken() = ResultStore(folder).load(Fixture.EXAM).mocksTaken
 
     override fun close() {
         scope.cancel()
