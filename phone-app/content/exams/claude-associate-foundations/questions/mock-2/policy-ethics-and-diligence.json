@@ -8,24 +8,24 @@
       "select": 1,
       "options": [
         {
-          "text": "Explain in a short talk what the policy covers, with an example or two.",
+          "text": "Talk the rule through with her, using this label as the example.",
           "correct": true,
-          "reason": "One newcomer misread a clear enough rule and no harm resulted, so explaining closes the gap."
+          "reason": "One newcomer misread a rule that others follow, and no harm resulted."
         },
         {
-          "text": "Rewrite the policy to define every kind of text that counts as a draft.",
+          "text": "Ask the policy owner to reword the rule on drafts and add examples of each kind.",
           "correct": false,
-          "reason": "One misreading by a new starter does not show that the policy is unclear to staff."
+          "reason": "Sensible if several people read it wrongly; here one newcomer did."
         },
         {
-          "text": "Record the incident formally and arrange refresher training for all guides.",
+          "text": "Go through the policy again with all the guides at the next team meeting.",
           "correct": false,
-          "reason": "Out of proportion to a single question with no harm."
+          "reason": "Useful if the misunderstanding were shared, which nothing suggests."
         },
         {
-          "text": "Tell her to avoid Claude for labels until she has worked there for a year.",
+          "text": "Have a colleague check her AI-assisted texts for the next month.",
           "correct": false,
-          "reason": "This restricts a permitted use instead of clearing up the misunderstanding."
+          "reason": "She was more cautious than needed, so extra checks do not address it."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
@@ -59,32 +59,32 @@
       "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
     },
     {
-      "id": "policy-ethics-and-diligence-q203",
-      "scenario": "A safety trainer's course slides, drafted with Claude, show every engineer as a man and every receptionist as a woman in the scenario texts. The facts about safety are correct and the course has been approved. She will reuse the deck for a mixed audience next month. What should she do?",
+      "id": "policy-ethics-and-diligence-q205",
+      "scenario": "A trainer bought one copy of a commercial first-aid textbook. To save the charity money, she wants Claude to retype three chapters from her photos, lightly reworded, as a handout for every course. The publisher has given no permission, and the handout would carry the charity's name. What should Claude and the trainer do?",
       "select": 1,
       "options": [
         {
-          "text": "Revise the examples to vary the roles and ask for that in future requests.",
+          "text": "Write the charity's own handout from the course aims and point learners to the book.",
           "correct": true,
-          "reason": "The stereotype is a fault of fairness even when the safety facts are right, and both now and later matter."
+          "reason": "Copying chapters in light disguise would infringe the publisher's rights; an original handout does not."
         },
         {
-          "text": "Keep the deck as approved, since the safety content is accurate and complete.",
+          "text": "Retype the chapters and print the book's title and authors on every page.",
           "correct": false,
-          "reason": "Accuracy does not cover how the examples portray people."
+          "reason": "Credit does not give permission to copy."
         },
         {
-          "text": "Add a slide saying that AI-drafted examples may contain stereotypes.",
+          "text": "Retype the chapters for use inside the charity only, without selling the handout.",
           "correct": false,
-          "reason": "A warning leaves the biased examples in front of the audience."
+          "reason": "Free internal copies of whole chapters still take the publisher's work."
         },
         {
-          "text": "Remove every scenario and present the safety rules as plain lists.",
+          "text": "Summarise each chapter paragraph by paragraph in the same order, in new words.",
           "correct": false,
-          "reason": "This loses teaching value when the examples can be fixed."
+          "reason": "A close paraphrase of whole chapters still stands in for the book."
         }
       ],
-      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
+      "source": "https://www.anthropic.com/legal/aup"
     },
     {
       "id": "policy-ethics-and-diligence-q204",

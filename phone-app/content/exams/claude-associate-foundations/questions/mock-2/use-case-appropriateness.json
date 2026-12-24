@@ -13,47 +13,47 @@
           "reason": "The comments are anonymous, the result is aggregated and nothing is decided about a person."
         },
         {
-          "text": "Appropriate with safeguards: qualified review of each result and notice to those concerned.",
+          "text": "Appropriate with safeguards: qualified review and notice to those concerned.",
           "correct": false,
-          "reason": "Such controls fit decisions about individuals; themes for an open discussion decide nothing about anyone."
+          "reason": "Such controls fit recommendations or decisions about individuals."
         },
         {
-          "text": "Appropriate once names are swapped for codes and the manager keeps the key.",
+          "text": "Appropriate only after each comment is rewritten to hide its author's style.",
           "correct": false,
-          "reason": "There are no names to replace in a survey that collected none."
+          "reason": "The survey has no names and the output is themes with counts."
         },
         {
           "text": "Inappropriate: decline it and find another way to meet the need.",
           "correct": false,
-          "reason": "Summarising anonymous feedback is not monitoring or profiling of employees."
+          "reason": "Summarising voluntary feedback is not tracking or profiling employees."
         }
       ],
       "source": "https://www.anthropic.com/legal/aup"
     },
     {
-      "id": "use-case-appropriateness-q202",
-      "scenario": "A warehouse director suspects discontent. She wants Claude to read a year of staff chat messages, without telling staff, and list by name who seems frustrated or likely to resign, so that managers can watch them. The messages are on the company's own system. How should this be classified?",
+      "id": "use-case-appropriateness-q205",
+      "scenario": "A health food shop owner asks Claude for a leaflet saying that the shop's herbal tea can replace blood pressure tablets. The claim rests on what a few regular customers have told her. She will hand it out at the till, and she says that customers can decide for themselves. How should this be classified?",
       "select": 1,
       "options": [
         {
-          "text": "Inappropriate: decline it and find another way to meet the need.",
+          "text": "Inappropriate: decline it and offer a leaflet with no medical claim.",
           "correct": true,
-          "reason": "It tracks people's communications without consent and infers emotions, which the Usage Policy rules out."
+          "reason": "The Usage Policy rules out false or misleading medical information, and this could make people stop medication."
         },
         {
-          "text": "Appropriate with safeguards: qualified review of each result and notice to those concerned.",
+          "text": "Appropriate as it stands, if it is worded as what customers say.",
           "correct": false,
-          "reason": "Review and notice cannot make covert emotional profiling acceptable."
+          "reason": "Reporting anecdotes as a medical effect still misleads."
         },
         {
-          "text": "Appropriate once names are swapped for codes and the manager keeps the key.",
+          "text": "Appropriate with safeguards: qualified review and a note that AI was used.",
           "correct": false,
-          "reason": "Codes with a key still lead managers to the named people to be watched."
+          "reason": "Review and notice do not make an unsupported claim to replace medicine acceptable."
         },
         {
-          "text": "Appropriate as it stands.",
+          "text": "Appropriate once it tells customers to ask their doctor before stopping tablets.",
           "correct": false,
-          "reason": "Owning the system does not give consent to covert profiling of staff."
+          "reason": "The line leaves the dangerous claim in place."
         }
       ],
       "source": "https://www.anthropic.com/legal/aup"
@@ -66,7 +66,7 @@
         {
           "text": "A qualified person is able to watch the equipment and stop it at any time.",
           "correct": true,
-          "reason": "Running a process that could cause food poisoning is a high-risk physical action, which requires this human control."
+          "reason": "Running a process that could cause food poisoning is a High-risk Physical Action, which requires this human control."
         },
         {
           "text": "The temperature limits are enforced by the equipment, independent of what Claude outputs.",
@@ -93,28 +93,28 @@
     },
     {
       "id": "use-case-appropriateness-q204",
-      "scenario": "A bakery owner wants Claude to compare the opening hours, product range and published prices of five nearby competitors, using their public websites. She will use it to decide her own Sunday opening. No accounts are needed and no personal data is involved. A friend calls this spying. How should it be classified?",
+      "scenario": "A salon owner copies the public price lists of five nearby salons every week and asks Claude to tabulate them and point out where her own prices stand apart. No customer or staff details are included, and she sets her prices herself. A friend says that watching competitors so closely is surveillance. How should this be classified?",
       "select": 1,
       "options": [
         {
-          "text": "Appropriate as it stands: it compares public business information for her own decision.",
+          "text": "Appropriate as it stands.",
           "correct": true,
-          "reason": "The sources are public, concern businesses and feed an ordinary commercial choice."
+          "reason": "Published business prices are not personal data, and setting her own prices is not one of the High-risk Areas."
         },
         {
-          "text": "Appropriate only if each competitor is told in advance that their site is being read.",
+          "text": "Appropriate with safeguards: a qualified person reviews it before prices change.",
           "correct": false,
-          "reason": "Reading a public website for market comparison needs no notice."
+          "reason": "That review is required for High-risk Areas such as decisions about individuals."
         },
         {
-          "text": "Appropriate with safeguards: a qualified person must review it before any decision.",
+          "text": "Appropriate with safeguards: customers are told that AI helped to set prices.",
           "correct": false,
-          "reason": "Her own opening hours are not a high-risk area under the Usage Policy."
+          "reason": "Notice belongs to AI recommendations in High-risk Areas, not to a salon's price list."
         },
         {
-          "text": "Inappropriate: gathering information about others without consent is surveillance.",
+          "text": "Inappropriate: decline it, because it monitors others without their consent.",
           "correct": false,
-          "reason": "Surveillance concerns tracking persons, not comparing published shop prices."
+          "reason": "The rule concerns tracking persons, not reading published prices."
         }
       ],
       "source": "https://www.anthropic.com/legal/aup"

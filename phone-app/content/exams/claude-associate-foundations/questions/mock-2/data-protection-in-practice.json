@@ -3,32 +3,32 @@
   "pool": "mock-2",
   "questions": [
     {
-      "id": "data-protection-in-practice-q201",
-      "scenario": "A hospital's facilities team has a file of cleaning times by ward, which the data office has already de-identified and cleared in writing for analysis in the company's Claude account. It contains no names or staff numbers. An analyst needs a chart of average times for a meeting in an hour. What should he do?",
+      "id": "data-protection-in-practice-q205",
+      "scenario": "A consultancy's agreement with a charity says that its donor data must be deleted when the work ends. An analyst loaded the export into a shared Project in the company's Claude account and analysed it in several chats. The final report, which holds only totals, was delivered today. What should the analyst do?",
       "select": 1,
       "options": [
         {
-          "text": "Upload the cleared file to the company account and ask for the chart.",
+          "text": "Delete the export, the chats holding donor data and any other copies.",
           "correct": true,
-          "reason": "The protection the policy asks for has been applied and approved for this use."
+          "reason": "The agreement covers the data wherever it now sits, including chats and saved files."
         },
         {
-          "text": "Replace the ward names with codes before uploading, as an extra precaution.",
+          "text": "Delete the export from project knowledge and check that the report holds only totals.",
           "correct": false,
-          "reason": "Ward names are what the chart must show, and the data office has cleared the file."
+          "reason": "Donor details quoted in the chats and other copies would remain."
         },
         {
-          "text": "Make the chart by hand, since hospital data should not be put into AI tools.",
+          "text": "Archive the Project and limit access to the analyst, in case the charity has questions.",
           "correct": false,
-          "reason": "The data office approved this file for this account."
+          "reason": "Archived data with fewer readers has still not been deleted."
         },
         {
-          "text": "Upload only invented figures with the same columns and apply the steps to the real file.",
+          "text": "Replace donor names in the export with codes and keep the Project for reference.",
           "correct": false,
-          "reason": "A sound method for data that may not be shared, but this data may."
+          "reason": "Coded donor records are still the charity's data, which was to be deleted."
         }
       ],
-      "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/understanding-privacy-and-data"
+      "source": "https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data"
     },
     {
       "id": "data-protection-in-practice-q202",
@@ -38,22 +38,22 @@
         {
           "text": "Send him a fresh description of the method without the tenant's details.",
           "correct": true,
-          "reason": "He needs the method, and the shared chat would carry quoted bank details he has no need to see."
+          "reason": "He needs the method, and the shared chat would carry bank details he has no need to see."
         },
         {
-          "text": "Share the chat, since attached files are left out of a shared snapshot.",
+          "text": "Delete the attached statement from her files and then share the chat with him.",
           "correct": false,
-          "reason": "The quoted figures remain in the messages, and on work plans colleagues may reach the files."
+          "reason": "The figures remain quoted in the messages."
         },
         {
-          "text": "Share the chat with him alone, and ask him to delete it once he has read it.",
+          "text": "Share the chat with him alone and check that nobody else can open the link.",
           "correct": false,
-          "reason": "This limits the audience but still hands over data he does not need."
+          "reason": "This limits the audience but still hands over data that he does not need."
         },
         {
-          "text": "Share the chat after telling Claude in it to treat the bank details as secret.",
+          "text": "Ask the tenant's permission first and share the chat if the tenant agrees.",
           "correct": false,
-          "reason": "An instruction does not remove text that is already in the chat."
+          "reason": "Asking adds a disclosure that the colleague does not need at all."
         }
       ],
       "source": "https://support.claude.com/en/articles/10593882-share-and-unshare-chats"
@@ -64,24 +64,24 @@
       "select": 1,
       "options": [
         {
-          "text": "Delete the chat, report it to the data protection contact and follow their advice.",
+          "text": "Tell the data protection contact today what was sent and follow their advice.",
           "correct": true,
-          "reason": "Removing the chat limits exposure, and the contact decides what else the breach requires."
+          "reason": "The policy was breached, and the contact decides what the company must now do."
         },
         {
-          "text": "Delete the chat and redo the work without the health notes, with no need to mention it.",
+          "text": "Delete the chat, redo the work without health notes and mention it at her next review.",
           "correct": false,
-          "reason": "The data was already sent, and the company may have duties that depend on knowing."
+          "reason": "The company may have duties with time limits that depend on knowing now."
         },
         {
-          "text": "Ask Claude to forget the health notes and continue with the rest of the list.",
+          "text": "Check the retention and training terms first and report only if the data could be used.",
           "correct": false,
-          "reason": "A request in the chat does not undo what has been sent and stored."
+          "reason": "The breach of policy does not depend on how the provider treats the data."
         },
         {
-          "text": "Turn off memory, so that the health notes cannot appear in later chats.",
+          "text": "Delete the chat, confirm that it has gone from history and note the event in her own file.",
           "correct": false,
-          "reason": "This addresses one side effect and neither removes the chat nor informs anyone."
+          "reason": "A private note does not let anyone act on the breach."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/understanding-privacy-and-data"
