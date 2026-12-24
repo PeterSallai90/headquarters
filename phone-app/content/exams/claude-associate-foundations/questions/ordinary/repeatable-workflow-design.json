@@ -4,92 +4,87 @@
   "questions": [
     {
       "id": "repeatable-workflow-design-q001",
-      "scenario": "Five account managers each prompt Claude their own way for the monthly client report, and the reports look different. The method is the same for every client. What is the best fix?",
+      "scenario": "Five account managers prompt Claude in their own ways to produce the monthly client report. The method is the same for every client, but the reports differ in order and in how figures are compared, and one client has noticed. The team meets monthly and keeps a shared folder of good examples. What is the best fix?",
       "select": 1,
       "options": [
         {
-          "text": "Send everyone a long example prompt by email and ask them to copy it each month.",
+          "text": "Store the best manager's prompt in the shared folder and ask the others to copy it for each month's report.",
           "correct": false,
-          "reason": "Copies drift as people edit them, and updates do not reach everyone."
+          "reason": "Copies get edited and drift apart, and improvements do not reach everyone."
         },
         {
-          "text": "Ask the most skilled manager to write all of the reports for the whole team from now on.",
+          "text": "Create a shared Project with the good examples, and let each manager ask for the report in their own words.",
           "correct": false,
-          "reason": "This depends on one person and is no repeatable process for the team."
+          "reason": "Examples help, but the method and order still depend on how each person asks."
         },
         {
-          "text": "Put the method and format in a shared Skill with a clear description, and test it.",
+          "text": "Capture the method, order and comparisons in one shared Skill with a clear description, and test it on past reports.",
           "correct": true,
-          "reason": "A Skill holds how a task is done, so everyone who uses it gets the same steps and format."
+          "reason": "The same method repeats across people, which is what a tested, shared Skill holds."
         },
         {
-          "text": "Ask each manager to tell Claude to \"use the usual company format\" for the report.",
+          "text": "Agree a report template in the team meeting and have each manager check Claude's result against it by hand.",
           "correct": false,
-          "reason": "Claude does not know what the usual format is unless it is given."
+          "reason": "A template checks the outcome but leaves five different methods producing it."
         }
       ],
       "source": "https://academy.claude.com/courses/claude-101/working-with-skills"
     },
     {
       "id": "repeatable-workflow-design-q002",
-      "scenario": "A weekly workflow has Claude pull figures from an export, apply a fixed commission formula and write comments. The formula has come out differently between runs. What should change?",
+      "scenario": "Each Friday a workflow has Claude take a sales export, apply a tiered commission formula and write a comment per salesperson. Twice the commission for the same figures has differed between runs, and payroll uses the result. The comments have been well received, and the formula changes once a year. What should change?",
       "select": 1,
       "options": [
         {
-          "text": "Run the formula as a script in code and let Claude write the comments from the results.",
+          "text": "Put the formula and a worked example for each tier into the instructions, so that Claude applies it consistently.",
+          "correct": false,
+          "reason": "Clearer instructions reduce errors but do not make a calculation run the same way every time."
+        },
+        {
+          "text": "Have Claude calculate twice in each run and flag any salesperson for whom the two results do not agree.",
+          "correct": false,
+          "reason": "Two results can agree and be wrong, and payroll needs a fixed calculation."
+        },
+        {
+          "text": "Run the formula as a script whose results Claude then comments on, and update the script at the yearly change.",
           "correct": true,
-          "reason": "A step that must be done the same way every time belongs in code. The comments leave room for judgment."
+          "reason": "A calculation that payroll relies on must be identical each time, which code gives; comments keep judgment."
         },
         {
-          "text": "Ask Claude in the instructions to apply the formula very carefully and consistently each week.",
+          "text": "Have Claude write new calculation code each Friday from the described formula and run it on the export.",
           "correct": false,
-          "reason": "Care in wording does not make the calculation deterministic."
-        },
-        {
-          "text": "Run the workflow twice each week and use the figures if the two runs happen to agree.",
-          "correct": false,
-          "reason": "Agreement between two runs is not proof, and disagreement leaves the question open."
-        },
-        {
-          "text": "Let Claude choose the formula that seems to fit the figures of each week the best.",
-          "correct": false,
-          "reason": "Commission rules must not change from week to week."
+          "reason": "Fresh code can differ from week to week, so it should be written once and tested."
         }
       ],
       "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices"
     },
     {
-      "id": "repeatable-workflow-design-q003",
-      "scenario": "An HR coordinator built a Skill for onboarding checklists and is moving to another team. A colleague will take it over. What should she hand over besides the Skill itself? Select two.",
-      "select": 2,
+      "id": "repeatable-workflow-design-q004",
+      "scenario": "A research assistant wants to turn her briefing work into a Skill. She has done it four times with Claude, and each time the sections, sources and length changed because her new director was still deciding what he wants. The next briefing is in two weeks, and colleagues are asking to use the Skill. What should she do?",
+      "select": 1,
       "options": [
         {
-          "text": "The full history of her chats with Claude from the months when she built the Skill.",
+          "text": "Write the Skill from the fourth briefing now, since it reflects the director's most recent wishes, and share it.",
           "correct": false,
-          "reason": "Old chats do not tell the new owner how to run or check the Skill."
+          "reason": "The latest version may change again, and colleagues would copy an unsettled method."
         },
         {
-          "text": "Her own account login, so that the Skill keeps working exactly as it did before.",
+          "text": "Write one Skill that lists the four variants and lets Claude choose whichever suits each new request.",
           "correct": false,
-          "reason": "Sharing a login is unsafe and hides who is responsible."
+          "reason": "Claude cannot know which variant the director wants, so the output stays unpredictable."
         },
         {
-          "text": "Who now owns it, its version, what it depends on and when it was last tested.",
+          "text": "Agree the stable requirements with the director first, then build the Skill around them and test it before sharing.",
           "correct": true,
-          "reason": "The new owner can maintain it only if these facts are recorded."
+          "reason": "The method is still moving, and a Skill pays off once there is a settled way to capture."
         },
         {
-          "text": "Typical test requests with the expected results, to run again after changes.",
-          "correct": true,
-          "reason": "A test set lets the colleague see whether the Skill still works without knowing its history."
-        },
-        {
-          "text": "A promise that the Skill needs no changes, so the colleague can leave it as it is.",
+          "text": "Keep using ordinary prompting for good and share her prompts with colleagues as they change from week to week.",
           "correct": false,
-          "reason": "Processes and models change, so a workflow needs an owner who checks it."
+          "reason": "Loose prompts suit the unsettled period, but the work recurs and will merit a Skill once stable."
         }
       ],
-      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise"
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices"
     }
   ]
 }

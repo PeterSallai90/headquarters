@@ -4,112 +4,112 @@
   "questions": [
     {
       "id": "delegation-and-workflow-redesign-q001",
-      "scenario": "A tenants' help desk wants AI in its email handling. Messages range from office hours to families facing eviction. Which assignment of steps is most sensible?",
+      "scenario": "A housing association's help desk plans to use AI on tenant email. Most messages ask about office hours or bin collection, many need a reply about repairs, and a few come from families facing eviction. Staff are two people short, and complaints about slow answers have risen. Which assignment of the steps is most sensible?",
       "select": 1,
       "options": [
         {
-          "text": "Documented questions AI-executed, routine drafts human-reviewed, eviction cases human-retained.",
+          "text": "AI answers factual and repair messages alone, staff sample them weekly, and eviction messages go to a person.",
+          "correct": false,
+          "reason": "Repair replies commit the association to things, and a weekly sample comes after they are sent."
+        },
+        {
+          "text": "AI answers documented factual questions, drafts repair replies for staff review, and people handle eviction cases.",
           "correct": true,
-          "reason": "Each step is assigned by stakes and need for judgment: clear facts to AI, drafts with review, and serious personal cases to people."
+          "reason": "Each step is matched to its stakes and need for judgment, which also eases the staff shortage."
         },
         {
-          "text": "All replies AI-executed, with staff reading a sample of the sent messages at the end of each week.",
+          "text": "AI drafts replies to the three kinds of message, and a staff member reviews and approves each draft before it is sent.",
           "correct": false,
-          "reason": "An eviction reply could cause harm long before a weekly sample finds it. This is over-delegation."
+          "reason": "Reviewing routine facts spends scarce staff time, and eviction cases need more than approving a draft."
         },
         {
-          "text": "All replies written by staff, with AI used only to sort the messages by the date they arrived.",
+          "text": "AI sends replies when its stated confidence is high and passes the rest, including unclear cases, to staff.",
           "correct": false,
-          "reason": "This keeps easy, documented questions with people and gains almost nothing."
-        },
-        {
-          "text": "Eviction cases AI-drafted and sent at once because they are urgent, all others human-reviewed.",
-          "correct": false,
-          "reason": "Urgency does not lower the stakes; these cases need human judgment and empathy."
+          "reason": "Claude's confidence does not measure what is at stake for the tenant."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/workflow-augmentation"
     },
     {
       "id": "delegation-and-workflow-redesign-q002",
-      "scenario": "A finance team builds a workflow in which Claude prepares supplier payments from invoices. The manager proposes to write \"never pay without approval\" in the instructions and give Claude the payment tool. What is the better design?",
+      "scenario": "A finance team builds a workflow in which Claude reads supplier invoices, matches them to orders and prepares payments. It has a tool that can send money. The manager proposes to write \"pay only with approval\" in the instructions, which worked in every test so far. Payments cannot easily be recalled. What is the better design?",
       "select": 1,
       "options": [
         {
-          "text": "Keep the proposal and write the rule twice, in capital letters, at the top of the instructions.",
+          "text": "Keep the instruction, explain why approval matters and add test cases that try to get a payment without it.",
           "correct": false,
-          "reason": "Stronger wording is still guidance, not a control."
+          "reason": "Good wording and tests lower the risk but still enforce nothing when money moves."
         },
         {
-          "text": "Keep the proposal, and check the list of payments that were made at the end of every month.",
+          "text": "Let Claude pay matched invoices below a set amount on its own, and require approval above that amount by instruction.",
           "correct": false,
-          "reason": "A monthly check finds a wrong payment after the money has gone."
+          "reason": "A threshold held in the prompt is guidance, and small wrong payments still cannot be recalled."
         },
         {
-          "text": "Claude prepares each payment and a person releases it; it cannot send money on its own.",
+          "text": "Keep the instruction and have a second Claude check every prepared payment against its invoice before sending.",
+          "correct": false,
+          "reason": "A second automated check is not an enforced approval by a person."
+        },
+        {
+          "text": "Claude prepares and matches, and the system releases money only after a named person approves each payment.",
           "correct": true,
-          "reason": "A payment is hard to reverse. An instruction guides but does not enforce, so the approval must be built into the workflow."
-        },
-        {
-          "text": "Let Claude pay invoices under a limit on its own and ask it to remember to stay below that limit.",
-          "correct": false,
-          "reason": "The limit is only remembered by the model; nothing stops a larger payment."
+          "reason": "The action is hard to reverse, so the approval must be enforced by the workflow, not only requested."
         }
       ],
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
     },
     {
       "id": "delegation-and-workflow-redesign-q003",
-      "scenario": "A school office redesigns how it handles pupil absences. Steps: record the message, draft the standard reply, and decide whether repeated absence needs a welfare call. Which step should stay human-retained?",
+      "scenario": "A school office redesigns how it handles pupil absences with Claude. The steps are logging each parent's message, drafting the standard reply and deciding whether a pattern of absences needs a welfare call. The office receives fifty messages on a Monday, staff are stretched, and policy permits AI use on these records. Which assignment fits?",
       "select": 1,
       "options": [
         {
-          "text": "Deciding on a welfare call, since it is a sensitive judgment about a child.",
+          "text": "People keep the three steps, because each concerns a child and a mistake anywhere could affect a pupil's welfare.",
+          "correct": false,
+          "reason": "Logging and standard replies are routine and can be AI-assisted with review."
+        },
+        {
+          "text": "AI logs messages and drafts replies for review, while a person decides about welfare calls using the full picture.",
           "correct": true,
-          "reason": "This step carries high stakes and needs judgment and empathy, so a person keeps it."
+          "reason": "The welfare decision is a sensitive judgment about a child; the other steps are routine and relieve staff."
         },
         {
-          "text": "Recording the absence message, since records about pupils are kept by the school.",
+          "text": "AI logs and drafts, and also decides on welfare calls by the attendance policy's threshold, with staff informed.",
           "correct": false,
-          "reason": "A clear recording step can be done by AI within the school's data rules."
+          "reason": "A threshold misses context about a child, and being informed is not making the judgment."
         },
         {
-          "text": "Drafting the standard reply, since parents expect the school to write to them itself.",
+          "text": "AI logs and drafts and sends replies itself, and recommends welfare calls that staff approve in a weekly meeting.",
           "correct": false,
-          "reason": "A standard draft that staff review suits AI."
-        },
-        {
-          "text": "None of them, since AI follows the absence policy more consistently than busy staff do.",
-          "correct": false,
-          "reason": "Consistency does not replace human judgment about a child's welfare."
+          "reason": "Replies go unreviewed, and a weekly approval can delay help for a child."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/workflow-augmentation"
     },
     {
       "id": "delegation-and-workflow-redesign-q004",
-      "scenario": "A department head reports that Claude now drafts, checks and sends the monthly staff performance notes, and that managers no longer read them. She calls this a success because it saves two days. What is the main problem?",
+      "scenario": "A department head reports a success: Claude now drafts, checks and sends the monthly performance notes to 60 staff, saving two days. Managers supply bullet points but no longer read the finished notes. No one has complained in three months, and the notes are considered when promotions are decided. What is the main problem?",
       "select": 1,
       "options": [
         {
-          "text": "The notes are probably written in a style that staff can recognise as written by AI.",
+          "text": "The checking step uses the same model as the drafting, so a different model should verify the notes before they go.",
           "correct": false,
-          "reason": "Style is a minor matter next to unreviewed judgments about people."
+          "reason": "A second model adds a check but still leaves no person accountable for judgments about staff."
         },
         {
-          "text": "Claude should use a higher effort level so that the notes are more carefully written.",
+          "text": "Three months without complaints is too short a trial, so the saving should be measured again after a full year.",
           "correct": false,
-          "reason": "More effort does not give anyone accountability for the content."
+          "reason": "A longer trial does not restore the missing review of each note."
         },
         {
-          "text": "Judgment and accountability about people have been left to AI with no one reviewing.",
+          "text": "The managers' bullet points are too thin an input, so they should write fuller ones for Claude to work from.",
+          "correct": false,
+          "reason": "Better input helps drafts, but still nobody judges what is sent."
+        },
+        {
+          "text": "Judgments that affect people's careers go out with no manager reviewing them or answering for what they say.",
           "correct": true,
-          "reason": "Notes about staff performance need human judgment and ethical oversight. Saved time does not make this delegation sound."
-        },
-        {
-          "text": "The two saved days should be measured more exactly before anyone calls it a success.",
-          "correct": false,
-          "reason": "The measure of time does not touch the missing oversight."
+          "reason": "The notes feed promotions, so oversight and accountability cannot be delegated away, whatever time is saved."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/capabilities-limitations"

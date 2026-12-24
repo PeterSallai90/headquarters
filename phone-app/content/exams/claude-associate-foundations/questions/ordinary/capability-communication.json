@@ -4,87 +4,87 @@
   "questions": [
     {
       "id": "capability-communication-q001",
-      "scenario": "A director wants to tell staff that the new Claude assistant \"gives correct answers about our policies\". Policies are in documents that are sometimes out of date. What should the project lead advise?",
+      "scenario": "A director drafts an announcement saying the new Claude assistant \"gives correct answers about our policies\". It searches the policy documents, several of which are under revision, and it did well on the pilot team's forty test questions. Staff will use it for leave and expense questions. What should the project lead advise?",
       "select": 1,
       "options": [
         {
-          "text": "Say it can help find and explain policy, can be wrong, and the source document decides.",
+          "text": "Say that it helps find and explain policy, can be wrong, and that the linked source document decides.",
           "correct": true,
-          "reason": "This states the benefit, the limit and the check that staff keep, without overstating."
+          "reason": "Outdated documents and possible errors mean staff need to know the benefit, the limit and the check."
         },
         {
-          "text": "Agree with the wording, since the assistant will have all of the policy documents available.",
+          "text": "Keep the wording and add the pilot's test results, so that staff can see the evidence behind the claim.",
           "correct": false,
-          "reason": "Having documents does not guarantee correct answers, and some documents are out of date."
+          "reason": "Forty passed questions do not show that other answers are right or that documents are current."
         },
         {
-          "text": "Advise staff not to use it for any policy question until it never makes a mistake at all.",
+          "text": "Say that it is reliable for simple leave and expense questions, and that unusual cases go to HR.",
           "correct": false,
-          "reason": "No such point will come, and this understates what it can usefully do."
+          "reason": "A simple question can rest on a document under revision just as easily."
         },
         {
-          "text": "Add in small print that the company accepts no responsibility for what the assistant says.",
+          "text": "Announce it as a trial tool whose staff should not rely on its answers until the document revisions are finished.",
           "correct": false,
-          "reason": "A disclaimer tells staff nothing about when and how to check."
+          "reason": "This understates its use for finding policy and gives staff no way to check an answer."
         }
       ],
       "source": "https://support.claude.com/en/articles/8525154-claude-is-providing-incorrect-or-misleading-responses-what-s-going-on"
     },
     {
       "id": "capability-communication-q002",
-      "scenario": "A warehouse manager asks what results to expect if Claude helps write incident reports. The project lead has only seen vendor demos. What gives the manager a realistic picture?",
+      "scenario": "A warehouse manager asks what results to expect if Claude helps write incident reports. The project lead has seen strong vendor demonstrations and published studies on office writing. The site's reports are written by shift leaders in two languages, often from brief notes, and go to the insurer. What gives the manager a realistic picture?",
       "select": 1,
       "options": [
         {
-          "text": "Show the manager the most impressive demonstration that the lead can find on the subject.",
+          "text": "Share the published studies on writing tasks, with an explanation of how their results were measured.",
           "correct": false,
-          "reason": "A best case shows neither typical results nor failures on their incidents."
+          "reason": "Results from other work do not show how it copes with these notes and languages."
         },
         {
-          "text": "Promise a fixed share of time saved, so that the manager can plan the work of the team.",
+          "text": "Run the vendor's demonstration with the manager present and point out which features apply to the warehouse.",
           "correct": false,
-          "reason": "A promise without a trial has no basis."
+          "reason": "A prepared demonstration shows the best case on someone else's material."
         },
         {
-          "text": "Try it on several of their own past incidents and report where it helped and where it failed.",
+          "text": "Trial it on a range of past incidents, including poor notes in both languages, and report successes and failures.",
           "correct": true,
-          "reason": "Testing on real tasks in a field where errors can be spotted gives honest expectations."
+          "reason": "Only the site's own varied cases show what to expect and which results need checking."
         },
         {
-          "text": "Ask Claude how well it writes incident reports and pass its answer on to the manager.",
+          "text": "Let two willing shift leaders use it for a week and report whether they found report writing easier.",
           "correct": false,
-          "reason": "A self-description is not evidence about their reports."
+          "reason": "Ease of writing does not show whether reports are accurate or complete for the insurer."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-for-small-businesses/ai-capabilities-and-limits"
     },
     {
-      "id": "capability-communication-q003",
-      "scenario": "A board member asks whether Claude can tell them today's stock of a product. Claude has no connection to the warehouse system. What is the honest answer?",
+      "id": "capability-communication-q004",
+      "scenario": "A compliance officer is pleased that Claude gives a clear, sensible explanation each time it flags an expense claim. He wants to tell auditors that these explanations record exactly how each decision was reached, so no other record is needed. The flags have matched staff judgment in most trial cases. What should the project lead tell him?",
       "select": 1,
       "options": [
         {
-          "text": "Not from its own knowledge; it needs the current data, for example through a connector.",
+          "text": "The explanations can serve as the record, provided that each one is saved together with the claim it concerns.",
+          "correct": false,
+          "reason": "Saving the text does not make it a faithful account of how the result was produced."
+        },
+        {
+          "text": "The explanations can serve as the record once a second run gives the same flag and a similar explanation.",
+          "correct": false,
+          "reason": "Agreement between runs does not show that either explanation reflects the process."
+        },
+        {
+          "text": "The explanations are of no use to auditors, since a model's reasons have no connection with the claim data.",
+          "correct": false,
+          "reason": "They can point to facts worth checking, so this understates their value."
+        },
+        {
+          "text": "An explanation is generated text that may be wrong, so keep the inputs, the rules applied and a human decision.",
           "correct": true,
-          "reason": "Claude's knowledge has a cutoff and holds no private live data. It can work with what it is given or can reach."
-        },
-        {
-          "text": "Yes, if the question names the product exactly and asks for the figure as of this morning.",
-          "correct": false,
-          "reason": "Exact wording does not give it access to the system."
-        },
-        {
-          "text": "No, and it will never be able to work with stock figures, so the idea should be dropped.",
-          "correct": false,
-          "reason": "This understates it: with the data or a connector it could help."
-        },
-        {
-          "text": "Yes, roughly, because it has read a great deal about how warehouses keep their stock.",
-          "correct": false,
-          "reason": "General knowledge about warehouses says nothing about this company's stock today."
+          "reason": "Plausible wording is not proof of how a result arose; auditors need evidence that can be checked."
         }
       ],
-      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/knowledge"
+      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/next-token-prediction"
     }
   ]
 }
