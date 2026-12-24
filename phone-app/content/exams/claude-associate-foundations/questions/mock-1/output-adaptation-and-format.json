@@ -32,28 +32,28 @@
     },
     {
       "id": "output-adaptation-and-format-q102",
-      "scenario": "A practice receptionist asks Claude to word a text message reminding patients to bring their medicine list. The messaging system shows exactly what is pasted into it, so headings, bold marks and bullet symbols appear as stray characters. The first draft has all three. Patients read it on small phones. What should she ask for?",
+      "scenario": "A practice receptionist asks Claude to word a text message reminding patients to bring their medicine list. Patients read it on small phones. The first draft has a heading, bold marks, bullets and a friendly closing paragraph. The messaging system shows exactly what is pasted into it. She will send the message many times over the coming months. What should she ask for?",
       "select": 1,
       "options": [
         {
-          "text": "The same content as a neat table, so that patients can find each detail quickly.",
+          "text": "The same draft with the bold marks removed and the bullets kept as a short checklist.",
           "correct": false,
-          "reason": "A table needs formatting that this system cannot show."
+          "reason": "The system shows bullet symbols too, as stray characters."
         },
         {
-          "text": "A document file with the reminder, designed clearly, to attach to the message.",
+          "text": "The same content in plain text, keeping the heading line and closing paragraph.",
           "correct": false,
-          "reason": "The channel is a text message, and patients need no file for one reminder."
+          "reason": "It removes the marks but stays long for a reminder read on a small phone."
         },
         {
-          "text": "Two or three short sentences of plain text without any formatting marks.",
+          "text": "Two or three short sentences of plain text, saying what to bring and when.",
           "correct": true,
-          "reason": "The system shows marks as characters and the readers have small screens, so short plain text fits."
+          "reason": "The system shows marks as characters and the readers have small screens."
         },
         {
-          "text": "A full version with headings, which she then cleans up by hand each time.",
+          "text": "A short message with a link to a formatted page holding all the details.",
           "correct": false,
-          "reason": "Asking for the right form avoids cleaning up the same marks again and again."
+          "reason": "A page adds a step for patients when the whole reminder fits in the message."
         }
       ],
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"

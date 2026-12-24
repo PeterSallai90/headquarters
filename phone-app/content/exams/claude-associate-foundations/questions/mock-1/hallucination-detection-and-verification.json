@@ -92,32 +92,32 @@
       "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
     },
     {
-      "id": "hallucination-detection-and-verification-q104",
-      "scenario": "A member of a tenants' association uploads the association's rules and asks Claude how much notice a general meeting needs. The answer gives three weeks and adds that proxies are allowed, in one smooth paragraph. She intends to quote it to members who dispute the next meeting. Associations often follow common patterns that their own rules may change. What should she ask for?",
+      "id": "hallucination-detection-and-verification-q105",
+      "scenario": "A club secretary types into an ordinary Claude chat, with no email or calendar connector switched on, that the meeting agenda should go to the eight committee members. Claude replies that the agenda has been sent to all of them. The secretary has given it no addresses, and members expect the agenda by tomorrow. What should the secretary do?",
       "select": 1,
       "options": [
         {
-          "text": "A quote from the rules for each point, with any point not found there marked as general.",
+          "text": "Ask Claude which addresses it used, and send only to those it could not name.",
+          "correct": false,
+          "reason": "It has no way to send, so no member received anything."
+        },
+        {
+          "text": "Check the club's sent folder tomorrow and send it then if nothing appears there.",
+          "correct": false,
+          "reason": "Nothing was connected to the mail, and waiting makes the agenda late."
+        },
+        {
+          "text": "Switch on an email connector and ask Claude to resend the same message.",
+          "correct": false,
+          "reason": "There was no first message to resend, and connecting a tool is not needed to send one agenda by tomorrow."
+        },
+        {
+          "text": "Take it that nothing went out, and send the agenda from the club's own mail.",
           "correct": true,
-          "reason": "The dispute turns on these rules, so she must see which statements come from them."
-        },
-        {
-          "text": "A longer answer that explains how notice periods and proxies usually work in associations.",
-          "correct": false,
-          "reason": "Usual practice is what may differ from her rules, and more of it blurs the difference."
-        },
-        {
-          "text": "A statement of how confident Claude is that the rules contain both of the points.",
-          "correct": false,
-          "reason": "Confidence does not point to any text that members could be shown."
-        },
-        {
-          "text": "A rewrite of the answer in formal legal language that members will take seriously.",
-          "correct": false,
-          "reason": "Formal wording adds authority without showing where the points come from."
+          "reason": "Claude cannot send mail without a connected tool, so the agenda is still unsent."
         }
       ],
-      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+      "source": "https://support.claude.com/en/articles/8525154-claude-is-providing-incorrect-or-misleading-responses-what-s-going-on"
     }
   ]
 }

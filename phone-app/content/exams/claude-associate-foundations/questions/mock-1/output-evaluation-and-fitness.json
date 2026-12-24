@@ -4,7 +4,7 @@
   "questions": [
     {
       "id": "output-evaluation-and-fitness-q101",
-      "scenario": "A warehouse supervisor has Claude translate the chemical spill instructions into a language spoken by several night-shift workers, which he cannot read. The notice will hang by the storage racks and be followed in an emergency. The English original is approved, and a colleague in the day shift speaks the language well. The notices are due to go up on Monday.",
+      "scenario": "A warehouse supervisor has Claude translate the chemical spill instructions into a language spoken by several night-shift workers, which he cannot read. The notice will hang by the storage racks and be followed in an emergency. The English original is approved, and a colleague in the day shift speaks the language well. The notices are due to go up on Monday. What should the supervisor do?",
       "select": 1,
       "options": [
         {
@@ -32,7 +32,7 @@
     },
     {
       "id": "output-evaluation-and-fitness-q102",
-      "scenario": "A receptionist receives an email from a supplier in a language she does not read. She needs to know which colleague should handle it, and she asks Claude for a translation. The gist shows a question about an invoice number. Whoever takes it on will read the original with the accounts system open, and nothing will be answered from the translation itself.",
+      "scenario": "A receptionist receives an email from a supplier in a language she does not read. She needs to know which colleague should handle it, and she asks Claude for a translation. The gist shows a question about an invoice number. Whoever takes it on will read the original with the accounts system open, and nothing will be answered from the translation itself. What should the receptionist do?",
       "select": 1,
       "options": [
         {
@@ -92,29 +92,29 @@
       "source": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
     },
     {
-      "id": "output-evaluation-and-fitness-q104",
-      "scenario": "A council officer needs a short notice telling residents which street will be closed, on which days and how to reach their homes. Claude produced two drafts. The first is polished and explains the history and benefits of the road works over five paragraphs, with the access route near the end. The second is plain and short, with dates and route at the top. Which should she choose?",
+      "id": "output-evaluation-and-fitness-q105",
+      "scenario": "A council officer needs a short notice telling residents which street will be closed, on which days and how to reach their homes. Claude produced two drafts. One runs to a page, explaining the works and listing dates and the access route under clear headings. The other is five lines with dates and route but leaves out that the closure applies overnight too. Which should she use?",
       "select": 1,
       "options": [
         {
-          "text": "The second, because residents need the dates and the route at once to act on them.",
+          "text": "The long one as it is, because it is complete and its headings guide the reader.",
+          "correct": false,
+          "reason": "The facts residents need are buried in background they do not need."
+        },
+        {
+          "text": "The long one, after moving the dates and route to the top of the page.",
+          "correct": false,
+          "reason": "It helps, but still asks residents to read a page for a few facts."
+        },
+        {
+          "text": "The short one as it is, adding the overnight detail only if residents ask.",
+          "correct": false,
+          "reason": "Leaving out overnight closure would mislead people about when they can drive home."
+        },
+        {
+          "text": "The short one, after adding that the closure also applies overnight.",
           "correct": true,
-          "reason": "The purpose is to let residents act, and the second draft serves it directly."
-        },
-        {
-          "text": "The first, because its fuller background shows care and prevents complaints about the works.",
-          "correct": false,
-          "reason": "The background hides the facts residents need, and the purpose is not to argue for the works."
-        },
-        {
-          "text": "The first, after moving its history section into a second page attached to the notice.",
-          "correct": false,
-          "reason": "This still keeps the access route low in a long text and adds a page nobody asked for."
-        },
-        {
-          "text": "Neither yet, until Claude has rated both drafts and named the stronger of the two.",
-          "correct": false,
-          "reason": "She can judge both against the purpose herself, and a rating adds no new fact."
+          "reason": "Residents need to act on a few facts, and the one missing fact is easy to add."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
