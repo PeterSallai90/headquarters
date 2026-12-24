@@ -8,24 +8,24 @@
       "select": 1,
       "options": [
         {
-          "text": "Turn each main finding into actions with an owner, cost, date and measure, for her to check.",
+          "text": "Actions for each main finding, with owner, cost, date and measure, for her to check.",
           "correct": true,
           "reason": "The research is done; what is missing is the step from findings to something the board can approve."
         },
         {
-          "text": "Run more research on mobile banking, so that the final recommendation has wider support.",
+          "text": "A second round of research on mobile banking, to test the recommendation before May.",
           "correct": false,
           "reason": "More evidence does not turn a vague line into tasks, owners and dates."
         },
         {
-          "text": "Shorten the findings and put the recommendation at the start of the document.",
+          "text": "A scoring of the findings by importance, with the sources behind each one.",
           "correct": false,
-          "reason": "Better order helps reading, but the recommendation would still be too vague to approve."
+          "reason": "Ranking helps to choose, but still says nothing about who does what by when."
         },
         {
-          "text": "Ask for a longer list of ideas for the app, so that the board has more to choose from.",
+          "text": "Three alternative recommendations with arguments for and against each one.",
           "correct": false,
-          "reason": "A list of ideas is not a plan, and it covers one finding only."
+          "reason": "Options help a choice of direction, but each would still lack owners and dates."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/project-planning-and-delegation"
@@ -61,32 +61,32 @@
           "reason": "Studies may suggest questions to ask, but they do not show why these members left."
         }
       ],
-      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/knowledge"
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
     },
     {
-      "id": "end-to-end-deliverable-workflows-q203",
-      "scenario": "A port authority planner wants a proposal for new lorry parking. A colleague ran cited research on rest-time rules and traffic counts last week, and checked its sources. The rules and counts have not changed since. She is under time pressure and Research is available to her. What should she do?",
+      "id": "end-to-end-deliverable-workflows-q204",
+      "scenario": "A port authority planner wants a proposal for new lorry parking. A colleague ran cited research on rest-time rules and traffic counts last week and checked its sources; nothing there has changed. The funder also requires current construction costs, which that report does not cover. She has two days. How should she proceed?",
       "select": 1,
       "options": [
         {
-          "text": "Give Claude the checked report and have it draft the proposal from it.",
+          "text": "Draft from the report and research only the construction costs.",
           "correct": true,
-          "reason": "Verified, current research can be reused, so the work moves to synthesis."
+          "reason": "The checked work is reused, and new research goes only into the gap."
         },
         {
-          "text": "Run Research afresh on the same questions, so that the proposal has her own sources.",
+          "text": "Run Research again on rules, traffic and costs, so that all sources share one date.",
           "correct": false,
-          "reason": "This repeats finished work when nothing has changed."
+          "reason": "This repeats checked work from last week when nothing in it has changed."
         },
         {
-          "text": "Draft the proposal from Claude's general knowledge and add the report as an appendix.",
+          "text": "Draft from the report and take costs from her own bid of five years ago, marked as old.",
           "correct": false,
-          "reason": "The body should rest on the checked facts, not sit beside them."
+          "reason": "The funder asks for current costs, and marking them old does not make them so."
         },
         {
-          "text": "Have Claude check the report's citations once more before any drafting starts.",
+          "text": "Reopen every source in the report first, then start on the costs and the draft.",
           "correct": false,
-          "reason": "They were checked last week; a second pass adds delay without a new reason."
+          "reason": "The sources were checked last week, and two days leave little room for repeating it."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/project-planning-and-delegation"

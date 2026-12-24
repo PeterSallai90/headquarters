@@ -8,24 +8,24 @@
       "select": 1,
       "options": [
         {
-          "text": "A short input form that asks for each item, including \"none\", before drafting.",
+          "text": "A short input form that asks for each item, including \"none\".",
           "correct": true,
           "reason": "The variation comes from what goes in, and a form makes missing items visible."
         },
         {
-          "text": "A longer description of the report, with more detail on tone and layout.",
+          "text": "An example report showing how each item should appear.",
           "correct": false,
-          "reason": "The output is already well described; missing facts cannot be written from layout rules."
+          "reason": "The output is already well described; missing facts cannot be written from an example."
         },
         {
-          "text": "An instruction to infer likely delays and visitors when a supervisor omits them.",
+          "text": "A rule to mark any item that is missing as \"not reported\".",
           "correct": false,
-          "reason": "Inferred events in a site record would be invented."
+          "reason": "This shows gaps but does not get the facts from the supervisor."
         },
         {
-          "text": "Four Projects, one for each supervisor, tuned to that person's way of writing.",
+          "text": "A Skill that turns each supervisor's own style into the report.",
           "correct": false,
-          "reason": "This accepts the differences and multiplies what has to be maintained."
+          "reason": "This handles style, while the missing items never reach Claude."
         }
       ],
       "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency"

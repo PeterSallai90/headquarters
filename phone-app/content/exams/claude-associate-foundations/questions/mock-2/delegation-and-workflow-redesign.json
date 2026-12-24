@@ -37,56 +37,56 @@
     },
     {
       "id": "delegation-and-workflow-redesign-q202",
-      "scenario": "A council records office wants to try AI in one step first and learn from it. Candidates are: suggesting file titles that a clerk accepts or changes, deciding which records to destroy, answering legal requests for records and merging duplicate citizen files. None has used AI before. Which step should they start with?",
+      "scenario": "A council records office wants to try AI in one step and learn within two weeks how often it is right. Its only senior officer is fully booked. Clerks title about 300 files a day, review destruction lists each quarter, answer a few legal requests and find duplicate citizen records now and then. Which step should they try first?",
       "select": 1,
       "options": [
         {
           "text": "Suggesting file titles that a clerk accepts or changes.",
           "correct": true,
-          "reason": "Mistakes are visible and harmless, so the office can learn safely where AI helps."
+          "reason": "It happens often enough to learn from quickly, a clerk can judge it and a slip is easy to undo."
         },
         {
-          "text": "Deciding which records to destroy under the retention schedule.",
+          "text": "Proposing records for destruction, each checked against the schedule by a clerk.",
           "correct": false,
-          "reason": "Destruction cannot be undone, which makes it a poor first trial."
+          "reason": "The lists come each quarter, too rarely to learn in two weeks, and a missed error cannot be undone."
         },
         {
-          "text": "Answering legal requests for records, where staff time is most scarce.",
+          "text": "Drafting replies to legal requests for a senior officer to approve.",
           "correct": false,
-          "reason": "The saving could be large, but errors carry legal weight and reach the public."
+          "reason": "The senior officer has no time, and there are too few requests to learn much."
         },
         {
-          "text": "Merging duplicate citizen files, which is tedious and follows rules.",
+          "text": "Flagging likely duplicate citizen records for a clerk to compare and merge.",
           "correct": false,
-          "reason": "A wrong merge mixes two people's records and is hard to unpick."
+          "reason": "Duplicates turn up too seldom to show within two weeks how often it is right."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-delegation"
     },
     {
       "id": "delegation-and-workflow-redesign-q203",
-      "scenario": "A wholesaler has Claude propose credit limit changes, and one manager approves them. She now receives 400 a day and clicks through them in minutes. Most changes are tiny. A few raise a limit sharply for customers with late payments, and two of those led to losses. How should the step be redesigned?",
+      "scenario": "A wholesaler has Claude propose stock reorder quantities, and one manager approves them. She now receives 400 a day and clicks through them in minutes. Most are small top-ups of tinned goods. A few are large orders of fresh produce, and two of those led to costly spoilage. How should the step be redesigned?",
       "select": 1,
       "options": [
         {
-          "text": "Let small changes pass under written rules and have her study the large or risky ones.",
+          "text": "Let small top-ups pass under written rules and have her study the large or risky ones.",
           "correct": true,
           "reason": "Her attention goes where loss can happen, so approval becomes a real review again."
         },
         {
-          "text": "Keep approval on every change and remind her to read each one with care.",
+          "text": "Keep approval on every order and spread the list over several fixed times in the day.",
           "correct": false,
-          "reason": "No reminder makes 400 careful reviews a day realistic."
+          "reason": "There are still 400 decisions for one person, most of which need none."
         },
         {
-          "text": "Remove the approval step, since in practice it no longer catches anything.",
+          "text": "Have her check a random sample of orders each day and let the others pass.",
           "correct": false,
-          "reason": "That leaves the sharp increases, which caused the losses, with no check."
+          "reason": "A sample would miss most of the large fresh orders, where the losses came from."
         },
         {
-          "text": "Ask Claude to add a confidence note to each change and approve the confident ones.",
+          "text": "Ask Claude to add a confidence note to each order and approve the confident ones.",
           "correct": false,
-          "reason": "Claude's confidence does not reflect the business risk of a large increase."
+          "reason": "Claude's confidence does not reflect the business risk of a large order."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-delegation"
