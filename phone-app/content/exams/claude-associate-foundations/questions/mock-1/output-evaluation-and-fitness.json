@@ -1,0 +1,123 @@
+{
+  "skill": "output-evaluation-and-fitness",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "output-evaluation-and-fitness-q101",
+      "scenario": "A warehouse supervisor has Claude translate the chemical spill instructions into a language spoken by several night-shift workers, which he cannot read. The notice will hang by the storage racks and be followed in an emergency. The English original is approved, and a colleague in the day shift speaks the language well. The notices are due to go up on Monday. What should the supervisor do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Use the translation as it is, and ask for more only if something in it matters for the next step.",
+          "correct": false,
+          "reason": "He cannot tell whether it is right, and the workers would follow it in an emergency."
+        },
+        {
+          "text": "Have Claude translate the result back and use it if the meaning matches the original.",
+          "correct": false,
+          "reason": "A back translation can read well while the target text is unclear or wrong to a native reader."
+        },
+        {
+          "text": "Ask Claude to review its own translation and use the improved version it returns.",
+          "correct": false,
+          "reason": "Claude's review of its own work is not an independent check, and he still cannot judge the result."
+        },
+        {
+          "text": "Have a fluent speaker compare the translation with the original before it is used.",
+          "correct": true,
+          "reason": "A wrong step could injure someone and he cannot read the text, so a person who can must compare it with the original."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-for-small-businesses/ai-capabilities-and-limits"
+    },
+    {
+      "id": "output-evaluation-and-fitness-q102",
+      "scenario": "A receptionist receives an email from a supplier in a language she does not read. She needs to know which colleague should handle it, and she asks Claude for a translation. The gist shows a question about an invoice number. Whoever takes it on will read the original with the accounts system open, and nothing will be answered from the translation itself. What should the receptionist do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Have a fluent speaker compare the translation with the original before it is used.",
+          "correct": false,
+          "reason": "Only the topic is needed to route it, and the colleague reads the original, so a full check would delay it for no gain."
+        },
+        {
+          "text": "Have Claude translate the result back and use it if the meaning matches the original.",
+          "correct": false,
+          "reason": "A back translation adds a step that would not change who the email goes to."
+        },
+        {
+          "text": "Use the translation as it is, and ask for more only if something in it matters for the next step.",
+          "correct": true,
+          "reason": "The translation only decides who gets the email, and a wrong guess is easily passed on."
+        },
+        {
+          "text": "Ask Claude to review its own translation and use the improved version it returns.",
+          "correct": false,
+          "reason": "A second pass polishes wording that nobody will quote or act on."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/workflow-augmentation"
+    },
+    {
+      "id": "output-evaluation-and-fitness-q103",
+      "scenario": "A project officer asks Claude to draft a response to a public tender from her notes and the tender document. The draft is fluent and well organised, and it reads as complete. The tender lists eleven mandatory points, and a response that misses one is rejected unread. Submission is tomorrow. Which two checks address this risk? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Read the draft through for flow and tone, and correct any sentence that sounds weak.",
+          "correct": false,
+          "reason": "Good flow does not show whether a mandatory point is missing."
+        },
+        {
+          "text": "For each point, check that the answer gives what is asked, not just mentions the topic.",
+          "correct": true,
+          "reason": "A heading or passing mention can look like an answer while the required content is absent."
+        },
+        {
+          "text": "List the eleven points from the tender itself and find where the draft answers each one.",
+          "correct": true,
+          "reason": "Completeness is judged against the requirement, and rejection follows from a single missing point."
+        },
+        {
+          "text": "Ask Claude whether the draft is complete and submit it if Claude confirms that it is.",
+          "correct": false,
+          "reason": "Claude's confirmation is not a check against the tender."
+        },
+        {
+          "text": "Compare its length and headings with last year's winning response to another tender.",
+          "correct": false,
+          "reason": "Another tender had other points, so a similar shape proves nothing about these eleven."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    },
+    {
+      "id": "output-evaluation-and-fitness-q105",
+      "scenario": "A council officer needs a short notice telling residents which street will be closed, on which days and how to reach their homes. Claude produced two drafts. One runs to a page, explaining the works and listing dates and the access route under clear headings. The other is five lines with dates and route but leaves out that the closure applies overnight too. Which should she use?",
+      "select": 1,
+      "options": [
+        {
+          "text": "The long one as it is, because it is complete and its headings guide the reader.",
+          "correct": false,
+          "reason": "The facts residents need are buried in background they do not need."
+        },
+        {
+          "text": "The long one, after moving the dates and route to the top of the page.",
+          "correct": false,
+          "reason": "It helps, but still asks residents to read a page for a few facts."
+        },
+        {
+          "text": "The short one as it is, adding the overnight detail only if residents ask.",
+          "correct": false,
+          "reason": "Leaving out overnight closure would mislead people about when they can drive home."
+        },
+        {
+          "text": "The short one, after adding that the closure also applies overnight.",
+          "correct": true,
+          "reason": "Residents need to act on a few facts, and the one missing fact is easy to add."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
+    }
+  ]
+}

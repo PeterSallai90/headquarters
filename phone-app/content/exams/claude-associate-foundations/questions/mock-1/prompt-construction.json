@@ -1,0 +1,123 @@
+{
+  "skill": "prompt-construction",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "prompt-construction-q101",
+      "scenario": "A support agent at an appliance maker has to answer a customer who asks whether limescale damage is covered. She attaches the current warranty text and will send Claude's answer after a quick read. The maker is bound by what its staff tell customers, and the company's terms differ from what is common in the industry. What should the agent ask Claude to do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Ask Claude to treat the attachment as background and add suitable points from its general knowledge.",
+          "correct": false,
+          "reason": "General warranty knowledge reflects what is common, and these terms differ from that. An added point could promise cover that does not exist."
+        },
+        {
+          "text": "Ask Claude to find current advice on the web and merge it with the attached text into one answer.",
+          "correct": false,
+          "reason": "Web advice describes other makers and consumer law in general. The question is what this warranty text says."
+        },
+        {
+          "text": "Attach the text without rules about its use, so Claude can judge how far to rely on it.",
+          "correct": false,
+          "reason": "Without the rule, Claude may fill a gap with what warranties usually say, and a quick read may not catch it."
+        },
+        {
+          "text": "Tell Claude to answer from the attached text, and to say so when the text does not cover a point.",
+          "correct": true,
+          "reason": "Only the company's own terms bind it, so the answer must come from them, and a gap must show as a gap rather than be filled."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    },
+    {
+      "id": "prompt-construction-q102",
+      "scenario": "A team assistant is planning this year's summer get-together for colleagues and wants a long list of fresh ideas to choose from. She attaches last year's programme so that Claude knows the group size, the season and what people are used to. She does not want a repeat of last year, and nothing is booked until the team has voted. What should the assistant ask Claude to do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Tell Claude to answer from the attached text, and to say so when the text does not cover a point.",
+          "correct": false,
+          "reason": "Limiting Claude to last year's programme would give back the same activities, and she wants something new."
+        },
+        {
+          "text": "Ask Claude to find current advice on the web and merge it with the attached text into one answer.",
+          "correct": false,
+          "reason": "The wish is for a range of ideas to put to a vote. Current web advice and merging add work that this early list does not need."
+        },
+        {
+          "text": "Ask Claude to treat the attachment as background and add suitable points from its general knowledge.",
+          "correct": true,
+          "reason": "She needs ideas that are not in the file, so the file should inform the suggestions without limiting them."
+        },
+        {
+          "text": "Attach the text without rules about its use, so Claude can judge how far to rely on it.",
+          "correct": false,
+          "reason": "Without a word on its use, Claude may stay close to last year's programme. Saying it is background removes that doubt."
+        }
+      ],
+      "source": "https://claude.com/resources/articles/best-practices-for-prompt-engineering"
+    },
+    {
+      "id": "prompt-construction-q103",
+      "scenario": "A purchasing officer wants Claude to draft a reply to a packaging supplier who has asked for a 9 per cent price rise. The company can accept up to 5 per cent for a two-year commitment, but must not reveal that ceiling. The supplier is the only one with the right mould, and the officer will edit and send the reply herself. What should her request contain? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "A role as an experienced negotiator, so that Claude chooses the offer and the limits from good practice.",
+          "correct": false,
+          "reason": "The limits are company decisions. A role adds a style of thinking, not knowledge of what the firm can accept."
+        },
+        {
+          "text": "What may be offered and what must stay unsaid: up to 5 per cent for two years, without naming the ceiling.",
+          "correct": true,
+          "reason": "A draft can only stay inside the limit and keep it private if the request states both."
+        },
+        {
+          "text": "The outcome she wants, including that the relationship must survive because no other supplier has the mould.",
+          "correct": true,
+          "reason": "The only-supplier fact changes how firm the letter may be, and Claude does not know it unless she says so."
+        },
+        {
+          "text": "Several well-written negotiation letters from a public source, to be followed closely in tone and structure.",
+          "correct": false,
+          "reason": "Outside letters carry other situations and offers. They add none of the facts that decide this one."
+        },
+        {
+          "text": "A request for a persuasive letter, with the figures left out so that no confidential number enters the chat.",
+          "correct": false,
+          "reason": "Without the figures Claude cannot shape an offer. Nothing here says the ceiling may not be used in the company's account."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "prompt-construction-q105",
+      "scenario": "A membership clerk wants Claude to check a new member's form for gaps, then draft the welcome letter only if the form is complete, and last list the items to enclose. The clerk put all this in one flowing paragraph mixed with background about the society. In trial runs Claude drafted letters for forms with missing fields. What change to the request fits?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Keep the paragraph and add a sentence stressing how important complete forms are.",
+          "correct": false,
+          "reason": "Emphasis does not show the order of steps or what happens at a gap."
+        },
+        {
+          "text": "Add two examples of good welcome letters, so that Claude sees what is expected.",
+          "correct": false,
+          "reason": "Examples show the letter, not that it must wait for a complete form."
+        },
+        {
+          "text": "Give Claude the role of an experienced membership secretary with careful habits.",
+          "correct": false,
+          "reason": "A role does not state the order or the condition."
+        },
+        {
+          "text": "Number the steps in order and say drafting starts only if the form has no gaps.",
+          "correct": true,
+          "reason": "Order and a condition matter here, and numbered steps make both plain."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    }
+  ]
+}

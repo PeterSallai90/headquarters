@@ -1,0 +1,95 @@
+{
+  "skill": "delegation-and-workflow-redesign",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "delegation-and-workflow-redesign-q101",
+      "scenario": "A volunteer centre handles applications in five steps: a clerk retypes each web form into a spreadsheet, checks that nothing is missing, sends a confirmation, an experienced coordinator judges whether the role suits the person and then phones them. The retyping causes errors and delays. Which two changes make the best redesign? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Keep the judgment on fit and the phone call with the coordinator, who may use Claude to prepare.",
+          "correct": true,
+          "reason": "These depend on experience and a personal contact, which should stay with a person."
+        },
+        {
+          "text": "Have Claude retype each form, with the clerk checking every entry against the original.",
+          "correct": false,
+          "reason": "It keeps a needless step and adds a full check to it."
+        },
+        {
+          "text": "Let Claude decide which applicants suit which role, so that the coordinator only phones.",
+          "correct": false,
+          "reason": "Judging fit affects people and relies on knowledge the coordinator has."
+        },
+        {
+          "text": "Keep the five steps as they are and have Claude draft a faster procedure manual.",
+          "correct": false,
+          "reason": "A manual leaves the retyping in place."
+        },
+        {
+          "text": "Have the form data flow into the list by export or script, removing the retyping step.",
+          "correct": true,
+          "reason": "The step only copies data, so redesigning it away removes both its errors and its delay."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/workflow-augmentation"
+    },
+    {
+      "id": "delegation-and-workflow-redesign-q102",
+      "scenario": "A florist's long-standing customer has written that her husband, who ordered flowers every anniversary, has died, and asks to stop the standing order. The shop uses Claude for most customer emails, sent after a quick check. The owner knew the couple for years and is in today. The next payment is due to be taken tomorrow. How should this be handled?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Claude drafts a reply asking whether to stop all orders, and the owner checks it.",
+          "correct": false,
+          "reason": "She has already asked to stop it, and asking again burdens a grieving customer as the payment falls due."
+        },
+        {
+          "text": "A short confirmation from the usual Claude process goes now, and the owner writes next week.",
+          "correct": false,
+          "reason": "It splits one delicate reply and sends a routine note to a grieving customer."
+        },
+        {
+          "text": "The owner writes to her personally, and the order is stopped today.",
+          "correct": true,
+          "reason": "The message rests on a real relationship, and the payment needs stopping before tomorrow."
+        },
+        {
+          "text": "The owner and Claude agree a standard bereavement reply for this and later cases.",
+          "correct": false,
+          "reason": "A template suits strangers; this customer is known to the owner."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/workflow-augmentation"
+    },
+    {
+      "id": "delegation-and-workflow-redesign-q103",
+      "scenario": "Each Friday an administrator reminds colleagues who have not submitted timesheets. The list comes from the time system, the wording is fixed and approved, and a reminder sent in error costs a colleague a few seconds. She spends an hour on it and reads every message before it goes. Her tools can send messages for her. How should the step be assigned?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Keep reading every message, since AI should not send anything without a person's approval.",
+          "correct": false,
+          "reason": "The stakes are trivial and the text is fixed, so approval of each one adds only delay."
+        },
+        {
+          "text": "Let it run without reading each message, and look at the list now and then.",
+          "correct": true,
+          "reason": "The data, wording and low cost of error make review of every message unnecessary."
+        },
+        {
+          "text": "Have a second colleague approve the list each Friday before any reminder is sent.",
+          "correct": false,
+          "reason": "A second approval adds effort to a step whose errors cost seconds."
+        },
+        {
+          "text": "Keep the task manual, because messages about timesheets concern staff records.",
+          "correct": false,
+          "reason": "The reminder reveals nothing sensitive and only asks for a missing sheet."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-delegation"
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "skill": "output-adaptation-and-format",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "output-adaptation-and-format-q101",
+      "scenario": "A volunteer coordinator has a long email thread with the names, phone numbers and preferred shifts of thirty helpers, written in many styles. The rota software imports a file with exactly three named columns, and it rejects the file if a row has extra text. Her organisation allows this data in its Claude account. What should she ask for?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A clear list grouped by preferred shift, with a short introduction and notes on gaps.",
+          "correct": false,
+          "reason": "It suits a human reader, but the software rejects extra text and grouping."
+        },
+        {
+          "text": "A formatted table in the chat that she can read and then copy across by hand.",
+          "correct": false,
+          "reason": "Copying by hand adds work and errors when an importable file can be made."
+        },
+        {
+          "text": "An artifact that describes each helper in a short paragraph she can edit later.",
+          "correct": false,
+          "reason": "Paragraphs cannot be imported into three columns."
+        },
+        {
+          "text": "A file with exactly the three named columns, one row per helper, and nothing else.",
+          "correct": true,
+          "reason": "The software decides the form: fixed columns and no surrounding text."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude"
+    },
+    {
+      "id": "output-adaptation-and-format-q102",
+      "scenario": "A practice receptionist asks Claude to word a text message reminding patients to bring their medicine list. Patients read it on small phones. The first draft has a heading, bold marks, bullets and a friendly closing paragraph. The messaging system shows exactly what is pasted into it. She will send the message many times over the coming months. What should she ask for?",
+      "select": 1,
+      "options": [
+        {
+          "text": "The same draft with only the bold marks removed, so that the bullets stay readable.",
+          "correct": false,
+          "reason": "It is still the long draft, with its heading and closing paragraph, on a small phone."
+        },
+        {
+          "text": "The same content in plain text, keeping the heading line and closing paragraph.",
+          "correct": false,
+          "reason": "It removes the marks but stays long for a reminder read on a small phone."
+        },
+        {
+          "text": "Two or three short sentences of plain text, saying what to bring and when.",
+          "correct": true,
+          "reason": "The system shows marks as characters and the readers have small screens."
+        },
+        {
+          "text": "A short message with a link to a formatted page holding all the details.",
+          "correct": false,
+          "reason": "A page adds a step for patients when the whole reminder fits in the message."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "output-adaptation-and-format-q103",
+      "scenario": "A maintenance lead has a correct eight-page procedure for changing a filter, which Claude helped him write from the manual. Technicians work standing at the machine with gloves on and have been skipping pages, including the step that isolates the power. The full document must stay on file. Which two changes help the technicians? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Add a summary paragraph at the front of the eight pages explaining why each step matters.",
+          "correct": false,
+          "reason": "It lengthens a document that is already not read at the machine."
+        },
+        {
+          "text": "Keep the power isolation step and its check prominent at the start of the checklist.",
+          "correct": true,
+          "reason": "Shortening must not lose the safety step that is already being skipped."
+        },
+        {
+          "text": "Make a one-page numbered checklist of the actions, in order, for use at the machine.",
+          "correct": true,
+          "reason": "A short ordered list matches how the technicians work, while the full document stays on file."
+        },
+        {
+          "text": "Ask Claude to cut the document to one page by removing warnings and checks first.",
+          "correct": false,
+          "reason": "Removing checks makes it shorter at the cost of the safety step."
+        },
+        {
+          "text": "Turn the procedure into slides with one step each for the technicians to scroll through.",
+          "correct": false,
+          "reason": "Scrolling with gloves at a machine is harder than glancing at one page."
+        }
+      ],
+      "source": "https://claude.com/resources/articles/best-practices-for-prompt-engineering"
+    }
+  ]
+}

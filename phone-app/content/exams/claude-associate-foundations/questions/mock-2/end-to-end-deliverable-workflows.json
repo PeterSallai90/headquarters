@@ -1,0 +1,95 @@
+{
+  "skill": "end-to-end-deliverable-workflows",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "end-to-end-deliverable-workflows-q201",
+      "scenario": "A credit union's manager has a checked research report on why young members close their accounts, with findings from her data and public studies. The board asked for a plan it can approve in May. Claude's draft repeats the findings and ends with \"improve the mobile experience\". What should she ask for next?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Actions for each main finding, with owner, cost, date and measure, for her to check.",
+          "correct": true,
+          "reason": "The research is done; what is missing is the step from findings to something the board can approve."
+        },
+        {
+          "text": "A second round of research on mobile banking, to test the recommendation before May.",
+          "correct": false,
+          "reason": "More evidence does not turn a vague line into tasks, owners and dates."
+        },
+        {
+          "text": "A scoring of the findings by importance, with the sources behind each one.",
+          "correct": false,
+          "reason": "Ranking helps to choose, but still says nothing about who does what by when."
+        },
+        {
+          "text": "Three alternative recommendations with arguments for and against each one.",
+          "correct": false,
+          "reason": "Options help a choice of direction, but each would still lack owners and dates."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/project-planning-and-delegation"
+    },
+    {
+      "id": "end-to-end-deliverable-workflows-q202",
+      "scenario": "A gym chain's analyst is asked why members cancel. She uploads two years of cancellation records, which hold dates, sites and membership types but no reasons. Claude finds that cancellations rise in February and at one site. Her director wants the causes in the report on Friday. Which two things should she do? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Report where and when cancellations rise and state that the records do not show why.",
+          "correct": true,
+          "reason": "The data support the pattern only, and the director must not read it as a cause."
+        },
+        {
+          "text": "Propose how to collect reasons, such as a short question at cancellation.",
+          "correct": true,
+          "reason": "This gives the director a route to the answer the records cannot give."
+        },
+        {
+          "text": "Ask Claude for the most likely causes and present them as the findings.",
+          "correct": false,
+          "reason": "Plausible causes without data would be guesses presented as analysis."
+        },
+        {
+          "text": "Run the analysis again with more breakdowns until the causes become visible.",
+          "correct": false,
+          "reason": "No breakdown can show a field that was not recorded."
+        },
+        {
+          "text": "Use published studies of gym cancellations as the causes for this chain.",
+          "correct": false,
+          "reason": "Studies may suggest questions to ask, but they do not show why these members left."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    },
+    {
+      "id": "end-to-end-deliverable-workflows-q204",
+      "scenario": "A port authority planner wants a proposal for new lorry parking. A colleague ran cited research on rest-time rules and traffic counts last week and checked its sources; nothing there has changed. The funder also requires current construction costs, which that report does not cover. She has two days. How should she proceed?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Draft from the checked report and research only the missing construction costs.",
+          "correct": true,
+          "reason": "The checked work is reused, and new research goes only into the gap."
+        },
+        {
+          "text": "Run Research again on rules, traffic and costs, so that all sources share one date.",
+          "correct": false,
+          "reason": "This repeats checked work from last week when nothing in it has changed."
+        },
+        {
+          "text": "Draft from the report and take costs from her own bid of five years ago, marked as old.",
+          "correct": false,
+          "reason": "The funder asks for current costs, and marking them old does not make them so."
+        },
+        {
+          "text": "Reopen every source in the report first, then start on the costs and the draft.",
+          "correct": false,
+          "reason": "The sources were checked last week, and two days leave little room for repeating it."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/project-planning-and-delegation"
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "skill": "review-depth-and-escalation",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "review-depth-and-escalation-q101",
+      "scenario": "A café owner wonders whether selling breakfast could be worth it at all. She asks Claude for a rough estimate of extra costs and income from a few guesses of her own. She will use it over the weekend to decide whether to gather real quotes next month. No money is committed and nobody else will see the figures. What review fits?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Check each input against a source and rework the formulas independently before relying on it.",
+          "correct": false,
+          "reason": "The inputs are her own guesses with no sources yet, and real quotes come later if she goes on."
+        },
+        {
+          "text": "Ask Claude to review its own assumptions and arithmetic, and rely on the corrected version.",
+          "correct": false,
+          "reason": "This adds a pass that nothing depends on, and it would not replace a check if money were at stake."
+        },
+        {
+          "text": "Send it to the finance department for a formal review before anyone reads it.",
+          "correct": false,
+          "reason": "There is no department or commitment here, and a formal review would stall a weekend thought."
+        },
+        {
+          "text": "Read it through for figures that look out of proportion, and use it to decide whether to look further.",
+          "correct": true,
+          "reason": "The figures only decide whether to investigate, so a plausibility read is in proportion."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    },
+    {
+      "id": "review-depth-and-escalation-q102",
+      "scenario": "A café owner is applying to a bank for a loan to start serving breakfast. The application includes a cost and income estimate that Claude built from her notes, with supplier prices, wages and expected customer numbers. The bank will lend on these figures, and she signs a statement that they are accurate. The deadline is in a week. What review fits?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Read it through for figures that look out of proportion, and use it to decide whether to look further.",
+          "correct": false,
+          "reason": "She signs for the figures and money is lent on them, so both inputs and calculations need independent checking."
+        },
+        {
+          "text": "Ask Claude to review its own assumptions and arithmetic, and rely on the corrected version.",
+          "correct": false,
+          "reason": "Claude's review of its own assumptions cannot confirm supplier prices or wages."
+        },
+        {
+          "text": "Check each input against a source and rework the formulas independently before relying on it.",
+          "correct": true,
+          "reason": "A plausibility read can pass a wrong wage rate or formula that looks reasonable."
+        },
+        {
+          "text": "Send it to the finance department for a formal review before anyone reads it.",
+          "correct": false,
+          "reason": "She runs a café with no finance department, and the check that is needed is one she can do with sources."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    },
+    {
+      "id": "review-depth-and-escalation-q103",
+      "scenario": "A purchasing assistant uses Claude to draft a reply to a supplier who says that a late cancellation fee is due. The draft argues from the contract that no fee applies and reads convincingly. The contract has an unusual amendment, the sum is large and the assistant may not settle disputes. The supplier expects an answer within ten days. Which two actions fit? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Send the reply within the week, since its argument is drawn directly from the contract.",
+          "correct": false,
+          "reason": "A convincing reading may be wrong, especially with an amendment, and sending it commits the company."
+        },
+        {
+          "text": "Send the draft along with the contract, the amendment and a note of what is still unclear.",
+          "correct": true,
+          "reason": "The person deciding needs the sources and the open point, not just a convincing text."
+        },
+        {
+          "text": "Pass the matter to the colleague or legal adviser who has authority over contract disputes.",
+          "correct": true,
+          "reason": "The reply takes a legal position on a large sum, which the assistant has no authority to settle."
+        },
+        {
+          "text": "Ask Claude to argue the supplier's side and send the reply if its own case still holds.",
+          "correct": false,
+          "reason": "A counter-argument can help thinking but gives the assistant no authority."
+        },
+        {
+          "text": "Soften the reply so that it takes no firm position, and send it under her own name.",
+          "correct": false,
+          "reason": "A vague reply about a fee can still be read as a position, and the dispute stays unhandled."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/workflow-augmentation"
+    }
+  ]
+}

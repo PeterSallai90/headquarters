@@ -1,0 +1,62 @@
+{
+  "skill": "persistent-instruction-design",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "persistent-instruction-design-q101",
+      "scenario": "A front-desk Project drafts replies to guests. Guests write in German or English, and colleagues at the desk type their requests to Claude in either language. Sometimes Claude answers an English request about a German email with an English draft. Colleagues also ask Claude short questions about the draft before sending it. What should the Project instructions say?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Draft in the language of the guest's email and keep all other text in it too.",
+          "correct": false,
+          "reason": "Colleagues may not read their own answers easily in the guest's language."
+        },
+        {
+          "text": "Draft in the colleague's language first and translate once the text is approved.",
+          "correct": false,
+          "reason": "It adds a step and an unchecked translation to every reply."
+        },
+        {
+          "text": "Ask the colleague which language to use before drafting each reply.",
+          "correct": false,
+          "reason": "The guest's email already settles it, so asking only adds a turn."
+        },
+        {
+          "text": "Draft in the language of the guest's email; answer colleagues in the one they use.",
+          "correct": true,
+          "reason": "The draft follows the guest who reads it, and notes follow the colleague."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "persistent-instruction-design-q102",
+      "scenario": "A Project's instructions limit every answer to 150 words, which suits the daily queries from a sales team. Once a month the lead asks for a full account review, and Claude cuts it short even when the request asks for detail. How should the instructions be changed?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Keep the limit and have the lead start a separate Project for account reviews.",
+          "correct": false,
+          "reason": "It works, but duplicates the material for one request a month."
+        },
+        {
+          "text": "Remove the limit and ask for brief answers to daily queries in general terms.",
+          "correct": false,
+          "reason": "The daily default would become vaguer and answers would drift longer."
+        },
+        {
+          "text": "Make 150 words the default and say that a request for more detail overrides it.",
+          "correct": true,
+          "reason": "It keeps the common case and gives the rare one a clear way through."
+        },
+        {
+          "text": "Keep the limit and add that account reviews must still cover every key point.",
+          "correct": false,
+          "reason": "The limit still applies, so a review told to cover every point stays cut or crammed."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    }
+  ]
+}

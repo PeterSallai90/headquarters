@@ -1,0 +1,67 @@
+{
+  "skill": "connector-and-knowledge-management",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "connector-and-knowledge-management-q201",
+      "scenario": "A conservation charity officer has connectors for her email, calendar, shared drive and a fundraising database. She is about to draft a public leaflet on hedgehogs from one attached fact sheet. In a similar task, Claude pulled in wording from old donor emails. What should she do for this chat?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Turn off the connectors for this chat and work from the attached sheet.",
+          "correct": true,
+          "reason": "The task needs one source, and the others only add noise and private material."
+        },
+        {
+          "text": "Keep only the shared drive on, limited to the folder of approved leaflets.",
+          "correct": false,
+          "reason": "Useful when house wording is needed, but the leaflet is to come from the one sheet."
+        },
+        {
+          "text": "Keep them on and say in the request to use the attached sheet and nothing else.",
+          "correct": false,
+          "reason": "An instruction helps, but switching off what is not needed removes the problem."
+        },
+        {
+          "text": "Start a Project for leaflets with the fact sheet as its knowledge.",
+          "correct": false,
+          "reason": "A Project does not by itself switch off connectors, and this is one task."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities"
+    },
+    {
+      "id": "connector-and-knowledge-management-q202",
+      "scenario": "An orchestra manager connects her calendar so that Claude can find free rehearsal slots. The connector can also create, move and delete events, and many players rely on that shared calendar. She only needs Claude to look, and will book slots herself. Which two settings or steps fit? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Set the connector's write and delete tools to Blocked and leave reading allowed.",
+          "correct": true,
+          "reason": "She needs only to look, so the actions that could disturb the players' calendar are closed off."
+        },
+        {
+          "text": "Review what access the connection asks for and refuse what finding slots does not need.",
+          "correct": true,
+          "reason": "Limiting access at sign-in keeps the connection to the task."
+        },
+        {
+          "text": "Tell Claude in each request to read the calendar and to change nothing in it.",
+          "correct": false,
+          "reason": "A request is worth stating but does not remove the ability to change events."
+        },
+        {
+          "text": "Allow all the tools and check the calendar each Friday for unexpected changes.",
+          "correct": false,
+          "reason": "Players would act on a wrong entry before the check finds it."
+        },
+        {
+          "text": "Export the calendar to a file each week and upload it in place of the connector.",
+          "correct": false,
+          "reason": "This prevents changes but gives stale free slots and weekly work."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities"
+    }
+  ]
+}

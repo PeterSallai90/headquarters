@@ -1,0 +1,95 @@
+{
+  "skill": "repeatable-workflow-design",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "repeatable-workflow-design-q101",
+      "scenario": "A payroll assistant built a Project and a Skill for the month-end checklist and is moving to another team in two weeks. A new colleague will own it. The assistant has written a page of notes and believes the steps are clear. Some choices, such as which differences to ignore, she makes without thinking. What should happen before she leaves?",
+      "select": 1,
+      "options": [
+        {
+          "text": "The assistant lengthens the notes to cover every step she can think of on her own.",
+          "correct": false,
+          "reason": "The choices she makes without thinking are the ones she is likely to leave out."
+        },
+        {
+          "text": "The colleague reads through the Skill and the notes and confirms that every step is understandable.",
+          "correct": false,
+          "reason": "Understanding on paper does not show that the result comes out right."
+        },
+        {
+          "text": "The assistant records one of her own runs for the colleague to watch later.",
+          "correct": false,
+          "reason": "Watching does not test whether the colleague can do it, and questions would come too late."
+        },
+        {
+          "text": "The colleague runs a real month-end with it while the assistant watches and fills the gaps.",
+          "correct": true,
+          "reason": "A real run by the new owner exposes the unstated choices while someone can still explain them."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices"
+    },
+    {
+      "id": "repeatable-workflow-design-q102",
+      "scenario": "Three officers take turns writing a weekly grant status update. The figures and notes live in Drive documents that several people edit daily. Each officer now pastes copies into a chat and words the instructions differently, so numbers go stale and the layout varies. The organisation permits the Drive connector. Which two changes help most? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Upload copies of the documents to the Project once, at the start of the quarter.",
+          "correct": false,
+          "reason": "A one-time copy goes stale within days."
+        },
+        {
+          "text": "Have each officer save a private prompt and compare the results once a month.",
+          "correct": false,
+          "reason": "Private prompts keep the variation that causes the problem."
+        },
+        {
+          "text": "Put the update's layout and rules in a shared Project's instructions for all three.",
+          "correct": true,
+          "reason": "Shared instructions replace three private wordings with one."
+        },
+        {
+          "text": "Use the Drive connector so that the current documents are read at writing time.",
+          "correct": true,
+          "reason": "The documents change daily, so reading them live stops stale copies."
+        },
+        {
+          "text": "Appoint one officer to write every update, so that the wording stays the same.",
+          "correct": false,
+          "reason": "It removes the rotation and leaves the stale-copy problem."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities"
+    },
+    {
+      "id": "repeatable-workflow-design-q104",
+      "scenario": "An officer has produced a new monthly survey report twice with Claude. Each time the officer's manager changed which questions matter, which charts to show and the order, and will review the format again after next month's meeting. A colleague urges the officer to package the work as a Skill with a script now, so that it is settled. What should the officer do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Keep working in chats, note what changes, and package it once the format settles.",
+          "correct": true,
+          "reason": "A Skill pays off for a method stable enough to capture, and this one is still changing."
+        },
+        {
+          "text": "Build the Skill from the second report now and revise it after each review.",
+          "correct": false,
+          "reason": "The method is due to change again, so the upkeep starts before the benefit."
+        },
+        {
+          "text": "Write a script for the calculations now and leave the charts and order to chats.",
+          "correct": false,
+          "reason": "Which questions matter is still changing, so the calculations may change too."
+        },
+        {
+          "text": "Ask the manager to fix the second report's format, so that the Skill can be built.",
+          "correct": false,
+          "reason": "It lets the tool decide what the report should be before the need is clear."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/claude-101/working-with-skills"
+    }
+  ]
+}

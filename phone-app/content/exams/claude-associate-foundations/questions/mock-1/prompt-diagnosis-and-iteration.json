@@ -1,0 +1,90 @@
+{
+  "skill": "prompt-diagnosis-and-iteration",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "prompt-diagnosis-and-iteration-q101",
+      "scenario": "A facilities team uses one prompt to sort maintenance requests into urgent and routine. Claude marks a dripping tap in a staff kitchen as urgent and a failed lock on a side door as routine. The two supervisors, asked to explain urgent, mean a risk to safety, security or property that cannot wait until tomorrow. What change addresses the cause?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Add a line telling Claude to think carefully about each request before it assigns a label.",
+          "correct": false,
+          "reason": "Care does not supply the definition, so Claude would still weigh the cases by its own idea of urgent."
+        },
+        {
+          "text": "Add the tap and the lock as two examples with their correct labels, and leave the rest.",
+          "correct": false,
+          "reason": "Two examples fix those cases but leave the rule unstated for every other kind of request."
+        },
+        {
+          "text": "Ask Claude to add a confidence score, and have a supervisor check the doubtful ones.",
+          "correct": false,
+          "reason": "Claude may be confident and still wrong, because its meaning of urgent differs from theirs."
+        },
+        {
+          "text": "Write the supervisors' meaning of urgent into the prompt, with the reason it matters.",
+          "correct": true,
+          "reason": "Claude had to guess what urgent means here, and the definition replaces the guess."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "prompt-diagnosis-and-iteration-q102",
+      "scenario": "A training officer asks Claude for this month's safety bulletin. Her prompt says to follow last month's structure exactly and also to make it feel fresh and unlike earlier issues. The drafts swing between a copy with new dates and a new layout that the printer's template cannot hold. The template cannot change this year. How should she rewrite the request?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Repeat both instructions in stronger wording, so that Claude gives the structure and the freshness full weight.",
+          "correct": false,
+          "reason": "More emphasis on two clashing instructions does not say which one wins."
+        },
+        {
+          "text": "Remove the structure instruction and ask for the most engaging bulletin Claude can produce.",
+          "correct": false,
+          "reason": "The printer's template cannot change, so the structure is a real constraint."
+        },
+        {
+          "text": "Say that the structure stays fixed and that freshness applies to examples, headlines and wording.",
+          "correct": true,
+          "reason": "The two wishes clashed, and stating where each applies removes the conflict while keeping the template."
+        },
+        {
+          "text": "Ask for several drafts and pick the one that happens to balance the two wishes best.",
+          "correct": false,
+          "reason": "It leaves the cause in place, so next month's drafts will swing in the same way."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "prompt-diagnosis-and-iteration-q103",
+      "scenario": "A sales analyst asks Claude why orders from one region fell last quarter and gets vague reasons such as competition and seasonality. She has twice rewritten the prompt, adding a role and asking for depth. The attached file holds order totals by month and region. Delivery records and a list of lost accounts exist but were not attached. What should she do next?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Ask Claude to list possible causes and, for each, what data would test it.",
+          "correct": false,
+          "reason": "A sound step if no data existed, but the records are already at hand."
+        },
+        {
+          "text": "Attach the delivery records and lost accounts and ask which of them fit the fall.",
+          "correct": true,
+          "reason": "The causes are not in the current file, so the records that could show them must be added."
+        },
+        {
+          "text": "Ask Claude to break the totals down by month and product before naming causes.",
+          "correct": false,
+          "reason": "More cuts of the same totals still say nothing about why orders fell."
+        },
+        {
+          "text": "Give Claude two examples of a good cause analysis to follow in its answer.",
+          "correct": false,
+          "reason": "A better form does not supply evidence that is missing."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    }
+  ]
+}

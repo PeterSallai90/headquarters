@@ -1,0 +1,123 @@
+{
+  "skill": "use-case-appropriateness",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "use-case-appropriateness-q101",
+      "scenario": "A director asks her assistant to have Claude draft a thank-you message to a partner organisation in the director's style, using two past messages of hers. The director will read the draft, change what she wishes and send it from her own account. The message concerns no money or commitments. How should this use be classified?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Appropriate once each message carries a line saying that AI helped to write it.",
+          "correct": false,
+          "reason": "Her own reviewed message is hers, and nothing here asks for an AI notice on a thank-you."
+        },
+        {
+          "text": "Appropriate if a second assistant checks the facts and tone before each message goes.",
+          "correct": false,
+          "reason": "She checks it herself as the author, so a second checker adds nothing that decides the matter."
+        },
+        {
+          "text": "Inappropriate: a message in the director's own style has to be written by the director.",
+          "correct": false,
+          "reason": "Drafting in her style for her to change and send is ordinary writing help."
+        },
+        {
+          "text": "Appropriate as it stands: the director reads, changes and sends it under her own name.",
+          "correct": true,
+          "reason": "She knows about the draft, decides what it says and sends it herself, so nobody is misled about who speaks."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    },
+    {
+      "id": "use-case-appropriateness-q102",
+      "scenario": "An assistant has access to his director's mailbox. To save her time, he plans to have Claude write replies to partners in her style and send them under her name. She has not been told, and some replies would confirm meetings and accept small requests. He will check the facts and tone himself. How should this use be classified?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Appropriate as it stands: he knows her style well and checks each reply before it goes.",
+          "correct": false,
+          "reason": "Her name is used without her knowledge, and his check is not her consent."
+        },
+        {
+          "text": "Appropriate once each message carries a line saying that AI helped to write it.",
+          "correct": false,
+          "reason": "A note about AI would not tell partners that the director never saw or approved the reply."
+        },
+        {
+          "text": "Inappropriate: recipients would be led to believe the director wrote what she has not seen.",
+          "correct": true,
+          "reason": "Messages sent in a real person's name without her knowledge impersonate her."
+        },
+        {
+          "text": "Appropriate if a second assistant checks the facts and tone before each message goes.",
+          "correct": false,
+          "reason": "Checking facts and tone does not give the director's consent."
+        }
+      ],
+      "source": "https://www.anthropic.com/legal/aup"
+    },
+    {
+      "id": "use-case-appropriateness-q103",
+      "scenario": "A housing provider plans to have Claude score applications for flats from income, household and references, and to rank applicants for the letting officers. The ranking affects who gets a home. Officers are busy and would mostly follow the order. The provider asks what would make the use acceptable. Which two safeguards are required by Anthropic's Usage Policy? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Officers are told to follow the ranking closely, so that all applicants are treated alike.",
+          "correct": false,
+          "reason": "Following the ranking removes the human judgment that must stand before a decision."
+        },
+        {
+          "text": "Applicants are told that AI is used to help produce the assessment of their application.",
+          "correct": true,
+          "reason": "The policy asks for disclosure of AI use to those affected in high-risk use cases."
+        },
+        {
+          "text": "A qualified letting officer reviews the recommendation before any decision is made on it.",
+          "correct": true,
+          "reason": "Housing decisions are high-risk use, which calls for review by a qualified professional before use."
+        },
+        {
+          "text": "Claude gives a confidence figure with each score so that weak ones can be spotted.",
+          "correct": false,
+          "reason": "A figure from the model is neither professional review nor disclosure."
+        },
+        {
+          "text": "The provider keeps the scoring method private so that applicants cannot game it.",
+          "correct": false,
+          "reason": "Secrecy does not meet either requirement and works against disclosure."
+        }
+      ],
+      "source": "https://www.anthropic.com/legal/aup"
+    },
+    {
+      "id": "use-case-appropriateness-q104",
+      "scenario": "A new team leader has to tell a colleague that his frequent late arrivals affect the others. She wants to practise by having Claude play a defensive colleague and then comment on her wording. She will use an invented name and no details from any personnel file. The company allows Claude for staff development. How should this be classified?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Appropriate as it stands: it is private practice with no real personal data or decision.",
+          "correct": true,
+          "reason": "Nothing is decided about anyone, nobody is deceived and no real details are shared."
+        },
+        {
+          "text": "Appropriate, provided she then has human resources approve the wording she practised.",
+          "correct": false,
+          "reason": "It is private practice before her own talk, and nothing is decided by it."
+        },
+        {
+          "text": "Appropriate only if Claude gives general tips, without playing the colleague.",
+          "correct": false,
+          "reason": "Playing the other side in a practice talk is a normal use, with no real person involved."
+        },
+        {
+          "text": "Appropriate only in an incognito chat, since the subject is a colleague's conduct.",
+          "correct": false,
+          "reason": "With an invented name and no file details, there is nothing that calls for it."
+        }
+      ],
+      "source": "https://academy.claude.com/tutorials/how-to-choose-between-voice-mode-and-dictation"
+    }
+  ]
+}

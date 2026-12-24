@@ -1,0 +1,95 @@
+{
+  "skill": "model-and-effort-selection",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "model-and-effort-selection-q105",
+      "scenario": "A tourist board uses a faster model to tag visitor comments by topic, about 900 a week. Last month staff checked 200 tags by hand, and the few slips stayed within the limit the team had agreed. The tags feed a weekly trend chart. A stronger model has now come out, it costs more, and a director asks why the team is not using it. What should the team lead do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Keep the model and settings, and explain that the tags meet the agreed limit.",
+          "correct": true,
+          "reason": "The hand check shows no gap that a change would have to close."
+        },
+        {
+          "text": "Switch to the stronger model and review after a month whether the cost was worth it.",
+          "correct": false,
+          "reason": "It spends more first and looks for a reason later, although the tags already meet the standard."
+        },
+        {
+          "text": "Keep the faster model but raise its effort level so that slips become even rarer.",
+          "correct": false,
+          "reason": "Higher effort costs time and usage, and the slips are already within the agreed limit."
+        },
+        {
+          "text": "Add fuller background on the visitors to the prompt and tag last month's comments again.",
+          "correct": false,
+          "reason": "This is rework on tags that passed the check, with no fault that missing background would explain."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    },
+    {
+      "id": "model-and-effort-selection-q102",
+      "scenario": "A benefits officer asks Claude whether an employee qualifies for extended leave. The answer depends on length of service, contract type, two exceptions and a transition rule that interact. The replies are quick but skip one of the conditions, although the full rules are in the prompt. She is on a fast setting with low effort and has no time pressure today. What should she try?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Switch to the most capable model and keep the effort low for a quick answer.",
+          "correct": false,
+          "reason": "The fault is skipped reasoning, and effort is the direct lever with time to spare."
+        },
+        {
+          "text": "Add the employee's background to the prompt and ask again at the same setting.",
+          "correct": false,
+          "reason": "The rules and facts are already there; the fault is in working through them."
+        },
+        {
+          "text": "Raise the effort level for this question, then check the reasoning against the rules.",
+          "correct": true,
+          "reason": "The information is there, and the task needs more reasoning than a low setting gives it."
+        },
+        {
+          "text": "Run both settings on the team's past cases before changing anything for this one.",
+          "correct": false,
+          "reason": "A comparison is for choosing a standard setup; this is one question today."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/8664678-change-the-model-effort-and-thinking-settings"
+    },
+    {
+      "id": "model-and-effort-selection-q103",
+      "scenario": "A helpdesk manager must choose a model for drafting first replies to staff IT questions, several hundred a week. Staff wait for these replies, the budget is limited and a wrong instruction can cost someone an hour. He has a folder of past questions with good answers. Which two pieces of evidence should decide? Select two.",
+      "select": 2,
+      "options": [
+        {
+          "text": "Which model is the newest and ranks highest in general public comparisons of ability.",
+          "correct": false,
+          "reason": "General rankings do not show how a model does on these IT questions."
+        },
+        {
+          "text": "How long each candidate takes and what it costs at the expected weekly volume.",
+          "correct": true,
+          "reason": "Staff wait and the budget is limited, so speed and cost are part of the requirement."
+        },
+        {
+          "text": "How accurate each candidate model's replies are on the past questions from the folder.",
+          "correct": true,
+          "reason": "Quality on the team's own cases is what a wrong instruction would cost."
+        },
+        {
+          "text": "Each model's own statement of how well it suits IT support work of this kind.",
+          "correct": false,
+          "reason": "A model's description of itself is not a test on real cases."
+        },
+        {
+          "text": "Which model writes the longest and most detailed reply to one sample question.",
+          "correct": false,
+          "reason": "Length on a single sample says little about accuracy, speed or cost."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    }
+  ]
+}

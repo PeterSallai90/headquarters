@@ -1,0 +1,62 @@
+{
+  "skill": "configuration-lifecycle-and-degradation",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "configuration-lifecycle-and-degradation-q103",
+      "scenario": "A leisure centre's Project drafts membership replies using a cancellation rule written in its instructions. Management has confirmed that a new rule replaces it for all members from the first of next month, with no exceptions for old contracts. Replies are accurate today, and the team keeps sample requests with expected answers. The owner has two weeks. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Add the new rule beside the old one now, and test both on old and new samples.",
+          "correct": false,
+          "reason": "Two rules for the same case would conflict, and the old one stops applying altogether."
+        },
+        {
+          "text": "Prepare instructions with the new rule, test them on samples, and switch on the date.",
+          "correct": true,
+          "reason": "The old rule ends on a known date, so the tested replacement goes in then."
+        },
+        {
+          "text": "Run the saved samples unchanged after the date and revise if answers come out wrong.",
+          "correct": false,
+          "reason": "The change is known in advance, so waiting lets wrong replies go out."
+        },
+        {
+          "text": "Replace the rule in the instructions today, so staff get used to the new replies early.",
+          "correct": false,
+          "reason": "Until the first of the month the old rule still applies to members."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise"
+    },
+    {
+      "id": "configuration-lifecycle-and-degradation-q102",
+      "scenario": "A Project that extracts totals from supplier invoices has worked for a year. Since this month some totals are wrong. Instructions, files, Skill and model are unchanged. A large supplier has started sending invoices with a second total column in another currency. The wrong results all come from that supplier. What should the owner do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Replace the instruction about totals with one written for the new layout, then test it.",
+          "correct": false,
+          "reason": "Other suppliers still send the old layout, which this would stop covering."
+        },
+        {
+          "text": "Run earlier sample invoices unchanged and wait for more cases before editing.",
+          "correct": false,
+          "reason": "The cause is already clear from the failures, and wrong totals continue meanwhile."
+        },
+        {
+          "text": "Add which total to take for such invoices, keep the rest, and test old and new kinds.",
+          "correct": true,
+          "reason": "Both layouts still arrive, so the new case needs its own line beside the old handling."
+        },
+        {
+          "text": "Restore the Skill's previous version and check its results on the failing invoices.",
+          "correct": false,
+          "reason": "Nothing in the Skill changed, so an earlier version does not know the new layout."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices"
+    }
+  ]
+}

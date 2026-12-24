@@ -1,0 +1,90 @@
+{
+  "skill": "context-and-memory-management",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "context-and-memory-management-q101",
+      "scenario": "An events planner settled the budget split, supplier choices and accessibility rules for a yearly conference in one long chat inside her Project. Over the next months she will open new chats for invitations, the programme and the signage, and each must respect those decisions. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Carry on in the same chat for the later tasks, where the decisions already are.",
+          "correct": false,
+          "reason": "Months of different tasks in one chat grow long and mix unrelated work."
+        },
+        {
+          "text": "Start each new chat by pasting a summary she checks and updates each time.",
+          "correct": false,
+          "reason": "It works, but she must repeat it in every chat when the Project can hold it once."
+        },
+        {
+          "text": "Start a new chat for each task and rely on chat search to find the decisions.",
+          "correct": false,
+          "reason": "Search may not bring up every rule, and nothing fixes which version counts."
+        },
+        {
+          "text": "Put a short checked record of the decisions into the Project knowledge.",
+          "correct": true,
+          "reason": "Project knowledge is available to the later chats, so the decisions travel without retyping."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/9517075-what-are-projects"
+    },
+    {
+      "id": "context-and-memory-management-q104",
+      "scenario": "A grants officer has spent a long chat with Claude shaping a funding proposal, including why several points were worded as they are. The proposal is now finished. Before sending it, she wants to know whether a reviewer who has seen none of that discussion would understand it. The call for proposals and the text are both allowed in her account. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Start a new chat and give only the proposal and the call, asking for a newcomer's reading.",
+          "correct": true,
+          "reason": "The test is what the text says on its own, so the drafting history must stay out."
+        },
+        {
+          "text": "Ask in the same chat, telling Claude to read the proposal as a new reviewer would.",
+          "correct": false,
+          "reason": "The chat still holds the reasons behind the wording, which can fill gaps a reviewer would see."
+        },
+        {
+          "text": "Start a new chat and paste a checked summary of the decisions with the proposal.",
+          "correct": false,
+          "reason": "A summary suits continuing the work, but it tells the reader what the text should say."
+        },
+        {
+          "text": "Put the decision record and proposal into Project knowledge and ask for a review there.",
+          "correct": false,
+          "reason": "The review would again draw on background that the real reviewer will not have."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    },
+    {
+      "id": "context-and-memory-management-q103",
+      "scenario": "A report writer's chat has grown long, and she asks Claude for a summary to start a new one. The summary is tidy and short. Early on, she had ruled that no individual school may be named and that figures before 2024 are not comparable. The next step is drafting the findings. What should she do before moving on?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Start the new chat with the summary, since Claude wrote it from the full conversation.",
+          "correct": false,
+          "reason": "Claude had the full chat, but the short summary may still omit a rule."
+        },
+        {
+          "text": "Check the summary for those two rules and add whatever is missing before using it.",
+          "correct": true,
+          "reason": "A summary can drop constraints, and the new chat will know nothing that it leaves out."
+        },
+        {
+          "text": "Ask for an even shorter summary, so that the new chat starts with as little as possible.",
+          "correct": false,
+          "reason": "Shortening further raises the chance of losing a constraint."
+        },
+        {
+          "text": "Stay in the long chat for good, so that nothing can be lost in a handover.",
+          "correct": false,
+          "reason": "The chat is already long, and a checked summary keeps what matters."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    }
+  ]
+}
