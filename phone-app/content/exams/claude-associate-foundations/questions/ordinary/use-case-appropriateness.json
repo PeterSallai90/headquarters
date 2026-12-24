@@ -92,29 +92,29 @@
       "source": "https://support.claude.com/en/articles/12512180-use-skills-in-claude"
     },
     {
-      "id": "use-case-appropriateness-q004",
-      "scenario": "A health education officer asks Claude for a leaflet on how blood pressure medicines work in general, to be left in waiting rooms. It names no patient and suggests no treatment. A colleague says any medical topic is high-risk and needs a licensed reviewer and an AI notice. The officer has no medical training. Who is right?",
+      "id": "use-case-appropriateness-q006",
+      "scenario": "An office coordinator wants Claude to suggest activities for a voluntary team afternoon. No personal data is involved, she will choose from the list and adapt it, and nothing is published. A colleague says any company use of AI needs legal review and an AI notice. The AI policy asks for neither here. How should the use be classified?",
       "select": 1,
       "options": [
         {
-          "text": "The colleague: a leaflet read by patients can shape their treatment, so the high-risk controls apply to it.",
-          "correct": false,
-          "reason": "The controls concern recommendations to individuals about diagnosis or treatment."
-        },
-        {
-          "text": "The officer may publish it unchecked, because general education advises nobody and so falls outside the policy.",
-          "correct": false,
-          "reason": "No high-risk control is required, but wrong health facts could still harm readers."
-        },
-        {
-          "text": "General information is not a recommendation to a person, but its facts still need checking by someone who knows.",
+          "text": "Appropriate as it stands: she picks from ideas that are low in stakes and easy to judge.",
           "correct": true,
-          "reason": "No individual is advised, so the special controls do not apply; accuracy remains her responsibility."
+          "reason": "Nothing here is high-risk or sensitive, and her own choice is a fitting check."
         },
         {
-          "text": "It depends on placement: the controls apply once the leaflet is handed out in a place where patients are treated.",
+          "text": "Appropriate with safeguards: legal reviews each suggestion before it is offered to the team.",
           "correct": false,
-          "reason": "What matters is whether it advises an individual, not where it lies."
+          "reason": "Expert review is for high-risk uses; party ideas do not come near that."
+        },
+        {
+          "text": "Appropriate with safeguards: the list goes to colleagues with a notice that AI produced it.",
+          "correct": false,
+          "reason": "She chooses and adapts the ideas, and no rule or reader calls for a notice."
+        },
+        {
+          "text": "Inappropriate until the policy names team events, since unlisted uses are not allowed.",
+          "correct": false,
+          "reason": "An ordinary, harmless task does not become forbidden because a policy does not list it."
         }
       ],
       "source": "https://www.anthropic.com/legal/aup"

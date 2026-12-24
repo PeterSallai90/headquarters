@@ -3,35 +3,35 @@
   "pool": "ordinary",
   "questions": [
     {
-      "id": "policy-ethics-and-diligence-q001",
-      "scenario": "A consultant used Claude to draft much of a market report, then checked the figures and rewrote the conclusions. The client contract asks suppliers to state when AI is used. A colleague argues that after such editing the report is the consultant's own work, and the client has not raised the subject. What should the consultant do?",
+      "id": "policy-ethics-and-diligence-q007",
+      "scenario": "A consultant used Claude to tidy the wording of an agenda for an internal team meeting and then read it through. Her firm's AI policy requires disclosure on client deliverables and published material and asks nothing for internal notes. A colleague says all AI help must be declared. What does she need to do?",
       "select": 1,
       "options": [
         {
-          "text": "Treat the checked and rewritten report as her own work, and explain the AI use if the client asks.",
-          "correct": false,
-          "reason": "The contract asks suppliers to say so, without waiting to be asked."
-        },
-        {
-          "text": "Add a standard line that AI assisted and that the client should verify figures before relying on them.",
-          "correct": false,
-          "reason": "Disclosure is right, but the line shifts her responsibility for checking onto the client."
-        },
-        {
-          "text": "State how AI was used, as the contract requires, and stand behind the content that she has checked.",
+          "text": "Send the agenda as it is, since no statement is called for here, and stay responsible for it.",
           "correct": true,
-          "reason": "The client has a right under the contract to know, and editing does not remove that duty."
+          "reason": "The policy covers this case, nobody is misled about anything that matters and she has read the text."
         },
         {
-          "text": "Rewrite the remaining drafted passages herself, so that no AI text is left and nothing needs to be declared.",
+          "text": "Add a statement of AI use and ask colleagues to verify the times and items before relying on them.",
           "correct": false,
-          "reason": "AI was used in producing the report, whether or not its wording survives."
+          "reason": "This adds a warning the policy does not ask for and passes her own checking to others."
+        },
+        {
+          "text": "Ask the policy owner for a ruling before sending, since her colleague reads the rule differently.",
+          "correct": false,
+          "reason": "The policy is clear on internal notes, so there is no gap for the owner to fill."
+        },
+        {
+          "text": "Rewrite the agenda without Claude, so that the question of declaring its use does not arise.",
+          "correct": false,
+          "reason": "The use is allowed, so redoing the work only wastes time."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
     },
     {
-      "id": "policy-ethics-and-diligence-q005",
+      "id": "policy-ethics-and-diligence-q006",
       "scenario": "A manager learns that two staff use their personal Claude accounts to draft funding letters that include donor details. The company has a governed account, but new uses there need an approval that takes three weeks, and the letters are good. The AI policy forbids personal accounts for work. What should the manager do?",
       "select": 1,
       "options": [
@@ -46,9 +46,9 @@
           "reason": "This sets aside the policy and still puts work data outside the governed account."
         },
         {
-          "text": "Stop the personal use, move the task to the company account and get a quick approval route set up.",
+          "text": "Stop the personal use, seek fast approval for the task on the company account and report the slow route.",
           "correct": true,
-          "reason": "The data must be on the governed account, and a slow approval is why staff worked around it."
+          "reason": "Work data belongs on the governed account once approved, and the slow route that drove staff around it needs fixing."
         },
         {
           "text": "Suspend AI drafting of funding letters until the policy owner has reviewed the whole policy.",

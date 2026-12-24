@@ -8,24 +8,24 @@
       "select": 1,
       "options": [
         {
-          "text": "Paste a few real rows with names and birth dates removed, so that Claude sees the true layout of the data.",
+          "text": "Upload the export to the company's Claude account and ask for what she needs.",
           "correct": false,
-          "reason": "The remaining rows and notes are still patient data, which the policy forbids entering."
+          "reason": "Policy forbids patient data in AI tools, and the plan's training setting does not change that."
         },
         {
-          "text": "Describe the columns, give invented example rows, ask for the formula and apply it to the export herself.",
+          "text": "Replace the identifying details with codes, then upload the coded export.",
+          "correct": false,
+          "reason": "Coded rows and appointment notes are still data about real patients, which policy keeps out."
+        },
+        {
+          "text": "Describe the columns with invented example rows and apply the formula herself.",
           "correct": true,
-          "reason": "Claude needs only the structure and rule, so the task is done with no patient data entered."
+          "reason": "Claude gets the structure it needs while no patient data leaves the clinic's own file."
         },
         {
-          "text": "Upload the export in an incognito chat, ask for the formula and check that no patient appears in the reply.",
+          "text": "Upload the export in an incognito chat and ask for what she needs there.",
           "correct": false,
-          "reason": "Incognito changes history and memory, not the fact that the data was disclosed."
-        },
-        {
-          "text": "Leave Claude out and filter the export by hand, since the task concerns patients and the policy is strict.",
-          "correct": false,
-          "reason": "The policy covers the data, and the formula can be obtained without any of it."
+          "reason": "Incognito limits history and memory, but the patient data is still entered into an AI tool."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/understanding-privacy-and-data"
@@ -36,7 +36,7 @@
       "select": 2,
       "options": [
         {
-          "text": "Remove or generalise the titles, team, dates and injury details that together point to particular people.",
+          "text": "In whatever she uploads, remove or generalise the titles, team, dates and injury details that together point to particular people.",
           "correct": true,
           "reason": "A small team and a described injury can identify someone without any name."
         },
@@ -46,9 +46,9 @@
           "reason": "Codes help her match the reply, but the other details still identify people."
         },
         {
-          "text": "Send only a short neutral account of the issues the reply must address, in place of the whole file.",
+          "text": "Upload only a short neutral account of the issues the reply must address, not the whole file.",
           "correct": true,
-          "reason": "Working from what the task needs reduces disclosure more than editing the full file."
+          "reason": "Working from only what the task needs leaves far less that could point to anyone."
         },
         {
           "text": "Use a Project restricted to the HR team, so that only colleagues with a right to see the case can open it.",
@@ -92,32 +92,32 @@
       "source": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude"
     },
     {
-      "id": "data-protection-in-practice-q006",
-      "scenario": "A team member on a company Team plan gets a poor answer while working on a confidential client contract. Feedback buttons are enabled, and she wants to press thumbs down and explain the fault so that the model improves. The company knows its plan does not train on chats by default, and the client contract bars sharing its terms. What should she do?",
+      "id": "data-protection-in-practice-q007",
+      "scenario": "A shop operations analyst wants a formula that flags products reordered three times in six months. Her export holds product codes, order dates and quantities, with no personal details, across sheets with awkward merged headings. Policy allows internal business data in the company's Claude account. The formula is due this afternoon. How should she proceed?",
       "select": 1,
       "options": [
         {
-          "text": "Press thumbs down but leave the written comment free of client names, so that no identifying detail is sent.",
-          "correct": false,
-          "reason": "Feedback stores the related conversation, including the contract text, not just the comment."
-        },
-        {
-          "text": "Press thumbs down, since the company plan's default that chats are not used for training also covers feedback.",
-          "correct": false,
-          "reason": "Explicit feedback is an exception: the submitted conversation is kept and may be used."
-        },
-        {
-          "text": "Send no feedback from this chat, and report the fault by reproducing it with invented contract text.",
+          "text": "Upload the export to the company's Claude account and ask for what she needs.",
           "correct": true,
-          "reason": "Feedback would send the whole conversation, which the client terms do not allow."
+          "reason": "Policy allows this data there and it identifies nobody, so Claude can work from the real layout."
         },
         {
-          "text": "Delete the contract's text from her next message and then press thumbs down on that later answer.",
+          "text": "Replace the identifying details with codes, then upload the coded export.",
           "correct": false,
-          "reason": "The stored feedback covers the related conversation, including earlier messages."
+          "reason": "There are no personal details to replace, so this is effort without protection."
+        },
+        {
+          "text": "Describe the columns with invented example rows and apply the formula herself.",
+          "correct": false,
+          "reason": "This protects nothing here, and a description of awkward headings can easily miss the layout."
+        },
+        {
+          "text": "Upload the export in an incognito chat and ask for what she needs there.",
+          "correct": false,
+          "reason": "Nothing calls for keeping this out of history, and she could not return to the formula there."
         }
       ],
-      "source": "https://privacy.claude.com/en/articles/7996868-is-my-data-used-for-model-training"
+      "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/understanding-privacy-and-data"
     }
   ]
 }
