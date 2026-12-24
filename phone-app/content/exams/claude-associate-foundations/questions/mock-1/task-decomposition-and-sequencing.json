@@ -1,0 +1,118 @@
+{
+  "skill": "task-decomposition-and-sequencing",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "task-decomposition-and-sequencing-q101",
+      "scenario": "A shop's content manager has a spreadsheet of 400 products and wants Claude to write a short description for each. The products range from simple cables to gas heaters with safety notes, and some rows have gaps. The descriptions go live on the website, and correcting a bad pattern afterwards would mean redoing the work. How should she run the job?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Run all 400 at once with a detailed prompt, then read a random twenty before publishing.",
+          "correct": false,
+          "reason": "A fault found afterwards means redoing the job, and a random twenty may hold no heater or gappy row."
+        },
+        {
+          "text": "Do the products one by one in separate chats, so that each description gets full attention.",
+          "correct": false,
+          "reason": "It takes far longer and lets the style drift, while the risk lies in the shared instructions."
+        },
+        {
+          "text": "Start with the twenty simplest cables, and run the rest if those descriptions read well.",
+          "correct": false,
+          "reason": "Easy rows say little about safety notes or missing data, which are where the prompt is likely to fail."
+        },
+        {
+          "text": "Run a small mixed batch with heaters and gappy rows, adjust the prompt, then do the rest.",
+          "correct": true,
+          "reason": "A few varied rows show how the prompt treats the hard cases before the same fault is repeated 400 times."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    },
+    {
+      "id": "task-decomposition-and-sequencing-q102",
+      "scenario": "A charity's campaign officer needs a name and slogan for a new food collection drive. She must later defend the choice to trustees against three criteria: clear to children, usable in two languages and not embarrassing to people who receive food. In her first try she asked for the single best slogan and got something safe and dull. What sequence should she use?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Ask again for the single best slogan, adding the three criteria and a request to be more original.",
+          "correct": false,
+          "reason": "It still asks Claude to create and judge in one move, so she sees one answer and no alternatives."
+        },
+        {
+          "text": "Ask for ten slogans that each already meet all three criteria fully, and pick the one that she likes best.",
+          "correct": false,
+          "reason": "Filtering while creating narrows the ideas early, and gives the trustees no record of the comparison."
+        },
+        {
+          "text": "First ask for many varied ideas without judging them, then have them assessed against the three criteria.",
+          "correct": true,
+          "reason": "Separate steps let the first one range widely and the second one apply the trustees' criteria openly."
+        },
+        {
+          "text": "Have Claude research successful charity slogans first, and adapt the strongest one to the drive.",
+          "correct": false,
+          "reason": "Borrowing narrows the field to existing slogans, which may not suit these criteria."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "task-decomposition-and-sequencing-q103",
+      "scenario": "An office move affects 120 staff. The facilities lead needs a staff email, a question-and-answer page, a note for visitors' reception and a short briefing for managers. Dates, desk rules and parking arrangements are still spread over meeting notes, and some points conflict. All four texts must agree, and managers will be asked about them the same day. What should come first?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Ask for all four texts in one request with the notes, then compare them for differences.",
+          "correct": false,
+          "reason": "The conflicting notes stay unresolved, so Claude must choose, and errors have to be hunted in four places."
+        },
+        {
+          "text": "Settle one short fact sheet, resolving the conflicts, and draft all four texts from it.",
+          "correct": true,
+          "reason": "The four texts depend on the same facts, so agreeing them once stops each draft choosing its own version."
+        },
+        {
+          "text": "Draft the staff email first, since it is longest, and base the other three on its wording.",
+          "correct": false,
+          "reason": "The email would carry unresolved conflicts into the other texts before anyone settled them."
+        },
+        {
+          "text": "Draft each text in its own chat with the full notes, so that each suits its readers.",
+          "correct": false,
+          "reason": "Separate chats may resolve the same conflict in different ways, and the texts must agree."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/building-effective-agents"
+    },
+    {
+      "id": "task-decomposition-and-sequencing-q104",
+      "scenario": "A programme coordinator built a six-month training plan with Claude in several steps. Her manager has read it and is content with everything except the section on evaluation, which lists surveys but says nothing about how results will change the next round. The other sections were already checked against the budget and calendar. The manager wants the revision this afternoon. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Ask Claude to revise that one section, saying what is missing, and keep the rest as it is.",
+          "correct": true,
+          "reason": "The fault is confined to one section and named, so a targeted follow-up fixes it without disturbing checked work."
+        },
+        {
+          "text": "Rerun the staged process from the outline, so that the whole plan stays consistent.",
+          "correct": false,
+          "reason": "The other sections are approved and checked. Regenerating them invites new changes that need checking again."
+        },
+        {
+          "text": "Ask Claude to improve the whole plan, with special attention to the evaluation section.",
+          "correct": false,
+          "reason": "A general request may alter sections that were already agreed."
+        },
+        {
+          "text": "Start a fresh chat for the section without the plan, so earlier text does not limit it.",
+          "correct": false,
+          "reason": "The evaluation section has to fit the plan's activities and budget, which a fresh chat would not know."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/the-description-discernment-loop"
+    }
+  ]
+}
