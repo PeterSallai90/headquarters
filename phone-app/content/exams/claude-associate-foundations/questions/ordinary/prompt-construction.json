@@ -232,57 +232,57 @@
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
     },
     {
-      "id": "prompt-construction-q011",
-      "scenario": "An office manager wants a checklist for a new starter's first month. The one she wrote last year was thin, and she suspects it missed things she has not thought of. She has time this week to cut and reorder a long draft, and Claude knows nothing about the office yet beyond what she types. What should her request say about the length and reach of the list?",
+      "id": "prompt-construction-q017",
+      "scenario": "An office manager must hand a new starter a first-month checklist this afternoon. The one she wrote last year ran to four pages, and the person gave up on it. She has a few minutes to read a draft and no time to cut it down, and Claude knows nothing about the office beyond what she types. What should her request say?",
       "select": 1,
       "options": [
         {
-          "text": "Name the six headings she knows, and ask for items under each of them.",
+          "text": "Say what the job involves, and ask for the items week by week across the month.",
           "correct": false,
-          "reason": "This keeps the draft inside what she has already thought of, which is where last year's list fell short."
+          "reason": "This gives a layout but sets no limit, so the list may again be too long to use."
         },
         {
-          "text": "Ask for as full a list as possible, beyond the obvious, which she will cut.",
+          "text": "Say that you will do the cutting, and ask for everything that could belong on it.",
+          "correct": false,
+          "reason": "A wide draft suits someone with time to prune it, which she does not have."
+        },
+        {
+          "text": "Paste last year's list, and ask what should be added to it for a new starter.",
+          "correct": false,
+          "reason": "The old list was already too long, and adding to it makes that worse."
+        },
+        {
+          "text": "Say that a starter has little time, and ask for only the items that matter most.",
           "correct": true,
-          "reason": "She wants things she has not thought of and can prune them, so the extra reach has to be asked for."
-        },
-        {
-          "text": "Attach last year's list and ask for an updated one that follows it closely.",
-          "correct": false,
-          "reason": "Following it closely carries its gaps into the new list."
-        },
-        {
-          "text": "Ask for the ten most important items, ranked, so that nothing vital is lost.",
-          "correct": false,
-          "reason": "A cut to ten does the pruning before she has seen what there is to choose from."
+          "reason": "Claude cannot know that length was the problem, so the request has to ask for a short, chosen list."
         }
       ],
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
     },
     {
-      "id": "prompt-construction-q012",
-      "scenario": "A community centre coordinator must send the printer a draft flyer layout today for an autumn open day. The date is fixed, but the speaker and the room will not be confirmed until next week. She wants wording now that she can finish later without rewriting it, and no detail that someone might mistake for a real one. What should she ask Claude to do?",
+      "id": "prompt-construction-q016",
+      "scenario": "A community centre coordinator must send the printer an autumn open day flyer today, to be printed and handed out from tomorrow with no later changes. The date is fixed. The speaker and the room will not be confirmed until next week, and the talk is the main reason people come. What should she ask Claude to write for those two details?",
       "select": 1,
       "options": [
         {
-          "text": "Suggest a likely speaker and room, and list both underneath as things to confirm.",
+          "text": "Clearly marked blanks for the speaker and the room, to be filled in next week.",
           "correct": false,
-          "reason": "An invented but believable name can slip into print even with a note below it."
+          "reason": "Blanks suit a draft that will still be edited, but this one is printed as it stands."
         },
         {
-          "text": "Leave the speaker and the room out, and write the flyer so that neither is needed.",
-          "correct": false,
-          "reason": "Adding them next week would then mean rewriting the text around them."
-        },
-        {
-          "text": "Write it with clearly marked blanks where the speaker and the room will go.",
+          "text": "A line saying that both will be announced, and telling readers where to look.",
           "correct": true,
-          "reason": "The wording is ready today, the gaps are easy to see and nothing false can pass as fact."
+          "reason": "Readers learn that a talk is coming and where to find the rest, and nothing unconfirmed is printed."
         },
         {
-          "text": "Draft three versions, each with a different sample speaker, to compare.",
+          "text": "A likely speaker and room, each followed by the words \"still to be confirmed\".",
           "correct": false,
-          "reason": "Sample names add made-up details and do not solve the missing ones."
+          "reason": "A believable name in print can be taken as settled even with that note beside it."
+        },
+        {
+          "text": "A flyer about the open day as a whole, with no mention of the talk or a room.",
+          "correct": false,
+          "reason": "This leaves out the main reason people come."
         }
       ],
       "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
@@ -321,29 +321,29 @@
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
     },
     {
-      "id": "prompt-construction-q014",
-      "scenario": "A team lead wants a first draft of a proposal for the team's new seating. Her director has already fixed the floor and ruled that nobody keeps a permanent desk. Staff are sore about both, and a draft that reopens them would cause trouble. Claude knows none of this. What should her request make plain?",
+      "id": "prompt-construction-q015",
+      "scenario": "A site coordinator asks Claude for a second message to tenants about lift repairs. A first notice last week gave the reason, the dates, the access help on offer and a contact number. Since then the finishing date and the access help have changed. Tenants need to know which parts still stand, without rereading it all. Claude knows nothing about the first notice. What should she ask?",
       "select": 1,
       "options": [
         {
-          "text": "Ask for three contrasting plans, each with its costs, benefits and drawbacks.",
+          "text": "Attach last week's notice and ask for it to be reissued with the changes in bold.",
           "correct": false,
-          "reason": "Contrasting plans invite other floors and fixed desks back into the discussion."
+          "reason": "This suits people who missed the notice, but it asks these tenants to read it all again."
         },
         {
-          "text": "Give Claude the role of a workplace consultant who has planned many office moves.",
-          "correct": false,
-          "reason": "A role brings general good practice, which may well argue for what has been ruled out."
-        },
-        {
-          "text": "Attach the staff list and the floor drawing, and ask for the plan that fits best.",
-          "correct": false,
-          "reason": "Useful material, but it does not say which matters are closed."
-        },
-        {
-          "text": "Say what is already decided and which points she wants proposals on.",
+          "text": "Attach last week's notice, say tenants have it, and ask for a note on what changed.",
           "correct": true,
-          "reason": "Claude cannot know what is closed, and the draft must not reopen it."
+          "reason": "Claude can only tell what has changed and what still stands if it sees what tenants were told."
+        },
+        {
+          "text": "Give the new date and new access help, and ask for a short note with just those two.",
+          "correct": false,
+          "reason": "Without the first notice Claude cannot say which other points still stand."
+        },
+        {
+          "text": "Give the new details and ask for a notice that makes sense without the first one.",
+          "correct": false,
+          "reason": "This suits new readers and repeats in full what these tenants already have."
         }
       ],
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
