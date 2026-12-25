@@ -220,6 +220,7 @@ private const val HISTORY_DAMAGED = "The history could not be read. It starts em
 private const val NOT_IN_HISTORY = "This round could not be added to the history."
 private const val REPORTS_DAMAGED = "The reports could not be read. They start empty."
 private const val REPORT_NOT_SAVED = "This report could not be saved."
+private const val REPORT_NOT_REMOVED = "A report could not be removed."
 private const val CHANGED = "The saved quiz cannot be continued because its questions changed."
 private const val UNREADABLE = "The saved quiz could not be read and was set aside."
 private const val MAX_DIGITS = 4
@@ -295,6 +296,9 @@ class ExamModel(
     private var historyDamaged = false
     private var unadded = false
     private var reportsDamaged = false
+
+    /** "Remove" in the list failed after the list was left; said on the first screen. */
+    private var unremoved = false
 
     /** The stored reports by exam id, as last read or written. */
     private val reported = mutableMapOf<String, List<Report>>()
@@ -566,6 +570,7 @@ class ExamModel(
         unstored = false
         unsaved = false
         unadded = false
+        unremoved = false
     }
 
     /** "Cards" of one exam: all its domains are ticked. */
@@ -891,7 +896,7 @@ class ExamModel(
 
     fun setReportNote(text: String) {
         val dialog = shown.value.reportDialog ?: return
-        if (!saving) shown.value = shown.value.copy(reportDialog = dialog.copy(note = noteOf(text)))
+        if (!saving) shown.value = shown.value.copy(reportDialog = dialog.copy(note = noteOf(dialog.note, text)))
     }
 
     /** Also when the time of the quiz is over: the quiz ends then, and the note is still saved. */
@@ -956,21 +961,37 @@ class ExamModel(
     private fun writeReport(examId: String, change: () -> StoredReports) {
         if (saving) return
         saving = true
+        // Else from "Remove" in the list; a note may be open by the time that write ends.
+        val fromNote = shown.value.reportDialog != null
         scope.launch {
             val stored = withContext(writes) { runCatching(change).getOrNull() }
             saving = false
             if (stored != null) keep(examId, stored)
             val dialog = shown.value.reportDialog
-            if (dialog != null) {
+            if (fromNote && dialog != null) {
                 if (stored == null) {
                     shown.value = shown.value.copy(reportDialog = dialog.copy(error = REPORT_NOT_SAVED))
                 } else {
                     reporting = null
                     shown.value = shown.value.copy(screen = marked(shown.value.screen, examId), reportDialog = null)
                 }
-            } else if (shown.value.screen is ExamScreen.Reports) {
-                showReports(REPORT_NOT_SAVED.takeIf { stored == null })
+            } else if (!fromNote) {
+                listChanged(examId, failed = stored == null)
             }
+        }
+    }
+
+    /** After "Remove" in the list, on whatever is shown by then. */
+    private fun listChanged(examId: String, failed: Boolean) {
+        val screen = shown.value.screen
+        if (screen is ExamScreen.Reports) return showReports(REPORT_NOT_SAVED.takeIf { failed })
+        if (failed) unremoved = true
+        val all = exams ?: return
+        shown.value = if (screen is ExamScreen.Home) {
+            val notices = listOfNotNull(shown.value.notice, REPORT_NOT_REMOVED.takeIf { failed })
+            shown.value.copy(screen = homeOf(all), notice = notices.joinToString(" ").ifEmpty { null })
+        } else {
+            shown.value.copy(screen = marked(screen, examId))
         }
     }
 
@@ -999,6 +1020,7 @@ class ExamModel(
             DAMAGED.takeIf { damaged },
             HISTORY_DAMAGED.takeIf { historyDamaged },
             REPORTS_DAMAGED.takeIf { reportsDamaged },
+            REPORT_NOT_REMOVED.takeIf { unremoved },
         ) + loadNotices
         shown.value = ExamState(homeOf(all), notices.joinToString(" ").ifEmpty { null })
     }
