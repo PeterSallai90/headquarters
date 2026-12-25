@@ -67,7 +67,7 @@ private fun RoundRow(row: HistoryRow) {
 
 /** Like [Page], but only what is visible is built, so a long list scrolls smoothly. */
 @Composable
-private fun ListPage(
+internal fun ListPage(
     title: String,
     onBack: () -> Unit,
     below: @Composable () -> Unit = {},

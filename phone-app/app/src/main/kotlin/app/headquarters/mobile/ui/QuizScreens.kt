@@ -190,6 +190,7 @@ internal fun QuestionPage(
                 )
                 TimeLeft(question.timeLeft)
             }
+            if (question.explained) ReportButton(id, question.reported, exam)
             TextButton(onClick = exam::back) { Text("Leave") }
         }
         Notice(notice)
@@ -419,7 +420,7 @@ internal fun ReviewPage(review: ExamScreen.Review, notice: String?, exam: ExamMo
             if (review.questions.isEmpty()) Text("No wrong answers.")
         }
         items(review.questions, key = { it.questionId }) { question ->
-            Reviewed(question, review.total)
+            Reviewed(question, review.total, exam)
         }
         item {
             Button(onClick = exam::done, modifier = Modifier.fillMaxWidth()) { Text("Done") }
@@ -428,10 +429,17 @@ internal fun ReviewPage(review: ExamScreen.Review, notice: String?, exam: ExamMo
 }
 
 @Composable
-private fun Reviewed(question: ReviewedQuestion, total: Int) {
+private fun Reviewed(question: ReviewedQuestion, total: Int, exam: ExamModel) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         HorizontalDivider()
-        Text("Question ${question.position} of $total", style = MaterialTheme.typography.titleMedium)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "Question ${question.position} of $total",
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.weight(1f),
+            )
+            ReportButton(question.questionId, question.reported, exam)
+        }
         Text(question.scenario, style = MaterialTheme.typography.bodyLarge)
         if (question.checkedInTime) {
             Verdict(question.right)
