@@ -235,6 +235,123 @@
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/understanding-privacy-and-data"
+    },
+    {
+      "id": "data-protection-in-practice-q013",
+      "scenario": "An adviser shared a link to a chat so that two colleagues could see how she had drafted a difficult letter. The chat includes a client's name and debts, typed into her messages. A week later she notices the link was forwarded to a wider team list with people who should not see the case. Which two actions fit?",
+      "select": 2,
+      "options": [
+        {
+          "text": "Report what happened through her organisation's data protection route.",
+          "correct": true,
+          "reason": "People may already have read the details, which the organisation needs to know."
+        },
+        {
+          "text": "Send a new message in the chat asking Claude to remove the client's name, and leave the link as it is.",
+          "correct": false,
+          "reason": "The shared snapshot holds the earlier messages."
+        },
+        {
+          "text": "Unshare the chat so that the link stops working.",
+          "correct": true,
+          "reason": "Turning sharing off stops access through the link."
+        },
+        {
+          "text": "Ask the whole list by email not to open the link, repeating the client's name so that they know which one.",
+          "correct": false,
+          "reason": "It spreads the name further and leaves access open."
+        },
+        {
+          "text": "Leave the link on until the two colleagues have finished, then ask them to confirm they deleted their copies.",
+          "correct": false,
+          "reason": "Waiting keeps the details open to the wider list."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/10593882-share-and-unshare-chats"
+    },
+    {
+      "id": "data-protection-in-practice-q014",
+      "scenario": "A housing officer wants Claude to help describe for a committee how repair waiting times differ between five estates. Her export has one row per tenant with name, address, phone, vulnerability notes and waiting days. The committee will see only estate-level figures. Policy allows work data on the company account but asks for the minimum needed. What should she upload?",
+      "select": 1,
+      "options": [
+        {
+          "text": "The full export, on the company account, with an instruction to report only estate totals.",
+          "correct": false,
+          "reason": "The policy asks for the minimum, and limiting the output does not limit what is uploaded."
+        },
+        {
+          "text": "A summary table she builds herself, showing for each estate the number of repairs and how long they waited.",
+          "correct": true,
+          "reason": "Her goal needs only estate totals, so no tenant has to be in the data at all."
+        },
+        {
+          "text": "The export with names and phone numbers removed, keeping addresses and notes so that causes can be explored.",
+          "correct": false,
+          "reason": "Addresses and notes still identify people and are not needed for the comparison."
+        },
+        {
+          "text": "The export with each name replaced by a code, with the code list kept on her own computer.",
+          "correct": false,
+          "reason": "Individual rows are still more than the task needs."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/understanding-privacy-and-data"
+    },
+    {
+      "id": "data-protection-in-practice-q015",
+      "scenario": "A man wants Claude to help him understand the deductions on his own payslip and draft a question to payroll about one of them. The payslip shows only his own details. He is using his personal account at home, has blanked his bank account number, and his employer has no rule about staff's own documents. What should he do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Share the payslip as prepared and ask, then check any figure that matters against what payroll or the official guidance says.",
+          "correct": true,
+          "reason": "The data is his own, the unneeded number is gone and nothing forbids it."
+        },
+        {
+          "text": "Ask his employer's data protection officer for written approval before uploading anything about pay.",
+          "correct": false,
+          "reason": "It is his own document and no rule requires approval."
+        },
+        {
+          "text": "Invent a payslip with similar made-up amounts and ask about that instead of the real one.",
+          "correct": false,
+          "reason": "His question is about the real deductions, and there is no one else's data to protect."
+        },
+        {
+          "text": "Wait until he can use a company account, which has stronger data terms than a personal one.",
+          "correct": false,
+          "reason": "A company account is for work data, and this is his private question."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/understanding-privacy-and-data"
+    },
+    {
+      "id": "data-protection-in-practice-q016",
+      "scenario": "An Enterprise owner set the organisation to delete conversations automatically after ninety days, to meet a promise made to clients. An audit finds client chats from last year still present, all of them inside projects. The owner has checked that the organisation setting was saved. What should the owner do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Ask every member to delete their old project chats by hand and confirm it in writing each quarter.",
+          "correct": false,
+          "reason": "A setting exists, so relying on memory is weaker."
+        },
+        {
+          "text": "Shorten the organisation period to thirty days, so that project chats are caught by the stricter rule.",
+          "correct": false,
+          "reason": "Project chats do not follow the organisation period, however short."
+        },
+        {
+          "text": "Archive the old projects, so that their chats are removed from members' view and count as deleted.",
+          "correct": false,
+          "reason": "Archiving keeps the content."
+        },
+        {
+          "text": "Set the separate retention period that applies to chats inside projects to ninety days as well.",
+          "correct": true,
+          "reason": "Chats in projects follow their own project retention period."
+        }
+      ],
+      "source": "https://academy.claude.com/tutorials/claude-for-nonprofits-data-handling-and-your-ai-use-policy"
     }
   ]
 }
