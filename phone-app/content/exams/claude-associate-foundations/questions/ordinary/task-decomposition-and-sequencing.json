@@ -174,6 +174,90 @@
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-delegation"
+    },
+    {
+      "id": "task-decomposition-and-sequencing-q008",
+      "scenario": "A community officer has three weeks to prepare a street festival pack: programme, stall plan, volunteer rota and budget. All four depend on whether the council will close the street, and the council says it can answer that by tomorrow. She plans to work through the pack with Claude in steps. How should she order the work?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Draft the programme first, since the other three parts follow from what happens when.",
+          "correct": false,
+          "reason": "The programme itself depends on the closure, so it may have to be redone."
+        },
+        {
+          "text": "Have Claude outline all four parts and check them against each other before any detail.",
+          "correct": false,
+          "reason": "A consistent outline can still rest on a street that stays open."
+        },
+        {
+          "text": "Get the answer on the street closure first, then build all four parts on it.",
+          "correct": true,
+          "reason": "Everything rests on it and waiting one day costs little with three weeks in hand."
+        },
+        {
+          "text": "Draft all four now with the closure marked as an assumption to revisit later.",
+          "correct": false,
+          "reason": "This suits a slow answer, but hers comes tomorrow and a refusal would undo all four drafts."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/building-effective-agents"
+    },
+    {
+      "id": "task-decomposition-and-sequencing-q009",
+      "scenario": "A researcher has twelve long interview transcripts and wants themes, each with a count and a supporting quote. One request with all twelve gave themes drawn mostly from a few interviews. She had already put her question after the material and asked for quotes. Accuracy matters more to her than speed. What should she change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Put the same questions to each transcript on its own, then combine the results.",
+          "correct": true,
+          "reason": "Each interview gets full attention, and the counts rest on a record for every one."
+        },
+        {
+          "text": "Ask for the list of themes first, then check each one against all twelve together.",
+          "correct": false,
+          "reason": "The check still reads everything at once, which is where interviews were passed over."
+        },
+        {
+          "text": "Ask for a draft of the themes, then have Claude look for transcripts it missed.",
+          "correct": false,
+          "reason": "A review of one crowded pass is weaker than giving each interview its own pass."
+        },
+        {
+          "text": "Move to a more capable model at higher effort and send the same single request.",
+          "correct": false,
+          "reason": "It may help somewhat, but the job stays one large request with no record per interview."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/building-effective-agents"
+    },
+    {
+      "id": "task-decomposition-and-sequencing-q010",
+      "scenario": "A tender officer runs three prompts in turn: one pulls the figures from each bid, one compares them and one writes the recommendation. Today the recommendation names a bidder that is clearly not the cheapest and calls it so. She has kept what each step produced. Where should she look first?",
+      "select": 1,
+      "options": [
+        {
+          "text": "At the third prompt, adding a rule that the price claim must match the comparison.",
+          "correct": false,
+          "reason": "The fault shows there, but it may have been handed down from an earlier step."
+        },
+        {
+          "text": "Through the saved outputs in order, to find the first step that is wrong.",
+          "correct": true,
+          "reason": "Each step builds on the last, so the repair belongs where the error first appears."
+        },
+        {
+          "text": "At the whole chain, merging it into one request so that nothing is lost between.",
+          "correct": false,
+          "reason": "Merging removes the intermediate results that let her find the fault."
+        },
+        {
+          "text": "At the model, rerunning all three steps on a more capable one and comparing.",
+          "correct": false,
+          "reason": "A new run may hide the fault without showing which step caused it."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
     }
   ]
 }

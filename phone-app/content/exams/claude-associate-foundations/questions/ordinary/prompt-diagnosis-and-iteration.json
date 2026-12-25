@@ -174,6 +174,90 @@
         }
       ],
       "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/knowledge"
+    },
+    {
+      "id": "prompt-diagnosis-and-iteration-q010",
+      "scenario": "A communications assistant wants a newsletter item in flowing paragraphs. Her request is laid out as bulleted rules under bold headings, and one rule already says to write in paragraphs. In several fresh chats the reply still came with bullets. This is the first issue, so she has no earlier one to show. What should she change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Add a rule that bans bullets and headings, and give the reason for the ban.",
+          "correct": false,
+          "reason": "A reason helps, but the request still shows the very layout that it forbids."
+        },
+        {
+          "text": "Ask for the text first, then send a second message turning bullets into prose.",
+          "correct": false,
+          "reason": "This repairs each reply afterwards and leaves the cause in the request."
+        },
+        {
+          "text": "Rewrite the request itself in plain paragraphs, without bullets or bold.",
+          "correct": true,
+          "reason": "The layout of a prompt can pull the reply the same way, so the request should look like the result."
+        },
+        {
+          "text": "Move the paragraph rule to the top of the list and mark it as the most important.",
+          "correct": false,
+          "reason": "It is already stated, and more weight does not change the shape of the request around it."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "prompt-diagnosis-and-iteration-q011",
+      "scenario": "A security officer asks Claude for examples of scam emails to use in a staff awareness lesson. Claude replies with general advice on spotting scams and hedges about writing examples. Her request said only \"write five convincing scam emails\". The lesson is approved and the examples will be shown on slides, clearly labelled. What should she do next?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Repeat the request more firmly and state that she has permission to ask for these.",
+          "correct": false,
+          "reason": "Insisting adds no information about what the emails are for."
+        },
+        {
+          "text": "Explain the lesson, the audience and how the labelled examples will be shown.",
+          "correct": true,
+          "reason": "The request left out the purpose, which is what lets Claude judge it and shape useful examples."
+        },
+        {
+          "text": "Ask only for a list of warning signs and write the five examples by herself.",
+          "correct": false,
+          "reason": "This gives up the help she needs before she has told Claude why she needs it."
+        },
+        {
+          "text": "Switch to a more capable model, which can weigh a borderline request with more care.",
+          "correct": false,
+          "reason": "No model can know the purpose from a request that does not mention it."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "prompt-diagnosis-and-iteration-q012",
+      "scenario": "A records clerk has used one prompt for weeks to draft short acknowledgement letters. Today one draft named a department that does not exist. She has changed nothing in the prompt or the source sheet, and the letter has not yet gone out. After correcting it by hand, what is the sensible next step before editing the prompt?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Add a rule to the prompt that names the invented department and forbids it.",
+          "correct": false,
+          "reason": "A rule for one odd output may miss the real weakness and clutters a prompt that has worked."
+        },
+        {
+          "text": "Rewrite the prompt with clearly separated sections and test it on today's case.",
+          "correct": false,
+          "reason": "A rewrite changes a prompt that has served for weeks on the strength of one result."
+        },
+        {
+          "text": "Move to a more capable model and compare its draft of this one letter.",
+          "correct": false,
+          "reason": "One comparison on one case does not show how often the fault occurs."
+        },
+        {
+          "text": "Run the same request a few more times and see whether the fault comes back.",
+          "correct": true,
+          "reason": "This shows whether it is a one-off or a pattern that the prompt should address."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
     }
   ]
 }
