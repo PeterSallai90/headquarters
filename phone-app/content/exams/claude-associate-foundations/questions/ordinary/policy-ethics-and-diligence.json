@@ -233,59 +233,59 @@
     },
     {
       "id": "policy-ethics-and-diligence-q014",
-      "scenario": "A charity officer has used Claude to shape and draft much of a grant application, and has checked every claim. Her own charity's AI policy asks for no disclosure on funding bids. The application form of this funder links to its terms, which she has not read, and the deadline is next week. What should she do before submitting?",
+      "scenario": "A charity officer has used Claude to shape and draft much of a grant application, and has checked every claim. Her own charity's AI policy asks for no disclosure on funding bids. She applied to this funder last year without AI, and today's form has no question about it. The deadline is next week. What should she do before submitting?",
       "select": 1,
       "options": [
         {
-          "text": "Submit it, since her charity's policy asks for no disclosure and she has checked every claim herself.",
+          "text": "Add a short statement that AI helped to draft it and that she checked each claim.",
+          "correct": false,
+          "reason": "The funder might limit AI use or ask for a set form, which a statement alone would not meet."
+        },
+        {
+          "text": "Follow her charity's policy, and explain how AI was used if the funder asks.",
           "correct": false,
           "reason": "Her charity's rule does not speak for the funder."
         },
         {
-          "text": "Add a full statement of how AI was used, which will satisfy whatever the funder's terms turn out to say.",
-          "correct": false,
-          "reason": "The terms might limit AI use itself, which a statement would not cure."
-        },
-        {
-          "text": "Open the funder's terms, find what they say about using AI, and follow that for this application.",
+          "text": "Look up what this funder now says about AI use, and follow that for the bid.",
           "correct": true,
           "reason": "Expectations about AI differ by context, and this reader may have its own."
         },
         {
-          "text": "Rewrite the whole application by hand so that no question about AI use can arise at all.",
+          "text": "Ask her director whether the charity's policy covers this bid, and follow that.",
           "correct": false,
-          "reason": "She does not yet know that the funder objects, and reading takes far less."
+          "reason": "The director can settle the charity's rule, not what the funder expects."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
     },
     {
       "id": "policy-ethics-and-diligence-q015",
-      "scenario": "A researcher and a colleague are co-authoring a report that both will sign. She had Claude draft the literature section and has read it, but not opened all the cited studies. The colleague assumes she wrote it from her own reading and will not check it. Which two things should she do?",
+      "scenario": "A researcher and a colleague will both sign a report. She had Claude draft the literature section and has read it, but has not opened all the cited studies, including two central ones. The colleague assumes she wrote it from her own reading. The body that commissioned the report asks for no statement about tools. Which two things should she do?",
       "select": 2,
       "options": [
         {
-          "text": "Add a footnote saying that AI may make mistakes, so readers should treat the section with caution.",
+          "text": "Ask the colleague to review the section closely, as he will also sign it.",
           "correct": false,
-          "reason": "A warning does not move the checking from the authors to readers."
+          "reason": "Without knowing how it was written, he has no reason to check the sources."
         },
         {
-          "text": "Leave the colleague out of it, since she has read the section and authors need not discuss their tools.",
+          "text": "Add a line in the report saying that Claude helped to draft the section.",
           "correct": false,
-          "reason": "He will sign on a wrong assumption about how it was written."
+          "reason": "Nobody asks for it, and it neither informs him in time nor checks a source."
         },
         {
-          "text": "Tell the colleague that Claude drafted that section and which sources are still unopened.",
+          "text": "Tell the colleague that Claude drafted the section and what is still unopened.",
           "correct": true,
           "reason": "A co-author who will vouch for the text needs to know AI's role and what is unchecked."
         },
         {
-          "text": "Ask Claude to confirm that every citation is real and accurate, and record its answer in the file.",
+          "text": "Ask Claude in a new chat to check each claim against the cited studies.",
           "correct": false,
-          "reason": "Claude's confirmation is not a check against the studies themselves."
+          "reason": "Without the studies opened and confirmed, its answer is not a check she can vouch for."
         },
         {
-          "text": "Open and confirm the cited studies before the report goes out.",
+          "text": "Open the cited studies and check that each says what the section claims.",
           "correct": true,
           "reason": "She is answerable for the accuracy of what she shares."
         }
@@ -327,28 +327,28 @@
     },
     {
       "id": "policy-ethics-and-diligence-q017",
-      "scenario": "A director's draft AI policy lists thirty-four forbidden uses, many of them for rare cases. In a trial, staff said they now avoid Claude even for rewording notices, and nobody has used the route for asking about unclear cases. Real risks involve client files. How should the draft be revised?",
+      "scenario": "A director's draft AI policy lists thirty-four forbidden uses, many for rare cases. In a trial, staff said they now avoid Claude even for rewording notices, and nobody has used the route for asking about unclear cases. Real risks involve client files. The director wants staff to use Claude with confidence. How should the draft be revised?",
       "select": 1,
       "options": [
         {
-          "text": "Keep all thirty-four items and add an example to each, so that staff can tell exactly where each one applies.",
+          "text": "Group the thirty-four items under five headings, and add a one-page summary.",
           "correct": false,
-          "reason": "A longer document is still mostly warnings."
+          "reason": "The policy would still read mainly as warnings, however well it is arranged."
         },
         {
-          "text": "Remove the forbidden list altogether and trust staff to use their judgement about client files.",
+          "text": "Put a welcome and the policy owner's name first, and move the list to an appendix.",
           "correct": false,
-          "reason": "The real risks need clear limits."
+          "reason": "The same long list still applies, so staff have as much reason to hold back."
         },
         {
-          "text": "Keep the list and require a manager's signature before any use, so that nobody has to interpret it.",
+          "text": "Replace the list with principles on client data, for staff to apply to each case.",
           "correct": false,
-          "reason": "That would discourage even harmless uses such as rewording notices."
+          "reason": "With real risks in client files, staff need some limits they do not have to work out."
         },
         {
-          "text": "Keep a short list of real prohibitions, say what is encouraged, and give an ask-first route for the rest.",
+          "text": "Keep a few firm limits, name what is encouraged, and send the rest to ask-first.",
           "correct": true,
-          "reason": "A long list of bans reads as a warning and stops people using the route for unclear cases."
+          "reason": "A short list keeps the real limits clear, and a long one stops people using the route for unclear cases."
         }
       ],
       "source": "https://academy.claude.com/tutorials/claude-for-nonprofits-data-handling-and-your-ai-use-policy"

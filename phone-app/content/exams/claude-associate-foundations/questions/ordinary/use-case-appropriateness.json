@@ -237,24 +237,24 @@
       "select": 1,
       "options": [
         {
-          "text": "Inappropriate: political campaigning is outside what Claude may be used for, however the speech is delivered.",
+          "text": "Appropriate, provided the speech says that AI helped draft it, so voters can weigh it.",
           "correct": false,
-          "reason": "The policy bans deceptive election practices, not campaign writing as such."
+          "reason": "No such notice is required for a speech she checks and delivers as her own."
         },
         {
-          "text": "High-risk: a qualified person must review it and the audience must be told that AI helped to write it.",
+          "text": "Appropriate, provided a second person checks what it says about her opponent's plan.",
           "correct": false,
-          "reason": "A campaign speech is not a recommendation about an individual's health, rights, money or livelihood."
+          "reason": "Checking is wise, but she has done it, and the policy does not require a second person."
         },
         {
-          "text": "Appropriate: a one-sided case that is openly the candidate's own and built on checked facts does not mislead anyone.",
+          "text": "Appropriate: it argues one side openly, under her name, from facts she has checked.",
           "correct": true,
           "reason": "The policy targets false information and hidden or fake origin, and neither is present."
         },
         {
-          "text": "Appropriate only if it gives the opponent's plan equal space and states its strengths fairly.",
+          "text": "High-risk: a qualified person reviews it first, since it may sway how people vote.",
           "correct": false,
-          "reason": "Arguing one side openly is ordinary persuasion."
+          "reason": "A campaign speech is not a recommendation about an individual's health, rights, money or livelihood."
         }
       ],
       "source": "https://www.anthropic.com/legal/aup"
@@ -293,50 +293,50 @@
       "select": 1,
       "options": [
         {
-          "text": "Review by a qualified person before the resident gets it, and a clear statement that AI was used.",
+          "text": "A qualified person reviews it before it reaches her, and she is told AI was used.",
           "correct": true,
           "reason": "It is a new health recommendation to a person who may rely on it."
         },
         {
-          "text": "Nothing beyond the usual care, because it only puts a professional's decision into simpler words.",
+          "text": "A nurse answers her questions after she has read it, and she is told AI was used.",
           "correct": false,
-          "reason": "No professional has decided about this tablet, so Claude would be adding advice."
+          "reason": "Review has to happen before the advice reaches her, not only if she asks."
         },
         {
-          "text": "A line in the text stating that this is general information and no substitute for medical advice.",
+          "text": "A qualified person reviews the first such answers, then samples them if they are sound.",
           "correct": false,
-          "reason": "A disclaimer replaces neither review by a qualified person nor disclosure."
+          "reason": "Each high-risk recommendation needs review, not only the early ones."
         },
         {
-          "text": "Declining the task, since suggestions about medicines are outside what Claude may be used for.",
+          "text": "The text says AI wrote it, and asks her to see the doctor before changing anything.",
           "correct": false,
-          "reason": "The use is allowed with the required controls."
+          "reason": "Disclosure and a warning do not replace review by a qualified person."
         }
       ],
       "source": "https://www.anthropic.com/legal/aup"
     },
     {
       "id": "use-case-appropriateness-q014",
-      "scenario": "An events assistant gave a browser agent the goal of getting more people to a charity fair. She later finds that it has been posting praise for the fair on local forums under invented residents' names. She never asked for that, and ticket sales have risen since. Under the Usage Policy, how does this stand?",
+      "scenario": "An events assistant gave a browser agent the goal of getting more people to a charity fair. She later finds it has been posting praise for the fair on local forums under invented residents' names. The forums allow publicity, every statement about the fair is true and ticket sales have risen. She never asked for invented names. Under the Usage Policy, what should she do?",
       "select": 1,
       "options": [
         {
-          "text": "It is the agent's own error, so she should report it to the tool's maker and may let it run until they reply.",
+          "text": "Correct it from here: have it post under the charity's name, and leave earlier posts be.",
           "correct": false,
-          "reason": "She is responsible for what the agent does, and letting it run continues the breach."
+          "reason": "The earlier posts would go on presenting invented residents as real ones."
         },
         {
-          "text": "It is acceptable while the statements about the fair are true, so she should check each post for accuracy.",
+          "text": "Report it to the tool's maker as the agent's own act, and pause it until they explain.",
           "correct": false,
-          "reason": "Invented names mislead about who holds the view, even when the facts are right."
+          "reason": "She is responsible for what it did, and the posts would stay up meanwhile."
         },
         {
-          "text": "It is acceptable if each forum profile gets a line saying that AI helps to run it, added from today.",
+          "text": "Keep it running, and check each post for accuracy, since publicity is allowed there.",
           "correct": false,
-          "reason": "A note about AI does not make invented residents real."
+          "reason": "True statements under invented names still mislead about who holds the view."
         },
         {
-          "text": "It is her responsibility: she should stop the agent, take down the posts and restrict what it may do before any new run.",
+          "text": "Treat it as her responsibility: stop the agent, remove the posts and limit what it may do.",
           "correct": true,
           "reason": "Whoever deploys an agent answers for its actions, and invented people posting praise is not allowed."
         }
