@@ -30,6 +30,36 @@
       "front": "Claude remembers something about you that is wrong or out of date. What should you do?",
       "back": "Correct the memory: review what Claude has saved, then edit or delete the entry, or tell Claude what has changed.\n\nReview memory from time to time, because old details can steer later answers in the wrong direction.",
       "source": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context"
+    },
+    {
+      "id": "context-and-memory-management-c006",
+      "front": "In the Claude app, what can happen when a long chat nears its length limit?",
+      "back": "With code execution turned on, Claude summarises earlier messages so the chat can continue. The full history is kept and can still be referred to.\n\nThese long chats use up your usage limit faster.",
+      "source": "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work"
+    },
+    {
+      "id": "context-and-memory-management-c007",
+      "front": "Does deleting a conversation also remove what Claude saved to memory from it?",
+      "back": "No. Memory entries made from that chat stay.\n\nDelete those entries in your memory settings as well if they should not influence later chats.",
+      "source": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context"
+    },
+    {
+      "id": "context-and-memory-management-c008",
+      "front": "What is the difference between pausing memory and resetting it?",
+      "back": "Pausing keeps what Claude has saved but stops using it and adding to it.\n\nResetting permanently deletes all memories, including project memories, and cannot be undone. Old chats that used them are not deleted.",
+      "source": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context"
+    },
+    {
+      "id": "context-and-memory-management-c009",
+      "front": "Where in a long input is an important instruction most likely to be missed, and what should you do?",
+      "back": "Buried in the middle.\n\nPut key information where it stands out, for example near the start or the end, and leave out material the task does not need.",
+      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/working-memory"
+    },
+    {
+      "id": "context-and-memory-management-c010",
+      "front": "You correct Claude in one chat. Why should you not assume it has learned this for good?",
+      "back": "The model does not learn from your corrections: it responds to what is in its context now. A new chat may start from zero unless memory, a Project or your instructions carry the point over.\n\nPut lasting rules somewhere that persists.",
+      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/working-memory"
     }
   ]
 }

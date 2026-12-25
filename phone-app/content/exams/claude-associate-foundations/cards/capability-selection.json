@@ -30,6 +30,36 @@
       "front": "You need deeper thinking on a logic problem and no current information. Which fits, and why?",
       "back": "Thinking (extended thinking), without web search or research. It lets Claude work through the problem and try more than one angle before answering.\n\nSearching the web adds little when the question needs no recent facts.",
       "source": "https://support.claude.com/en/articles/11095361-when-should-i-use-web-search-extended-thinking-and-research"
+    },
+    {
+      "id": "capability-selection-c006",
+      "front": "Which kinds of work call for Claude's code execution rather than a written answer alone?",
+      "back": "Analysing uploaded data, building spreadsheets with working formulas, making reports with charts and producing files such as presentations or PDFs.\n\nClaude writes and runs code in a sandbox, an isolated space, to do this.",
+      "source": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude"
+    },
+    {
+      "id": "capability-selection-c007",
+      "front": "Which sources can Research draw on besides the public web?",
+      "back": "Your connected tools, such as Gmail, Google Calendar, Google Docs and other connectors you have turned on for the chat. It can use them without asking each time, so check which are on.\n\nWeb search must be on for Research.",
+      "source": "https://support.claude.com/en/articles/11088861-use-research-on-claude"
+    },
+    {
+      "id": "capability-selection-c008",
+      "front": "You have the address of a particular web page. What lets Claude read the page itself?",
+      "back": "Web search. With it on, Claude can also fetch the content of a page from the address you give and discuss or analyse it.\n\nWithout such access it cannot see the current page: paste the text instead.",
+      "source": "https://support.claude.com/en/articles/10684626-enable-and-use-web-search"
+    },
+    {
+      "id": "capability-selection-c009",
+      "front": "Why is memory the wrong place for a document whose exact wording you will need again?",
+      "back": "Memory holds notes on topics that Claude saves from your chats, not your files.\n\nPut the document itself where Claude can read it, such as a Project's knowledge. This is advice on top of how memory works.",
+      "source": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context"
+    },
+    {
+      "id": "capability-selection-c010",
+      "front": "Why can you have many Skills turned on without all of them filling every chat?",
+      "back": "Claude loads Skills only as needed: it looks at what is available, picks the relevant ones for the task and loads their instructions.\n\nThis helps keep the context window from overloading.",
+      "source": "https://support.claude.com/en/articles/12512176-what-are-skills"
     }
   ]
 }

@@ -30,6 +30,36 @@
       "front": "A colleague wants to move to another model because \"it should be better\". How do you decide on evidence?",
       "back": "Build a small test set from your real tasks, including edge cases. Run your actual prompts on both models and compare accuracy, quality and edge cases.\n\nThen weigh the gain against speed and cost.",
       "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    },
+    {
+      "id": "model-and-effort-selection-c006",
+      "front": "Results from your current model fall a little short. What is worth adjusting before you switch models?",
+      "back": "The effort level. It trades intelligence against speed and cost, and tuning it often works better than changing the model.\n\nStart at the recommended level, then adjust it based on tests with your own cases.",
+      "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    },
+    {
+      "id": "model-and-effort-selection-c007",
+      "front": "What is the difference between the effort level and the thinking toggle in Claude?",
+      "back": "Effort sets how thorough Claude is with each response. Thinking sets whether Claude works through its reasoning in a section you can open before it answers.\n\nThey are separate settings. On some models thinking is always on.",
+      "source": "https://support.claude.com/en/articles/8664678-change-the-model-effort-and-thinking-settings"
+    },
+    {
+      "id": "model-and-effort-selection-c008",
+      "front": "How can one workflow use both a cheaper and a stronger model?",
+      "back": "Give most of the work to the cheaper model and involve the stronger one where it counts.\n\nFor example, the cheaper model does the task and passes hard decisions up, or the stronger one plans and hands bulk work to cheaper workers.",
+      "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    },
+    {
+      "id": "model-and-effort-selection-c009",
+      "front": "When should you compare models again for a task you have already set up?",
+      "back": "My advice: when the task or the material going in has changed, or a new model is a candidate.\n\nRun your real prompts and data on each, and compare accuracy, quality and edge cases against speed and cost.",
+      "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    },
+    {
+      "id": "model-and-effort-selection-c010",
+      "front": "Why check a model's context window when you choose it for very long material?",
+      "back": "The context window is all the text the model can work with at once, including its answer, and its size differs between models.\n\nA model that is good on a short sample may not hold the whole job.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/context-windows"
     }
   ]
 }
