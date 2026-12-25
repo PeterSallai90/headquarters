@@ -7,13 +7,13 @@ import org.junit.Before
 import org.junit.Test
 
 /**
- * How many times the per-skill table of #171 the ordinary pool holds: 1 for #171, 2 after #177. The next
- * parts of the larger set raise only this value.
+ * How many times the per-skill table of #171 the ordinary pool holds: 1 for #171, 2 after #177, 3 after #190.
+ * The next part of the larger set raises only this value.
  */
-internal const val ORDINARY_SETS = 2
+internal const val ORDINARY_SETS = 3
 
 /**
- * The ordinary questions of #171 and #177 as they ship in the app: what a machine can check. Facts, wording and
+ * The ordinary questions of #171, #177 and #190 as they ship in the app: what a machine can check. Facts, wording and
  * originality are checked by a second agent. The format, a reason per option and the source links are
  * checked by the tests of #167. The mock pools of #172 are not looked at here.
  *
