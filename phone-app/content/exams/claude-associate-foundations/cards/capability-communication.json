@@ -30,6 +30,36 @@
       "front": "What helps you give stakeholders a realistic expectation before a rollout?",
       "back": "Try the tool on your own real tasks, in a field where you can spot errors. Note what it did well, where it failed and which results need checking.\n\nReport both, not only the best examples.",
       "source": "https://academy.claude.com/courses/ai-fluency-for-small-businesses/ai-capabilities-and-limits"
+    },
+    {
+      "id": "capability-communication-c006",
+      "front": "Which current limits of generative AI should a short briefing for newcomers name?",
+      "back": "A knowledge cutoff, confident statements that are wrong (hallucinations), a limit to how much it can take in at once (the context window) and difficulty with complex multi-step reasoning.",
+      "source": "https://academy.claude.com/courses/ai-fluency-for-small-businesses/ai-capabilities-and-limits"
+    },
+    {
+      "id": "capability-communication-c007",
+      "front": "A sponsor asks for one number that says how good the new assistant is. What should you explain?",
+      "back": "Most uses need several measures, for example correct facts, consistency, tone and handling of private data. One number can hide a weak spot that matters.\n\nAgree the measures and test them on your own tasks.",
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    },
+    {
+      "id": "capability-communication-c008",
+      "front": "What should stakeholders know about how long an assessment of what AI can do stays valid?",
+      "back": "Not for long. The field changes quickly, so a judgment about what it can or cannot do is a picture of today.\n\nA sensible habit is to test important uses again after changes.",
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/capabilities-limitations"
+    },
+    {
+      "id": "capability-communication-c009",
+      "front": "A manager believes that a clearly written instruction guarantees the intended result. How do you put this right?",
+      "back": "Claude usually follows clear instructions well, but a gap can remain between what was meant and what arrives. It may honour the words and miss the purpose.\n\nSo state the goal too and check the result.",
+      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/steerability"
+    },
+    {
+      "id": "capability-communication-c010",
+      "front": "A stakeholder thinks generative AI only analyses or retrieves what already exists. How do you explain the difference?",
+      "back": "It creates new content, such as text, images or code, from patterns it learned. That makes it useful for drafting, and it also means a result is not automatically taken from a real source.",
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/capabilities-limitations"
     }
   ]
 }
