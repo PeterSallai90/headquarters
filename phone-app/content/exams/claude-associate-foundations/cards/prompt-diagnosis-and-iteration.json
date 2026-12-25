@@ -30,6 +30,36 @@
       "front": "A result fails one of your requirements. How do you decide what to change?",
       "back": "First find out which requirement is not met, then pick the matching fix.\n\nNot every problem is a prompt problem. For example, speed and cost can sometimes be improved more easily by choosing a different model.",
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview"
+    },
+    {
+      "id": "prompt-diagnosis-and-iteration-c008",
+      "front": "Claude's answers to the same kind of request come in a different format each time. What should you add to the prompt?",
+      "back": "An example or two of the format you want, or a precise description of it.\n\nAn inconsistent format points to the prompt leaving the shape open, so show the shape.",
+      "source": "https://claude.com/resources/articles/best-practices-for-prompt-engineering"
+    },
+    {
+      "id": "prompt-diagnosis-and-iteration-c009",
+      "front": "Why can instructions written in capitals, such as \"CRITICAL: you MUST\", backfire with newer Claude models?",
+      "back": "These models respond strongly to instructions, so forceful wording written to overcome ignored requests can now make Claude apply a rule too often.\n\nUse normal wording, such as \"Use this when...\".",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "prompt-diagnosis-and-iteration-c010",
+      "front": "Claude gets facts about recent or local matters wrong. Why does wording the request more forcefully not help, and what does?",
+      "back": "The knowledge is missing: it comes from training data, stops at a cutoff date and is thin on local or niche topics. Stronger wording adds no facts.\n\nSupply the material yourself, or give Claude a way to get it, such as web search.",
+      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/knowledge"
+    },
+    {
+      "id": "prompt-diagnosis-and-iteration-c011",
+      "front": "Claude jumps to a weak conclusion on an analysis with several steps. Which change to your request can help?",
+      "back": "Ask it to reason through the steps before answering, and name the factors it should consider, or turn on thinking where available.\n\nReading the reasoning also shows you where it goes wrong.",
+      "source": "https://claude.com/resources/articles/best-practices-for-prompt-engineering"
+    },
+    {
+      "id": "prompt-diagnosis-and-iteration-c012",
+      "front": "You changed a prompt and the next answer looks better. Why is that not yet proof the change helped?",
+      "back": "One answer can be luck, and a change that helps one case can harm others.\n\nRun several realistic cases, including edge cases and ones that worked before, and compare them against your success criteria.",
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
     }
   ]
 }

@@ -30,6 +30,36 @@
       "front": "When you add examples to a prompt, what makes them good examples?",
       "back": "They are relevant (close to your real case), diverse (they cover edge cases, so Claude does not copy an accidental pattern) and clearly marked (for example in <example> tags), so Claude does not read them as instructions.\n\nExamples are a strong way to steer format, tone and structure.",
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "prompt-construction-c006",
+      "front": "What does giving Claude a role at the start of a prompt change?",
+      "back": "It focuses Claude's behaviour and tone on your use case, and even one sentence makes a difference.\n\nMy advice: a role does not replace the facts of your task. Keep it broad enough that Claude can still help.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "prompt-construction-c007",
+      "front": "Which facts about the purpose of a work task should your first request give, because Claude cannot know them by itself?",
+      "back": "Why you need it and what problem you are solving, who it is for, how the result will be used and why any limits exist.\n\nWith this, Claude can aim at your goal instead of guessing at a generic one.",
+      "source": "https://claude.com/resources/articles/best-practices-for-prompt-engineering"
+    },
+    {
+      "id": "prompt-construction-c008",
+      "front": "When is it worth adding an example to a prompt instead of only describing what you want?",
+      "back": "When the format is easier to show than to describe, when you need a particular tone or style, when there are subtle conventions, or when plain instructions have not given consistent results.\n\nStart with one example and add more only if needed.",
+      "source": "https://claude.com/resources/articles/best-practices-for-prompt-engineering"
+    },
+    {
+      "id": "prompt-construction-c009",
+      "front": "Why ask Claude to pull out the relevant quotes from a long document before it does the task?",
+      "back": "It helps Claude concentrate on the parts that matter and ignore the rest of the document.\n\nExample: \"First quote the passages about notice periods, then summarise our options from those quotes.\"",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "prompt-construction-c010",
+      "front": "Is a longer prompt that uses every prompting technique a better prompt?",
+      "back": "No. Choose the techniques that address your actual difficulty.\n\nStart simple and clear, add only what is needed, and test each addition to see whether the results really improve.",
+      "source": "https://claude.com/resources/articles/best-practices-for-prompt-engineering"
     }
   ]
 }
