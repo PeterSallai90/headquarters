@@ -30,6 +30,36 @@
       "front": "How should you maintain a standing instruction file such as CLAUDE.md in Claude Code?",
       "back": "Update it when conventions or tools change, skim it regularly and delete what is stale or what the team does not follow.\n\nKeep it short. Outdated instructions are worse than none.",
       "source": "https://support.claude.com/en/articles/14553240-give-claude-context-claude-md-and-better-prompts"
+    },
+    {
+      "id": "configuration-lifecycle-and-degradation-c007",
+      "front": "Why can correcting an outdated fact in a chat leave your project using it again later?",
+      "back": "The correction does not replace what is stored. An old file in the project knowledge or an old detail in memory can still feed later chats.\n\nReplace the file, and tell Claude which remembered detail has changed.",
+      "source": "https://academy.claude.com/courses/claude-101/introduction-to-projects"
+    },
+    {
+      "id": "configuration-lifecycle-and-degradation-c008",
+      "front": "Why can adding a new Skill make a setup that worked before behave worse?",
+      "back": "Its description may be too broad, so it starts for requests that belonged to other Skills, or it may clash with them. Test a new Skill together with the ones already in use.",
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise"
+    },
+    {
+      "id": "configuration-lifecycle-and-degradation-c009",
+      "front": "What can go wrong when more and more Skills are active at the same time?",
+      "back": "Their names and descriptions compete for Claude's attention, so it may pick the wrong Skill or miss a relevant one. Keep the set focused on what the role needs.",
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise"
+    },
+    {
+      "id": "configuration-lifecycle-and-degradation-c010",
+      "front": "A colleague shared a Skill with you and later changes it. What happens on your side?",
+      "back": "You get the updated version the next time you use it, without doing anything. So your results can change although you edited nothing. Ask the owner what changed.",
+      "source": "https://support.claude.com/en/articles/12512180-use-skills-in-claude"
+    },
+    {
+      "id": "configuration-lifecycle-and-degradation-c011",
+      "front": "Your setup is unchanged, but answers that rely on Claude's own knowledge have become outdated. What is the cause and the remedy?",
+      "back": "Training knowledge is frozen at a cutoff date while the world moves on.\n\nSupply the current information yourself, for example as a document, or let Claude search for it.",
+      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/knowledge"
     }
   ]
 }

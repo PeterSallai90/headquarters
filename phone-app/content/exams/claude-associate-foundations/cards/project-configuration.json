@@ -30,6 +30,36 @@
       "front": "You have a client's background files, a house tone and a fixed way to build the weekly status report. Where does each go?",
       "back": "Files: project knowledge.\n\nTone for all work in that project: project instructions.\n\nThe method for the report: a Skill, which can be used together with the project.",
       "source": "https://academy.claude.com/courses/claude-101/working-with-skills"
+    },
+    {
+      "id": "project-configuration-c006",
+      "front": "On a shared project, what can a member with \"Can view\" do, and what needs \"Can edit\"?",
+      "back": "\"Can view\": see the contents, knowledge and instructions, and chat in the project.\n\n\"Can edit\": also change the instructions and knowledge.",
+      "source": "https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects"
+    },
+    {
+      "id": "project-configuration-c007",
+      "front": "A project is finished. How does archiving it differ from deleting it?",
+      "back": "Archiving puts it out of the way and keeps its knowledge, members and permissions, so you can bring it back.\n\nDeleting is permanent: chats, files and instructions cannot be restored.",
+      "source": "https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects"
+    },
+    {
+      "id": "project-configuration-c008",
+      "front": "Can you give Claude background by writing it in a project's name and description?",
+      "back": "No. Claude does not have access to these details. Put background that Claude should use into the project knowledge, and rules for how to work into the project instructions.",
+      "source": "https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects"
+    },
+    {
+      "id": "project-configuration-c009",
+      "front": "Which signs show that a piece of work deserves its own project?",
+      "back": "It comes back regularly, for example every week. It takes more than one conversation to finish. It goes on over time and builds on the same notes, files and earlier work.",
+      "source": "https://academy.claude.com/courses/claude-101/introduction-to-projects"
+    },
+    {
+      "id": "project-configuration-c010",
+      "front": "When you share a project with colleagues, do they get to see your chats in it?",
+      "back": "Sharing gives them the project's instructions and files. Each person's chats stay private unless that person shares them.\n\nSo anything the others should know belongs in the knowledge.",
+      "source": "https://academy.claude.com/tutorials/claude-for-nonprofits-data-handling-and-your-ai-use-policy"
     }
   ]
 }
