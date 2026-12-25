@@ -120,50 +120,50 @@
       "select": 1,
       "options": [
         {
-          "text": "Put a short dated note of the choice and the reasons for it into the Project's knowledge.",
+          "text": "Add a short note of the choice and its reasons to the Project's knowledge.",
           "correct": true,
           "reason": "Members' chats stay private, while project knowledge is there for the whole project."
         },
         {
-          "text": "Tell the colleague to search the project for her chat, where the reasoning is set out in full.",
+          "text": "Share her chat with the team, and pin its link in the Project's description.",
           "correct": false,
-          "reason": "Her chat is private unless she shares it."
+          "reason": "People could read it, but Claude in a new chat would still not have the decision."
         },
         {
-          "text": "Ask Claude in her chat to remember the choice for everyone who works in this project from now on.",
+          "text": "Tell Claude in her own chat to remember the choice for this Project from now on.",
           "correct": false,
-          "reason": "A request inside one private chat does not put the decision where colleagues' chats draw from."
+          "reason": "What Claude picks up for her does not become knowledge that colleagues' chats draw on."
         },
         {
-          "text": "Rewrite the project instructions so that they hold the whole discussion with the caterers, in case questions come up.",
+          "text": "Send the team a summary of the choice, for each to paste in when it matters.",
           "correct": false,
-          "reason": "Instructions are for how to work, and a long discussion there would bury the one decision."
+          "reason": "Later chats would know only when someone remembers to paste it."
         }
       ],
       "source": "https://support.claude.com/en/articles/9519189-manage-project-visibility-and-sharing"
     },
     {
       "id": "project-configuration-q007",
-      "scenario": "A policy team's Project on a paid plan has grown over two years. After the latest upload a note appeared saying that the project now searches its files to answer. Answers are still accurate, the files are current and well named, and all belong to the same work. A colleague suggests splitting the Project in two. What is sensible?",
+      "scenario": "A policy team's Project on a paid plan has grown over two years. After the latest upload a note appeared saying that the project now searches its files to answer. Answers are still accurate, the files are current and well named, and questions often draw on both years. A colleague is worried and asks for something to be done. What is sensible?",
       "select": 1,
       "options": [
         {
-          "text": "Split it by year so that each half fits without searching, and copy the shared files into both.",
+          "text": "Keep one Project, and add an index file summarising each document to guide the search.",
+          "correct": false,
+          "reason": "Answers are already accurate, so this adds a file that someone has to keep up to date."
+        },
+        {
+          "text": "Keep one Project, and move older minutes out until the note goes, to keep the focus.",
+          "correct": false,
+          "reason": "Questions draw on both years, and the note reports a mode, not a fault."
+        },
+        {
+          "text": "Split it into two Projects by year, each with its own copy of the shared reference files.",
           "correct": false,
           "reason": "Splitting breaks up related material and creates copies to maintain."
         },
         {
-          "text": "Delete older files until the note disappears, after saving them to the team's archive.",
-          "correct": false,
-          "reason": "The files are current and needed, and the mode is not a fault."
-        },
-        {
-          "text": "Merge the files into a few very long documents so that the project has fewer items to search.",
-          "correct": false,
-          "reason": "Long merged files lose the clear names that help retrieval."
-        },
-        {
-          "text": "Keep it as one Project and carry on, naming a document in questions when useful.",
+          "text": "Carry on with the Project as it is, and name a document in a question when that helps.",
           "correct": true,
           "reason": "The search mode switches on by itself to hold more, and nothing shows a problem to fix."
         }

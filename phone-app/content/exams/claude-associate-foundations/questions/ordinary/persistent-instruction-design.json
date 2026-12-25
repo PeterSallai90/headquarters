@@ -181,85 +181,85 @@
       "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
     },
     {
-      "id": "persistent-instruction-design-q009",
-      "scenario": "A clinic's Project instructions say \"Never use abbreviations\". Claude still writes \"appt\" in text-message reminders now and then, and elsewhere expands well-known names like NHS clumsily. The real concern is that many patients read in a second language and misread clinical and office shorthand. Which revision of the instruction is best?",
+      "id": "persistent-instruction-design-q013",
+      "scenario": "A charity's Project for trainee fundraisers says \"Help staff with their appeal letters.\" Some trainees get their letter rewritten from top to bottom, others get a few remarks. The team lead wants trainees to become better writers, and each will go on using the Project for every draft. The letters are checked by a mentor before they are sent. Which change to the instructions is best?",
       "select": 1,
       "options": [
         {
-          "text": "\"Use NO abbreviations of any kind, including in text messages. This is extremely important and permits no exceptions.\"",
+          "text": "Ask Claude to rewrite each letter in full, and then explain every change it has made.",
           "correct": false,
-          "reason": "More force repeats the blunt rule and makes the clumsy expansions worse."
+          "reason": "Trainees would receive finished text, so reading the explanations replaces practising."
         },
         {
-          "text": "\"Do not use abbreviations such as appt, pt, dept, rx, hr, min, ref, or approx in anything.\"",
+          "text": "Add two strong appeal letters, so that Claude knows the standard to help trainees reach.",
           "correct": false,
-          "reason": "A list covers only what was thought of and says nothing about well-known names."
+          "reason": "A standard does not say whether to rewrite or to comment."
         },
         {
-          "text": "\"Check each draft for abbreviations before finishing and replace every one you find with the full words.\"",
+          "text": "Tell trainees to write \"comments only\" at the top of each draft they paste into a chat.",
           "correct": false,
-          "reason": "Checking applies the same rule without saying which shorthand matters."
+          "reason": "A need that applies to every chat belongs in the instructions, not in each person's memory."
         },
         {
-          "text": "\"Patients often read in a second language, so write out any shorthand they might misread; widely known names may stay.\"",
+          "text": "Ask Claude to point out the main weaknesses and why, and leave the rewriting to the trainee.",
           "correct": true,
-          "reason": "The reason lets Claude judge the cases, both the ones it missed and the ones it over-applied."
+          "reason": "Saying which action is wanted removes the guesswork, and this one keeps the writing practice with the trainee."
         }
       ],
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
     },
     {
       "id": "persistent-instruction-design-q010",
-      "scenario": "A consultant writes for British clients and keeps asking Claude, in chat after chat and across several projects and none, to use British spelling and day-month dates. She has no other wish that differs between her pieces of work. Where should she put this so that she stops repeating it?",
+      "scenario": "A consultant writes for British clients and keeps asking Claude, in chat after chat, for British spelling and day-month dates. Some of the chats sit in client Projects and many in none. She has no other wish that differs between pieces of work, and no client wants anything else. Where should she put this so that she stops repeating it?",
       "select": 1,
       "options": [
         {
-          "text": "In the instructions of each project, added again whenever she opens a new one for a client.",
+          "text": "In a short note copied into the instructions of each client Project.",
           "correct": false,
-          "reason": "Chats outside projects would still lack it, and new projects need it repeated."
+          "reason": "Her many chats outside Projects would still lack it."
         },
         {
-          "text": "In a custom Skill for British style that she turns on and asks for by name when writing.",
+          "text": "In a Skill on British style, for Claude to load when writing calls for it.",
           "correct": false,
-          "reason": "A simple preference that always applies needs no on-demand package."
+          "reason": "A Skill is for behaviour wanted on demand, while this applies all the time."
         },
         {
-          "text": "In Instructions for Claude, the account-wide box in her settings.",
+          "text": "In the Instructions for Claude box in her account settings.",
           "correct": true,
-          "reason": "Account-wide instructions apply to all her conversations."
+          "reason": "Instructions there are applied to all of her conversations."
         },
         {
-          "text": "In a short file that she uploads to whichever chat or project she is about to write in.",
+          "text": "In a message asking Claude to remember it and use it from then on.",
           "correct": false,
-          "reason": "That repeats the work in another form."
+          "reason": "The settings box is the place made for account-wide wishes, and does not depend on what gets remembered."
         }
       ],
       "source": "https://support.claude.com/en/articles/10185728-use-claude-s-personalization-features"
     },
     {
-      "id": "persistent-instruction-design-q011",
-      "scenario": "A museum's Project drafts wall labels. Its instructions say \"Don't use jargon and don't be academic\", yet drafts still use words like \"iconography\", and after a colleague added more banned words they became flat and childish. Visitors are mostly families on a short visit. Which rewrite of the instruction is most likely to work?",
+      "id": "persistent-instruction-design-q012",
+      "scenario": "A housing officer has written the instructions for her team's Project. They speak of \"red cases\", \"the usual holding reply\" and \"the Friday rule\". Her own trial chats give good drafts, although she often types in a detail as she goes. Two new officers will start using the Project on Monday, and she has an hour before then. Which check of the instructions is most useful?",
       "select": 1,
       "options": [
         {
-          "text": "\"Don't use jargon, academic words, long sentences, passive verbs or specialist terms. Don't sound like a textbook.\"",
+          "text": "Ask Claude which terms in them are unclear, and define each one that it names.",
           "correct": false,
-          "reason": "More prohibitions still do not describe the text that is wanted."
+          "reason": "Claude may read an unexplained term wrongly without noticing that it is unclear."
         },
         {
-          "text": "\"Write for a curious twelve-year-old reading while standing: everyday words, and explain any art term you need.\"",
+          "text": "Have someone from another team work a sample case from them, and note each guess.",
           "correct": true,
-          "reason": "Saying what to do and who reads gives a target that a list of bans cannot."
+          "reason": "A reader without her background meets the gaps that Claude and the new officers would meet."
         },
         {
-          "text": "\"Avoid every word on the attached list of banned terms, and check each label against it before finishing.\"",
+          "text": "Compare her recent trial drafts with the replies sent, and fix what differs.",
           "correct": false,
-          "reason": "A longer list misses new terms and has already made the drafts flat."
+          "reason": "She supplied what was missing as she typed, so those drafts hide the gaps."
         },
         {
-          "text": "\"Keep each label under fifty words, since short labels leave no room for academic language.\"",
+          "text": "Have her manager, who knows the work, read them and mark anything outdated.",
           "correct": false,
-          "reason": "A short text can still be full of specialist words."
+          "reason": "A reader who knows the terms checks the content, not whether others can follow it."
         }
       ],
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"

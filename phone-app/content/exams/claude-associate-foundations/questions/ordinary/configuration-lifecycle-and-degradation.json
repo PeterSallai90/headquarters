@@ -116,56 +116,56 @@
     },
     {
       "id": "configuration-lifecycle-and-degradation-q010",
-      "scenario": "Over a year an office manager has switched on every Skill colleagues recommended, more than thirty in all. Lately Claude picks a grant-report Skill for minutes of meetings, or uses none where one should apply. She uses five of them in her work, the Skills have not been edited, and each does well when she asks for it by name. What should she do?",
+      "scenario": "Over a year an office manager has switched on every Skill colleagues recommended, more than thirty in all. Lately Claude picks a grant-report Skill for meeting minutes, or uses none where one should apply. The five she needs were written by colleagues, who rely on them as they are, and each works well when she names it. What should she do?",
       "select": 1,
       "options": [
         {
-          "text": "Switch off the Skills she does not use in her own list, and then try her usual requests again to see what is picked.",
+          "text": "Switch off the ones she does not use, and then try her usual requests again.",
           "correct": true,
           "reason": "Each active description competes for attention, and too many make the choice unreliable."
         },
         {
-          "text": "Rewrite the instructions inside the five Skills she uses, adding more detail about how to carry out each task.",
+          "text": "Ask the authors to sharpen the descriptions of her five, saying when each applies.",
           "correct": false,
-          "reason": "They work when called, so their inner instructions are not the fault."
+          "reason": "The crowd of unused Skills would remain, and others rely on the five as they are."
         },
         {
-          "text": "Name the Skill in every request from now on and leave all of them switched on for colleagues' sake.",
+          "text": "Ask the authors to merge overlapping Skills, so that fewer compete with each other.",
           "correct": false,
-          "reason": "It works around the cause, and her switches affect only her own list."
+          "reason": "That changes what colleagues rely on, when her own switches already solve it."
         },
         {
-          "text": "Delete all the Skills and write her five again from scratch, testing each one before adding the next.",
+          "text": "Name the Skill she wants in each request, which has worked whenever she has done it.",
           "correct": false,
-          "reason": "The five themselves work, so rebuilding them is wasted effort."
+          "reason": "It works around the cause and has to be remembered every time."
         }
       ],
       "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise"
     },
     {
       "id": "configuration-lifecycle-and-degradation-q011",
-      "scenario": "A grants team's Project drafts eligibility replies. It works well now. Last year it drifted for weeks before an applicant noticed: policies, files and the model change several times a year, never on a fixed date. The team lead has one spare hour a month. Which habit would catch the next decline earliest?",
+      "scenario": "A grants team's Project drafts eligibility replies and works well now. Last year it drifted for weeks before an applicant noticed. Colleagues update policy files without saying, the model changes, and some kinds of enquiry arrive only once or twice a year. The team lead has one spare hour a month. Which habit would catch the next decline earliest?",
       "select": 1,
       "options": [
         {
-          "text": "Read a few of the month's newest replies and note any that sound odd or out of date.",
+          "text": "Check a random sample of the month's replies against current policy, and log the errors.",
           "correct": false,
-          "reason": "Plausible wrong replies do not sound odd, and changing cases give no baseline."
+          "reason": "A small random sample will often hold none of the rare kinds."
         },
         {
-          "text": "Ask staff to report any poor reply as they see it, and review the reports at the monthly meeting.",
+          "text": "Ask staff to flag doubtful replies, and go through every flag in the monthly hour.",
           "correct": false,
-          "reason": "That is how the last decline went unnoticed for weeks."
+          "reason": "Plausible wrong replies are easily passed, which is how the last decline went unnoticed."
         },
         {
-          "text": "Rewrite the project instructions each month so that they do not fall behind the current policies.",
+          "text": "Test a few enquiries after each file change, using the parts that were edited.",
           "correct": false,
-          "reason": "Rewriting without testing does not show whether replies are right, and can add faults."
+          "reason": "She is not told of the changes, and the model can shift without any file changing."
         },
         {
-          "text": "Run the same saved set of past enquiries every month and compare the replies with agreed answers.",
+          "text": "Run one saved set of enquiries each month, and compare the replies with agreed answers.",
           "correct": true,
-          "reason": "A fixed set rerun regularly shows drift before someone outside notices."
+          "reason": "A fixed set, covering rare kinds too, shows drift before someone outside notices."
         }
       ],
       "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise"
