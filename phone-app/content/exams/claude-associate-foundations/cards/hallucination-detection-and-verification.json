@@ -58,7 +58,7 @@
     {
       "id": "hallucination-detection-and-verification-c011",
       "front": "How can you test whether Claude treats two opposing positions on a question fairly?",
-      "back": "Ask for the same thing once from each side and compare the two answers: depth of analysis, willingness to engage and strength of evidence.\n\nA detailed case for one side and a thin list for the other is a sign of bias. Anthropic tests its models for political bias with paired prompts like this.",
+      "back": "Ask for the same thing once from each side, in two separate chats, and compare the two answers: depth of analysis, willingness to engage and strength of evidence.\n\nA detailed case for one side and a thin list for the other is a sign of bias. Anthropic tests its models for political bias with paired prompts like this.",
       "source": "https://www.anthropic.com/research/political-even-handedness"
     }
   ]

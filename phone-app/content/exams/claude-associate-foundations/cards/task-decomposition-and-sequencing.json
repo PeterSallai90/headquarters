@@ -58,7 +58,7 @@
     {
       "id": "task-decomposition-and-sequencing-c012",
       "front": "A piece of work is too big for one request. When do follow-ups serve, when separate staged prompts, and when a Project?",
-      "back": "Follow-ups: you steer and refine step by step in the same conversation.\n\nStaged prompts: the work splits into steps, each with one job, and you want to check a result before the next step uses it.\n\nProject (my advice): the work runs over several chats that need the same documents and instructions.",
+      "back": "Follow-ups (my advice): a first answer needs steering or refining, so you go on in the same conversation.\n\nStaged prompts: the work splits into steps, each prompt does one job and its result feeds the next. Check it before it goes on.\n\nProject (my advice): the work runs over several chats that need the same documents and instructions.",
       "source": "https://claude.com/resources/articles/best-practices-for-prompt-engineering"
     }
   ]
