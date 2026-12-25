@@ -31,18 +31,24 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import app.headquarters.mobile.core.exam.ExamModel
 import app.headquarters.mobile.core.exam.ExamScreen
 import app.headquarters.mobile.core.exam.ReportDialog
 import app.headquarters.mobile.core.exam.ReportRow
+
+/** As many as the note takes. */
+private const val MAX_SHOWN = 500
 
 /** "Report", or "Reported" for an item with a report; both open its note. */
 @Composable
@@ -66,22 +72,36 @@ internal fun ReportNote(note: ReportDialog, exam: ExamModel) {
             TextButton(onClick = exam::cancelReport) { Text("Cancel") }
             Button(onClick = exam::saveReport) { Text("Save") }
         }
+        // Above what scrolls, so a failure is seen however long the note is.
+        Notice(note.error)
         Column(
             Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Notice(note.error)
+            // The field keeps its own cursor, which stays put when the note takes less than was typed.
+            var field by remember { mutableStateOf(TextFieldValue(note.note)) }
             OutlinedTextField(
-                value = note.note,
-                onValueChange = exam::setReportNote,
+                value = field,
+                onValueChange = { next ->
+                    exam.setReportNote(next.text)
+                    field = keptOf(next, exam.state.value.reportDialog?.note ?: next.text)
+                },
                 label = { Text("Note (optional)") },
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 modifier = Modifier.fillMaxWidth(),
             )
-            Text("At most 500 characters. Write nothing private.", style = MaterialTheme.typography.bodySmall)
+            val limit = if (note.note.length < MAX_SHOWN) "At most 500 characters." else "The note is full (500 characters)."
+            Text("$limit Write nothing private.", style = MaterialTheme.typography.bodySmall)
             if (note.saved) OutlinedButton(onClick = exam::removeReport) { Text("Remove") }
         }
     }
+}
+
+/** [typed] as far as the note took it: the cursor ends behind what got in. */
+private fun keptOf(typed: TextFieldValue, kept: String): TextFieldValue {
+    if (kept == typed.text) return typed
+    val cursor = typed.selection.end - (typed.text.length - kept.length)
+    return TextFieldValue(kept, TextRange(cursor.coerceIn(0, kept.length)))
 }
 
 /** "Reported items": ids, dates and notes, never the text of an item. */
@@ -99,8 +119,7 @@ internal fun ReportsPage(screen: ExamScreen.Reports, notice: String?, exam: Exam
             exam.removeFromList(row.examId, row.id)
         }
     }
-    ListPage("Reported items", exam::back) {
-        item { Notice(notice) }
+    ListPage("Reported items", exam::back, above = { Notice(notice) }) {
         if (screen.rows.isEmpty()) {
             item { Text("Nothing is reported.") }
         } else {

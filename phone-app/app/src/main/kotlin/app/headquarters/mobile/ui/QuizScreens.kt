@@ -182,16 +182,19 @@ internal fun QuestionPage(
         Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
+        // With a large font the buttons move below, so no word of the title is broken.
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Column(Modifier.align(Alignment.CenterVertically)) {
                 Text(
                     "Question ${question.position} of ${question.total}",
                     style = MaterialTheme.typography.titleMedium,
                 )
                 TimeLeft(question.timeLeft)
             }
-            if (question.explained) ReportButton(id, question.reported, exam)
-            TextButton(onClick = exam::back) { Text("Leave") }
+            Row(Modifier.align(Alignment.CenterVertically), verticalAlignment = Alignment.CenterVertically) {
+                if (question.explained) ReportButton(id, question.reported, exam)
+                TextButton(onClick = exam::back) { Text("Leave") }
+            }
         }
         Notice(notice)
         // Each question starts at its top.

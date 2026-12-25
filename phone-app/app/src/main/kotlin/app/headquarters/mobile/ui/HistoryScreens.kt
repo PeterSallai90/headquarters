@@ -71,6 +71,7 @@ internal fun ListPage(
     title: String,
     onBack: () -> Unit,
     below: @Composable () -> Unit = {},
+    above: @Composable () -> Unit = {},
     content: LazyListScope.() -> Unit,
 ) {
     BackHandler(onBack = onBack)
@@ -82,6 +83,7 @@ internal fun ListPage(
             Text(title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
             TextButton(onClick = onBack) { Text("Back") }
         }
+        above()
         LazyColumn(
             Modifier.weight(1f).fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(8.dp),
