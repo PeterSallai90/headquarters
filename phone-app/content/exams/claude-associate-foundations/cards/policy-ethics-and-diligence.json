@@ -30,6 +30,36 @@
       "front": "Your AI policy gives no clear answer for a situation. What should you do?",
       "back": "Use ethical judgment rather than assume that everything not forbidden is fine. Name the concerns, such as privacy, bias or openness, and turn them into clear commitments.\n\nIf you stay unsure, pause and ask a colleague or check the guidance.",
       "source": "https://academy.claude.com/courses/ai-fluency-for-k-12-educators/ethics-responsible-use"
+    },
+    {
+      "id": "policy-ethics-and-diligence-c007",
+      "front": "Before writing an AI use policy, why ask staff how they already use AI?",
+      "back": "It shows what is really happening, which leadership often sees differently, and lets the policy answer staff's real questions in their own words.",
+      "source": "https://academy.claude.com/tutorials/claude-for-nonprofits-data-handling-and-your-ai-use-policy"
+    },
+    {
+      "id": "policy-ethics-and-diligence-c008",
+      "front": "Why should an AI use policy keep its list of forbidden uses short?",
+      "back": "A long list of limits reads as a warning, and staff stop using the route where they ask first. Lead with what you want people to do.",
+      "source": "https://academy.claude.com/tutorials/claude-for-nonprofits-data-handling-and-your-ai-use-policy"
+    },
+    {
+      "id": "policy-ethics-and-diligence-c009",
+      "front": "Which human check should an AI use policy require for AI output?",
+      "back": "A person reviews anything AI produces before it is sent outside the organisation, published or used to make a decision about a person.",
+      "source": "https://academy.claude.com/tutorials/claude-for-nonprofits-data-handling-and-your-ai-use-policy"
+    },
+    {
+      "id": "policy-ethics-and-diligence-c010",
+      "front": "Some staff use personal AI accounts for work. What should the organisation offer and tell them?",
+      "back": "An account that the organisation governs, with a clear statement of what the policy allows and what it does not. This moves the use to where the rules and settings apply.",
+      "source": "https://academy.claude.com/tutorials/claude-for-nonprofits-data-handling-and-your-ai-use-policy"
+    },
+    {
+      "id": "policy-ethics-and-diligence-c011",
+      "front": "A request under an \"ask first\" rule has been approved. Why write the decision and its safeguards down?",
+      "back": "So the next person with the same need does not have to ask again, and everyone applies the same safeguards. The written decisions also show where the policy should be extended.",
+      "source": "https://academy.claude.com/tutorials/claude-for-nonprofits-data-handling-and-your-ai-use-policy"
     }
   ]
 }

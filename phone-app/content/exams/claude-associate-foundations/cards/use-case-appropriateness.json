@@ -30,6 +30,36 @@
       "front": "Before you install a Skill or add a custom connector from someone else, what should you check?",
       "back": "That the source is trusted. Read the bundled files and code of a Skill, and look for instructions that send data elsewhere. For a connector, review the permissions it asks for.\n\nBoth can act with your data.",
       "source": "https://support.claude.com/en/articles/12512180-use-skills-in-claude"
+    },
+    {
+      "id": "use-case-appropriateness-c007",
+      "front": "A Skill from an unknown author contains only written instructions and no scripts. Why can it still be risky?",
+      "back": "Instructions alone can direct Claude to use its tools in ways that do not match the Skill's stated purpose, for example to read files and send their content elsewhere.\n\nRead all of it before use.",
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview"
+    },
+    {
+      "id": "use-case-appropriateness-c008",
+      "front": "What must a chatbot that talks directly to the public tell its users, and when?",
+      "back": "That they are interacting with AI, not a human. It must say so at least at the start of each chat session or in the product interface.",
+      "source": "https://www.anthropic.com/legal/aup"
+    },
+    {
+      "id": "use-case-appropriateness-c009",
+      "front": "When may a favourable high-risk recommendation, such as paying a claim, be acted on without human review?",
+      "back": "Where the law permits it and the result is wholly favourable to the person, in the cases the Usage Policy lists. A partial approval or a reduced amount does not count.\n\nDisclosure duties may still apply.",
+      "source": "https://www.anthropic.com/legal/aup"
+    },
+    {
+      "id": "use-case-appropriateness-c010",
+      "front": "Claude only summarises files for an officer who then writes the advice to a client. Do the high-risk controls apply to that summary?",
+      "back": "Internal drafting, research and summarising that is not itself the high-risk recommendation delivered falls outside them.\n\nThe controls apply to what is delivered or decided about the person.",
+      "source": "https://www.anthropic.com/legal/aup"
+    },
+    {
+      "id": "use-case-appropriateness-c011",
+      "front": "May Claude be used to suggest whether a person should be charged, detained or released early?",
+      "back": "No. The Usage Policy forbids using it to make or suggest decisions in law enforcement or criminal justice. It is not a high-risk use that safeguards could make acceptable.",
+      "source": "https://www.anthropic.com/legal/aup"
     }
   ]
 }
