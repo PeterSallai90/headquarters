@@ -58,7 +58,7 @@
     {
       "id": "connector-and-knowledge-management-c010",
       "front": "Claude fetched data through a Google connector into a chat. How can you delete that retrieved data?",
-      "back": "Delete the chat. Data retrieved through these connectors is kept together with its chat, so deleting the chat deletes it.\n\nThe original stays in Gmail, Calendar or Drive.",
+      "back": "Delete the chat. Data retrieved through these connectors is kept together with its chat, so deleting the chat deletes it.\n\nIn Claude Duet, information Claude already read can also stay in your tasks and memory. My advice: check your memory in any case.\n\nThe original stays in Gmail, Calendar or Drive.",
       "source": "https://support.claude.com/en/articles/10166901-use-google-workspace-connectors"
     }
   ]

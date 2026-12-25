@@ -50,15 +50,15 @@
       "source": "https://www.anthropic.com/legal/aup"
     },
     {
-      "id": "use-case-appropriateness-c010",
-      "front": "Claude only summarises files for an officer who then writes the advice to a client. Do the high-risk controls apply to that summary?",
-      "back": "Internal drafting, research and summarising that is not itself the high-risk recommendation delivered falls outside them.\n\nThe controls apply to what is delivered or decided about the person.",
-      "source": "https://www.anthropic.com/legal/aup"
-    },
-    {
       "id": "use-case-appropriateness-c011",
       "front": "May Claude be used to suggest whether a person should be charged, detained or released early?",
       "back": "No. The Usage Policy forbids using it to make or suggest decisions in law enforcement or criminal justice. It is not a high-risk use that safeguards could make acceptable.",
+      "source": "https://www.anthropic.com/legal/aup"
+    },
+    {
+      "id": "use-case-appropriateness-c012",
+      "front": "You set up an AI agent that acts through tools or a browser. Who must make sure its actions follow Anthropic's Usage Policy?",
+      "back": "You, as the person who builds or deploys it. The Usage Policy makes users responsible for what their agents do through tools, browsers and connected systems.\n\nMy advice: give the agent only the tools its task needs, and decide beforehand which actions wait for a person's approval.",
       "source": "https://www.anthropic.com/legal/aup"
     }
   ]

@@ -59,7 +59,7 @@
       "id": "configuration-lifecycle-and-degradation-c014",
       "front": "Your role at work has changed, but new chats outside any project still assume the old one. Which standing text that you wrote yourself should you check?",
       "back": "Your Instructions for Claude in settings. What you put there applies to all your conversations, so an old role stays in force until you edit it.\n\nAlso check what memory holds about your role.",
-      "source": "https://support.claude.com/en/articles/10185728-understanding-claude-s-personalization-features"
+      "source": "https://support.claude.com/en/articles/10185728-use-claude-s-personalization-features"
     }
   ]
 }
