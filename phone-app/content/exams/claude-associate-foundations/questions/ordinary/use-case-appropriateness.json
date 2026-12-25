@@ -293,14 +293,14 @@
       "select": 1,
       "options": [
         {
-          "text": "A qualified person reviews it before it reaches her, and she is told AI was used.",
+          "text": "A qualified person reviews it before the resident gets it, and AI use is disclosed.",
           "correct": true,
           "reason": "It is a new health recommendation to a person who may rely on it."
         },
         {
-          "text": "A nurse answers her questions after she has read it, and she is told AI was used.",
+          "text": "A nurse answers questions once the resident has read it, and AI use is disclosed.",
           "correct": false,
-          "reason": "Review has to happen before the advice reaches her, not only if she asks."
+          "reason": "Review has to happen before the advice arrives, not only if the resident asks."
         },
         {
           "text": "A qualified person reviews the first such answers, then samples them if they are sound.",
@@ -308,7 +308,7 @@
           "reason": "Each high-risk recommendation needs review, not only the early ones."
         },
         {
-          "text": "The text says AI wrote it, and asks her to see the doctor before changing anything.",
+          "text": "The text says AI wrote it, and advises seeing the doctor before changing anything.",
           "correct": false,
           "reason": "Disclosure and a warning do not replace review by a qualified person."
         }

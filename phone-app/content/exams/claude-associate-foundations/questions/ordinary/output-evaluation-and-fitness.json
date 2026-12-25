@@ -238,7 +238,7 @@
     },
     {
       "id": "output-evaluation-and-fitness-q015",
-      "scenario": "A director asks a regional analyst how the typical branch scores on satisfaction, with every branch counting the same, for a comparison of branch managers. Claude reports 82 per cent, the average of the four branch percentages. Each percentage matches the survey export, though one branch had twenty replies and another nine hundred. What should she do?",
+      "scenario": "A director asks a regional analyst for the average branch score on satisfaction, with every branch counting the same, for a comparison of branch managers. Claude reports 82 per cent, the average of the four branch percentages. Each percentage matches the survey export, though one branch had twenty replies and another nine hundred. What should she do?",
       "select": 1,
       "options": [
         {
@@ -254,7 +254,7 @@
         {
           "text": "Report the median of the four branches, which one unusual branch cannot pull.",
           "correct": false,
-          "reason": "The director asked for every branch to count the same, and a median sets the end scores aside."
+          "reason": "The director asked for an average, and a median of four branches rests on the middle two."
         },
         {
           "text": "Weight each branch by its customer numbers from the sales system instead.",

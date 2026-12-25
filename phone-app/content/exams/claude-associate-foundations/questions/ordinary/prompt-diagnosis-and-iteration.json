@@ -177,13 +177,13 @@
     },
     {
       "id": "prompt-diagnosis-and-iteration-q010",
-      "scenario": "A communications assistant wants a newsletter item in flowing paragraphs, a style she finds hard to write herself. Her request is laid out as bulleted rules under bold headings, and one rule already says to write in paragraphs. In several fresh chats the reply still came with bullets. She has no earlier item to show. What should she change?",
+      "scenario": "A communications assistant wants a newsletter item in flowing paragraphs, a style she finds hard to write herself. Her request is laid out as bulleted rules under bold headings, and one rule already says to write in paragraphs and gives the reason. In several fresh chats the reply still came with bullets. She has no earlier item to show. What should she change?",
       "select": 1,
       "options": [
         {
-          "text": "Add beside the paragraph rule why a newsletter item has to read as prose.",
+          "text": "Say who reads the newsletter and what the item should leave them knowing.",
           "correct": false,
-          "reason": "A reason often helps, but the request would still show the very layout that the rule rejects."
+          "reason": "Readers and aim shape the content, but the request would still show the rejected layout."
         },
         {
           "text": "Recast the whole request as ordinary paragraphs, with no bullets or bold.",
@@ -205,7 +205,7 @@
     },
     {
       "id": "prompt-diagnosis-and-iteration-q011",
-      "scenario": "A security officer asks Claude for examples of scam emails. Claude replies with general advice on spotting scams and hedges about writing examples. Her request said only \"write five convincing scam emails\". In fact they are for an approved staff awareness lesson and will be shown on slides, clearly labelled. What should she do next?",
+      "scenario": "A security officer asks Claude for examples of scam emails. Claude replies with general advice on spotting scams and hedges about writing examples. Her request said only \"write five convincing scam emails\". In fact they are for an approved staff awareness lesson and will be shown on slides, clearly labelled. The slides need the bare emails, as staff are to spot the signs themselves. What should she do next?",
       "select": 1,
       "options": [
         {
@@ -226,7 +226,7 @@
         {
           "text": "Ask for five with each warning sign marked and explained underneath each one.",
           "correct": false,
-          "reason": "That is a useful format, but it still leaves Claude to guess who will see them."
+          "reason": "The slides need bare emails, and this still does not say who will see them."
         }
       ],
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"

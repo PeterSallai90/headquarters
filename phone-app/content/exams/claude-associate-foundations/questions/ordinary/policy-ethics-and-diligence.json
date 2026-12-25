@@ -265,14 +265,14 @@
       "select": 2,
       "options": [
         {
-          "text": "Ask the colleague to review the section closely, as he will also sign it.",
+          "text": "Ask the colleague to review the section closely before signing the report.",
           "correct": false,
-          "reason": "Without knowing how it was written, he has no reason to check the sources."
+          "reason": "Not knowing how it was written, a co-author has no reason to check the sources."
         },
         {
           "text": "Add a line in the report saying that Claude helped to draft the section.",
           "correct": false,
-          "reason": "Nobody asks for it, and it neither informs him in time nor checks a source."
+          "reason": "Nobody asks for it, and it neither informs the colleague in time nor checks a source."
         },
         {
           "text": "Tell the colleague that Claude drafted the section and what is still unopened.",

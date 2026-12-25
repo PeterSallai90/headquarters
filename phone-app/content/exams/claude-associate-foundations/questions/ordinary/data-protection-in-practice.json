@@ -290,7 +290,7 @@
           "reason": "Coded rows with notes can still point to people, and are more than the task needs."
         },
         {
-          "text": "The full export, with an instruction that the answer may report estate totals only.",
+          "text": "The full export, with an instruction to keep the answer to estate totals.",
           "correct": false,
           "reason": "Limiting the answer does not limit what has been uploaded."
         }
@@ -313,7 +313,7 @@
           "reason": "His question turns on the real figures, and no one else's data needs protecting."
         },
         {
-          "text": "Type in only the name of the deduction, and ask what it generally means.",
+          "text": "Type in the name of the deduction without the payslip, and ask what it means.",
           "correct": false,
           "reason": "That cannot show why it grew this month, which is what he wants to know."
         },

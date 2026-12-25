@@ -160,7 +160,7 @@
         {
           "text": "Test a few enquiries after each file change, using the parts that were edited.",
           "correct": false,
-          "reason": "She is not told of the changes, and the model can shift without any file changing."
+          "reason": "The lead is not told of the changes, and the model can shift without any file changing."
         },
         {
           "text": "Run one saved set of enquiries each month, and compare the replies with agreed answers.",

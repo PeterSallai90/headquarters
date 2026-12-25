@@ -196,7 +196,7 @@
           "reason": "A standard does not say whether to rewrite or to comment."
         },
         {
-          "text": "Tell trainees to write \"comments only\" at the top of each draft they paste into a chat.",
+          "text": "Tell trainees to head each draft they paste into a chat with a request for comments.",
           "correct": false,
           "reason": "A need that applies to every chat belongs in the instructions, not in each person's memory."
         },

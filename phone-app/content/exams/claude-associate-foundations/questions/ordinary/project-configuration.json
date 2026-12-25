@@ -115,32 +115,32 @@
       "source": "https://support.claude.com/en/articles/9519189-manage-project-visibility-and-sharing"
     },
     {
-      "id": "project-configuration-q006",
-      "scenario": "In a shared Project, an events officer worked out in her own chat which caterer the team will use and why. A colleague with edit rights starts a new chat there a week later and Claude knows nothing about the decision. The whole team, and later chats, should be able to rely on it. What should the officer do?",
+      "id": "project-configuration-q008",
+      "scenario": "A volunteer organiser set up a shared Project for a food festival and typed into its description who the visitors are, that the venue is outdoors and that no stall may use gas. Colleagues' new chats keep suggesting gas burners and indoor seating. The knowledge holds last year's budget, and the instructions ask for short, practical answers. What should the organiser do?",
       "select": 1,
       "options": [
         {
-          "text": "Add a short note of the choice and its reasons to the Project's knowledge.",
+          "text": "Rewrite the description as a few short, firm rules, with the gas ban placed first.",
+          "correct": false,
+          "reason": "Claude does not have access to a project's description, however it is worded."
+        },
+        {
+          "text": "Copy those facts out of the description into the instructions or the knowledge.",
           "correct": true,
-          "reason": "Members' chats stay private, while project knowledge is there for the whole project."
+          "reason": "The description does not reach Claude, while instructions and knowledge serve the Project's chats."
         },
         {
-          "text": "Share her chat with the team, and pin its link in the Project's description.",
+          "text": "Ask colleagues to open each new chat by naming the venue and the ban on gas.",
           "correct": false,
-          "reason": "People could read it, but Claude in a new chat would still not have the decision."
+          "reason": "It works only when someone remembers, and the Project can hold the facts for every chat."
         },
         {
-          "text": "Tell Claude in her own chat to remember the choice for this Project from now on.",
+          "text": "Add an instruction that every answer must fit the project's description closely.",
           "correct": false,
-          "reason": "What Claude picks up for her does not become knowledge that colleagues' chats draw on."
-        },
-        {
-          "text": "Send the team a summary of the choice, for each to paste in when it matters.",
-          "correct": false,
-          "reason": "Later chats would know only when someone remembers to paste it."
+          "reason": "An instruction to follow text that Claude cannot see gives it nothing to follow."
         }
       ],
-      "source": "https://support.claude.com/en/articles/9519189-manage-project-visibility-and-sharing"
+      "source": "https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects"
     },
     {
       "id": "project-configuration-q007",

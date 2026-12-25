@@ -238,7 +238,7 @@
     },
     {
       "id": "capability-selection-q012",
-      "scenario": "A consultant keeps one Project for each of six clients, whose material must stay apart. In all six she scores risks by the same method, which runs to several pages, lives on her laptop and changes a few times a year. The copies pasted into the Project instructions have drifted apart. She wants one place to update. What should she do?",
+      "scenario": "A consultant keeps one Project for each of six clients, whose material must stay apart. In all six she scores risks by the same method, which runs to several pages, lives on her laptop and changes a few times a year. The copies pasted into the Project instructions have drifted apart. She wants one place to update, without handing Claude the method in each chat. What should she do?",
       "select": 1,
       "options": [
         {

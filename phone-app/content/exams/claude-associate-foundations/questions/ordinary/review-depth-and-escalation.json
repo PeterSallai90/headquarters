@@ -204,7 +204,7 @@
       "select": 2,
       "options": [
         {
-          "text": "The chair reads the quotation and agrees to have those words as his own.",
+          "text": "The chair reads the quotation and agrees to those words going out under that name.",
           "correct": true,
           "reason": "Words put in a person's name need that person's agreement."
         },
@@ -232,29 +232,29 @@
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
     },
     {
-      "id": "review-depth-and-escalation-q013",
-      "scenario": "A club secretary has Claude draft the annual report. She took part in all it describes except tax relief on donations. For that, the treasurer wrote a paragraph last week, checked for this year, and Claude was told to copy it in unchanged under its own heading. The treasurer is very busy. What should happen before it is sent?",
+      "id": "review-depth-and-escalation-q014",
+      "scenario": "A project officer has Claude draft a two-page options paper that her manager wants by noon, to comment on the argument before anything is decided or passed on. The whole case turns on last quarter's visitor count. Claude used a number from an old email, and the colleague who holds the current records is away until tomorrow. What should the officer do?",
       "select": 1,
       "options": [
         {
-          "text": "Ask the treasurer to review the tax paragraph once more in the finished draft.",
+          "text": "Hold the paper until the colleague is back, so that every number in it is checked.",
           "correct": false,
-          "reason": "He has just written and checked it, so only a change in copying would matter, and she can see that."
+          "reason": "Noon is when comments are wanted, and nothing is decided from this draft."
         },
         {
-          "text": "Compare the paragraph with the treasurer's text, then send without a new review.",
+          "text": "Send the paper by noon with the figure marked unconfirmed and a note on checking it.",
           "correct": true,
-          "reason": "The expert check is done, and what remains is to see that the wording arrived unchanged."
+          "reason": "The manager can judge the argument now, and knows the number still has to be checked."
         },
         {
-          "text": "Check the paragraph against the tax authority's guidance before she sends it.",
+          "text": "Send the paper by noon without the figure, and add it after checking it tomorrow.",
           "correct": false,
-          "reason": "She cannot judge tax rules, and someone who can has already checked it this year."
+          "reason": "The case turns on the count, so the manager could not judge the argument without it."
         },
         {
-          "text": "Ask a member who works in accounting to read it over as a second opinion.",
+          "text": "Send the paper by noon with the figure as it stands, and check it before it goes on.",
           "correct": false,
-          "reason": "A second expert adds delay where nothing points to a doubt."
+          "reason": "The manager would take an old number for a current one and build comments on it."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"

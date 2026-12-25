@@ -242,19 +242,19 @@
           "reason": "This gives a layout but sets no limit, so the list may again be too long to use."
         },
         {
-          "text": "Say that you will do the cutting, and ask for everything that could belong on it.",
+          "text": "Say what the job involves, that you will do the cutting, and ask for all that could belong.",
           "correct": false,
-          "reason": "A wide draft suits someone with time to prune it, which she does not have."
+          "reason": "A wide draft needs time to prune it, which she does not have."
         },
         {
-          "text": "Paste last year's list, and ask what should be added to it for a new starter.",
+          "text": "Paste last year's list, and ask what should be added to it for this new starter.",
           "correct": false,
           "reason": "The old list was already too long, and adding to it makes that worse."
         },
         {
-          "text": "Say that a starter has little time, and ask for only the items that matter most.",
+          "text": "Say what the job involves, that it must fit one page, and ask for what matters.",
           "correct": true,
-          "reason": "Claude cannot know that length was the problem, so the request has to ask for a short, chosen list."
+          "reason": "Claude gets the job to choose from and a limit, so the draft needs no cutting."
         }
       ],
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
@@ -331,7 +331,7 @@
           "reason": "This suits people who missed the notice, but it asks these tenants to read it all again."
         },
         {
-          "text": "Attach last week's notice, say tenants have it, and ask for a note on what changed.",
+          "text": "Attach last week's notice, say tenants have it, and ask for a note on changes and what stands.",
           "correct": true,
           "reason": "Claude can only tell what has changed and what still stands if it sees what tenants were told."
         },
