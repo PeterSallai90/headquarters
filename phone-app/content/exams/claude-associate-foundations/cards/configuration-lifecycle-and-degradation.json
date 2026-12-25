@@ -33,8 +33,8 @@
     },
     {
       "id": "configuration-lifecycle-and-degradation-c007",
-      "front": "Why can correcting an outdated fact in a chat leave your project using it again later?",
-      "back": "The correction does not replace what is stored. An old file in the project knowledge or an old detail in memory can still feed later chats.\n\nReplace the file, and tell Claude which remembered detail has changed.",
+      "front": "Which two stores can keep feeding an outdated fact into a project's new chats, and how do you update each?",
+      "back": "The project knowledge: replace an outdated file with the current version.\n\nThe project's memory: tell Claude what has changed.\n\nA correction typed for one answer is not enough if the old file is still there.",
       "source": "https://academy.claude.com/courses/claude-101/introduction-to-projects"
     },
     {

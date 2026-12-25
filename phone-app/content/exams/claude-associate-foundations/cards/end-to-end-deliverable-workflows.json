@@ -51,9 +51,9 @@
     },
     {
       "id": "end-to-end-deliverable-workflows-c009",
-      "front": "Your finished report was made with AI help. What should a diligence statement on it say?",
-      "back": "What the AI helped with, such as research or drafting, that you reviewed and evaluated the AI-generated content, and that you keep full responsibility for the result and its accuracy.",
-      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+      "front": "Why not switch Research on for every question while you build a deliverable?",
+      "back": "Research runs several searches that build on each other and reads many sources, so it can use up your usage limits faster than an ordinary chat.\n\nKeep it for the questions that need depth.",
+      "source": "https://support.claude.com/en/articles/11088861-use-research-on-claude"
     },
     {
       "id": "end-to-end-deliverable-workflows-c010",

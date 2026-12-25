@@ -51,9 +51,9 @@
     },
     {
       "id": "capability-communication-c009",
-      "front": "A manager believes that a clearly written instruction guarantees the intended result. How do you put this right?",
-      "back": "Claude usually follows clear instructions well, but a gap can remain between what was meant and what arrives. It may honour the words and miss the purpose.\n\nSo state the goal too and check the result.",
-      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/steerability"
+      "front": "A manager asks which kinds of task to try first with generative AI. What do you suggest, and why?",
+      "back": "Tasks that follow patterns seen very often, such as summarising, reformatting or explaining common ideas.\n\nIt writes by predicting what tends to follow, so new or rare ground, and telling true from true-sounding, are weaker.",
+      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/next-token-prediction"
     },
     {
       "id": "capability-communication-c010",
