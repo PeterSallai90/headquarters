@@ -238,68 +238,68 @@
     },
     {
       "id": "capability-selection-q012",
-      "scenario": "A consultant keeps one Project for each of six clients, whose material must stay apart. In all six she scores risks by the same method, which she revises a few times a year. Today the method is pasted into each set of Project instructions, and the copies have drifted apart. What should she do?",
+      "scenario": "A consultant keeps one Project for each of six clients, whose material must stay apart. In all six she scores risks by the same method, which runs to several pages, lives on her laptop and changes a few times a year. The copies pasted into the Project instructions have drifted apart. She wants one place to update. What should she do?",
       "select": 1,
       "options": [
         {
-          "text": "Merge the six into one Project, so that one set of instructions serves them all.",
+          "text": "Keep a master file and upload a fresh copy to each Project's knowledge.",
           "correct": false,
-          "reason": "This puts the clients' material together, which must stay apart."
+          "reason": "Six copies would still have to be replaced by hand after every change."
         },
         {
-          "text": "Keep a master document and upload a fresh copy to each Project after changes.",
-          "correct": false,
-          "reason": "Six copies still have to be replaced by hand, which is how they drifted."
-        },
-        {
-          "text": "Put the method in a Skill, which Claude can apply in any of the Projects.",
+          "text": "Turn the method into a Skill that Claude can apply within any Project.",
           "correct": true,
           "reason": "One procedure is kept once and used wherever it is relevant, while client material stays put."
         },
         {
-          "text": "Attach the current method file to each new chat in whichever Project it is.",
+          "text": "Put the method in her profile preferences, so that every chat has it.",
           "correct": false,
-          "reason": "She would have to remember it every time and keep the right version to hand."
+          "reason": "Preferences suit short standing habits, not pages of procedure that only scoring needs."
+        },
+        {
+          "text": "Attach the current method file to each chat in which she scores risks.",
+          "correct": false,
+          "reason": "She would have to remember it every time and have the right version to hand."
         }
       ],
       "source": "https://support.claude.com/en/articles/12512180-use-skills-in-claude"
     },
     {
-      "id": "capability-selection-q013",
-      "scenario": "A finance assistant has a file of three hundred expense lines in several currencies. She needs each converted at today's rate from the central bank's public page and an exact total for each team. She will do this once, for an audit query. Which TWO capabilities does the task need?",
+      "id": "capability-selection-q016",
+      "scenario": "A buyer wants to see how the prices her team pays compare with what a supplier advertises today. The team's prices are in a Google Drive document that colleagues update through the day. The supplier lists its prices on a public web page. She needs the comparison once, for a meeting this afternoon. Which two capabilities does the task need?",
       "select": 2,
       "options": [
         {
-          "text": "Web search, to read today's rates from the bank's page.",
+          "text": "A Google Drive connector, to read the team's document as it stands now.",
           "correct": true,
-          "reason": "The rates are current figures that Claude cannot know from training."
+          "reason": "The document changes during the day, so Claude should read the current one."
         },
         {
-          "text": "Research, to compare rate sources across the web and settle on one.",
-          "correct": false,
-          "reason": "The source is already given, so there is nothing to survey."
-        },
-        {
-          "text": "Code execution, to convert each line and total by team.",
+          "text": "Web search, to read the prices on the supplier's public page today.",
           "correct": true,
-          "reason": "Calculation over hundreds of rows has to be exact."
+          "reason": "Today's advertised prices are current information that Claude cannot know from training."
         },
         {
-          "text": "A Project that holds the file and the rates for later reference.",
+          "text": "A Project holding an uploaded copy of the team's price document.",
           "correct": false,
-          "reason": "The job is done once, so a lasting workspace adds nothing."
+          "reason": "An uploaded copy goes out of date, and a single comparison needs no workspace."
         },
         {
-          "text": "Memory, so that Claude recalls how the rates were applied before.",
+          "text": "Research, to report on suppliers and prices across the whole market.",
           "correct": false,
-          "reason": "There is no earlier method to recall and no later run to prepare for."
+          "reason": "The supplier and its page are already known, so there is nothing to survey."
+        },
+        {
+          "text": "A Gmail connector, to find the last quotation that the supplier sent.",
+          "correct": false,
+          "reason": "She wants what the supplier advertises today, not what it once quoted to the team."
         }
       ],
-      "source": "https://support.claude.com/en/articles/10684626-enable-and-use-web-search"
+      "source": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities"
     },
     {
       "id": "capability-selection-q014",
-      "scenario": "A freelance trainer writes a one-off course for a different client every few weeks. Each uses that client's own documents, which must not be mixed with another's, and nothing is reused between courses. A friend says she should organise all of it in Claude Projects. What is the simplest suitable set-up?",
+      "scenario": "A freelance trainer writes a one-off course for a different client every few weeks. Each uses that client's own documents, which must not be mixed with another's, and nothing is reused between courses. She has memory and the search of past chats switched off. A friend says she should organise all of it in Claude Projects. What is the simplest suitable set-up?",
       "select": 1,
       "options": [
         {
@@ -326,29 +326,29 @@
       "source": "https://support.claude.com/en/articles/9517075-what-are-projects"
     },
     {
-      "id": "capability-selection-q015",
-      "scenario": "A museum officer wants her committee to try a proposed visit booking form before anyone builds it: typing into the fields, choosing a time and seeing the message that follows. No real bookings are involved, and she will change it after hearing them. What should she ask Claude to make?",
+      "id": "capability-selection-q017",
+      "scenario": "A museum officer is planning a visit booking form. At tonight's meeting her committee only has to agree which questions it will ask and in what order. Nobody will try the form until a supplier builds it next spring, and members like to write their changes on paper. What should she ask Claude to make?",
       "select": 1,
       "options": [
         {
-          "text": "A document that describes each field, each screen and each message in order.",
+          "text": "A working form as an artifact that members can click through and try out.",
           "correct": false,
-          "reason": "Members would read about the form instead of trying it."
+          "reason": "This suits trying the form, which nobody will do at this meeting."
         },
         {
-          "text": "An artifact with a working mock-up of the form that members can click through.",
+          "text": "A numbered list of the questions in order, with room for members to mark up.",
           "correct": true,
-          "reason": "They can use it as visitors would, and she can revise it afterwards."
+          "reason": "It shows exactly what has to be agreed and takes changes on paper."
         },
         {
-          "text": "A flowchart of the booking steps with every choice and message marked on it.",
+          "text": "A flowchart of the booking steps with every question and choice marked on.",
           "correct": false,
-          "reason": "It shows the logic but gives no feel for filling in the form."
+          "reason": "No choices or branches are up for decision, only the questions and their order."
         },
         {
-          "text": "A spreadsheet listing each field with its type and whether it must be filled.",
+          "text": "A spreadsheet of the fields with their types and which ones are required.",
           "correct": false,
-          "reason": "That suits the builder later, not a committee trying it out."
+          "reason": "That detail serves the supplier later and crowds what the committee must agree."
         }
       ],
       "source": "https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them"

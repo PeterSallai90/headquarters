@@ -227,32 +227,32 @@
       "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
     },
     {
-      "id": "model-and-effort-selection-q013",
-      "scenario": "A newer model has just topped a widely shared comparison, and a colleague wants the team to move its contract summary work to it this week. The current model, with its prompt, passes the team's checks. The team has a set of past contracts with agreed good summaries. What should happen before any switch?",
+      "id": "model-and-effort-selection-q017",
+      "scenario": "A team tries a newer model on past meeting packs with its old prompt. Figures and points are right, but the replies leave out the list of next steps that the current model added unasked. The team relies on that list, dislikes the uneven style of its old replies and has not yet decided on the switch. What should it do next?",
       "select": 1,
       "options": [
         {
-          "text": "Read the release notes and the comparison to see which tasks it scored best on.",
+          "text": "Add two of the current model's replies as examples, then run the packs again.",
           "correct": false,
-          "reason": "Useful reading, but general scores do not show how it handles their contracts."
+          "reason": "Examples would pull the newer model towards the uneven style as well as the list."
         },
         {
-          "text": "Let one person use it for daily work for a week and report how it feels.",
-          "correct": false,
-          "reason": "An impression from whatever comes in is weaker than cases with known good answers."
-        },
-        {
-          "text": "Run it on the past contracts and judge the results against the agreed summaries.",
+          "text": "Ask for the list of next steps in the prompt, then run the same packs again.",
           "correct": true,
-          "reason": "Their own cases with known answers show whether it is better at this work."
+          "reason": "The list was never requested, so the prompt should say so before the newer model is judged."
         },
         {
-          "text": "Switch now, keeping the old model easy to restore if anyone sees a problem.",
+          "text": "Raise the newer model's effort level, then run the same packs through it again.",
           "correct": false,
-          "reason": "Faults in contract summaries may not be noticed until someone has relied on them."
+          "reason": "More effort costs time and usage and still does not say that a list is wanted."
+        },
+        {
+          "text": "Run many more past packs with the old prompt, then count how often it is missing.",
+          "correct": false,
+          "reason": "This measures a gap whose cause is already clear."
         }
       ],
-      "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
     },
     {
       "id": "model-and-effort-selection-q014",
@@ -293,52 +293,52 @@
       "select": 1,
       "options": [
         {
-          "text": "With the fastest model, moving up only if its answers look weak to her.",
+          "text": "With a mid-range model, moving up or down once she has seen the first set.",
           "correct": false,
-          "reason": "A poor result would not show whether the task or the model was the limit."
+          "reason": "A weak first result would leave open whether the task or the model was the limit."
         },
         {
-          "text": "With a mid-range model at low effort, to keep spare usage for later rounds.",
-          "correct": false,
-          "reason": "Saving usage matters little for a handful of sets and may hide what is possible."
-        },
-        {
-          "text": "With two fast models side by side, keeping whichever findings they agree on.",
-          "correct": false,
-          "reason": "Agreement between them can miss the same hard clash."
-        },
-        {
-          "text": "With a highly capable model, and try a cheaper one once results pass.",
+          "text": "With a highly capable model, trying a cheaper one once the results pass.",
           "correct": true,
           "reason": "The task is complex and untested, so first learn whether it works, then save."
+        },
+        {
+          "text": "With the fastest model, moving up if its answers look weak to her.",
+          "correct": false,
+          "reason": "Missed clashes need not look weak, and speed matters little here."
+        },
+        {
+          "text": "With two fast models on each set, keeping the clashes that both report.",
+          "correct": false,
+          "reason": "Both can miss the same hard clash, and a real one found by only one would be dropped."
         }
       ],
       "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
     },
     {
-      "id": "model-and-effort-selection-q016",
-      "scenario": "A manager wants one simple rule on model choice for her team. Their work is mostly routine emails and meeting notes, with a contract comparison a few times a month where money is at stake. Some staff now use the most capable model for everything and run out of usage by midweek. What should the rule be?",
+      "id": "model-and-effort-selection-q018",
+      "scenario": "A manager wants one simple rule on model choice for her team. Their work is emails and notes in which any item may turn out easy or tricky, so kinds cannot be listed ahead. Each person knows the matter and reads every draft before using it. Some use the most capable model for everything and run out by midweek. What should the rule be?",
       "select": 1,
       "options": [
         {
-          "text": "Everyone judges each task and picks whichever model seems right that day.",
-          "correct": false,
-          "reason": "That is no shared rule, and it leaves today's habit in place."
-        },
-        {
-          "text": "A faster model by default, and a capable one for named kinds of work.",
+          "text": "Start each job on a faster model, and move up when a draft falls short.",
           "correct": true,
-          "reason": "Routine work spares usage, and the few high-stakes jobs still get the stronger model."
+          "reason": "Readers who know the matter can see a weak draft, so the stronger model is used only where it is needed."
         },
         {
-          "text": "The faster model for everything, with a second reader on each contract.",
+          "text": "Use a faster model by default, and a capable one for kinds of work she names.",
           "correct": false,
-          "reason": "A reader may not catch what a weaker analysis left out."
+          "reason": "This suits work that sorts into kinds, and hers cannot be listed ahead."
         },
         {
-          "text": "The most capable model for everything, with a weekly reminder on usage.",
+          "text": "Use a mid-range model for every job, so that nobody has to choose at all.",
           "correct": false,
-          "reason": "A reminder does not reduce what routine work consumes."
+          "reason": "This may still be more than easy items need and less than tricky ones need."
+        },
+        {
+          "text": "Give each person a weekly share of the capable model to use as they see fit.",
+          "correct": false,
+          "reason": "A cap limits usage but says nothing about which items call for the stronger model."
         }
       ],
       "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"

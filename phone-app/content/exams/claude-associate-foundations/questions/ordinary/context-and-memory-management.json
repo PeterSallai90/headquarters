@@ -177,84 +177,84 @@
     },
     {
       "id": "context-and-memory-management-q009",
-      "scenario": "A policy officer starts a two-month secondment to another organisation and will use her own paid account, keeping her chats so that she can return to them. She wants nothing from the secondment saved to memory, and her present memory left as it is for when she comes back. What should she do?",
+      "scenario": "A policy officer starts a two-month secondment to another organisation and will use her own paid account, as both organisations allow, keeping her chats so that she can return to them. She wants nothing from the secondment saved to any memory, and her present memory left as it is for later. What should she do?",
       "select": 1,
       "options": [
         {
-          "text": "Reset memory before she starts, so that the two bodies cannot mix.",
+          "text": "Do the secondment work in one new Project, which keeps a memory of its own.",
           "correct": false,
-          "reason": "Reset permanently deletes what she wants to keep."
+          "reason": "That keeps the two apart, but secondment details would still be saved to a memory."
         },
         {
-          "text": "Do all the secondment work in incognito chats until the two months end.",
-          "correct": false,
-          "reason": "Incognito chats are not saved to history, so she could not return to them."
-        },
-        {
-          "text": "Pause memory for the two months and switch it on again when she is back.",
+          "text": "Pause memory for the two months, then switch it on again when she is back.",
           "correct": true,
           "reason": "Existing memory is kept but not used, and paused chats are not added to it later."
         },
         {
-          "text": "Keep memory on and delete the secondment entries when she comes back.",
+          "text": "Do the secondment work in incognito chats, saving the replies that matter.",
           "correct": false,
-          "reason": "Until then her memory would mix both, and she might miss some entries."
+          "reason": "Incognito chats are not saved to history, so she could not return to them."
+        },
+        {
+          "text": "Keep memory on, and delete the secondment entries when the two months end.",
+          "correct": false,
+          "reason": "Until then the details would be saved, which she does not want."
         }
       ],
       "source": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context"
     },
     {
       "id": "context-and-memory-management-q010",
-      "scenario": "A part-time coach keeps a Project for her private coaching business in the same account she uses for her own day-job chats. Details of her coaching clients have started to surface in chats outside the Project. She wants memory to keep working in both places. What should she change?",
+      "scenario": "A part-time coach keeps a Project for her private coaching business in the same paid account she uses for day-job chats. Details of coaching clients have started to surface outside the Project. She wants memory to keep working in both places, clients still remembered inside the Project, and her history left where it is. What should she change?",
       "select": 1,
       "options": [
         {
-          "text": "Add a Project instruction telling Claude to keep client details private.",
+          "text": "Remove the client entries from her memory settings each time they appear.",
           "correct": false,
-          "reason": "An instruction does not change where the Project's memory can be used."
+          "reason": "This clears up afterwards, and new details would keep arriving."
         },
         {
-          "text": "On the Project's page, turn off its use of account memory.",
+          "text": "On the Project's page, turn off the Project's use of account memory.",
           "correct": true,
           "reason": "This keeps the Project's memory separate while memory goes on working."
         },
         {
-          "text": "Pause memory on her account for as long as she works on coaching.",
+          "text": "Tell memory in its settings to leave out client names and their details.",
           "correct": false,
-          "reason": "That stops memory in her other work too, and earlier entries remain."
+          "reason": "The Project is meant to go on remembering clients, so this asks for the wrong thing."
         },
         {
-          "text": "Move all coaching work into incognito chats outside the Project.",
+          "text": "Move the coaching work to a second account kept only for the business.",
           "correct": false,
-          "reason": "She would lose the Project and the memory that she wants to keep."
+          "reason": "Her history would not move with her, and the separation can be had where it is."
         }
       ],
       "source": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context"
     },
     {
       "id": "context-and-memory-management-q011",
-      "scenario": "An office coordinator agreed delivery terms with a supplier in an ordinary chat in March. She is now working inside a new Project and asks Claude to find that discussion. Claude searches past chats and reports nothing, although she can see the March chat in her history. What is the simplest way to get it?",
+      "scenario": "An office coordinator agreed delivery terms with a supplier in an ordinary chat one day in March. Now, inside a new Project, she asks Claude to find that discussion, and it reports nothing. Her history holds dozens of March chats with vague titles, and search of past chats is switched on. What is the simplest way to get it?",
       "select": 1,
       "options": [
         {
-          "text": "Ask again in the Project, giving the supplier's full name and the month.",
+          "text": "Move the likely March chats into the Project, then put the question again.",
+          "correct": false,
+          "reason": "She cannot tell which are likely, so this means sorting dozens of chats by hand."
+        },
+        {
+          "text": "Put the same question from a new chat that sits outside of any project.",
+          "correct": true,
+          "reason": "Searches inside a project are limited to that project, and the March chat is outside it."
+        },
+        {
+          "text": "Ask again in the Project, giving the supplier's full name and the goods.",
           "correct": false,
           "reason": "Better search words cannot reach a chat outside what a Project search covers."
         },
         {
-          "text": "Reset memory and let Claude build it up again from her earlier chats.",
+          "text": "Open the March chats one by one and copy the terms into the Project.",
           "correct": false,
-          "reason": "Reset deletes memory and does not move a chat into the search."
-        },
-        {
-          "text": "Add the supplier's name and terms to the Project instructions from memory.",
-          "correct": false,
-          "reason": "Terms typed from recollection may be wrong when the original is at hand."
-        },
-        {
-          "text": "Ask from a chat outside any project, since that is where this search can reach it.",
-          "correct": true,
-          "reason": "Searches inside a project are limited to that project, and the March chat is outside it."
+          "reason": "This works but is slow, when one question in the right place can search them."
         }
       ],
       "source": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context"
