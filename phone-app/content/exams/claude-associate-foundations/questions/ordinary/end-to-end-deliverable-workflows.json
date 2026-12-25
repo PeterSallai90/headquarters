@@ -177,87 +177,87 @@
     },
     {
       "id": "end-to-end-deliverable-workflows-q010",
-      "scenario": "A regional planner's finished proposal for a new depot is due tomorrow. This morning Finance corrected the assumed yearly rent. The proposal's cost table, payback period, comparison of the three sites and closing recommendation were all worked out from that figure. She has the spreadsheet and the draft in one chat. What should she ask Claude to do?",
+      "scenario": "A regional planner's proposal for a new depot goes to the board tomorrow. It compares three sites and recommends one, which beat the runner-up only narrowly. This morning Finance lowered the assumed yearly rent for the runner-up. Cost tables, payback periods, ranking and recommendation were all worked out from the rents, and she has spreadsheet and draft in one chat. What should she ask Claude to do?",
       "select": 1,
       "options": [
         {
-          "text": "Change the rent in the cost table, and add a dated note that Finance revised it after the draft was written.",
+          "text": "Rework that site's cost table and payback period, and update each sentence in the text that quotes either of them.",
           "correct": false,
-          "reason": "The payback, comparison and recommendation would still rest on the old rent."
+          "reason": "This treats the change as local, although the ranking and recommendation rest on these figures."
         },
         {
-          "text": "Recalculate from the new rent and revise each part that depends on it, then check the recommendation.",
+          "text": "Rework that site's figures, then test the ranking and recommendation against them and redraft what changes.",
           "correct": true,
-          "reason": "Every result was derived from the rent, so the conclusion may change and she answers for all of it."
+          "reason": "With a narrow lead, a lower rent may change which site comes first, and every later part follows from that."
         },
         {
-          "text": "Research the three sites again so that each input is current.",
+          "text": "Rebuild the figures for all three sites from the source files, so that the whole comparison rests on a fresh basis.",
           "correct": false,
-          "reason": "Only the rent is known to have changed, and there is one day left."
+          "reason": "Only one rent changed, so rebuilding the other two adds work and risk the day before."
         },
         {
-          "text": "Keep the draft's figures and attach an appendix that shows how the new rent would affect each site.",
+          "text": "Set out the new rent and its likely effect in a covering note, so that the board can weigh it against the ranking.",
           "correct": false,
-          "reason": "Readers would get a recommendation built on a figure she knows is wrong."
+          "reason": "The board would receive a ranking that she knows may be wrong, and would have to redo it."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
     },
     {
       "id": "end-to-end-deliverable-workflows-q011",
-      "scenario": "A regional planner's finished proposal for a new depot is due tomorrow. This morning Finance corrected the reference number of the current lease, quoted once in the background section. No cost, comparison or conclusion uses it, and the sites' rents and the other inputs are unchanged. She has the draft in one chat. What should she ask Claude to do?",
+      "scenario": "A regional planner's proposal for a new depot goes to the board tomorrow. It recommends one of three sites; the third is last by a wide margin on cost and payback. This morning Finance raised the assumed yearly rent for that third site. Each site's figures are worked out from its own rent alone, and nothing else has changed. She has spreadsheet and draft in one chat. What should she ask Claude to do?",
       "select": 1,
       "options": [
         {
-          "text": "Change the reference number in the background section and leave the rest as it is.",
+          "text": "Update that site's figures and the lines that quote them, and leave the ranking as it stands.",
           "correct": true,
-          "reason": "Nothing else is derived from the number, so correcting that one place is enough."
+          "reason": "A higher rent can only push the last site further down, so nothing else depends on the change."
         },
         {
-          "text": "Recalculate the cost table and payback from the spreadsheet, then confirm the recommendation still holds.",
+          "text": "Redo the comparison of the three sites from the new figures and draft the recommendation again.",
           "correct": false,
-          "reason": "No figure or conclusion depends on the reference number."
+          "reason": "The last site has only become dearer, so the comparison cannot come out differently."
         },
         {
-          "text": "Research the three sites again, in case other details have changed since the draft was written.",
+          "text": "Keep the reviewed tables and add a footnote giving the new rent and saying the choice holds.",
           "correct": false,
-          "reason": "Nothing suggests that any other input changed."
+          "reason": "The tables would still show a figure she knows is wrong, although correcting it is easy."
         },
         {
-          "text": "Keep the draft unchanged and attach a correction sheet that lists the old and the new number.",
+          "text": "Rebuild all three sites' figures from the source files and then compare them with the draft.",
           "correct": false,
-          "reason": "Readers would have to combine two documents when the text can simply be right."
+          "reason": "The other two sites have not changed, so this adds work the day before."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
     },
     {
-      "id": "end-to-end-deliverable-workflows-q012",
-      "scenario": "Two officers will each write half of a relocation report for the board, working with Claude in separate chats over the same week. The halves cover staff and buildings, and both use headcount, floor space and moving dates. The board complained last year that a joint report read like two documents that disagreed. What should happen before they start?",
+      "id": "end-to-end-deliverable-workflows-q013",
+      "scenario": "A board approved a site strategy yesterday, after changing two of its options and several figures in the meeting. The planner has entered the changes in the final document and saved it on her computer. Now staff need a two-page version by Friday. Her long chat with Claude holds the research, earlier drafts and the discarded options, and she would like to work quickly. How should she produce the staff version?",
       "select": 1,
       "options": [
         {
-          "text": "Each writes freely, and on the last day Claude merges the two halves and smooths out the differences in style.",
+          "text": "Ask in the long chat for a staff version, since Claude already knows the reasoning behind each choice.",
           "correct": false,
-          "reason": "Merging at the end can smooth the wording but leaves analyses built on different figures."
+          "reason": "That chat also holds superseded figures and dropped options, which can find their way into the summary."
         },
         {
-          "text": "One officer writes the whole report with Claude, and the other reviews it for errors at the end.",
+          "text": "Take the summary at the front of the board paper, remove the confidential points and send that.",
           "correct": false,
-          "reason": "Both halves need their own writer's knowledge, and a late review is slow for a whole report."
+          "reason": "It was written before the meeting changed the options and figures, and for a different reader."
         },
         {
-          "text": "Each officer asks Claude to check their own half for internal consistency before sending it on.",
+          "text": "Give Claude the research findings and the minutes of the meeting, and ask for a summary for staff.",
           "correct": false,
-          "reason": "Each half can agree with itself and still disagree with the other."
+          "reason": "It would have to reassemble the strategy, although an approved text of it already exists."
         },
         {
-          "text": "They settle one outline, one set of terms and one table of base figures, and each gives all of these to Claude.",
+          "text": "Attach the approved document and ask for two pages for staff drawn from that text alone.",
           "correct": true,
-          "reason": "Both chats then start from the same facts and shape, which separate chats would not share."
+          "reason": "The approved text is the source that holds what was decided, and the earlier material is kept out."
         }
       ],
-      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency"
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
     }
   ]
 }

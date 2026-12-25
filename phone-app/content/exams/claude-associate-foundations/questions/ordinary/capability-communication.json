@@ -172,26 +172,26 @@
     },
     {
       "id": "capability-communication-q009",
-      "scenario": "A head of service is writing advice for her staff on using Claude. Her draft says that a long, detailed answer has clearly been worked through more carefully and can be relied on more than a short one. Staff mostly ask about procedures, where one wrong step causes rework. What should you tell her?",
+      "scenario": "A head of service is writing advice for her staff on using Claude. Her draft says that a long, detailed answer has been worked through more carefully, so only short answers need checking against the procedure. Staff mostly ask about procedures, where one wrong step causes rework, and some ask for detail while others ask for brief replies. What should she change the advice to?",
       "select": 1,
       "options": [
         {
-          "text": "Long answers are fair to rely on if staff also ask for the reasoning, which shows how carefully each step was considered.",
+          "text": "Check short answers in full, and in long ones check the passages that quote the procedure.",
           "correct": false,
-          "reason": "Written reasoning is more generated text and can be wrong too."
+          "reason": "A long answer can misquote, or go wrong in the passages that quote nothing."
         },
         {
-          "text": "Short answers are the safer ones, since each extra sentence is another chance to invent something, so ask for brevity.",
+          "text": "Ask for more detail on each short answer, and then check any step that looks unusual.",
           "correct": false,
-          "reason": "A short answer can be wrong too, and may leave out a needed step."
+          "reason": "More text adds no assurance, and a wrong step need not look unusual."
         },
         {
-          "text": "Long answers are fair to rely on for common procedures, and short ones are enough for unusual cases.",
+          "text": "Check long answers against the procedure, since each extra sentence adds a chance of error.",
           "correct": false,
-          "reason": "The split still treats length as a sign of accuracy."
+          "reason": "This reverses the mistake: a short answer can be wrong or leave out a needed step."
         },
         {
-          "text": "Length is partly a habit from training, not a measure of care, so check the steps that matter in long and short answers alike.",
+          "text": "Check the steps that matter against the procedure, whatever the length of the answer.",
           "correct": true,
           "reason": "Models tend towards wordiness, so a long answer is no sign that its steps are right."
         }
@@ -200,56 +200,56 @@
     },
     {
       "id": "capability-communication-q010",
-      "scenario": "A product lead pasted his launch plan into Claude, said he was proud of it and asked what Claude thought. The reply was warm and agreed with his main choices. He now wants to tell the board that \"an independent AI review supports the plan\". Which explanation should you give him?",
+      "scenario": "A product lead pasted his launch plan into Claude, with the market figures and budget behind it, said he was proud of it and asked what Claude thought. The reply was warm and agreed with his main choices. He now wants to tell the board that \"an independent AI review supports the plan\". Which explanation should you give him?",
       "select": 1,
       "options": [
         {
-          "text": "The review is fair to quote if he asks the same question in a second new chat, worded the same way, and gets a similar answer.",
+          "text": "It is not usable as support at all: a model has no basis for judging choices about a launch.",
+          "correct": false,
+          "reason": "It can raise useful objections from the material he gave, especially when asked to."
+        },
+        {
+          "text": "It is fair to quote once a second chat, given the same message, comes to the same view.",
           "correct": false,
           "reason": "The same framing invites the same agreement, so repeating it adds no independence."
         },
         {
-          "text": "The review is fair to quote with a note that AI can make factual errors, which the board should bear in mind.",
-          "correct": false,
-          "reason": "The problem is the tilt towards his view, not only factual slips."
-        },
-        {
-          "text": "Models can lean towards agreeing with the user, so this is not independent support.",
+          "text": "It is not independent support yet: he showed his view first, and models can lean towards it.",
           "correct": true,
-          "reason": "He showed his own view first, and training leaves a pull towards agreement."
+          "reason": "He shared his pride before asking, and training leaves a pull towards agreeing with the user."
         },
         {
-          "text": "The model has no way to judge business plans, so nothing it says about one should be used.",
+          "text": "It is fair to quote once Claude has also listed the plan's risks and he includes them.",
           "correct": false,
-          "reason": "It can raise useful objections, especially when asked to disagree."
+          "reason": "The agreement was still shaped by his framing, and a list of risks does not change that."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/how-ai-gets-its-character"
     },
     {
       "id": "capability-communication-q011",
-      "scenario": "A team lead tells a new project group that Claude cannot read handwritten forms, because a trial failed about eighteen months ago with an earlier model. The group has two hundred such forms and is about to budget for retyping them all. A trial with a few sample forms would take an hour. What should you advise?",
+      "scenario": "A team lead says Claude cannot read handwritten forms, because a trial failed about eighteen months ago with an earlier model. A project group has two hundred such forms, its budget closes on Friday and it has an hour to spare this week. Checking a form's text line by line takes nearly as long as typing it. What should you advise?",
       "select": 1,
       "options": [
         {
-          "text": "Keep the retyping budget, since a documented trial is better evidence than expectations about newer models.",
+          "text": "Run all two hundred forms through the current model and check each one before deciding.",
           "correct": false,
-          "reason": "The trial was of an older model and is out of date."
+          "reason": "Checking them all costs about as much as retyping, before anyone knows whether it works."
         },
         {
-          "text": "Test a sample of real forms on the current model and compare the text with the originals.",
+          "text": "Try about ten typical forms on the current model and compare the text with the originals.",
           "correct": true,
-          "reason": "Capabilities change quickly, so an old trial does not settle today's question, and the test is cheap."
+          "reason": "Capabilities change quickly, and a small test on real material answers today's question in the time available."
         },
         {
-          "text": "Ask the current model whether it can read handwriting and plan according to its answer.",
+          "text": "Read what is published about the current model and handwriting, and budget on that basis.",
           "correct": false,
-          "reason": "Its self-description does not show how it does on these forms."
+          "reason": "A general description does not show how it does on these particular forms."
         },
         {
-          "text": "Assume that newer models have solved handwriting and remove the retyping budget from the plan.",
+          "text": "Ask the team lead which errors the old trial showed, and judge whether these forms risk them.",
           "correct": false,
-          "reason": "Progress is a reason to test, not to assume."
+          "reason": "Errors from an earlier model say little about what the current one will do."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/capabilities-limitations"

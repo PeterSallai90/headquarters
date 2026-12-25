@@ -181,24 +181,24 @@
       "select": 1,
       "options": [
         {
-          "text": "An open goal, where Claude chooses each next step from what it finds, within limits on tools and time.",
+          "text": "Put all four steps into one detailed request, and check the finished summary.",
           "correct": false,
-          "reason": "The path is already known, so leaving it open adds variation without benefit."
+          "reason": "An early mistake would be carried into the summary before anyone looks at it."
         },
         {
-          "text": "One large prompt that asks for the whole report at once, with a final review of the finished page.",
+          "text": "Let Claude plan the steps from each month's export, and approve the plan first.",
           "correct": false,
-          "reason": "An early mistake would be carried into the summary before anyone looks."
+          "reason": "The path is already known and the same, so planning it afresh only adds variation."
         },
         {
-          "text": "A fixed chain of the four steps, with a check on each step's result before the next one is allowed to start.",
+          "text": "Run the four steps one by one, looking over each result before the next begins.",
           "correct": true,
-          "reason": "The subtasks are known and do not change, so a fixed sequence is predictable and catches early errors."
+          "reason": "The subtasks are known and fixed, so a set sequence is predictable and catches early errors."
         },
         {
-          "text": "Several parallel runs of the whole report, with the version that most runs agree on kept.",
+          "text": "Run all four steps, then have a second run review the summary against the export.",
           "correct": false,
-          "reason": "The trouble is errors in one step feeding the next, not a need for several opinions."
+          "reason": "The review comes after an early error has already shaped every later step."
         }
       ],
       "source": "https://www.anthropic.com/research/building-effective-agents"
@@ -209,24 +209,24 @@
       "select": 1,
       "options": [
         {
-          "text": "The same record checks in the same order for every case, each checked before the next one runs.",
+          "text": "Sort cases into three common types, and run a fixed set of records for each type.",
           "correct": false,
-          "reason": "The records needed differ by case, so a fixed path would miss some and waste steps on others."
+          "reason": "Even within one type, what to open next depends on what the last record showed."
         },
         {
-          "text": "Give the aim and the limits, and let Claude decide which record to open next from what it finds.",
+          "text": "Set the aim, sources and a stopping point, and let Claude pick each next record.",
           "correct": true,
           "reason": "The steps cannot be predicted, and read-only access with her review keeps the freedom contained."
         },
         {
-          "text": "One request with all of the month's records attached, asking for every cause in a single reply.",
+          "text": "Have Claude write a full search plan for each case, and follow it once approved.",
           "correct": false,
-          "reason": "Most records are irrelevant to a given case and would bury the ones that matter."
+          "reason": "A plan made before any record is read cannot know where the trail will lead."
         },
         {
-          "text": "Several runs side by side on the first record, keeping the explanation that most of them share.",
+          "text": "Open notes, transfer logs and returns for every case, then have Claude explain the gap.",
           "correct": false,
-          "reason": "Agreement on one record cannot replace following the trail to others."
+          "reason": "A fixed sweep opens records that do not matter and stops where a case needs to go further."
         }
       ],
       "source": "https://www.anthropic.com/research/building-effective-agents"
