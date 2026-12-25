@@ -32,18 +32,6 @@
       "source": "https://support.claude.com/en/articles/14553240-give-claude-context-claude-md-and-better-prompts"
     },
     {
-      "id": "configuration-lifecycle-and-degradation-c007",
-      "front": "Which two stores can keep feeding an outdated fact into a project's new chats, and how do you update each?",
-      "back": "The project knowledge: replace an outdated file with the current version.\n\nThe project's memory: tell Claude what has changed.\n\nA correction typed for one answer is not enough if the old file is still there.",
-      "source": "https://academy.claude.com/courses/claude-101/introduction-to-projects"
-    },
-    {
-      "id": "configuration-lifecycle-and-degradation-c008",
-      "front": "Why can adding a new Skill make a setup that worked before behave worse?",
-      "back": "Its description may be too broad, so it starts for requests that belonged to other Skills, or it may clash with them. Test a new Skill together with the ones already in use.",
-      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise"
-    },
-    {
       "id": "configuration-lifecycle-and-degradation-c009",
       "front": "What can go wrong when more and more Skills are active at the same time?",
       "back": "Their names and descriptions compete for Claude's attention, so it may pick the wrong Skill or miss a relevant one. Keep the set focused on what the role needs.",
@@ -56,10 +44,22 @@
       "source": "https://support.claude.com/en/articles/12512180-use-skills-in-claude"
     },
     {
-      "id": "configuration-lifecycle-and-degradation-c011",
-      "front": "Your setup is unchanged, but answers that rely on Claude's own knowledge have become outdated. What is the cause and the remedy?",
-      "back": "Training knowledge is frozen at a cutoff date while the world moves on.\n\nSupply the current information yourself, for example as a document, or let Claude search for it.",
-      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/knowledge"
+      "id": "configuration-lifecycle-and-degradation-c012",
+      "front": "You correct an outdated entry in Claude's memory. Why can an older chat still work from the old detail?",
+      "back": "Editing or deleting memory changes future chats, not chats where the entry was already used: there its text has become part of the chat.\n\nStart a new chat, or delete the old one.",
+      "source": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context"
+    },
+    {
+      "id": "configuration-lifecycle-and-degradation-c013",
+      "front": "A tested team Skill gets a small update. What should happen before the new version replaces the current one?",
+      "back": "Treat it like a new release: run the whole set of test requests again and review the changed Skill for security.\n\nA small change can still break what worked.",
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise"
+    },
+    {
+      "id": "configuration-lifecycle-and-degradation-c014",
+      "front": "Your role at work has changed, but new chats outside any project still assume the old one. Which standing text that you wrote yourself should you check?",
+      "back": "Your Instructions for Claude in settings. What you put there applies to all your conversations, so an old role stays in force until you edit it.\n\nAlso check what memory holds about your role.",
+      "source": "https://support.claude.com/en/articles/10185728-understanding-claude-s-personalization-features"
     }
   ]
 }

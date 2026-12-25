@@ -38,12 +38,6 @@
       "source": "https://academy.claude.com/courses/ai-fluency-for-small-businesses/ai-capabilities-and-limits"
     },
     {
-      "id": "capability-communication-c007",
-      "front": "A sponsor asks for one number that says how good the new assistant is. What should you explain?",
-      "back": "Most uses need several measures, for example correct facts, consistency, tone and handling of private data. One number can hide a weak spot that matters.\n\nAgree the measures and test them on your own tasks.",
-      "source": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
-    },
-    {
       "id": "capability-communication-c008",
       "front": "What should stakeholders know about how long an assessment of what AI can do stays valid?",
       "back": "Not for long. The field changes quickly, so a judgment about what it can or cannot do is a picture of today.\n\nA sensible habit is to test important uses again after changes.",
@@ -51,7 +45,7 @@
     },
     {
       "id": "capability-communication-c009",
-      "front": "A manager asks which kinds of task to try first with generative AI. What do you suggest, and why?",
+      "front": "Given that generative AI writes by predicting what tends to follow, which kinds of task does it handle well, and where is it weaker?",
       "back": "Tasks that follow patterns seen very often, such as summarising, reformatting or explaining common ideas.\n\nIt writes by predicting what tends to follow, so new or rare ground, and telling true from true-sounding, are weaker.",
       "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/next-token-prediction"
     },
@@ -60,6 +54,12 @@
       "front": "A stakeholder thinks generative AI only analyses or retrieves what already exists. How do you explain the difference?",
       "back": "It creates new content, such as text, images or code, from patterns it learned. That makes it useful for drafting, and it also means a result is not automatically taken from a real source.",
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/capabilities-limitations"
+    },
+    {
+      "id": "capability-communication-c011",
+      "front": "Stakeholders want to treat Claude's written reasoning as proof of how it reached an answer. What do you tell them?",
+      "back": "It is not reliable proof. In Anthropic's tests of reasoning models, the written reasoning often left out something that had influenced the answer.\n\nKeep your own record: the inputs, the checks made and who decided.",
+      "source": "https://www.anthropic.com/research/reasoning-models-dont-say-think"
     }
   ]
 }

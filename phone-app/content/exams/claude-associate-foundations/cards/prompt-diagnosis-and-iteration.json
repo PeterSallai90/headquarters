@@ -38,12 +38,6 @@
       "source": "https://claude.com/resources/articles/best-practices-for-prompt-engineering"
     },
     {
-      "id": "prompt-diagnosis-and-iteration-c009",
-      "front": "Why can instructions written in capitals, such as \"CRITICAL: you MUST\", backfire with newer Claude models?",
-      "back": "These models respond strongly to instructions, so forceful wording written to overcome ignored requests can now make Claude apply a rule too often.\n\nUse normal wording, such as \"Use this when...\".",
-      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
-    },
-    {
       "id": "prompt-diagnosis-and-iteration-c010",
       "front": "Claude gets facts about recent or local matters wrong. Why does wording the request more forcefully not help, and what does?",
       "back": "The knowledge is missing: it comes from training data, stops at a cutoff date and is thin on local or niche topics. Stronger wording adds no facts.\n\nSupply the material yourself, or give Claude a way to get it, such as web search.",
@@ -60,6 +54,12 @@
       "front": "You changed a prompt and the next answer looks better. Why is that not yet proof the change helped?",
       "back": "One answer can be luck, and a change that helps one case can harm others.\n\nRun several realistic cases, including edge cases and ones that worked before, and compare them against your success criteria.",
       "source": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    },
+    {
+      "id": "prompt-diagnosis-and-iteration-c013",
+      "front": "Claude's coding or calculation results keep slipping on points you can test. What can you append to the same prompt?",
+      "back": "A self-check that names the criteria: \"Before you finish, verify your answer against ...\" Anthropic's prompting guide says this catches errors reliably, especially for coding and maths.\n\nThe same guide advises removing such lines on Claude Opus 5, which checks its own work well and can then over-verify.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
     }
   ]
 }

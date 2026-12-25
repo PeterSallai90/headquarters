@@ -38,12 +38,6 @@
       "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/next-token-prediction"
     },
     {
-      "id": "hallucination-detection-and-verification-c007",
-      "front": "Which kind of bias can Claude take over from its training data, and how might it show?",
-      "back": "Bias in what counts as \"normal\" or the default, because some groups, places and views were written about more than others.\n\nIt can show as a typical customer or standard case that does not fit yours. State your real situation and check.",
-      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/knowledge"
-    },
-    {
       "id": "hallucination-detection-and-verification-c008",
       "front": "How can a follow-up prompt help you catch inconsistencies in a Claude answer?",
       "back": "Give the answer back and ask Claude to check or expand on its earlier statements. This can expose and correct inconsistencies.\n\nIt reduces errors but does not replace checking important facts in a source.",
@@ -60,6 +54,12 @@
       "front": "Claude cites real web pages for its answer. Why can the answer still mislead?",
       "back": "The summary may leave out context or misread a page, and an answer is only as good as the sources behind it.\n\nOpen the original to see what it says and how trustworthy it is.",
       "source": "https://support.claude.com/en/articles/8525154-claude-is-providing-incorrect-or-misleading-responses-what-s-going-on"
+    },
+    {
+      "id": "hallucination-detection-and-verification-c011",
+      "front": "How can you test whether Claude treats two opposing positions on a question fairly?",
+      "back": "Ask for the same thing once from each side and compare the two answers: depth of analysis, willingness to engage and strength of evidence.\n\nA detailed case for one side and a thin list for the other is a sign of bias. Anthropic tests its models for political bias with paired prompts like this.",
+      "source": "https://www.anthropic.com/research/political-even-handedness"
     }
   ]
 }

@@ -34,8 +34,8 @@
     {
       "id": "repeatable-workflow-design-c006",
       "front": "Your organisation on a Team plan wants every employee to run a task with the same Skill. What can an Owner do?",
-      "back": "Provision the Skill for the whole organisation. It then appears in each member's skills list, so people use the same approved procedure without uploading their own copy.",
-      "source": "https://support.claude.com/en/articles/12512176-what-are-skills"
+      "back": "Provision the Skill for the whole organisation. It then appears in each member's skills list without an upload of their own.\n\nThe Owner sets it on or off by default, and members can still toggle it, so tell them when to use it.",
+      "source": "https://support.claude.com/en/articles/13119606-provision-and-manage-skills-for-your-organization"
     },
     {
       "id": "repeatable-workflow-design-c007",
@@ -56,10 +56,10 @@
       "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices"
     },
     {
-      "id": "repeatable-workflow-design-c010",
-      "front": "A workflow uses both a connector and a Skill. What does each contribute?",
-      "back": "The connector gives Claude access to an outside service and its data or tools. The Skill holds the procedure: how to do the task and how to use those tools well.",
-      "source": "https://support.claude.com/en/articles/12512176-what-are-skills"
+      "id": "repeatable-workflow-design-c011",
+      "front": "A Skill for a repeated workflow has many steps that must all happen. How can you write it so that Claude is less likely to skip one?",
+      "back": "Break the work into clear steps in order. For a complex workflow, give a checklist that Claude copies into its response and ticks off as it goes.\n\nWhere quality matters, add a loop: check the result, fix the errors and check again before going on.",
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices"
     }
   ]
 }

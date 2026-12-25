@@ -33,8 +33,8 @@
     },
     {
       "id": "review-depth-and-escalation-c007",
-      "front": "What changes when a Claude draft leaves your desk and goes to a client or the public?",
-      "back": "You are now vouching for it to people who may act on it. Before sharing, verify it and make sure it meets the standards that apply to that audience.\n\nMy advice: check more strictly than for your own working notes.",
+      "front": "How does the review an internal draft needs differ from the review before external delivery?",
+      "back": "Before external delivery, verify it and meet what that audience expects for checking and disclosure, because you are vouching for it to people who may act on it.\n\nMy advice: an internal draft may carry open points if they are clearly marked.",
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
     },
     {
@@ -45,8 +45,8 @@
     },
     {
       "id": "review-depth-and-escalation-c009",
-      "front": "When should AI-assisted work go to someone else for review, even though it reads well to you?",
-      "back": "When you lack the knowledge to spot an error in it, or the authority to take the decision, and a mistake would matter.\n\nMy advice: send it to someone who has both. Good writing is no sign that the content is right.",
+      "front": "When should you escalate AI-assisted work for human review, even though it reads well to you?",
+      "back": "My advice: when you lack the knowledge to spot an error in it, or the authority to take the decision, and a mistake would matter.\n\nChoose someone who has what you lack. Good writing is no sign that the content is right.",
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
     },
     {

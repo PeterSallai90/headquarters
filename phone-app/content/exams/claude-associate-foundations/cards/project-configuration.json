@@ -46,7 +46,7 @@
     {
       "id": "project-configuration-c008",
       "front": "Can you give Claude background by writing it in a project's name and description?",
-      "back": "No. Claude does not have access to these details. Put background that Claude should use into the project knowledge, and rules for how to work into the project instructions.",
+      "back": "Not in a classic project: Claude does not have access to these details.\n\nPut background that Claude should use into the project knowledge, and rules for how to work into the project instructions.",
       "source": "https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects"
     },
     {

@@ -46,8 +46,8 @@
     {
       "id": "data-protection-in-practice-c008",
       "front": "In a personal account with model training allowed, can text from a connected Drive file ever be used for training?",
-      "back": "The raw content from the connector is not included. It may be included if it is copied straight into your conversation with Claude.",
-      "source": "https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training"
+      "back": "Yes, in part. The raw content that the connector fetches is not used for training.\n\nOn a consumer account where you allow training, text you copy from the file into the chat may be used, and so may Claude's answers that include specific information from it.",
+      "source": "https://support.claude.com/en/articles/10166901-use-google-workspace-connectors"
     },
     {
       "id": "data-protection-in-practice-c009",

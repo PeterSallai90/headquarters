@@ -32,12 +32,6 @@
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
     },
     {
-      "id": "task-decomposition-and-sequencing-c007",
-      "front": "What is \"routing\" in a multi-step workflow, and when does it help?",
-      "back": "A first step sorts the input into a category and sends it to a prompt or process built for that category.\n\nIt helps when the kinds of input are clearly different and can be sorted reliably, so that tuning for one kind does not spoil the others.",
-      "source": "https://www.anthropic.com/research/building-effective-agents"
-    },
-    {
       "id": "task-decomposition-and-sequencing-c008",
       "front": "When can parts of a job run as separate requests side by side instead of one after another?",
       "back": "When the parts do not depend on each other. Splitting them can save time and lets each request focus on one aspect.\n\nThe same task can also be run several times to get different views. The results are then combined.",
@@ -60,6 +54,12 @@
       "front": "Before you build a multi-step workflow for a task, what should you try first?",
       "back": "The simplest solution, often one well-written prompt, and test it properly.\n\nAdd more steps only when the simpler way falls short and the extra complexity demonstrably improves the result. More steps usually cost more time.",
       "source": "https://www.anthropic.com/research/building-effective-agents"
+    },
+    {
+      "id": "task-decomposition-and-sequencing-c012",
+      "front": "A piece of work is too big for one request. When do follow-ups serve, when separate staged prompts, and when a Project?",
+      "back": "Follow-ups: you steer and refine step by step in the same conversation.\n\nStaged prompts: the work splits into steps, each with one job, and you want to check a result before the next step uses it.\n\nProject (my advice): the work runs over several chats that need the same documents and instructions.",
+      "source": "https://claude.com/resources/articles/best-practices-for-prompt-engineering"
     }
   ]
 }

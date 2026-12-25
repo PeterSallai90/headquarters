@@ -33,7 +33,7 @@
     },
     {
       "id": "model-and-effort-selection-c006",
-      "front": "Results from your current model fall a little short. What is worth adjusting before you switch models?",
+      "front": "Results from your current model fall a little short. Which model setting is worth adjusting before you switch models?",
       "back": "The effort level. It trades intelligence against speed and cost, and tuning it often works better than changing the model.\n\nStart at the recommended level, then adjust it based on tests with your own cases.",
       "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
     },
@@ -56,10 +56,10 @@
       "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
     },
     {
-      "id": "model-and-effort-selection-c010",
-      "front": "Why check a model's context window when you choose it for very long material?",
-      "back": "The context window is all the text the model can work with at once, including its answer, and its size differs between models.\n\nA model that is good on a short sample may not hold the whole job.",
-      "source": "https://platform.claude.com/docs/en/build-with-claude/context-windows"
+      "id": "model-and-effort-selection-c011",
+      "front": "What sets Claude's Haiku, Sonnet and Opus models apart, and what should decide which one you use?",
+      "back": "Haiku is built for speed and high volume, Sonnet balances speed and intelligence, and Opus is for demanding, complex work. A higher tier, Fable, covers the hardest reasoning.\n\nMatch the model to how hard the task is and how much accuracy matters against speed and cost, then test on your own cases.",
+      "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
     }
   ]
 }

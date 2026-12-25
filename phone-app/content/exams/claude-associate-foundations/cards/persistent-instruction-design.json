@@ -45,7 +45,7 @@
     },
     {
       "id": "persistent-instruction-design-c008",
-      "front": "A team assistant must give consistent answers on company matters. What helps besides fixing the format?",
+      "front": "A team assistant must answer company questions from the same facts every time. What helps?",
       "back": "Ground its answers in one fixed set of information, such as an agreed knowledge base, and tell it to check that first. Answers then come from the same facts each time.",
       "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency"
     },

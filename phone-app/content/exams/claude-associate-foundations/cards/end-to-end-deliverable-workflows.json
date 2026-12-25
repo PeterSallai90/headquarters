@@ -32,12 +32,6 @@
       "source": "https://academy.claude.com/courses/ai-fluency-for-small-businesses/researching-with-ai"
     },
     {
-      "id": "end-to-end-deliverable-workflows-c006",
-      "front": "Before you start Research with connected apps switched on, why check which connectors are on?",
-      "back": "During research, Claude searches the web and your connected tools, and it can use those tools without asking you to approve each step.\n\nA sensible habit: leave on only the sources this deliverable needs.",
-      "source": "https://support.claude.com/en/articles/11088861-use-research-on-claude"
-    },
-    {
       "id": "end-to-end-deliverable-workflows-c007",
       "front": "A research summary for a business decision has no obvious errors. Which other weaknesses should you look for?",
       "back": "Missing perspectives, for example how a rule affects a business of your size.\n\nInformation that looks outdated or too general.\n\nRules from different places mixed together.",
@@ -51,7 +45,7 @@
     },
     {
       "id": "end-to-end-deliverable-workflows-c009",
-      "front": "Why not switch Research on for every question while you build a deliverable?",
+      "front": "How can frequent Research runs while you build a deliverable affect your usage limits, and why?",
       "back": "Research runs several searches that build on each other and reads many sources, so it can use up your usage limits faster than an ordinary chat.\n\nKeep it for the questions that need depth.",
       "source": "https://support.claude.com/en/articles/11088861-use-research-on-claude"
     },
@@ -60,6 +54,12 @@
       "front": "You are planning a deliverable with several stages. What should you settle about each major task before you start?",
       "back": "Which skills, knowledge or AI abilities it needs, where human strengths matter most, where AI can help, and where working together has the most effect.\n\nPut the tasks and these decisions into a project plan.",
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/project-planning-and-delegation"
+    },
+    {
+      "id": "end-to-end-deliverable-workflows-c011",
+      "front": "You start Research on the web, but it does not draw on a connected source your deliverable needs. What can you do?",
+      "back": "Check that the connector is turned on for the chat. Then steer Research in your prompt: name the internal source, for example \"Pull relevant context from [that source].\"",
+      "source": "https://support.claude.com/en/articles/11088861-use-research-on-claude"
     }
   ]
 }

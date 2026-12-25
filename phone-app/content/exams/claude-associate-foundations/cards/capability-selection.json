@@ -40,7 +40,7 @@
     {
       "id": "capability-selection-c007",
       "front": "Which sources can Research draw on besides the public web?",
-      "back": "Your connected tools, such as Gmail, Google Calendar, Google Docs and other connectors you have turned on for the chat. It can use them without asking each time, so check which are on.\n\nWeb search must be on for Research.",
+      "back": "Your connected tools, such as Gmail, Google Calendar, Google Docs and other connectors turned on for the chat, on the web and in Claude Desktop. On Claude Mobile it searches only the web.\n\nIt can use connector tools without asking each time, so check which are on. Web search must be on for Research.",
       "source": "https://support.claude.com/en/articles/11088861-use-research-on-claude"
     },
     {
@@ -52,14 +52,14 @@
     {
       "id": "capability-selection-c009",
       "front": "Why is memory the wrong place for a document whose exact wording you will need again?",
-      "back": "Memory holds notes on topics that Claude saves from your chats, not your files.\n\nPut the document itself where Claude can read it, such as a Project's knowledge. This is advice on top of how memory works.",
+      "back": "Memory is made of topics Claude saves as you chat, to carry context into later conversations.\n\nMy advice: do not count on it for exact wording. Put the document itself where Claude can read it, such as a Project's knowledge.",
       "source": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context"
     },
     {
-      "id": "capability-selection-c010",
-      "front": "Why can you have many Skills turned on without all of them filling every chat?",
-      "back": "Claude loads Skills only as needed: it looks at what is available, picks the relevant ones for the task and loads their instructions.\n\nThis helps keep the context window from overloading.",
-      "source": "https://support.claude.com/en/articles/12512176-what-are-skills"
+      "id": "capability-selection-c011",
+      "front": "A task seems to need several of Claude's capabilities at once. How do you choose the combination?",
+      "back": "Each capability does its own job, and they can be combined: for example a Project for background, a Skill for a method and a connector for data held elsewhere.\n\nMy advice: list what the task needs, give each need the capability that answers it, and add none that answers no need.",
+      "source": "https://claude.com/resources/articles/skills-explained"
     }
   ]
 }
