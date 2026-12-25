@@ -30,6 +30,36 @@
       "front": "A team hands more and more work to AI. What should people keep, and when has too much been handed over?",
       "back": "People keep critical thinking, judgment, creativity and ethical oversight.\n\nToo much has been handed over when work that needs these is left to AI alone. The most effective use combines human and AI strengths.",
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/capabilities-limitations"
+    },
+    {
+      "id": "delegation-and-workflow-redesign-c007",
+      "front": "You want to automate part of your team's work. What should you examine before you touch any AI tool?",
+      "back": "The actual workload: what comes in, what people ask and which patterns repeat. Write a specific list.\n\nOnly then decide what to automate.",
+      "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/workflow-augmentation"
+    },
+    {
+      "id": "delegation-and-workflow-redesign-c008",
+      "front": "When you decide whether to hand a task to AI, why is \"can it do this?\" the wrong test on its own?",
+      "back": "Ask also whether it should. Answering documented questions is a good candidate. Complaints and high-stakes requests should stay with people, even if AI could write a reply.",
+      "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/workflow-augmentation"
+    },
+    {
+      "id": "delegation-and-workflow-redesign-c009",
+      "front": "Why does delegating well need knowledge of your own field as well as knowledge of AI?",
+      "back": "Your field tells you what a good result looks like and which steps need expert judgment. Knowing AI tells you what it can and cannot do.\n\nWith only one of the two, you divide the work badly.",
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-delegation"
+    },
+    {
+      "id": "delegation-and-workflow-redesign-c010",
+      "front": "A newly automated step produces replies to outside people. What should happen before they go out, especially at the start?",
+      "back": "A person reviews the output before it is sent. This is Deployment Diligence.\n\nAlso test with real examples first, because they show gaps in your description.",
+      "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/workflow-augmentation"
+    },
+    {
+      "id": "delegation-and-workflow-redesign-c011",
+      "front": "Which two conditions together let a hidden instruction in outside content do real harm in a delegated task?",
+      "back": "Claude can read content from outside your trusted sources, and Claude can take actions that could harm you.\n\nRemove one of the two, for example by limiting what it may do, and such an attack becomes much harder.",
+      "source": "https://support.claude.com/en/articles/13364135-use-claude-cowork-safely"
     }
   ]
 }

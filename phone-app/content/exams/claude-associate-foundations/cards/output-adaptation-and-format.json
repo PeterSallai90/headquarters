@@ -30,6 +30,36 @@
       "front": "The same findings go to your team and to an executive. What should you tell Claude when you adapt the text?",
       "back": "Who reads it, what they need to do with it, and the wanted format, length and tone.\n\nAudience and style are part of describing the product. Then check that the new version still meets what the reader needs.",
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-description"
+    },
+    {
+      "id": "output-adaptation-and-format-c006",
+      "front": "What do the built-in Anthropic Skills for documents add when you need an Excel, Word, PowerPoint or PDF file?",
+      "back": "Better creation of these file types: they are Skills that Anthropic maintains, and Claude uses them on its own when they fit the task.\n\nSo ask for the file type your reader needs.",
+      "source": "https://support.claude.com/en/articles/12512176-what-are-skills"
+    },
+    {
+      "id": "output-adaptation-and-format-c007",
+      "front": "Formulas in Claude's answer show up as strange symbols where you paste them. What should you ask for?",
+      "back": "Plain text only, without LaTeX or other markup, with formulas written in ordinary characters, for example \"/\" for division and \"^\" for powers.\n\nSaying where the text will be shown helps Claude choose.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "output-adaptation-and-format-c008",
+      "front": "When is a list the right shape for an answer, and when is flowing text better?",
+      "back": "A list suits truly separate items, or steps where the order or completeness matters.\n\nExplanations and reasoning usually read better as paragraphs, which keep the links between ideas.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "output-adaptation-and-format-c009",
+      "front": "Claude starts each answer with an introduction you have to delete before using it. What should you say?",
+      "back": "Ask for it directly: \"Skip the preamble and start with the answer itself.\"\n\nThis matters when the text goes straight into another document or system.",
+      "source": "https://claude.com/resources/articles/best-practices-for-prompt-engineering"
+    },
+    {
+      "id": "output-adaptation-and-format-c010",
+      "front": "You want to change one passage in a document Claude made as an artifact. How can you do it without asking for a new document?",
+      "back": "Edit it directly in the artifact, or tell Claude which part to change.\n\nIn a doc you can highlight the passage and ask for the change there, so you need not describe which section you mean.",
+      "source": "https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them"
     }
   ]
 }

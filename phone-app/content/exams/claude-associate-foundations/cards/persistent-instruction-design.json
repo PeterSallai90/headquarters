@@ -30,6 +30,36 @@
       "front": "An instruction says \"NEVER do X!\" and Claude now applies it too widely. What is a better way to write it?",
       "back": "State it calmly and say when it applies and why.\n\nSome newer models respond strongly to instructions, so forceful wording written to push older models can make them overreact. A reason helps Claude judge borderline cases.",
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "persistent-instruction-design-c006",
+      "front": "Why can a special procedure sit better in a Skill than in your account-wide instructions?",
+      "back": "Account-wide instructions apply broadly to all your conversations. A Skill is loaded only when the task calls for it, so a specialised procedure does not weigh on unrelated chats.",
+      "source": "https://support.claude.com/en/articles/12512176-what-are-skills"
+    },
+    {
+      "id": "persistent-instruction-design-c007",
+      "front": "Do your saved personal preferences still apply in an Incognito chat?",
+      "back": "Yes. Claude can still access profile information such as your preferences and styles there. What an Incognito chat leaves out is memory and chat history.\n\nSo do not expect it to give you a blank Claude.",
+      "source": "https://support.claude.com/en/articles/12260368-use-incognito-chats"
+    },
+    {
+      "id": "persistent-instruction-design-c008",
+      "front": "A team assistant must answer company questions from the same facts every time. What helps?",
+      "back": "Ground its answers in one fixed set of information, such as an agreed knowledge base, and tell it to check that first. Answers then come from the same facts each time.",
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency"
+    },
+    {
+      "id": "persistent-instruction-design-c009",
+      "front": "Which kinds of standing instruction does Claude follow most tightly, and which more loosely?",
+      "back": "Tightly: short, concrete ones you can check, such as a format, a length limit or a role.\n\nMore loosely: abstract or ambiguous wishes and long chains of reasoning. Make vague rules concrete and explain the goal.",
+      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/steerability"
+    },
+    {
+      "id": "persistent-instruction-design-c010",
+      "front": "Why should instructions that will be reused for months avoid wording like \"before August, use the old form\"?",
+      "back": "The statement turns wrong or confusing once the date passes. Write the current method as the rule. If the old one is still worth knowing, keep it in a clearly marked section for old practice.",
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices"
     }
   ]
 }
