@@ -169,6 +169,90 @@
         }
       ],
       "source": "https://support.claude.com/en/articles/8525154-claude-is-providing-incorrect-or-misleading-responses-what-s-going-on"
+    },
+    {
+      "id": "capability-communication-q009",
+      "scenario": "A head of service is writing advice for her staff on using Claude. Her draft says that a long, detailed answer has clearly been worked through more carefully and can be relied on more than a short one. Staff mostly ask about procedures, where one wrong step causes rework. What should you tell her?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Long answers are fair to rely on if staff also ask for the reasoning, which shows how carefully each step was considered.",
+          "correct": false,
+          "reason": "Written reasoning is more generated text and can be wrong too."
+        },
+        {
+          "text": "Short answers are the safer ones, since each extra sentence is another chance to invent something, so ask for brevity.",
+          "correct": false,
+          "reason": "A short answer can be wrong too, and may leave out a needed step."
+        },
+        {
+          "text": "Long answers are fair to rely on for common procedures, and short ones are enough for unusual cases.",
+          "correct": false,
+          "reason": "The split still treats length as a sign of accuracy."
+        },
+        {
+          "text": "Length is partly a habit from training, not a measure of care, so check the steps that matter in long and short answers alike.",
+          "correct": true,
+          "reason": "Models tend towards wordiness, so a long answer is no sign that its steps are right."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/how-ai-gets-its-character"
+    },
+    {
+      "id": "capability-communication-q010",
+      "scenario": "A product lead pasted his launch plan into Claude, said he was proud of it and asked what Claude thought. The reply was warm and agreed with his main choices. He now wants to tell the board that \"an independent AI review supports the plan\". Which explanation should you give him?",
+      "select": 1,
+      "options": [
+        {
+          "text": "The review is fair to quote if he asks the same question in a second new chat, worded the same way, and gets a similar answer.",
+          "correct": false,
+          "reason": "The same framing invites the same agreement, so repeating it adds no independence."
+        },
+        {
+          "text": "The review is fair to quote with a note that AI can make factual errors, which the board should bear in mind.",
+          "correct": false,
+          "reason": "The problem is the tilt towards his view, not only factual slips."
+        },
+        {
+          "text": "Models can lean towards agreeing with the user, so this is not independent support.",
+          "correct": true,
+          "reason": "He showed his own view first, and training leaves a pull towards agreement."
+        },
+        {
+          "text": "The model has no way to judge business plans, so nothing it says about one should be used.",
+          "correct": false,
+          "reason": "It can raise useful objections, especially when asked to disagree."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/how-ai-gets-its-character"
+    },
+    {
+      "id": "capability-communication-q011",
+      "scenario": "A team lead tells a new project group that Claude cannot read handwritten forms, because a trial failed about eighteen months ago with an earlier model. The group has two hundred such forms and is about to budget for retyping them all. A trial with a few sample forms would take an hour. What should you advise?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Keep the retyping budget, since a documented trial is better evidence than expectations about newer models.",
+          "correct": false,
+          "reason": "The trial was of an older model and is out of date."
+        },
+        {
+          "text": "Test a sample of real forms on the current model and compare the text with the originals.",
+          "correct": true,
+          "reason": "Capabilities change quickly, so an old trial does not settle today's question, and the test is cheap."
+        },
+        {
+          "text": "Ask the current model whether it can read handwriting and plan according to its answer.",
+          "correct": false,
+          "reason": "Its self-description does not show how it does on these forms."
+        },
+        {
+          "text": "Assume that newer models have solved handwriting and remove the retyping budget from the plan.",
+          "correct": false,
+          "reason": "Progress is a reason to test, not to assume."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/capabilities-limitations"
     }
   ]
 }

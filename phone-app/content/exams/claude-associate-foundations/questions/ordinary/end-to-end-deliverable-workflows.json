@@ -174,6 +174,90 @@
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    },
+    {
+      "id": "end-to-end-deliverable-workflows-q010",
+      "scenario": "A regional planner's finished proposal for a new depot is due tomorrow. This morning Finance corrected the assumed yearly rent. The proposal's cost table, payback period, comparison of the three sites and closing recommendation were all worked out from that figure. She has the spreadsheet and the draft in one chat. What should she ask Claude to do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Change the rent in the cost table, and add a dated note that Finance revised it after the draft was written.",
+          "correct": false,
+          "reason": "The payback, comparison and recommendation would still rest on the old rent."
+        },
+        {
+          "text": "Recalculate from the new rent and revise each part that depends on it, then check the recommendation.",
+          "correct": true,
+          "reason": "Every result was derived from the rent, so the conclusion may change and she answers for all of it."
+        },
+        {
+          "text": "Research the three sites again so that each input is current.",
+          "correct": false,
+          "reason": "Only the rent is known to have changed, and there is one day left."
+        },
+        {
+          "text": "Keep the draft's figures and attach an appendix that shows how the new rent would affect each site.",
+          "correct": false,
+          "reason": "Readers would get a recommendation built on a figure she knows is wrong."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    },
+    {
+      "id": "end-to-end-deliverable-workflows-q011",
+      "scenario": "A regional planner's finished proposal for a new depot is due tomorrow. This morning Finance corrected the reference number of the current lease, quoted once in the background section. No cost, comparison or conclusion uses it, and the sites' rents and the other inputs are unchanged. She has the draft in one chat. What should she ask Claude to do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Change the reference number in the background section and leave the rest as it is.",
+          "correct": true,
+          "reason": "Nothing else is derived from the number, so correcting that one place is enough."
+        },
+        {
+          "text": "Recalculate the cost table and payback from the spreadsheet, then confirm the recommendation still holds.",
+          "correct": false,
+          "reason": "No figure or conclusion depends on the reference number."
+        },
+        {
+          "text": "Research the three sites again, in case other details have changed since the draft was written.",
+          "correct": false,
+          "reason": "Nothing suggests that any other input changed."
+        },
+        {
+          "text": "Keep the draft unchanged and attach a correction sheet that lists the old and the new number.",
+          "correct": false,
+          "reason": "Readers would have to combine two documents when the text can simply be right."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    },
+    {
+      "id": "end-to-end-deliverable-workflows-q012",
+      "scenario": "Two officers will each write half of a relocation report for the board, working with Claude in separate chats over the same week. The halves cover staff and buildings, and both use headcount, floor space and moving dates. The board complained last year that a joint report read like two documents that disagreed. What should happen before they start?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Each writes freely, and on the last day Claude merges the two halves and smooths out the differences in style.",
+          "correct": false,
+          "reason": "Merging at the end can smooth the wording but leaves analyses built on different figures."
+        },
+        {
+          "text": "One officer writes the whole report with Claude, and the other reviews it for errors at the end.",
+          "correct": false,
+          "reason": "Both halves need their own writer's knowledge, and a late review is slow for a whole report."
+        },
+        {
+          "text": "Each officer asks Claude to check their own half for internal consistency before sending it on.",
+          "correct": false,
+          "reason": "Each half can agree with itself and still disagree with the other."
+        },
+        {
+          "text": "They settle one outline, one set of terms and one table of base figures, and each gives all of these to Claude.",
+          "correct": true,
+          "reason": "Both chats then start from the same facts and shape, which separate chats would not share."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency"
     }
   ]
 }
