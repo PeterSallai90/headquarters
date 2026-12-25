@@ -169,6 +169,95 @@
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    },
+    {
+      "id": "review-depth-and-escalation-q010",
+      "scenario": "A personnel officer had Claude build a holiday entitlement calculator that two hundred staff will use on their own to plan leave. She tried it with her own details and the result was right. Staff include part-timers and people who joined mid-year. What should happen before she releases it?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Release it with a line saying results are a guide and HR confirms each request.",
+          "correct": false,
+          "reason": "Staff would still plan around wrong numbers until they ask."
+        },
+        {
+          "text": "Test it on known cases for part-time, mid-year and other unusual staff.",
+          "correct": true,
+          "reason": "Her own case is only one kind, and many people will act on what it shows."
+        },
+        {
+          "text": "Ask a few colleagues to try it with their own details and report anything odd.",
+          "correct": false,
+          "reason": "They may share her kind of contract and cannot always tell that a result is wrong."
+        },
+        {
+          "text": "Check the formulas again with her own details and then one month later.",
+          "correct": false,
+          "reason": "Repeating one kind of case leaves the other kinds untested."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    },
+    {
+      "id": "review-depth-and-escalation-q011",
+      "scenario": "A charity's press officer has Claude draft a release announcing a grant. It includes a quotation in the chair's name that Claude wrote, and a grant amount that the officer typed from memory. Journalists may print both as they stand. Which TWO steps must happen before it is sent?",
+      "select": 2,
+      "options": [
+        {
+          "text": "The chair reads the quotation and agrees to have those words as his own.",
+          "correct": true,
+          "reason": "Words put in a person's name need that person's agreement."
+        },
+        {
+          "text": "A second Claude chat reads the release and marks claims that sound doubtful.",
+          "correct": false,
+          "reason": "It has neither the award letter nor the chair's view."
+        },
+        {
+          "text": "The amount is compared with the award letter from the funder.",
+          "correct": true,
+          "reason": "A figure from memory is unverified until set against the record."
+        },
+        {
+          "text": "A colleague who knows the local press checks the headline and the length.",
+          "correct": false,
+          "reason": "This helps coverage but leaves both risky items unchecked."
+        },
+        {
+          "text": "A closing line tells readers that AI helped to draft the announcement.",
+          "correct": false,
+          "reason": "Disclosure does not make the quotation agreed or the amount right."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    },
+    {
+      "id": "review-depth-and-escalation-q012",
+      "scenario": "A club secretary has Claude draft the annual report. She took part in everything it describes except the tax relief on donations, where one paragraph states how the club may claim it. She cannot judge tax rules, and the club's treasurer can. The report goes to members next week. What is the proportionate step?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Send the treasurer the whole report to review before any of it goes out.",
+          "correct": false,
+          "reason": "Most of it she can vouch for herself, so this uses the treasurer's time where it is not needed."
+        },
+        {
+          "text": "Keep the paragraph and add a line saying that it has not yet been checked.",
+          "correct": false,
+          "reason": "Members could still act on a wrong rule, and a checker is available."
+        },
+        {
+          "text": "Ask the treasurer to check the tax paragraph, and check the rest herself.",
+          "correct": true,
+          "reason": "The review goes to the one part beyond her knowledge."
+        },
+        {
+          "text": "Ask Claude to verify the paragraph and keep it if Claude stands by it.",
+          "correct": false,
+          "reason": "Claude's second look is not the independent judgement that the paragraph needs."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
     }
   ]
 }

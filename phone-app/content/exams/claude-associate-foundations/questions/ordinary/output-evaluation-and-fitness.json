@@ -235,6 +235,123 @@
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
+    },
+    {
+      "id": "output-evaluation-and-fitness-q011",
+      "scenario": "A regional analyst asks Claude for the overall satisfaction score of four branches. Claude reports 82 per cent and explains that it averaged the four branch percentages. Each percentage matches the survey export, but one branch had about twenty replies and another about nine hundred. The figure is meant to describe customers as a whole. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Check each branch percentage against the export once more, then report 82 per cent.",
+          "correct": false,
+          "reason": "The inputs already match. The fault is in how they were combined."
+        },
+        {
+          "text": "Have it recalculated from the reply counts, so that each customer counts once.",
+          "correct": true,
+          "reason": "Averaging percentages gives twenty replies the same weight as nine hundred."
+        },
+        {
+          "text": "Report 82 per cent with a footnote saying that the branches differ widely in size.",
+          "correct": false,
+          "reason": "A footnote leaves a figure that does not describe customers as a whole."
+        },
+        {
+          "text": "Ask for the median of the four branches, which one unusual branch cannot pull.",
+          "correct": false,
+          "reason": "The median still ignores how many customers stand behind each branch."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
+    },
+    {
+      "id": "output-evaluation-and-fitness-q012",
+      "scenario": "An events officer had Claude build a budget sheet for a workshop. Today's totals agree with her calculator. She means to reuse the sheet for every future event by typing in new attendance and prices. What should she check before relying on it as a template?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Change several inputs and check that every total moves as it ought to.",
+          "correct": true,
+          "reason": "A sheet can be right today with a typed-in number where a formula is needed."
+        },
+        {
+          "text": "Redo today's totals a second time, line by line, and then save the file.",
+          "correct": false,
+          "reason": "This confirms one event again and says nothing about the next one."
+        },
+        {
+          "text": "Ask a colleague to confirm that the layout and labels are easy to follow.",
+          "correct": false,
+          "reason": "Clear labels help users but do not show that the totals will follow new numbers."
+        },
+        {
+          "text": "Compare the totals with the actual spend of a similar workshop last year.",
+          "correct": false,
+          "reason": "That tests whether the estimate is realistic, not whether the sheet recalculates."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
+    },
+    {
+      "id": "output-evaluation-and-fitness-q013",
+      "scenario": "A shop manager had Claude write twenty-five product care cards, one at a time. She has checked each against its supplier sheet and each reads well. They will stand side by side on one display, where customers compare similar items. What check still remains?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Compare each card with its supplier sheet a second time, looking for slips.",
+          "correct": false,
+          "reason": "That check is done, and it looks at one card at a time."
+        },
+        {
+          "text": "Ask a new member of staff to read three cards and say whether they are clear.",
+          "correct": false,
+          "reason": "Three cards read alone do not show how the set hangs together."
+        },
+        {
+          "text": "Find the cards with the longest sentences and shorten those for easier reading.",
+          "correct": false,
+          "reason": "Each card already reads well, so this misses what only the whole set shows."
+        },
+        {
+          "text": "Read them as one set, looking for advice or wording that differs without reason.",
+          "correct": true,
+          "reason": "Cards written separately can each be sound and still clash when seen together."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
+    },
+    {
+      "id": "output-evaluation-and-fitness-q014",
+      "scenario": "A committee assistant has Claude turn a rough meeting transcript into minutes. Members talked through several ideas, settled some and left others open. The minutes will be the record of what was agreed, and people will act on them. Which TWO checks against the transcript matter most?",
+      "select": 2,
+      "options": [
+        {
+          "text": "That each item written as decided was agreed and not merely proposed.",
+          "correct": true,
+          "reason": "An open idea recorded as a decision could set people working on something never agreed."
+        },
+        {
+          "text": "That the items follow the order in which the meeting took up each subject.",
+          "correct": false,
+          "reason": "Order helps reading but does not change what people will do."
+        },
+        {
+          "text": "That every agreed action appears, with the right person named for it.",
+          "correct": true,
+          "reason": "A missing or misassigned action is how agreed work fails to happen."
+        },
+        {
+          "text": "That the style matches earlier minutes in tense, headings and level of formality.",
+          "correct": false,
+          "reason": "Worth tidying, but a record can match the house style and still be wrong."
+        },
+        {
+          "text": "That each speaker's main remarks are set out in turn under their own name.",
+          "correct": false,
+          "reason": "Minutes record outcomes, and remarks in turn are not needed to show what was agreed."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
     }
   ]
 }

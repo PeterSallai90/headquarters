@@ -235,6 +235,123 @@
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
+    },
+    {
+      "id": "hallucination-detection-and-verification-q011",
+      "scenario": "A planning officer pastes a link to a report on the company intranet into an ordinary chat with no connectors switched on, and asks for a summary. Claude returns a confident page with figures. She has the report open in another window and has not compared the two. What should she do with the summary?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Check two of its figures against the report and use it if both of them match.",
+          "correct": false,
+          "reason": "Two matching figures would not show that the rest came from a text Claude never saw."
+        },
+        {
+          "text": "Ask Claude to mark which sentences come from the report and which are its own.",
+          "correct": false,
+          "reason": "Nothing can come from a page it could not reach, so the marking would be unreliable too."
+        },
+        {
+          "text": "Set it aside and give Claude the report's text, since it could not open the link.",
+          "correct": true,
+          "reason": "A private intranet page was out of reach, so the summary was not based on it."
+        },
+        {
+          "text": "Turn on web search and send the same link again for a grounded summary.",
+          "correct": false,
+          "reason": "Web search reaches public pages, not a page on the company intranet."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/8525154-claude-is-providing-incorrect-or-misleading-responses-what-s-going-on"
+    },
+    {
+      "id": "hallucination-detection-and-verification-q012",
+      "scenario": "A trade association officer asks Claude, with web search, for a figure on remote working in her sector. The answer cites four news sites, and each says the figure comes \"from a recent survey\". She plans to quote it in a position paper to government. What should she do before quoting it?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Open all four pages and confirm that each one does print the same figure.",
+          "correct": false,
+          "reason": "Four articles can repeat one source, so their agreement adds little."
+        },
+        {
+          "text": "Trace the figure to the survey itself and see who was asked what.",
+          "correct": true,
+          "reason": "Only the original shows whether the figure means what the news pieces say."
+        },
+        {
+          "text": "Run the question again as Research to gather many more sources for it.",
+          "correct": false,
+          "reason": "More pages repeating the same survey do not check the survey."
+        },
+        {
+          "text": "Quote it and name the four news sites, so that readers can judge it.",
+          "correct": false,
+          "reason": "Naming secondary pages leaves the figure's basis unchecked."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/8525154-claude-is-providing-incorrect-or-misleading-responses-what-s-going-on"
+    },
+    {
+      "id": "hallucination-detection-and-verification-q013",
+      "scenario": "A service manager asks Claude to summarise a quarterly report before deciding whether to extend a new phone menu to other sites. The summary says complaints fell \"because of the new menu\". The report does show the menu's introduction and, later, fewer complaints, and both figures are right. What should she check?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Both figures and both dates against the report once more, then keep the sentence.",
+          "correct": false,
+          "reason": "They are already right. The open point is the link between them."
+        },
+        {
+          "text": "Ask Claude how confident it is about the link, and state that level alongside.",
+          "correct": false,
+          "reason": "A stated confidence is not evidence that the report makes the link."
+        },
+        {
+          "text": "Add that other factors may also have played a part, and keep the rest as written.",
+          "correct": false,
+          "reason": "A hedge still presents the menu as a cause without showing support."
+        },
+        {
+          "text": "Whether anything in the report supports \"because\", and drop it if nothing does.",
+          "correct": true,
+          "reason": "One event following another does not show the cause, and the decision rests on that word."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    },
+    {
+      "id": "hallucination-detection-and-verification-q014",
+      "scenario": "A facilities coordinator gives Claude sixty staff survey comments, each numbered, and asks what they raise. Claude reports that fourteen mention parking. That count will head her report to the directors, and reading all sixty against it is more than she has time for today. Which TWO steps test it best?",
+      "select": 2,
+      "options": [
+        {
+          "text": "Ask for the numbers of the comments that Claude counted, listed one by one.",
+          "correct": true,
+          "reason": "A list turns a bare total into items that can be checked."
+        },
+        {
+          "text": "Ask the same question in a new chat and keep the figure if it says fourteen.",
+          "correct": false,
+          "reason": "Matching totals can hide the same mistake, or different comments counted."
+        },
+        {
+          "text": "Read a few comments on that list and a few that were left off it.",
+          "correct": true,
+          "reason": "This catches both wrong inclusions and missed comments at little effort."
+        },
+        {
+          "text": "Ask Claude how sure it is of fourteen and print that beside the figure.",
+          "correct": false,
+          "reason": "Its own certainty is not a check against the comments."
+        },
+        {
+          "text": "Report it as about a quarter of staff, which allows room for a small error.",
+          "correct": false,
+          "reason": "Rounding hides the doubt and does not show whether the count is near."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
     }
   ]
 }
