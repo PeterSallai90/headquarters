@@ -411,6 +411,25 @@ rounds themselves with the total of each. "Back" goes one step back.
 - If a round cannot be added, its result is still shown, with "This round could not be added to the history.".
   A history that cannot be read starts empty, and the screen says so; your results and mocks taken stay.
 
+**Report a doubtful question or card**
+
+1. Tap "Report" at the top of a turned card or of an explained Practice question, or beside a question in
+   "Review". There is no "Report" while an Exam mode quiz or mock exam runs: use "Flag" and report in "Review".
+2. Write a note if you like (at most 500 characters) and tap "Save". **Write nothing private in it**: the note
+   is meant to be handed on. The item then shows "Reported"; tap it to change or remove the note. Reporting
+   changes no result, and the clock of a timed quiz keeps running.
+3. The first screen of "Exam practice" then shows "Reported items (N)". It lists for each report the exam,
+   "Question" or "Card", its id, the date and your note, never the text of the question or card.
+4. To hand them to the team, tap "Copy all" or "Share" and paste the text into a chat with the team. The text
+   has the app version and, per report, the exam, the id, the kind, the date and your note. The app sends
+   nothing by itself.
+5. When the team has answered, tap "Remove" on each report. Reports stay until you do.
+
+The team checks each item against its official source and answers per id: correct, corrected or removed. An
+item whose right answer changes gets a new id. For a mock exam question the team names only the id and the
+verdict, never its text or answer, and tells you when a change shows mock content, so that you can merge it
+without reading it. Your notes are not copied into the public repository.
+
 **Source links** open in the phone's browser and need internet. Without it the browser shows its own error;
 go back to the app and your round or quiz is still there.
 
@@ -436,7 +455,9 @@ answer text.
   everything.
 - For "Exam practice": the last results, the saved round of a running quiz or mock exam (which questions,
   your ticks and the clock, no question or answer text) and the history (per ended round the time, the kind and
-  the counts per domain). All are in the app's private storage, outside any backup, and are not sent anywhere.
+  the counts per domain) and your reports (per reported item its id, the date and your note). All are in the
+  app's private storage, outside any backup. The app sends none of them; reports leave it only when you tap
+  "Copy all" or "Share".
 
 ## What the status of a PC means
 
@@ -872,3 +893,31 @@ for this check: its questions would no longer be new.
    scrolls without stutter. Set the font size back.
 5. Swipe the app away, restart the phone and open "History".
    Expected: the same rounds. Uninstall the test app.
+
+### 23. Report a doubtful item (#176)
+
+Use the test app from check 19, or ordinary quizzes and cards in your own app. Do not start a mock exam in your
+own app for this check: its questions would no longer be new. Turn on airplane mode.
+
+1. Start "Cards" and turn a card.
+   Expected: "Report" at the top, away from the three answer buttons, and not on the front. Tap it, type a note
+   of two lines and tap "Save": the card shows "Reported". Tap "Reported": the note is there.
+2. Start a "Practice" quiz with a time limit of 1 minute, check a question, tap "Report", type a note and wait.
+   Expected: the note stays when the time is over. "Save" saves it, and the result with "Time ran out." is
+   below. In "Review" that question shows "Reported".
+3. Start an "Exam" quiz.
+   Expected: no "Report" on a question or in the overview. Finish, tap "Review" and report a question far down
+   the list. After "Save" the list is where it was.
+4. Set the largest font size, open a note, tap the note field, and turn the phone sideways and back.
+   Expected: the typed text stays, "Cancel" and "Save" stay above the keyboard, and typing or pasting stops at
+   500 characters. A double tap on "Save" gives one report. The system Back gesture closes the keyboard, then
+   the note, without saving.
+5. Open "Reported items (N)" and tap "Copy all", then paste into any text field.
+   Expected: the app version and per report one line with exam, id, kind and date, your note below it, and no
+   question or card text.
+6. Tap "Share".
+   Expected: Android's share sheet with the same text. Close it: the reports are still listed.
+7. Swipe the app away and restart the phone.
+   Expected: the same reports, and Android has asked for no new permission.
+8. Remove every report.
+   Expected: the first screen no longer shows "Reported items". Uninstall the test app.

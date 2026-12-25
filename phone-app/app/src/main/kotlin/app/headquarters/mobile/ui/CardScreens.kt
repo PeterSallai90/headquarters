@@ -100,6 +100,8 @@ internal fun CardPage(card: ExamScreen.Card, notice: String?, confirmLeave: Bool
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.weight(1f),
             )
+            // Up here, away from the rating buttons.
+            if (card.turned) ReportButton(card.cardId, card.reported, exam)
             TextButton(onClick = exam::back) { Text("Leave") }
         }
         Notice(notice)

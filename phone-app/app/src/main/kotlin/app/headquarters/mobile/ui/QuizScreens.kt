@@ -182,15 +182,19 @@ internal fun QuestionPage(
         Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
+        // With a large font the buttons move below, so no word of the title is broken.
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Column(Modifier.align(Alignment.CenterVertically)) {
                 Text(
                     "Question ${question.position} of ${question.total}",
                     style = MaterialTheme.typography.titleMedium,
                 )
                 TimeLeft(question.timeLeft)
             }
-            TextButton(onClick = exam::back) { Text("Leave") }
+            Row(Modifier.align(Alignment.CenterVertically), verticalAlignment = Alignment.CenterVertically) {
+                if (question.explained) ReportButton(id, question.reported, exam)
+                TextButton(onClick = exam::back) { Text("Leave") }
+            }
         }
         Notice(notice)
         // Each question starts at its top.
@@ -419,7 +423,7 @@ internal fun ReviewPage(review: ExamScreen.Review, notice: String?, exam: ExamMo
             if (review.questions.isEmpty()) Text("No wrong answers.")
         }
         items(review.questions, key = { it.questionId }) { question ->
-            Reviewed(question, review.total)
+            Reviewed(question, review.total, exam)
         }
         item {
             Button(onClick = exam::done, modifier = Modifier.fillMaxWidth()) { Text("Done") }
@@ -428,10 +432,17 @@ internal fun ReviewPage(review: ExamScreen.Review, notice: String?, exam: ExamMo
 }
 
 @Composable
-private fun Reviewed(question: ReviewedQuestion, total: Int) {
+private fun Reviewed(question: ReviewedQuestion, total: Int, exam: ExamModel) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         HorizontalDivider()
-        Text("Question ${question.position} of $total", style = MaterialTheme.typography.titleMedium)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "Question ${question.position} of $total",
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.weight(1f),
+            )
+            ReportButton(question.questionId, question.reported, exam)
+        }
         Text(question.scenario, style = MaterialTheme.typography.bodyLarge)
         if (question.checkedInTime) {
             Verdict(question.right)

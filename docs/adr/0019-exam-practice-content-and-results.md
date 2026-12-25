@@ -161,6 +161,23 @@ unknown keys are ignored (and dropped at the next write). There is no question, 
 come from today's content, and a domain that it no longer has counts in the total of its round only. There is
 no history of earlier rounds, because the results keep only the last answer per item.
 
+### 8. Reports of doubtful items (#176)
+
+`<noBackupFilesDir>/exam-practice/<exam id>.reports.json`, one per exam, written and set aside like the
+results:
+
+```json
+{
+  "version": 1,
+  "reports": [ { "id": "<card or question id>", "kind": "question", "at": 1798099200000, "note": "" } ]
+}
+```
+
+`kind` is `question` or `card`, `at` the last save, `note` at most 500 characters; at most one entry per id.
+Another `version` or a file without `reports` counts as damaged. There is no item text, so a report of an item
+that the content no longer has stays with its id. The section still sends nothing: the report text (app version,
+ids, kinds, dates, notes) leaves the app only when the owner copies or shares it.
+
 ## Options rejected
 
 - One large file per exam: merge conflicts between parallel writers.
@@ -168,6 +185,8 @@ no history of earlier rounds, because the results keep only the last answer per 
 - Android assets: a second reading path that the JVM tests do not cover.
 - A database: a new dependency.
 - Encrypted results: there is nothing secret in them.
+- Reports sent over the phone channel or filed as a GitHub issue: the section would send something, or the
+  note would be public.
 - The saved round inside the results file: every tick would rewrite the results, and a damaged round would
   take them along.
 - The id of the last ended round in the results file, instead of `ended`: it covers one file only, not the
