@@ -179,6 +179,90 @@
         }
       ],
       "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    },
+    {
+      "id": "persistent-instruction-design-q009",
+      "scenario": "A clinic's Project instructions say \"Never use abbreviations\". Claude still writes \"appt\" in text-message reminders now and then, and elsewhere expands well-known names like NHS clumsily. The real concern is that many patients read in a second language and misread clinical and office shorthand. Which revision of the instruction is best?",
+      "select": 1,
+      "options": [
+        {
+          "text": "\"NEVER use abbreviations of any kind, including in text messages. This is extremely important and has no exceptions.\"",
+          "correct": false,
+          "reason": "More force repeats the blunt rule and makes the clumsy expansions worse."
+        },
+        {
+          "text": "\"Do not use abbreviations such as appt, pt, dept, rx, hr, min, ref, or approx in anything.\"",
+          "correct": false,
+          "reason": "A list covers only what was thought of and says nothing about well-known names."
+        },
+        {
+          "text": "\"Check each draft for abbreviations before finishing and replace every one you find with the full words.\"",
+          "correct": false,
+          "reason": "Checking applies the same rule without saying which shorthand matters."
+        },
+        {
+          "text": "\"Patients often read in a second language, so write out any shorthand they might misread; widely known names may stay.\"",
+          "correct": true,
+          "reason": "The reason lets Claude judge the cases, both the ones it missed and the ones it over-applied."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "persistent-instruction-design-q010",
+      "scenario": "A consultant writes for British clients and keeps asking Claude, in chat after chat and across several projects and none, to use British spelling and day-month dates. She has no other wish that differs between her pieces of work. Where should she put this so that she stops repeating it?",
+      "select": 1,
+      "options": [
+        {
+          "text": "In the instructions of each project, added again whenever she opens a new one for a client.",
+          "correct": false,
+          "reason": "Chats outside projects would still lack it, and new projects need it repeated."
+        },
+        {
+          "text": "In a custom Skill for British style that she turns on and asks for by name when writing.",
+          "correct": false,
+          "reason": "A simple preference that always applies needs no on-demand package."
+        },
+        {
+          "text": "In Instructions for Claude, the account-wide box in her settings.",
+          "correct": true,
+          "reason": "Account-wide instructions apply to all her conversations."
+        },
+        {
+          "text": "In a short file that she uploads to whichever chat or project she is about to write in.",
+          "correct": false,
+          "reason": "That repeats the work in another form."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/10185728-use-claude-s-personalization-features"
+    },
+    {
+      "id": "persistent-instruction-design-q011",
+      "scenario": "A museum's Project drafts wall labels. Its instructions say \"Don't use jargon and don't be academic\", yet drafts still use words like \"iconography\", and after a colleague added more banned words they became flat and childish. Visitors are mostly families on a short visit. Which rewrite of the instruction is most likely to work?",
+      "select": 1,
+      "options": [
+        {
+          "text": "\"Don't use jargon, academic words, long sentences, passive verbs or specialist terms. Don't sound like a textbook.\"",
+          "correct": false,
+          "reason": "More prohibitions still do not describe the text that is wanted."
+        },
+        {
+          "text": "\"Write for a curious twelve-year-old reading while standing: everyday words, and explain any art term you need.\"",
+          "correct": true,
+          "reason": "Saying what to do and who reads gives a target that a list of bans cannot."
+        },
+        {
+          "text": "\"Avoid every word on the attached list of banned terms, and check each label against it before finishing.\"",
+          "correct": false,
+          "reason": "A longer list misses new terms and has already made the drafts flat."
+        },
+        {
+          "text": "\"Keep each label under fifty words, since short labels leave no room for academic language.\"",
+          "correct": false,
+          "reason": "A short text can still be full of specialist words."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
     }
   ]
 }

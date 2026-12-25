@@ -113,6 +113,62 @@
         }
       ],
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "configuration-lifecycle-and-degradation-q010",
+      "scenario": "Over a year an office manager has switched on every Skill colleagues recommended, more than thirty in all. Lately Claude picks a grant-report Skill for minutes of meetings, or uses none where one should apply. She uses five of them in her work, the Skills have not been edited, and each does well when she asks for it by name. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Switch off the Skills she does not use in her own list, and then try her usual requests again to see what is picked.",
+          "correct": true,
+          "reason": "Each active description competes for attention, and too many make the choice unreliable."
+        },
+        {
+          "text": "Rewrite the instructions inside the five Skills she uses, adding more detail about how to carry out each task.",
+          "correct": false,
+          "reason": "They work when called, so their inner instructions are not the fault."
+        },
+        {
+          "text": "Name the Skill in every request from now on and leave all of them switched on for colleagues' sake.",
+          "correct": false,
+          "reason": "It works around the cause, and her switches affect only her own list."
+        },
+        {
+          "text": "Delete all the Skills and write her five again from scratch, testing each one before adding the next.",
+          "correct": false,
+          "reason": "The five themselves work, so rebuilding them is wasted effort."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise"
+    },
+    {
+      "id": "configuration-lifecycle-and-degradation-q011",
+      "scenario": "A grants team's Project drafts eligibility replies. It works well now. Last year it drifted for weeks before an applicant noticed: policies, files and the model change several times a year, never on a fixed date. The team lead has one spare hour a month. Which habit would catch the next decline earliest?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Read a few of the month's newest replies and note any that sound odd or out of date.",
+          "correct": false,
+          "reason": "Plausible wrong replies do not sound odd, and changing cases give no baseline."
+        },
+        {
+          "text": "Ask staff to report any poor reply as they see it, and review the reports at the monthly meeting.",
+          "correct": false,
+          "reason": "That is how the last decline went unnoticed for weeks."
+        },
+        {
+          "text": "Rewrite the project instructions each month so that they never fall behind the current policies.",
+          "correct": false,
+          "reason": "Rewriting without testing does not show whether replies are right, and can add faults."
+        },
+        {
+          "text": "Run the same saved set of past enquiries every month and compare the replies with agreed answers.",
+          "correct": true,
+          "reason": "A fixed set rerun regularly shows drift before someone outside notices."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise"
     }
   ]
 }

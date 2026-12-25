@@ -174,6 +174,90 @@
         }
       ],
       "source": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    },
+    {
+      "id": "connector-and-knowledge-management-q009",
+      "scenario": "A volunteer coordinator set up a Project that her whole team shares. The duty rota lives in a Google Doc that changes each month. When she opens the project's file menu, the option to add from Drive is greyed out, although the connector works in her own private projects. Team members must get rota answers from this Project. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Disconnect Drive and connect it again, then retry adding the Google Doc to the shared project.",
+          "correct": false,
+          "reason": "The option is off because the project is shared, not because the connection failed."
+        },
+        {
+          "text": "Paste the Doc's link into the project instructions, so that Claude opens the latest version for each question.",
+          "correct": false,
+          "reason": "A link in the instructions does not put the document's content into the project."
+        },
+        {
+          "text": "Upload an exported copy of the rota and put someone in charge of replacing it each month.",
+          "correct": true,
+          "reason": "Adding from Drive is only available in private projects, so a shared one needs an uploaded copy that is kept up to date."
+        },
+        {
+          "text": "Make the project private again, add the Doc from Drive and send colleagues the answers on request.",
+          "correct": false,
+          "reason": "The team must be able to use the Project itself."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/10166901-use-google-workspace-connectors"
+    },
+    {
+      "id": "connector-and-knowledge-management-q010",
+      "scenario": "An estate assistant asks Claude, with the Drive connector, for the service charges in a managing agent's Google Doc. Claude reports the text around them but no amounts. She opens the Doc and sees that the charges are a picture of a table, pasted in. The figures are needed this afternoon. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Ask again, naming the Doc and the page the table is on.",
+          "correct": false,
+          "reason": "Claude already found the Doc, and the picture inside it is what the connector leaves out."
+        },
+        {
+          "text": "Take a screenshot of the table and add it to the chat as an image, then check the figures read.",
+          "correct": true,
+          "reason": "The connector takes only the text from Drive files, and an image in the chat can be read."
+        },
+        {
+          "text": "Add the same Doc to a private project, where it syncs from Drive and can be searched in full.",
+          "correct": false,
+          "reason": "Claude cannot see images in Google Docs there either."
+        },
+        {
+          "text": "Ask Claude to estimate the charges from last year's Doc and mark the figures as provisional.",
+          "correct": false,
+          "reason": "The actual figures are on her screen."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/10166901-use-google-workspace-connectors"
+    },
+    {
+      "id": "connector-and-knowledge-management-q011",
+      "scenario": "A conference officer connected a booking service to Claude for one event. The event is over, the company does not use that service again, and her account there still holds delegates' details. She will keep using Claude daily with email and calendar connected. What should she do about the booking connector?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Disconnect the booking service in her settings, and leave the email and calendar connectors as they are now.",
+          "correct": true,
+          "reason": "A service that is no longer needed should not keep access."
+        },
+        {
+          "text": "Turn it off in each new chat from the menu, and leave the connection in place in case the service is wanted again.",
+          "correct": false,
+          "reason": "The connection and its permission would remain, although she has no further use for it."
+        },
+        {
+          "text": "Keep it connected and add a line to her instructions telling Claude not to use the booking service.",
+          "correct": false,
+          "reason": "An instruction does not withdraw access."
+        },
+        {
+          "text": "Delete her chats about the event, which removes the connection together with the data it fetched.",
+          "correct": false,
+          "reason": "Deleting chats does not end a connection."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities"
     }
   ]
 }
