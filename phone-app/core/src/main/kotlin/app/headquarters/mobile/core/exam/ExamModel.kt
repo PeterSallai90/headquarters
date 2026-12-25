@@ -14,6 +14,7 @@ import kotlinx.coroutines.withContext
 /**
  * @param confirmFinish the text of the "Finish" dialog while it is open
  * @param confirmDiscard the question before a saved round is thrown away
+ * @param reportDialog the note of a report while it is open
  */
 data class ExamState(
     val screen: ExamScreen,
@@ -21,6 +22,20 @@ data class ExamState(
     val confirmLeave: Boolean = false,
     val confirmFinish: String? = null,
     val confirmDiscard: DiscardDialog? = null,
+    val reportDialog: ReportDialog? = null,
+)
+
+/** [saved] when the item had a report already, so it can be removed. [error] after a save that failed. */
+data class ReportDialog(val itemId: String, val note: String, val saved: Boolean, val error: String? = null)
+
+/** One report in "Reported items": [kind] is "Question" or "Card". There is no text of the item in it. */
+data class ReportRow(
+    val examId: String,
+    val exam: String,
+    val kind: String,
+    val id: String,
+    val date: String,
+    val note: String,
 )
 
 data class DiscardDialog(val title: String, val text: String, val confirm: String)
@@ -70,6 +85,7 @@ data class ReviewedQuestion(
     val right: Boolean,
     val source: SourceLink,
     val checkedInTime: Boolean,
+    val reported: Boolean = false,
 )
 
 sealed interface ExamScreen {
@@ -77,7 +93,11 @@ sealed interface ExamScreen {
 
     data class Failed(val text: String) : ExamScreen
 
-    data class Home(val exams: List<ExamEntry>) : ExamScreen
+    /** [reports] counts the reported items of all exams. */
+    data class Home(val exams: List<ExamEntry>, val reports: Int = 0) : ExamScreen
+
+    /** "Reported items", newest first. */
+    data class Reports(val rows: List<ReportRow>) : ExamScreen
 
     /** The results over time by domain. [domains] is empty before the first round, see [note]. */
     data class History(val domains: List<HistoryDomain>, val note: String?) : ExamScreen
@@ -117,6 +137,7 @@ sealed interface ExamScreen {
         val skill: String,
         val source: SourceLink,
         val turned: Boolean,
+        val reported: Boolean = false,
     ) : ExamScreen
 
     data class Result(
@@ -170,6 +191,8 @@ sealed interface ExamScreen {
         val mock: Int?,
         /** The mock exam was taken before, so leaving it changes nothing. */
         val mockTaken: Boolean,
+        /** Only shown once the question is explained. */
+        val reported: Boolean = false,
     ) : ExamScreen
 
     /** All questions of a running Exam mode quiz. [current] is the position of the one shown before. */
@@ -195,6 +218,8 @@ private const val NOT_STORED = "This result could not be stored."
 private const val NOT_SAVED = "This round could not be saved."
 private const val HISTORY_DAMAGED = "The history could not be read. It starts empty."
 private const val NOT_IN_HISTORY = "This round could not be added to the history."
+private const val REPORTS_DAMAGED = "The reports could not be read. They start empty."
+private const val REPORT_NOT_SAVED = "This report could not be saved."
 private const val CHANGED = "The saved quiz cannot be continued because its questions changed."
 private const val UNREADABLE = "The saved quiz could not be read and was set aside."
 private const val MAX_DIGITS = 4
@@ -245,6 +270,7 @@ class ExamModel(
     private val results: ResultStore,
     private val rounds: RoundStore,
     private val history: HistoryStore,
+    private val reports: ReportStore,
     private val scope: CoroutineScope,
     private val work: CoroutineDispatcher,
     private val random: Random = Random.Default,
@@ -268,6 +294,16 @@ class ExamModel(
     private var unsaved = false
     private var historyDamaged = false
     private var unadded = false
+    private var reportsDamaged = false
+
+    /** The stored reports by exam id, as last read or written. */
+    private val reported = mutableMapOf<String, List<Report>>()
+
+    /** The exam and kind of the item whose note is open. */
+    private var reporting: Pair<String, ReportKind>? = null
+
+    /** A report is being written, so a second tap does nothing. */
+    private var saving = false
 
     /** The two history screens while one of them is shown. */
     private var past: Pair<ExamScreen.History, ExamScreen.HistoryRounds>? = null
@@ -339,7 +375,8 @@ class ExamModel(
                     val ended = all.map { loadRound(it) }
                     // After the rounds: adding one of them may find a damaged history.
                     val damagedHistory = all.any { runCatching { history.load(it.id).damaged }.getOrDefault(true) }
-                    Loaded(all, damagedResults > 0, damagedHistory, ended)
+                    val stored = all.associate { it.id to runCatching { reports.load(it.id) }.getOrNull() }
+                    Loaded(all, damagedResults > 0, damagedHistory, ended, stored)
                 }
             }
             loading = false
@@ -350,6 +387,7 @@ class ExamModel(
                 exams = loaded.exams
                 damaged = loaded.damaged
                 historyDamaged = loaded.historyDamaged
+                loaded.reports.forEach { (examId, stored) -> keep(examId, stored) }
                 loaded.exams.zip(loaded.rounds).forEach { (exam, round) -> round.round?.let { saved[exam.id] = it } }
                 loadNotices = loaded.rounds.mapNotNull { it.notice }.distinct()
                 home()
@@ -372,6 +410,8 @@ class ExamModel(
         val damaged: Boolean,
         val historyDamaged: Boolean,
         val rounds: List<LoadedRound>,
+        /** Null for an exam whose reports could not be read at all. */
+        val reports: Map<String, StoredReports?>,
     )
 
     private class LoadedRound(val round: QuizRound? = null, val notice: String? = null)
@@ -687,7 +727,7 @@ class ExamModel(
     /** A tap on the card. */
     fun turn() {
         val (exam, running) = round ?: return
-        if (shown.value.confirmLeave) return
+        if (shown.value.confirmLeave || shown.value.reportDialog != null) return
         round = exam to running.turn()
         showRound()
     }
@@ -695,7 +735,8 @@ class ExamModel(
     /** Ignored unless [cardId] is the card shown and it is turned, so a double tap rates one card. */
     fun rate(cardId: String, rating: Rating) {
         val (exam, running) = round ?: return
-        if (running.card?.id != cardId || !running.turned || shown.value.confirmLeave) return
+        if (running.card?.id != cardId || !running.turned) return
+        if (shown.value.confirmLeave || shown.value.reportDialog != null) return
         val at = now()
         store { results.rate(exam.id, cardId, rating, at) }
         round = exam to running.rate(rating)
@@ -769,7 +810,7 @@ class ExamModel(
     /** From the result of a quiz to all its questions. */
     fun review() {
         val running = quiz?.second ?: return
-        if (shown.value.screen !is ExamScreen.QuizResult) return
+        if (shown.value.screen !is ExamScreen.QuizResult || shown.value.reportDialog != null) return
         shown.value = ExamState(reviewOf(running, onlyWrong = false), runNotice())
     }
 
@@ -782,6 +823,7 @@ class ExamModel(
 
     /** One step back inside the section. A running round or quiz asks first. */
     fun back() {
+        if (shown.value.reportDialog != null) return cancelReport()
         if (timedOut()) return
         val screen = shown.value.screen
         val running = quiz
@@ -796,7 +838,7 @@ class ExamModel(
             }
             screen is ExamScreen.Review -> showQuiz()
             screen is ExamScreen.HistoryRounds -> past?.let { showHistory(it.first) }
-            screen is ExamScreen.History -> home()
+            screen is ExamScreen.History || screen is ExamScreen.Reports -> home()
             screen is ExamScreen.Setup || screen is ExamScreen.QuizSetup ||
                 screen is ExamScreen.Result || screen is ExamScreen.QuizResult ||
                 screen is ExamScreen.MockSetup || screen is ExamScreen.RepeatChoice -> home()
@@ -805,7 +847,7 @@ class ExamModel(
 
     /** "Leave" a round or quiz. What was rated or checked stays stored; Exam mode has stored nothing. */
     fun leave() {
-        if (timedOut()) return
+        if (timedOut() || shown.value.reportDialog != null) return
         quiz?.let { (exam, running) -> if (running.question != null) delete(exam.id) }
         home()
     }
@@ -821,7 +863,126 @@ class ExamModel(
     }
 
     /** "Done" below a result. */
-    fun done() = home()
+    fun done() {
+        if (shown.value.reportDialog == null) home()
+    }
+
+    /**
+     * "Report" or "Reported" of the turned card, the explained question or a question of "Review": opens
+     * the note, with what was saved before. Any other item is ignored.
+     */
+    fun report(itemId: String) {
+        if (timedOut() || dialogOpen()) return
+        val (exam, kind) = shownItem(itemId) ?: return
+        val old = reported[exam.id]?.find { it.id == itemId }
+        reporting = exam.id to kind
+        shown.value = shown.value.copy(reportDialog = ReportDialog(itemId, old?.note.orEmpty(), old != null))
+    }
+
+    private fun shownItem(itemId: String): Pair<Exam, ReportKind>? = when (val screen = shown.value.screen) {
+        is ExamScreen.Card ->
+            round?.first?.takeIf { screen.turned && screen.cardId == itemId }?.let { it to ReportKind.Card }
+        is ExamScreen.Question ->
+            quiz?.first?.takeIf { screen.explained && screen.questionId == itemId }?.let { it to ReportKind.Question }
+        is ExamScreen.Review ->
+            quiz?.first?.takeIf { screen.questions.any { it.questionId == itemId } }?.let { it to ReportKind.Question }
+        else -> null
+    }
+
+    fun setReportNote(text: String) {
+        val dialog = shown.value.reportDialog ?: return
+        if (!saving) shown.value = shown.value.copy(reportDialog = dialog.copy(note = noteOf(text)))
+    }
+
+    /** Also when the time of the quiz is over: the quiz ends then, and the note is still saved. */
+    fun saveReport() {
+        timedOut()
+        val dialog = shown.value.reportDialog ?: return
+        val (examId, kind) = reporting ?: return
+        val report = Report(dialog.itemId, kind, now(), dialog.note)
+        writeReport(examId) { reports.put(examId, report) }
+    }
+
+    /** "Remove" of the open note. */
+    fun removeReport() {
+        timedOut()
+        val dialog = shown.value.reportDialog ?: return
+        val (examId, _) = reporting ?: return
+        if (dialog.saved) writeReport(examId) { reports.remove(examId, dialog.itemId) }
+    }
+
+    /** "Cancel" of the open note. */
+    fun cancelReport() {
+        if (saving || shown.value.reportDialog == null) return
+        reporting = null
+        shown.value = shown.value.copy(reportDialog = null)
+    }
+
+    /** "Reported items" of the first screen. */
+    fun openReports() {
+        val home = shown.value.screen as? ExamScreen.Home ?: return
+        if (home.reports == 0 || shown.value.confirmDiscard != null) return
+        forgetNotices()
+        showReports(null)
+    }
+
+    /** "Remove" in the list. */
+    fun removeFromList(examId: String, id: String) {
+        val screen = shown.value.screen as? ExamScreen.Reports ?: return
+        if (screen.rows.none { it.examId == examId && it.id == id }) return
+        writeReport(examId) { reports.remove(examId, id) }
+    }
+
+    /** What "Copy all" and "Share" give; null unless the list is shown and has reports. */
+    fun reportText(appVersion: String): String? {
+        val rows = (shown.value.screen as? ExamScreen.Reports)?.rows
+        return rows?.takeIf { it.isNotEmpty() }?.let { textOf(it, appVersion) }
+    }
+
+    private fun showReports(failure: String?) {
+        val notices = listOfNotNull(REPORTS_DAMAGED.takeIf { reportsDamaged }, failure)
+        val rows = reportRows(exams.orEmpty(), reported, zone)
+        shown.value = ExamState(ExamScreen.Reports(rows), notices.joinToString(" ").ifEmpty { null })
+    }
+
+    private fun keep(examId: String, stored: StoredReports?) {
+        if (stored == null || stored.damaged) reportsDamaged = true
+        reported[examId] = stored?.reports.orEmpty()
+    }
+
+    private fun isReported(examId: String?, id: String) = reported[examId].orEmpty().any { it.id == id }
+
+    /** One change of the reports, from the open note or from the list. */
+    private fun writeReport(examId: String, change: () -> StoredReports) {
+        if (saving) return
+        saving = true
+        scope.launch {
+            val stored = withContext(writes) { runCatching(change).getOrNull() }
+            saving = false
+            if (stored != null) keep(examId, stored)
+            val dialog = shown.value.reportDialog
+            if (dialog != null) {
+                if (stored == null) {
+                    shown.value = shown.value.copy(reportDialog = dialog.copy(error = REPORT_NOT_SAVED))
+                } else {
+                    reporting = null
+                    shown.value = shown.value.copy(screen = marked(shown.value.screen, examId), reportDialog = null)
+                }
+            } else if (shown.value.screen is ExamScreen.Reports) {
+                showReports(REPORT_NOT_SAVED.takeIf { stored == null })
+            }
+        }
+    }
+
+    /** [screen] with "Reported" as it is stored now. */
+    private fun marked(screen: ExamScreen, examId: String): ExamScreen = when (screen) {
+        is ExamScreen.Card -> screen.copy(reported = screen.turned && isReported(examId, screen.cardId))
+        is ExamScreen.Question -> screen.copy(reported = screen.explained && isReported(examId, screen.questionId))
+        is ExamScreen.Review -> screen.copy(
+            questions = screen.questions.map { it.copy(reported = isReported(examId, it.questionId)) },
+        )
+        else -> screen
+    }
 
     private fun home() {
         val all = exams ?: return
@@ -834,13 +995,19 @@ class ExamModel(
         discarding = null
         pendingStart = null
         if (endOverdue()) return
-        val notices = listOfNotNull(DAMAGED.takeIf { damaged }, HISTORY_DAMAGED.takeIf { historyDamaged }) +
-            loadNotices
+        val notices = listOfNotNull(
+            DAMAGED.takeIf { damaged },
+            HISTORY_DAMAGED.takeIf { historyDamaged },
+            REPORTS_DAMAGED.takeIf { reportsDamaged },
+        ) + loadNotices
         shown.value = ExamState(homeOf(all), notices.joinToString(" ").ifEmpty { null })
     }
 
     private fun homeOf(all: List<Exam>) =
-        ExamScreen.Home(all.map { ExamEntry(it.id, it.name, saved[it.id]?.let(::offerOf)) })
+        ExamScreen.Home(
+            all.map { ExamEntry(it.id, it.name, saved[it.id]?.let(::offerOf)) },
+            all.sumOf { reported[it.id].orEmpty().size },
+        )
 
     private fun offerOf(kept: QuizRound) = SavedOffer(
         label = kept.mock?.let { "mock exam ${it.number}" } ?: "quiz",
@@ -957,6 +1124,7 @@ class ExamModel(
                 card.skill.name,
                 card.source,
                 running.turned,
+                reported = running.turned && isReported(round?.first?.id, card.id),
             )
         }
         shown.value = ExamState(screen, runNotice())
@@ -979,7 +1147,8 @@ class ExamModel(
 
     private fun digits(text: String) = text.filter { it in '0'..'9' }.take(MAX_DIGITS)
 
-    private fun dialogOpen() = shown.value.confirmLeave || shown.value.confirmFinish != null
+    private fun dialogOpen() =
+        shown.value.run { confirmLeave || confirmFinish != null || reportDialog != null }
 
     /**
      * True when the time of the running quiz is over; it is then ended, and the action that asked is
@@ -1054,7 +1223,8 @@ class ExamModel(
 
     private fun showQuiz() {
         val running = quiz?.second ?: return
-        shown.value = ExamState(screenOf(running), runNotice())
+        // The note stays open when the time of the quiz runs out under it.
+        shown.value = ExamState(screenOf(running), runNotice(), reportDialog = shown.value.reportDialog)
     }
 
     /** The question, the overview or, when the quiz is over, the result. */
@@ -1084,6 +1254,7 @@ class ExamModel(
             timeLeft = timeLeft,
             mock = running.mock?.number,
             mockTaken = running.mock?.seenBefore == true,
+            reported = answer.explained && isReported(quiz?.first?.id, question.id),
         )
     }
 
@@ -1129,6 +1300,7 @@ class ExamModel(
                     running.isRight(it),
                     question.source,
                     running.answers[it].checkedInTime,
+                    reported = isReported(quiz?.first?.id, question.id),
                 )
             },
         onlyWrong = onlyWrong,
