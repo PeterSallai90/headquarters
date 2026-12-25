@@ -30,6 +30,36 @@
       "front": "Which habit helps Claude find the right passage in a large project?",
       "back": "Give files clear, descriptive names, keep related material together and name the document when you ask about it.\n\nIn large projects Claude searches the knowledge and loads only the relevant parts.",
       "source": "https://support.claude.com/en/articles/11473015-retrieval-augmented-generation-rag-for-projects"
+    },
+    {
+      "id": "connector-and-knowledge-management-c006",
+      "front": "Claude answered from your email and Drive. How can you check where a statement came from?",
+      "back": "Claude's answer includes citations to the emails, events or documents it used, with links to the originals when available. Open the original and read the passage before you rely on it.",
+      "source": "https://support.claude.com/en/articles/10166901-use-google-workspace-connectors"
+    },
+    {
+      "id": "connector-and-knowledge-management-c007",
+      "front": "A Drive document holds key information in pictures, such as screenshots of tables. What should you know before relying on the Drive connector?",
+      "back": "When Claude reads a Drive file through the connector, it takes the text only. Images inside documents are not processed.\n\nProvide that content another way, for example as text or a separate image upload.",
+      "source": "https://support.claude.com/en/articles/10166901-use-google-workspace-connectors"
+    },
+    {
+      "id": "connector-and-knowledge-management-c008",
+      "front": "How does switching a connector off in one conversation differ from disconnecting it?",
+      "back": "Switching it off only keeps it out of that conversation.\n\nDisconnecting withdraws the permission you gave, so Claude can no longer use the service until you connect it again.",
+      "source": "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp"
+    },
+    {
+      "id": "connector-and-knowledge-management-c009",
+      "front": "Why should you keep an eye on a custom connector after you have approved it?",
+      "back": "The people who run its server can change how its tools behave, and a change can lead to unintended or harmful actions. Trust in it is something to check again, not to give once.",
+      "source": "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp"
+    },
+    {
+      "id": "connector-and-knowledge-management-c010",
+      "front": "Claude fetched data through a Google connector into a chat. How can you delete that retrieved data?",
+      "back": "Delete the chat. Data retrieved through these connectors is kept together with its chat, so deleting the chat deletes it.\n\nIn Claude Duet, information Claude already read can also stay in your tasks and memory. My advice: check your memory in any case.\n\nThe original stays in Gmail, Calendar or Drive.",
+      "source": "https://support.claude.com/en/articles/10166901-use-google-workspace-connectors"
     }
   ]
 }

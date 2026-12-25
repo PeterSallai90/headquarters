@@ -30,6 +30,36 @@
       "front": "In a repeated process, when is a fixed step in code better than asking the model again each time?",
       "back": "When the step is fragile and must run exactly the same way, for example a calculation or a data check.\n\nA Skill can include a script for it. Leave room for judgment where several approaches are fine.",
       "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices"
+    },
+    {
+      "id": "repeatable-workflow-design-c006",
+      "front": "Your organisation on a Team plan wants every employee to run a task with the same Skill. What can an Owner do?",
+      "back": "Provision the Skill for the whole organisation. It then appears in each member's skills list without an upload of their own.\n\nThe Owner sets it on or off by default, and members can still toggle it, so tell them when to use it.",
+      "source": "https://support.claude.com/en/articles/13119606-provision-and-manage-skills-for-your-organization"
+    },
+    {
+      "id": "repeatable-workflow-design-c007",
+      "front": "Which kinds of test requests show whether a shared Skill starts at the right moments?",
+      "back": "Requests where it should start, requests where it should stay inactive, and unclear borderline cases.\n\nTest it together with your other Skills too, so it does not take over their requests.",
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise"
+    },
+    {
+      "id": "repeatable-workflow-design-c008",
+      "front": "Why should the author of a team Skill not be its only reviewer?",
+      "back": "Separating the two roles gives a second look at what the author takes for granted or missed, including security problems, before others depend on the Skill.",
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise"
+    },
+    {
+      "id": "repeatable-workflow-design-c009",
+      "front": "In the instructions of a repeated workflow, why call each thing by one name throughout?",
+      "back": "Mixing words, for example \"field\", \"box\" and \"element\" for the same thing, makes the instructions less clear. Choose one term and use it everywhere, so each run reads it the same way.",
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices"
+    },
+    {
+      "id": "repeatable-workflow-design-c011",
+      "front": "A Skill for a repeated workflow has many steps that must all happen. How can you write it so that Claude is less likely to skip one?",
+      "back": "Break the work into clear steps in order. For a complex workflow, give a checklist that Claude copies into its response and ticks off as it goes.\n\nWhere quality matters, add a loop: check the result, fix the errors and check again before going on.",
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices"
     }
   ]
 }

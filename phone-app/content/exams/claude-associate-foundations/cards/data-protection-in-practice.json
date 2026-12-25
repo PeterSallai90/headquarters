@@ -30,6 +30,36 @@
       "front": "Why think carefully before you let code execution work on sensitive files with network access switched on?",
       "back": "Hidden instructions in a file or web page could trick Claude into sending data out.\n\nLimit network access to what is needed or switch it off, watch what Claude does, and remember that connectors can still send data.",
       "source": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude"
+    },
+    {
+      "id": "data-protection-in-practice-c006",
+      "front": "You delete a chat in a personal Claude account. Is it gone everywhere at once?",
+      "back": "It leaves your chat history at once. Deletion from Anthropic's back-end systems follows later, and some cases are kept longer, for example flagged content or feedback you sent.",
+      "source": "https://privacy.claude.com/en/articles/10023548-how-long-do-you-store-my-data"
+    },
+    {
+      "id": "data-protection-in-practice-c007",
+      "front": "Why does it matter which AI account or tool you use for work data?",
+      "back": "Tools differ in how they treat what you enter, for example whether it may train models and how long it is kept. Match the tool to the task, and put sensitive work only where your organisation allows it.",
+      "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/understanding-privacy-and-data"
+    },
+    {
+      "id": "data-protection-in-practice-c008",
+      "front": "In a personal account with model training allowed, can text from a connected Drive file ever be used for training?",
+      "back": "Yes, in part. The raw content that the connector fetches is not used for training.\n\nOn a consumer account where you allow training, text you copy from the file into the chat may be used, and so may Claude's answers that include specific information from it.",
+      "source": "https://support.claude.com/en/articles/10166901-use-google-workspace-connectors"
+    },
+    {
+      "id": "data-protection-in-practice-c009",
+      "front": "What does Anthropic store when you give a thumbs-up or thumbs-down on one answer?",
+      "back": "The entire related conversation, not only that answer, including its content and your conversation preferences. It can be kept for years.\n\nThink about what the chat holds before you rate it.",
+      "source": "https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training"
+    },
+    {
+      "id": "data-protection-in-practice-c010",
+      "front": "How can an AI use policy sort work and data so that staff know what they may do?",
+      "back": "Into three groups: encouraged, ask first and not permitted. For example, everyday summaries are encouraged, client-identifying details need a conversation first, and personal AI accounts for work are not allowed.",
+      "source": "https://academy.claude.com/tutorials/claude-for-nonprofits-data-handling-and-your-ai-use-policy"
     }
   ]
 }
