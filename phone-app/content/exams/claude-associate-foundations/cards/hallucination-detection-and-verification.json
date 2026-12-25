@@ -30,6 +30,36 @@
       "front": "You run the same question twice and get two different figures. What does this tell you, and what if they agree?",
       "back": "Differences are a warning sign that the figure may be made up, so check it in a reliable source.\n\nAgreement is not proof: techniques like this reduce errors but do not remove them. Important facts still need an independent check.",
       "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    },
+    {
+      "id": "hallucination-detection-and-verification-c006",
+      "front": "Why can Claude state something false in the same sure way as something true?",
+      "back": "It generates text from patterns of what usually follows what. It is not looking facts up unless it has a tool for that.\n\nThe risk is greatest on new or sparsely covered ground.",
+      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/next-token-prediction"
+    },
+    {
+      "id": "hallucination-detection-and-verification-c007",
+      "front": "Which kind of bias can Claude take over from its training data, and how might it show?",
+      "back": "Bias in what counts as \"normal\" or the default, because some groups, places and views were written about more than others.\n\nIt can show as a typical customer or standard case that does not fit yours. State your real situation and check.",
+      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/knowledge"
+    },
+    {
+      "id": "hallucination-detection-and-verification-c008",
+      "front": "How can a follow-up prompt help you catch inconsistencies in a Claude answer?",
+      "back": "Give the answer back and ask Claude to check or expand on its earlier statements. This can expose and correct inconsistencies.\n\nIt reduces errors but does not replace checking important facts in a source.",
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    },
+    {
+      "id": "hallucination-detection-and-verification-c009",
+      "front": "Why is asking Claude \"Are you sure?\" not independent confirmation?",
+      "back": "The reply comes from the same system that produced the claim, so it can be wrong in the same way.\n\nDo not rely on Claude as your only source: check important claims against something outside the answer.",
+      "source": "https://support.claude.com/en/articles/8525154-claude-is-providing-incorrect-or-misleading-responses-what-s-going-on"
+    },
+    {
+      "id": "hallucination-detection-and-verification-c010",
+      "front": "Claude cites real web pages for its answer. Why can the answer still mislead?",
+      "back": "The summary may leave out context or misread a page, and an answer is only as good as the sources behind it.\n\nOpen the original to see what it says and how trustworthy it is.",
+      "source": "https://support.claude.com/en/articles/8525154-claude-is-providing-incorrect-or-misleading-responses-what-s-going-on"
     }
   ]
 }

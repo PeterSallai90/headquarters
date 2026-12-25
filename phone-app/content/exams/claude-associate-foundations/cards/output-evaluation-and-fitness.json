@@ -30,6 +30,36 @@
       "front": "What is \"Process Discernment\", and when does it matter?",
       "back": "It means checking how Claude got to the result: logical errors, things it overlooked and unsuitable reasoning.\n\nIt matters because a result can look acceptable while one step on the way is wrong, for example an assumption that does not fit your case.",
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
+    },
+    {
+      "id": "output-evaluation-and-fitness-c007",
+      "front": "What is \"Performance Discernment\"?",
+      "back": "Judging how the AI behaves while you work together, for example whether its way of communicating is useful to you.\n\nIt is separate from judging the result (product) and the way the result was reached (process).",
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
+    },
+    {
+      "id": "output-evaluation-and-fitness-c008",
+      "front": "Claude did exactly what your instruction said, but the result is of no use to you. What do you judge it against, and what do you do next?",
+      "back": "Judge it against your goal, not only the wording of the instruction.\n\nThen say what the result is for and ask again. Repeating the same instruction more forcefully does not close the gap between words and intent.",
+      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/steerability"
+    },
+    {
+      "id": "output-evaluation-and-fitness-c009",
+      "front": "Your field has rules or a house standard for a kind of document. Should a draft made with Claude be judged by an easier standard?",
+      "back": "No. Contexts have their own expectations for checking and disclosure, and it is your job to know and meet them.\n\nMy advice: judge the draft as you would judge your own or a colleague's work of the same kind.",
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    },
+    {
+      "id": "output-evaluation-and-fitness-c010",
+      "front": "Why is one criterion, such as accuracy, rarely enough to judge whether an output is fit for use?",
+      "back": "Most uses need several at once, for example accuracy, relevance, tone, consistency and careful handling of personal data.\n\nAn answer can be correct and still be in the wrong tone or miss what was asked.",
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    },
+    {
+      "id": "output-evaluation-and-fitness-c011",
+      "front": "You must check many outputs against criteria. When is a simple rule check enough, and when is judgment needed?",
+      "back": "A rule check, such as an exact match or a required phrase, is fast and reliable for things that have one right form.\n\nNuanced qualities need judgment, by a person or by a model grader with a clear rubric that you have tested first.",
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
     }
   ]
 }
