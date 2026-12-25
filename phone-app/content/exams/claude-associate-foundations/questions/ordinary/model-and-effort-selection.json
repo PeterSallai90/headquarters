@@ -225,6 +225,123 @@
         }
       ],
       "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    },
+    {
+      "id": "model-and-effort-selection-q013",
+      "scenario": "A newer model has just topped a widely shared comparison, and a colleague wants the team to move its contract summary work to it this week. The current model, with its prompt, passes the team's checks. The team has a set of past contracts with agreed good summaries. What should happen before any switch?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Read the release notes and the comparison to see which tasks it scored best on.",
+          "correct": false,
+          "reason": "Useful reading, but general scores do not show how it handles their contracts."
+        },
+        {
+          "text": "Let one person use it for daily work for a week and report how it feels.",
+          "correct": false,
+          "reason": "An impression from whatever comes in is weaker than cases with known good answers."
+        },
+        {
+          "text": "Run it on the past contracts and judge the results against the agreed summaries.",
+          "correct": true,
+          "reason": "Their own cases with known answers show whether it is better at this work."
+        },
+        {
+          "text": "Switch now, keeping the old model easy to restore if anyone sees a problem.",
+          "correct": false,
+          "reason": "Faults in contract summaries may not be noticed until someone has relied on them."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    },
+    {
+      "id": "model-and-effort-selection-q014",
+      "scenario": "A support team drafts routine replies with a capable model and wants to know whether a faster, cheaper one would do. Most enquiries are simple, a few turn on refund exceptions, and a staff member reads each draft before it is sent. Which TWO pieces of evidence would best support moving?",
+      "select": 2,
+      "options": [
+        {
+          "text": "The faster model passes the team's criteria on a sample that includes refund cases.",
+          "correct": true,
+          "reason": "The test covers the hard cases as well as the common ones."
+        },
+        {
+          "text": "Its drafts have about the same length and tone as the capable model's drafts.",
+          "correct": false,
+          "reason": "Similar style says little about whether the content is right."
+        },
+        {
+          "text": "It handled the first five simple enquiries of a morning trial without a fault.",
+          "correct": false,
+          "reason": "A few easy cases do not show how it copes with exceptions."
+        },
+        {
+          "text": "In a trial period, staff correct its drafts no more often than before.",
+          "correct": true,
+          "reason": "This shows the cost of its slips in the real process."
+        },
+        {
+          "text": "It is the newest of the faster models that the team's plan now offers.",
+          "correct": false,
+          "reason": "Being new is not evidence about this task."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    },
+    {
+      "id": "model-and-effort-selection-q015",
+      "scenario": "A procurement officer is about to try something new: having Claude compare obligations across linked supplier agreements and spot clashes. Nobody knows yet whether AI can do it well enough. There are only a handful of sets to do this quarter, and speed hardly matters. How should she start?",
+      "select": 1,
+      "options": [
+        {
+          "text": "With the fastest model, moving up only if its answers look weak to her.",
+          "correct": false,
+          "reason": "A poor result would not show whether the task or the model was the limit."
+        },
+        {
+          "text": "With a mid-range model at low effort, to keep spare usage for later rounds.",
+          "correct": false,
+          "reason": "Saving usage matters little for a handful of sets and may hide what is possible."
+        },
+        {
+          "text": "With two fast models side by side, keeping whichever findings they agree on.",
+          "correct": false,
+          "reason": "Agreement between them can miss the same hard clash."
+        },
+        {
+          "text": "With a highly capable model, and try a cheaper one once results pass.",
+          "correct": true,
+          "reason": "The task is complex and untested, so first learn whether it works, then save."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    },
+    {
+      "id": "model-and-effort-selection-q016",
+      "scenario": "A manager wants one simple rule on model choice for her team. Their work is mostly routine emails and meeting notes, with a contract comparison a few times a month where money is at stake. Some staff now use the most capable model for everything and run out of usage by midweek. What should the rule be?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Everyone judges each task and picks whichever model seems right that day.",
+          "correct": false,
+          "reason": "That is no shared rule, and it leaves today's habit in place."
+        },
+        {
+          "text": "A faster model by default, and a capable one for named kinds of work.",
+          "correct": true,
+          "reason": "Routine work spares usage, and the few high-stakes jobs still get the stronger model."
+        },
+        {
+          "text": "The faster model for everything, with a second reader on each contract.",
+          "correct": false,
+          "reason": "A reader may not catch what a weaker analysis left out."
+        },
+        {
+          "text": "The most capable model for everything, with a weekly reminder on usage.",
+          "correct": false,
+          "reason": "A reminder does not reduce what routine work consumes."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
     }
   ]
 }

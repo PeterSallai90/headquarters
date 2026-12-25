@@ -235,6 +235,123 @@
         }
       ],
       "source": "https://support.claude.com/en/articles/10684626-enable-and-use-web-search"
+    },
+    {
+      "id": "capability-selection-q012",
+      "scenario": "A consultant keeps one Project for each of six clients, whose material must stay apart. In all six she scores risks by the same method, which she revises a few times a year. Today the method is pasted into each set of Project instructions, and the copies have drifted apart. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Merge the six into one Project, so that one set of instructions serves them all.",
+          "correct": false,
+          "reason": "This puts the clients' material together, which must stay apart."
+        },
+        {
+          "text": "Keep a master document and upload a fresh copy to each Project after changes.",
+          "correct": false,
+          "reason": "Six copies still have to be replaced by hand, which is how they drifted."
+        },
+        {
+          "text": "Put the method in a Skill, which Claude can apply in any of the Projects.",
+          "correct": true,
+          "reason": "One procedure is kept once and used wherever it is relevant, while client material stays put."
+        },
+        {
+          "text": "Attach the current method file to each new chat in whichever Project it is.",
+          "correct": false,
+          "reason": "She would have to remember it every time and keep the right version to hand."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/12512180-use-skills-in-claude"
+    },
+    {
+      "id": "capability-selection-q013",
+      "scenario": "A finance assistant has a file of three hundred expense lines in several currencies. She needs each converted at today's rate from the central bank's public page and an exact total for each team. She will do this once, for an audit query. Which TWO capabilities does the task need?",
+      "select": 2,
+      "options": [
+        {
+          "text": "Web search, to read today's rates from the bank's page.",
+          "correct": true,
+          "reason": "The rates are current figures that Claude cannot know from training."
+        },
+        {
+          "text": "Research, to compare rate sources across the web and settle on one.",
+          "correct": false,
+          "reason": "The source is already given, so there is nothing to survey."
+        },
+        {
+          "text": "Code execution, to convert each line and total by team.",
+          "correct": true,
+          "reason": "Calculation over hundreds of rows has to be exact."
+        },
+        {
+          "text": "A Project that holds the file and the rates for later reference.",
+          "correct": false,
+          "reason": "The job is done once, so a lasting workspace adds nothing."
+        },
+        {
+          "text": "Memory, so that Claude recalls how the rates were applied before.",
+          "correct": false,
+          "reason": "There is no earlier method to recall and no later run to prepare for."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/10684626-enable-and-use-web-search"
+    },
+    {
+      "id": "capability-selection-q014",
+      "scenario": "A freelance trainer writes a one-off course for a different client every few weeks. Each uses that client's own documents, which must not be mixed with another's, and nothing is reused between courses. A friend says she should organise all of it in Claude Projects. What is the simplest suitable set-up?",
+      "select": 1,
+      "options": [
+        {
+          "text": "One Project for all courses, holding every client's documents as knowledge.",
+          "correct": false,
+          "reason": "Every chat there could draw on another client's material."
+        },
+        {
+          "text": "A new Project for each client, with instructions written before any drafting.",
+          "correct": false,
+          "reason": "It keeps clients apart, but the set-up buys nothing for work that is not repeated."
+        },
+        {
+          "text": "One long chat for all courses, so that Claude picks up her teaching style.",
+          "correct": false,
+          "reason": "Clients' documents would sit together in one conversation."
+        },
+        {
+          "text": "A separate new chat for each course, with only that client's documents attached.",
+          "correct": true,
+          "reason": "Each job stays separate and there is nothing to carry over."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/9517075-what-are-projects"
+    },
+    {
+      "id": "capability-selection-q015",
+      "scenario": "A museum officer wants her committee to try a proposed visit booking form before anyone builds it: typing into the fields, choosing a time and seeing the message that follows. No real bookings are involved, and she will change it after hearing them. What should she ask Claude to make?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A document that describes each field, each screen and each message in order.",
+          "correct": false,
+          "reason": "Members would read about the form instead of trying it."
+        },
+        {
+          "text": "An artifact with a working mock-up of the form that members can click through.",
+          "correct": true,
+          "reason": "They can use it as visitors would, and she can revise it afterwards."
+        },
+        {
+          "text": "A flowchart of the booking steps with every choice and message marked on it.",
+          "correct": false,
+          "reason": "It shows the logic but gives no feel for filling in the form."
+        },
+        {
+          "text": "A spreadsheet listing each field with its type and whether it must be filled.",
+          "correct": false,
+          "reason": "That suits the builder later, not a committee trying it out."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them"
     }
   ]
 }
