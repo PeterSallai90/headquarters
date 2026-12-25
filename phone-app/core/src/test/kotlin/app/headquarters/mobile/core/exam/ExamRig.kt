@@ -52,6 +52,7 @@ internal class ExamRig(
         results = ResultStore(folder),
         rounds = RoundStore(folder),
         history = HistoryStore(folder),
+        reports = ReportStore(folder),
         scope = scope,
         work = dispatcher,
         random = Random(randomSeed),

@@ -192,6 +192,45 @@ import kotlinx.serialization.json.JsonPrimitive
  *   "History", "All rounds" and what is stored of a round; "What is stored on the phone" names the
  *   "history"; there is a check "### 22." with "History", "All rounds" and "Repeat". ADR 0019 names
  *   ".history.json" and "score".
+ *
+ * Added for reporting a doubtful question or card (#176). Reports stay on the phone.
+ * ExamModel(content, results, rounds, history, reports: ReportStore, scope, work, random, elapsed, boot,
+ *   now, zone). ReportStore(folder): the same folder, one file per exam "<exam id>.reports.json"
+ *   (temporary "<file>.tmp", set aside as "<file>.bad"), written like the results:
+ *     {"version": 1, "reports": [{"id": "<card or question id>", "kind": "question" | "card",
+ *       "at": 1798099200000, "note": ""}]}
+ *   All keys are written; at most one entry per id. "at" is the last save. No item text. Another
+ *   "version" or a file without "reports" counts as damaged; an unknown key is ignored.
+ * ExamState.reportDialog: ReportDialog?(itemId, note, saved: the item had a report already, so "Remove"
+ *   is offered, error: String? = null).
+ * reported: Boolean (default false) on ExamScreen.Card (when turned), ExamScreen.Question (when
+ *   explained) and ReviewedQuestion.
+ * Actions: report(itemId) (only the turned card, the explained question shown, or a question listed in
+ *   Review; else ignored), setReportNote(text) (keeps at most 500 characters and never half a
+ *   character), saveReport(), cancelReport() (also back()), removeReport() (the dialog's "Remove").
+ *   While the dialog is open the actions on the card or question are ignored. The clock runs on. When
+ *   the time is over, the result is shown and the dialog stays with the note; "Save" still saves.
+ *   A save or removal that fails keeps the dialog, with error "This report could not be saved.".
+ * ExamScreen.Home also: reports: Int (default 0), over all exams. openReports() (from Home, ignored with
+ *   0) gives ExamScreen.Reports(rows: List<ReportRow(examId, exam: the exam's name, kind: "Question" |
+ *   "Card", id, date: "yyyy-MM-dd HH:mm" in [zone], note)>), newest first. removeFromList(examId, id)
+ *   removes one; a failure keeps it, with the notice "This report could not be saved.". back() goes Home.
+ * ExamModel.reportText(appVersion): String?, what "Copy all" and "Share" give; null unless Reports with
+ *   rows is shown. Lines joined with "\n", no line break at the end, rows in the order of the list:
+ *     App version <appVersion>
+ *     (empty line)
+ *     <exam id> | <item id> | question or card | <date>
+ *     two spaces and then each line of the note (no line for an empty note)
+ *     (empty line, then the next report)
+ *   A "\r\n" in a note counts as one line break.
+ * Notice on the first screen (read at open()) and on Reports: "The reports could not be read. They start
+ *   empty.", after the notices about results and history.
+ * Texts (ui): "Report", "Reported", "Note (optional)", "Save", "Cancel", "Remove", "Reported items (N)"
+ *   (not shown with N = 0), "Reported items" (title), "Copy all", "Share" (Intent.ACTION_SEND, text only).
+ * docs (tests/repo/phone-app-exam-report.test.ts): in docs/phone-app.md "Exam practice" says how to
+ *   report, to paste the text into a chat with the team and that notes hold nothing private; "What is
+ *   stored on the phone" names the reports; there is a check "### 23." with "Report", "Copy all" and
+ *   "Share". ADR 0019 names ".reports.json".
  */
 
 internal const val SOURCE = "https://platform.claude.com/docs/en/build-with-claude/overview"
