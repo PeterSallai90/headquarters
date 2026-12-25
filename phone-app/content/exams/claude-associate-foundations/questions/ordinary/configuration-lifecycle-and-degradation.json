@@ -158,7 +158,7 @@
           "reason": "That is how the last decline went unnoticed for weeks."
         },
         {
-          "text": "Rewrite the project instructions each month so that they never fall behind the current policies.",
+          "text": "Rewrite the project instructions each month so that they do not fall behind the current policies.",
           "correct": false,
           "reason": "Rewriting without testing does not show whether replies are right, and can add faults."
         },

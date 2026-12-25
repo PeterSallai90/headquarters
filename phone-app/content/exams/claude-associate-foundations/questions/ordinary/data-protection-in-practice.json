@@ -303,7 +303,7 @@
       "select": 1,
       "options": [
         {
-          "text": "Share the payslip as prepared and ask, then check any figure that matters against what payroll or the official guidance says.",
+          "text": "Share the payslip as prepared and ask, then check any figure that matters with payroll or official guidance.",
           "correct": true,
           "reason": "The data is his own, the unneeded number is gone and nothing forbids it."
         },

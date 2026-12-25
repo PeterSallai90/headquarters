@@ -186,7 +186,7 @@
       "select": 1,
       "options": [
         {
-          "text": "\"NEVER use abbreviations of any kind, including in text messages. This is extremely important and has no exceptions.\"",
+          "text": "\"Use NO abbreviations of any kind, including in text messages. This is extremely important and permits no exceptions.\"",
           "correct": false,
           "reason": "More force repeats the blunt rule and makes the clumsy expansions worse."
         },
