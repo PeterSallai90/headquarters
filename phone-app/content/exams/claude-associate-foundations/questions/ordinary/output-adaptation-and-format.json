@@ -171,60 +171,60 @@
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
     },
     {
-      "id": "output-adaptation-and-format-q008",
-      "scenario": "A depot clerk asks Claude to prepare the sheet that drivers glance at before leaving. Each of eighteen routes has a loading bay, a departure time and a contact number, and a driver looks up only his own route. The sheet is printed and pinned by the door. Which format suits it?",
+      "id": "output-adaptation-and-format-q012",
+      "scenario": "A depot clerk asks Claude to prepare the sheet that drivers glance at each morning before leaving. It lists eighteen routes, each with a loading bay, a departure time and a contact number. Routes are shared out afresh daily, so a driver knows only his start time and reads his route from the sheet. Which layout suits it?",
       "select": 1,
       "options": [
         {
-          "text": "One table with a row for each route and a column for each detail.",
+          "text": "One table in departure time order, with the route, bay and contact beside each.",
           "correct": true,
-          "reason": "A driver finds his row and reads the exact values across."
+          "reason": "A driver goes straight to his start time and reads the other values across."
         },
         {
-          "text": "A chart of the departure times across the day, drawn with code execution.",
+          "text": "One table in route number order, with the bay, time and contact beside each.",
           "correct": false,
-          "reason": "A chart shows the spread of times but hides bays and numbers."
+          "reason": "This suits drivers who know their route, and these do not until they have read the sheet."
         },
         {
-          "text": "A flowchart that leads each driver from the route to the right bay.",
+          "text": "A separate table for each loading bay, listing its routes, times and contacts.",
           "correct": false,
-          "reason": "There is no decision to follow, only a value to look up."
+          "reason": "A driver does not know his bay, so he would have to search every table."
         },
         {
-          "text": "A short paragraph for each route, placed under its own route heading.",
+          "text": "A separate table for each contact person, listing the routes that they look after.",
           "correct": false,
-          "reason": "Drivers would have to read sentences to pick out three values."
+          "reason": "A driver does not know his contact either, so this hides the start time he has."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-description"
     },
     {
-      "id": "output-adaptation-and-format-q009",
-      "scenario": "A depot manager has eighteen months of departure records and asks Claude to show the directors whether late departures have been rising. He says the directors want to see the direction at a glance and have no use for single values. It goes on one page of their pack. What should he ask for?",
+      "id": "output-adaptation-and-format-q011",
+      "scenario": "A depot manager has eighteen months of departure records. The directors asked one thing: how many departures were late in the six months before the new rota and in the six months after. His page for them answers several such questions and has two lines of room for this one. What should he ask Claude to produce?",
       "select": 1,
       "options": [
         {
-          "text": "A table that gives a row for each month and a column for the late departures.",
+          "text": "A line chart of late departures by month, covering all eighteen months.",
           "correct": false,
-          "reason": "Readers would have to compare eighteen numbers to find the direction."
+          "reason": "A chart shows a trend that nobody asked about and does not fit in two lines."
         },
         {
-          "text": "A line chart of the monthly figures, drawn from the records with code execution.",
+          "text": "A sentence that gives both totals and the change from one to the other.",
           "correct": true,
-          "reason": "A line shows the direction at once, and code draws it from the actual numbers."
+          "reason": "The question is about two numbers, and a sentence states them in the space there is."
         },
         {
-          "text": "A flowchart that steps through the months in order and notes each change.",
+          "text": "A small table with a row for each of the twelve months in the two periods.",
           "correct": false,
-          "reason": "A flowchart is for steps and choices, not for a trend in numbers."
+          "reason": "Readers would have to add up the months to get the two numbers they asked for."
         },
         {
-          "text": "A short paragraph for each month that says what was notable about it.",
+          "text": "A bar chart that sets the period before the rota beside the period after.",
           "correct": false,
-          "reason": "Eighteen paragraphs bury the one thing the directors want."
+          "reason": "Two numbers need no picture, and a chart takes more room than the page has."
         }
       ],
-      "source": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude"
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-description"
     },
     {
       "id": "output-adaptation-and-format-q010",

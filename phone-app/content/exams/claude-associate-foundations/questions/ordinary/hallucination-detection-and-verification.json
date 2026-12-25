@@ -238,28 +238,28 @@
     },
     {
       "id": "hallucination-detection-and-verification-q011",
-      "scenario": "A planning officer pastes a link to a report on the company intranet into an ordinary chat with no connectors switched on, and asks for a summary. Claude returns a confident page with figures. She has the report open in another window and has not compared the two. What should she do with the summary?",
+      "scenario": "A planning officer pastes a link to a short report on the company intranet into an ordinary chat with no connectors switched on. Claude returns a confident page with figures and conclusions, and she has the report open in another window. She must tell her manager today what the report concludes. What should she do?",
       "select": 1,
       "options": [
         {
-          "text": "Check two of its figures against the report and use it if both of them match.",
+          "text": "Compare each figure in the summary with the report, then correct any that differ.",
           "correct": false,
-          "reason": "Two matching figures would not show that the rest came from a text Claude never saw."
+          "reason": "The conclusions and wording would still come from a text Claude never saw."
         },
         {
-          "text": "Ask Claude to mark which sentences come from the report and which are its own.",
-          "correct": false,
-          "reason": "Nothing can come from a page it could not reach, so the marking would be unreliable too."
-        },
-        {
-          "text": "Set it aside and give Claude the report's text, since it could not open the link.",
+          "text": "Paste in the report's text and ask again, setting the first summary aside.",
           "correct": true,
-          "reason": "A private intranet page was out of reach, so the summary was not based on it."
+          "reason": "A private intranet page was out of reach, so the first summary was not based on it."
         },
         {
-          "text": "Turn on web search and send the same link again for a grounded summary.",
+          "text": "Turn on web search and send the link again, then compare the two summaries.",
           "correct": false,
           "reason": "Web search reaches public pages, not a page on the company intranet."
+        },
+        {
+          "text": "Ask Claude to quote the report's words behind each point, then check them.",
+          "correct": false,
+          "reason": "Quotes cannot come from a page it could not reach."
         }
       ],
       "source": "https://support.claude.com/en/articles/8525154-claude-is-providing-incorrect-or-misleading-responses-what-s-going-on"
@@ -270,85 +270,85 @@
       "select": 1,
       "options": [
         {
-          "text": "Open all four pages and confirm that each one does print the same figure.",
+          "text": "Find a second survey by another body that reports a figure close to it.",
           "correct": false,
-          "reason": "Four articles can repeat one source, so their agreement adds little."
+          "reason": "A similar number elsewhere does not show what this survey asked or whom."
         },
         {
-          "text": "Trace the figure to the survey itself and see who was asked what.",
+          "text": "Find the survey behind the articles and read what was asked, and of whom.",
           "correct": true,
           "reason": "Only the original shows whether the figure means what the news pieces say."
         },
         {
-          "text": "Run the question again as Research to gather many more sources for it.",
+          "text": "Open all four articles and confirm that each prints the figure the same way.",
           "correct": false,
-          "reason": "More pages repeating the same survey do not check the survey."
+          "reason": "Four articles can repeat one source, so their agreement adds little."
         },
         {
-          "text": "Quote it and name the four news sites, so that readers can judge it.",
+          "text": "Quote it as a press figure, naming the news sites so readers can judge.",
           "correct": false,
-          "reason": "Naming secondary pages leaves the figure's basis unchecked."
+          "reason": "Saying it came from the press leaves its basis unchecked in a paper to government."
         }
       ],
       "source": "https://support.claude.com/en/articles/8525154-claude-is-providing-incorrect-or-misleading-responses-what-s-going-on"
     },
     {
-      "id": "hallucination-detection-and-verification-q013",
-      "scenario": "A service manager asks Claude to summarise a quarterly report before deciding whether to extend a new phone menu to other sites. The summary says complaints fell \"because of the new menu\". The report does show the menu's introduction and, later, fewer complaints, and both figures are right. What should she check?",
+      "id": "hallucination-detection-and-verification-q016",
+      "scenario": "A service manager has Claude summarise a quarterly report before spending money on a new phone menu for other sites. The summary says that the menu cut complaints. She has compared this with the report, which says just that in the same words, and both complaint figures are right. What should she check before relying on it?",
       "select": 1,
       "options": [
         {
-          "text": "Both figures and both dates against the report once more, then keep the sentence.",
-          "correct": false,
-          "reason": "They are already right. The open point is the link between them."
-        },
-        {
-          "text": "Ask Claude how confident it is about the link, and state that level alongside.",
-          "correct": false,
-          "reason": "A stated confidence is not evidence that the report makes the link."
-        },
-        {
-          "text": "Add that other factors may also have played a part, and keep the rest as written.",
-          "correct": false,
-          "reason": "A hedge still presents the menu as a cause without showing support."
-        },
-        {
-          "text": "Whether anything in the report supports \"because\", and drop it if nothing does.",
+          "text": "Whether anything else changed in those months that could explain the fall.",
           "correct": true,
-          "reason": "One event following another does not show the cause, and the decision rests on that word."
+          "reason": "A summary can be faithful to a claim that is itself weak, and her spending rests on that claim."
+        },
+        {
+          "text": "Whether the report draws the same link in any of its other sections as well.",
+          "correct": false,
+          "reason": "A claim repeated within one report is no better supported."
+        },
+        {
+          "text": "Whether the two figures and their dates are copied exactly as printed.",
+          "correct": false,
+          "reason": "They are already known to be right, and the open point is what caused the fall."
+        },
+        {
+          "text": "Whether Claude, asked again in a new chat, also links the fall to the menu.",
+          "correct": false,
+          "reason": "A second summary would report what the same report says."
         }
       ],
-      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
     },
     {
-      "id": "hallucination-detection-and-verification-q014",
-      "scenario": "A facilities coordinator gives Claude sixty staff survey comments, each numbered, and asks what they raise. Claude reports that fourteen mention parking. That count will head her report to the directors, and reading all sixty against it is more than she has time for today. Which TWO steps test it best?",
+      "id": "hallucination-detection-and-verification-q015",
+      "scenario": "A sales administrator has Claude write a one-page summary of a regional sales spreadsheet for the directors. The opening paragraph says that sales rose in all three regions, but the table further down the same page shows one region falling. She has the spreadsheet and has not yet sent the page. Which two steps should she take?",
       "select": 2,
       "options": [
         {
-          "text": "Ask for the numbers of the comments that Claude counted, listed one by one.",
+          "text": "Work out that region's change from the spreadsheet and correct whichever part is wrong.",
           "correct": true,
-          "reason": "A list turns a bare total into items that can be checked."
+          "reason": "The page contradicts itself, and only the source data can settle which part is right."
         },
         {
-          "text": "Ask the same question in a new chat and keep the figure if it says fourteen.",
-          "correct": false,
-          "reason": "Matching totals can hide the same mistake, or different comments counted."
-        },
-        {
-          "text": "Read a few comments on that list and a few that were left off it.",
+          "text": "Check the other statements and figures on the page against the spreadsheet as well.",
           "correct": true,
-          "reason": "This catches both wrong inclusions and missed comments at little effort."
+          "reason": "One unsupported claim is a reason to doubt what has not yet been compared."
         },
         {
-          "text": "Ask Claude how sure it is of fourteen and print that beside the figure.",
+          "text": "Have Claude rewrite the opening paragraph from the table, so that the two agree.",
           "correct": false,
-          "reason": "Its own certainty is not a check against the comments."
+          "reason": "Agreement with the table proves nothing while the table itself is unchecked."
         },
         {
-          "text": "Report it as about a quarter of staff, which allows room for a small error.",
+          "text": "Ask for a second summary in a new chat and keep the version that both of them give.",
           "correct": false,
-          "reason": "Rounding hides the doubt and does not show whether the count is near."
+          "reason": "Two summaries can share a mistake, and neither is the data."
+        },
+        {
+          "text": "Ask Claude to explain how it reached each version and keep the better explained one.",
+          "correct": false,
+          "reason": "A fluent explanation is not a check against the spreadsheet."
         }
       ],
       "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"

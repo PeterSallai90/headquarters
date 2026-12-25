@@ -237,85 +237,85 @@
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
     },
     {
-      "id": "output-evaluation-and-fitness-q011",
-      "scenario": "A regional analyst asks Claude for the overall satisfaction score of four branches. Claude reports 82 per cent and explains that it averaged the four branch percentages. Each percentage matches the survey export, but one branch had about twenty replies and another about nine hundred. The figure is meant to describe customers as a whole. What should she do?",
+      "id": "output-evaluation-and-fitness-q015",
+      "scenario": "A director asks a regional analyst how the typical branch scores on satisfaction, with every branch counting the same, for a comparison of branch managers. Claude reports 82 per cent, the average of the four branch percentages. Each percentage matches the survey export, though one branch had twenty replies and another nine hundred. What should she do?",
       "select": 1,
       "options": [
         {
-          "text": "Check each branch percentage against the export once more, then report 82 per cent.",
-          "correct": false,
-          "reason": "The inputs already match. The fault is in how they were combined."
-        },
-        {
           "text": "Have it recalculated from the reply counts, so that each customer counts once.",
+          "correct": false,
+          "reason": "That answers how customers as a whole feel, which is not what was asked."
+        },
+        {
+          "text": "Report 82 per cent, described as the average of branches, with reply counts.",
           "correct": true,
-          "reason": "Averaging percentages gives twenty replies the same weight as nine hundred."
+          "reason": "An equal average is what was asked for, and the counts show how much each score rests on."
         },
         {
-          "text": "Report 82 per cent with a footnote saying that the branches differ widely in size.",
+          "text": "Report the median of the four branches, which one unusual branch cannot pull.",
           "correct": false,
-          "reason": "A footnote leaves a figure that does not describe customers as a whole."
+          "reason": "The director asked for every branch to count the same, and a median sets the end scores aside."
         },
         {
-          "text": "Ask for the median of the four branches, which one unusual branch cannot pull.",
+          "text": "Weight each branch by its customer numbers from the sales system instead.",
           "correct": false,
-          "reason": "The median still ignores how many customers stand behind each branch."
+          "reason": "Weighting by size gives large branches more say, against the request."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
     },
     {
-      "id": "output-evaluation-and-fitness-q012",
-      "scenario": "An events officer had Claude build a budget sheet for a workshop. Today's totals agree with her calculator. She means to reuse the sheet for every future event by typing in new attendance and prices. What should she check before relying on it as a template?",
+      "id": "output-evaluation-and-fitness-q016",
+      "scenario": "An events officer had Claude build a budget sheet for a workshop, and its totals agree with her calculator. She changed the attendance and prices, and every total followed. She will reuse it for future events, which often need costs this one lacked, such as an interpreter or transport. What should she check next?",
       "select": 1,
       "options": [
         {
-          "text": "Change several inputs and check that every total moves as it ought to.",
+          "text": "Add a new cost line, and see whether the grand total picks it up.",
           "correct": true,
-          "reason": "A sheet can be right today with a typed-in number where a formula is needed."
+          "reason": "A total can cover only the rows that were there when it was written, and later events will add rows."
         },
         {
-          "text": "Redo today's totals a second time, line by line, and then save the file.",
+          "text": "Change the attendance and prices again, this time to far larger numbers.",
           "correct": false,
-          "reason": "This confirms one event again and says nothing about the next one."
+          "reason": "She has already seen the totals follow these inputs, and size alone tests nothing new here."
         },
         {
-          "text": "Ask a colleague to confirm that the layout and labels are easy to follow.",
+          "text": "Enter a past event, and compare the result with what was actually spent.",
           "correct": false,
-          "reason": "Clear labels help users but do not show that the totals will follow new numbers."
+          "reason": "This tests how well costs were estimated more than whether the sheet will add up new rows."
         },
         {
-          "text": "Compare the totals with the actual spend of a similar workshop last year.",
+          "text": "Save a blank copy, and see whether a colleague can fill it in unaided.",
           "correct": false,
-          "reason": "That tests whether the estimate is realistic, not whether the sheet recalculates."
+          "reason": "This tests how clear the layout is, not whether the totals are calculated."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
     },
     {
       "id": "output-evaluation-and-fitness-q013",
-      "scenario": "A shop manager had Claude write twenty-five product care cards, one at a time. She has checked each against its supplier sheet and each reads well. They will stand side by side on one display, where customers compare similar items. What check still remains?",
+      "scenario": "A shop manager had Claude write twenty-five product care cards, one at a time. She has checked each against its supplier sheet and each reads well. They will stand side by side on one display, where customers often compare similar items. What check still remains?",
       "select": 1,
       "options": [
         {
-          "text": "Compare each card with its supplier sheet a second time, looking for slips.",
+          "text": "Have a new member of staff read a few cards and say what is unclear.",
           "correct": false,
-          "reason": "That check is done, and it looks at one card at a time."
+          "reason": "A few cards read alone do not show how the set hangs together."
         },
         {
-          "text": "Ask a new member of staff to read three cards and say whether they are clear.",
-          "correct": false,
-          "reason": "Three cards read alone do not show how the set hangs together."
-        },
-        {
-          "text": "Find the cards with the longest sentences and shorten those for easier reading.",
-          "correct": false,
-          "reason": "Each card already reads well, so this misses what only the whole set shows."
-        },
-        {
-          "text": "Read them as one set, looking for advice or wording that differs without reason.",
+          "text": "Read them all together, looking for advice that differs without reason.",
           "correct": true,
           "reason": "Cards written separately can each be sound and still clash when seen together."
+        },
+        {
+          "text": "Compare the supplier sheets for similar items to see whether they agree.",
+          "correct": false,
+          "reason": "This shows what suppliers say, not how the cards word it side by side."
+        },
+        {
+          "text": "Read each card aloud on its own and shorten any sentence that drags.",
+          "correct": false,
+          "reason": "Each card already reads well, and this still takes them one at a time."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
