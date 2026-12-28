@@ -352,6 +352,123 @@
         }
       ],
       "source": "https://academy.claude.com/tutorials/claude-for-nonprofits-data-handling-and-your-ai-use-policy"
+    },
+    {
+      "id": "data-protection-in-practice-q017",
+      "scenario": "A project officer wants Claude to chart spending by month from a budget workbook. Policy allows budget figures on the company's Claude account, but not staff pay linked to names. The visible tab holds only category totals. The workbook also has two hidden tabs listing each employee's name, salary and bank sort code. What should the officer upload?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A new file containing only the monthly category totals that the charts are drawn from.",
+          "correct": true,
+          "reason": "The task needs no staff data, and hidden tabs travel with the workbook."
+        },
+        {
+          "text": "The workbook as it is, with a request to read the visible tab and ignore the hidden ones.",
+          "correct": false,
+          "reason": "The hidden pay data is disclosed whatever Claude is asked to read."
+        },
+        {
+          "text": "The workbook after deleting the name column on the two hidden tabs, keeping the rest.",
+          "correct": false,
+          "reason": "Salaries and sort codes would still be uploaded without any need."
+        },
+        {
+          "text": "The workbook with the hidden tabs password-protected, so that their contents stay closed.",
+          "correct": false,
+          "reason": "Protection settings are no sure barrier, and the data still leaves with the file."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/understanding-privacy-and-data"
+    },
+    {
+      "id": "data-protection-in-practice-q018",
+      "scenario": "A manager's Project holds letter templates, a style guide and one file with notes on a named employee's sickness absence and warning, added for a single letter. A new team leader needs the templates and style guide. The leader has no role in that employee's case, and the manager plans to give view rights only. What should the manager do first?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Give view rights as planned, since a viewer can use the Project but cannot change its files.",
+          "correct": false,
+          "reason": "Viewers can see the knowledge, including the employee's notes."
+        },
+        {
+          "text": "Add an instruction that Claude must not mention the absence notes to the new team leader.",
+          "correct": false,
+          "reason": "The file can still be opened by the viewer."
+        },
+        {
+          "text": "Take the employee's notes out of the Project, then add the team leader with view rights.",
+          "correct": true,
+          "reason": "The leader has no need to see the case, and view rights include the project knowledge."
+        },
+        {
+          "text": "Ask the team leader not to open the notes, and record that they agreed to leave them alone.",
+          "correct": false,
+          "reason": "A promise does not remove access that is not needed."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/9519189-manage-project-visibility-and-sharing"
+    },
+    {
+      "id": "data-protection-in-practice-q019",
+      "scenario": "A developer used a generator to create 200 invented customers, with names, addresses, birth dates and account numbers, none taken from any real record. The developer wants Claude to check a mail-merge formula against them. Company policy bars real customer data from AI tools. The formula must handle long names and missing flat numbers. What should the developer do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Replace the names and account numbers with codes before upload, keeping the other fields.",
+          "correct": false,
+          "reason": "There is no person to protect, and coding names would stop the long-name test."
+        },
+        {
+          "text": "Upload the generated records as they are and test the formula on the awkward cases.",
+          "correct": true,
+          "reason": "Invented records describe no person, so the policy on real customer data is not engaged."
+        },
+        {
+          "text": "Ask the data protection lead to approve the file, since it has the form of personal data.",
+          "correct": false,
+          "reason": "The form alone does not make invented records customer data."
+        },
+        {
+          "text": "Share only the column headings with Claude and test the awkward cases by hand afterwards.",
+          "correct": false,
+          "reason": "This gives up the test without protecting anyone."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/understanding-privacy-and-data"
+    },
+    {
+      "id": "data-protection-in-practice-q020",
+      "scenario": "A supervisor, on a personal account with memory on, asked Claude outside any project how to support a colleague, naming the colleague and describing a diagnosis. The advice has been used. The supervisor now wants that detail to stop being held or reused, while keeping other saved preferences. Which two actions are needed? (Select two.)",
+      "select": 2,
+      "options": [
+        {
+          "text": "Delete the chat in which the colleague's name and diagnosis were typed.",
+          "correct": true,
+          "reason": "The text stays in the chat, where later searches can find it."
+        },
+        {
+          "text": "Turn memory off for the account, which stops any saved detail from being held.",
+          "correct": false,
+          "reason": "Turning memory off is not deletion, and it gives up the other preferences for now."
+        },
+        {
+          "text": "Find and delete the memory entry about the colleague in the memory settings.",
+          "correct": true,
+          "reason": "Deleting a chat does not remove memory entries made from it."
+        },
+        {
+          "text": "Reset memory, which clears the colleague's detail along with everything else saved.",
+          "correct": false,
+          "reason": "The supervisor wants to keep the other preferences."
+        },
+        {
+          "text": "Tell Claude in a new chat never to mention the colleague's health again.",
+          "correct": false,
+          "reason": "An instruction not to mention it leaves the detail stored."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context"
     }
   ]
 }
