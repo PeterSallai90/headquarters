@@ -204,22 +204,22 @@
       "select": 1,
       "options": [
         {
-          "text": "Add a two-page limit to the instructions, keep the present order, and test on last month.",
+          "text": "Change the instructions to set a two-page limit, and test a draft on last month's material.",
           "correct": false,
           "reason": "A limit shortens the report but leaves the decisions where readers must search for them."
         },
         {
-          "text": "Write a one-page decision digest for the two new members, and keep the report as it is.",
+          "text": "Change the instructions to add a digest for the two new members, and test a draft of it.",
           "correct": false,
           "reason": "The board as a whole now wants decisions first, not only its new members."
         },
         {
-          "text": "Add last spring's well-received update to the knowledge, and ask for drafts that match it.",
+          "text": "Add last spring's well-received update to the knowledge, and test a draft against it.",
           "correct": false,
           "reason": "The drafts already match the earlier form; that form is what no longer fits."
         },
         {
-          "text": "Change the instructions to open with the decisions needed, cut background, and test.",
+          "text": "Change the instructions to follow what the board has agreed, and test a draft on last month.",
           "correct": true,
           "reason": "Nothing degraded; the readers' requirement changed, so the instructions must change."
         }

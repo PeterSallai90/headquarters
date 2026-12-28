@@ -176,22 +176,22 @@
       "select": 1,
       "options": [
         {
-          "text": "Send the colleague a short dated note of the agreed rules, to paste into each new budget chat.",
+          "text": "Send your colleague a short dated note of the agreed rules, to paste into each new budget chat.",
           "correct": false,
           "reason": "It works only while someone remembers to paste it and keeps every copy current."
         },
         {
-          "text": "Add the agreed rules to your own profile preferences, so that Claude applies them from now on.",
+          "text": "Add a short dated note of the agreed rules to your profile preferences, and extend it as needed.",
           "correct": false,
           "reason": "Profile preferences apply to one person's account, not to the colleague's chats."
         },
         {
-          "text": "Add a short dated note of the agreed rules to the project knowledge, and extend it as needed.",
+          "text": "Add a short dated note of the agreed rules to the project's knowledge, and extend it as needed.",
           "correct": true,
           "reason": "Knowledge is what both officers' chats draw on; chats in a project do not share context."
         },
         {
-          "text": "Ask Claude in that chat to summarise the rules, and name the chat so that it is easy to find.",
+          "text": "Ask Claude in that chat for a short dated note of the rules, and name the chat so it is found.",
           "correct": false,
           "reason": "The chat stays with its author, so the colleague's chats still start without the rules."
         }

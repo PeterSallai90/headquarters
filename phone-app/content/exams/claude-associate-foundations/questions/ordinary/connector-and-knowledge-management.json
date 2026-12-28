@@ -317,7 +317,7 @@
     },
     {
       "id": "connector-and-knowledge-management-q014",
-      "scenario": "A volunteer team connects both its wiki and its Drive folder to Claude. Answers about room booking fees are sometimes right and sometimes a year old: the wiki still has the old table, while the current one is a Drive document kept by the treasurer. Both sources are needed for other topics. What should the team do? (Select two.)",
+      "scenario": "A volunteer team works in a shared Claude Project and connects both its wiki and its Drive folder to Claude. Answers about room booking fees are sometimes right and sometimes a year old: the wiki still has the old table, while the current one is a Drive document kept by the treasurer. Both sources are needed for other topics. What should the team do? (Select two.)",
       "select": 2,
       "options": [
         {
