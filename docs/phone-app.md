@@ -263,13 +263,24 @@ The other texts (write code, key, offline, locked, busy, cancelled) are the ones
 
 ## Exam practice
 
-Knowledge cards, a quiz, mock exams and a round of your mistakes for the exam "Claude Certified Associate - Foundations". The section needs no PC,
+Knowledge cards, a quiz, mock exams and a round of your mistakes for two exams. The section needs no PC,
 no fingerprint and no internet (only the source links open a web page). All items are practice items written
 by the team, not real exam questions. When there is no question for the chosen domains, "Quiz" says "No question
 available for this choice."
 
-**Open it:** on the first screen tap "Exam practice", then "Cards", "Quiz", "Mock exam", "Repeat my
-mistakes" or "History".
+| Exam | Domains | Mock exam | "Exam pace" for 10 questions |
+| --- | --- | --- | --- |
+| "Claude Certified Associate - Foundations" | 6 | 70 questions, 120 minutes | 18 minutes |
+| "Claude Certified Architect - Foundations" | 5 | 60 questions, 120 minutes | 20 minutes |
+
+For the Architect exam only the cards are there so far (150, 5 for each of its 30 skills). Until its questions
+arrive, its "Quiz" says "No question available for this choice." and "Start" cannot be tapped, "Mock exam" says
+"No mock exam yet.", "Repeat my mistakes" offers only missed cards, and "History" says that no history has
+started yet. The Associate exam is not affected.
+
+**Open it:** on the first screen tap "Exam practice", then, under the heading of the exam (the Associate exam
+is first; scroll down for the Architect exam), "Cards", "Quiz", "Mock exam", "Repeat my mistakes" or "History".
+Results, the saved round, mocks taken and history are kept per exam.
 
 **Cards**
 
@@ -340,8 +351,8 @@ does not end the quiz (see "Continue after closing" below).
 A mock exam is a fixed set of questions that ordinary quizzes leave out, so that they are new to you.
 
 1. Tap "Mock exam". The screen names the mock that comes next (1, then 2) and says "70 questions, 120
-   minutes, no feedback until the end". There is nothing to set.
-2. Tap "Start". It runs like an Exam mode quiz with these 70 questions in random order, from all domains, and
+   minutes, no feedback until the end" (Architect exam: "60 questions, ..."). There is nothing to set.
+2. Tap "Start". It runs like an Exam mode quiz with these questions in random order, from all domains, and
    with 120 minutes. The clock is the same as under "Time limit" below.
 3. The result shows the total, each domain and the weak skills, and "Review" explains every question.
 
@@ -365,7 +376,7 @@ What you answer right (a card: "Knew it") leaves the list; what you get wrong ag
 in earlier versions of the app count.
 
 **Time limit** (both modes): "No time limit" (preselected), "Exam pace" or "Own minutes" (1 to 240). Exam
-pace is 120 minutes for 70 questions, rounded up to whole minutes (10 questions: 18). The setup shows the
+pace is the pace of the exam: 120 minutes for its number of questions above, rounded up to whole minutes. The setup shows the
 minutes before "Start", and every question shows the time left. The time is real time: it runs on while the
 app is in the background or the screen is off, and changing the phone's time or time zone does not change it.
 At zero the quiz ends by itself, or when you come back, and the result says "Time ran out.". Unanswered
@@ -921,3 +932,20 @@ own app for this check: its questions would no longer be new. Turn on airplane m
    Expected: the same reports, and Android has asked for no new permission.
 8. Remove every report.
    Expected: the first screen no longer shows "Reported items". Uninstall the test app.
+
+### 24. Two exams on the first screen (#178)
+
+Use your own app. Do not start a mock exam: its questions would no longer be new.
+
+1. Update over the earlier version and open "Exam practice".
+   Expected: the heading "Claude Certified Associate - Foundations" with its buttons, then the heading "Claude
+   Certified Architect - Foundations" with "Cards", "Quiz", "Mock exam", "Repeat my mistakes" and "History".
+   Your Associate history and results are still there.
+2. Under the Associate heading open "Quiz", tap "Start", then close the app (swipe it away) and open "Exam
+   practice" again. Expected: "Continue" is under the Associate heading only. The Architect exam has no
+   questions yet, so it cannot have a saved round until they arrive.
+3. Set the largest font size in Android's settings, then turn the phone sideways.
+   Expected: every button under both headings, also "Continue" and "Discard", can be reached by scrolling, and
+   no text is cut off.
+4. Under the Architect heading open "Cards", turn a card and open its source. Expected: 150 cards are offered
+   and the Associate saved quiz is still there afterwards. Discard it and set the font size back.
