@@ -258,6 +258,95 @@
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    },
+    {
+      "id": "end-to-end-deliverable-workflows-q014",
+      "scenario": "A library manager's research and attendance analysis are done. Claude's draft plan lists eleven actions for raising teenage visits, each sensible and tied to a finding. The branch has one part-time youth worker with about six free hours a week, and no new money. The manager must present a plan on Friday that the team will actually carry out. What should the manager do next?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Give each of the eleven actions an owner, a start date and a measure, spread over two years.",
+          "correct": false,
+          "reason": "Longer timing does not change that the weekly hours cannot carry all of them."
+        },
+        {
+          "text": "Give Claude the six hours and the budget, and have it rank the actions and list what drops.",
+          "correct": true,
+          "reason": "The draft was built without the capacity limit, so it has to be given and the cut made visible."
+        },
+        {
+          "text": "Ask Claude to shorten each action to two lines, so that the whole plan fits on one page.",
+          "correct": false,
+          "reason": "A shorter text describes the same amount of work."
+        },
+        {
+          "text": "Run further research on which of the actions other libraries found most effective for teenagers.",
+          "correct": false,
+          "reason": "Evidence of effect may help ranking, but the missing fact is what this team can do."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/the-description-discernment-loop"
+    },
+    {
+      "id": "end-to-end-deliverable-workflows-q015",
+      "scenario": "A finance assistant used Claude with code execution to compare two ways of heating a village hall, using eight years of checked costs. The committee has the report. A member now asks, before tonight's vote, what happens if gas prices rise by a fifth instead of a tenth. The other inputs stand. The assistant has the chat and its files. What is the best next step?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Start a new research task on gas price forecasts, then rewrite the comparison around what it finds.",
+          "correct": false,
+          "reason": "The member asks about a stated figure, not about which figure is most likely."
+        },
+        {
+          "text": "Ask Claude to estimate from the report's conclusions which option a sharper rise would favour.",
+          "correct": false,
+          "reason": "A judgment from the conclusions skips a calculation that is ready to run."
+        },
+        {
+          "text": "Have Claude change that one rate in the same calculation, rerun it and report both results.",
+          "correct": true,
+          "reason": "The method and data stand, so one changed input answers the question directly."
+        },
+        {
+          "text": "Rebuild the analysis from the original invoices in a fresh chat, so that the answer is independent.",
+          "correct": false,
+          "reason": "The costs were checked already; an independent rebuild is not what was asked."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude"
+    },
+    {
+      "id": "end-to-end-deliverable-workflows-q016",
+      "scenario": "A housing association's planner has Claude turn research and tenant survey results into an action plan. The strongest idea, staffed evening reception at all twelve blocks, would be costly and hard to withdraw once hired for. The support for it is one small study elsewhere and 40 survey replies from two blocks. The board wants a plan this month. What should the plan do? (Select two.)",
+      "select": 2,
+      "options": [
+        {
+          "text": "Propose it first at two or three blocks, with a measure and a date for deciding on the rest.",
+          "correct": true,
+          "reason": "A limited first stage tests a costly, hard-to-reverse step where the evidence is thin."
+        },
+        {
+          "text": "Delay the whole plan until a full survey of all twelve blocks has been run and analysed.",
+          "correct": false,
+          "reason": "The board wants a plan now, and a staged step can gather evidence while it runs."
+        },
+        {
+          "text": "State beside the idea what the study and the 40 replies do not show about the other blocks.",
+          "correct": true,
+          "reason": "The board needs to see how far the evidence reaches before committing money."
+        },
+        {
+          "text": "Leave the idea out and list only the actions that have strong support from several sources.",
+          "correct": false,
+          "reason": "Dropping the strongest idea hides a choice the board could make with a trial."
+        },
+        {
+          "text": "Recommend it for all blocks and add an annual review, when staffing could be reduced again.",
+          "correct": false,
+          "reason": "A later review does not help much once posts are filled at every block."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
     }
   ]
 }

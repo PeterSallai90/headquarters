@@ -263,6 +263,95 @@
         }
       ],
       "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices"
+    },
+    {
+      "id": "repeatable-workflow-design-q012",
+      "scenario": "A records officer has written a prompt that pulls the parties, dates and renewal terms from a contract, and it worked well on the two contracts the officer tried. Now 600 contracts, scanned over fifteen years from many suppliers, are to be processed, and the results will feed a reminder calendar. Checking all 600 afterwards would take weeks. What should happen before the full run?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Run all 600, then check a random sample of the results and correct whatever it shows.",
+          "correct": false,
+          "reason": "A fault found after the run means repeating or repairing hundreds of results."
+        },
+        {
+          "text": "Run the two tried contracts again several times and confirm that the answers stay the same.",
+          "correct": false,
+          "reason": "Stability on two similar inputs says nothing about the other kinds."
+        },
+        {
+          "text": "Run a few dozen chosen to differ in age, supplier and scan quality, check them and adjust.",
+          "correct": true,
+          "reason": "A varied trial exposes the cases the two contracts did not cover, while changes are still cheap."
+        },
+        {
+          "text": "Ask Claude to review the prompt for gaps and apply its suggestions before the run starts.",
+          "correct": false,
+          "reason": "Advice on the wording is no test against the real documents."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    },
+    {
+      "id": "repeatable-workflow-design-q013",
+      "scenario": "Each Friday a parish clerk totals the week's hall bookings from whatever the volunteers send: a photo of the wall calendar, a few emails or a typed list, never the same twice. It is about fifteen entries and the total goes on one line of an internal sheet. A helper suggests writing a script to make the step consistent. What is the sensible approach?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Write the script for the typed list and convert the photos and emails into that form by hand.",
+          "correct": false,
+          "reason": "The conversion by hand is most of the work that was to be saved."
+        },
+        {
+          "text": "Give Claude whatever arrived, have it list each booking with the total, and glance down the list.",
+          "correct": true,
+          "reason": "Varied input and a tiny volume favour a plain request with a quick visible check."
+        },
+        {
+          "text": "Make a Skill with a script and a rule for every input format that volunteers have used so far.",
+          "correct": false,
+          "reason": "The formats keep changing, so the rules would need constant upkeep."
+        },
+        {
+          "text": "Require volunteers to use one online form, and build the script to read what the form exports.",
+          "correct": false,
+          "reason": "A new process for volunteers is large for fifteen entries and one line."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/building-effective-agents"
+    },
+    {
+      "id": "repeatable-workflow-design-q014",
+      "scenario": "Six advisers use a shared Skill to draft follow-up letters. It passed its tests in spring. A manager discovers that most advisers now rewrite the same closing section by hand, and two have quietly added their own lines to every request. Nobody reported it; the Skill's owner thought all was well. Which two steps fix the workflow? (Select two.)",
+      "select": 2,
+      "options": [
+        {
+          "text": "Give advisers one easy place to note what they had to change, and have the owner read it.",
+          "correct": true,
+          "reason": "The owner can only improve what reaches them, and nothing currently does."
+        },
+        {
+          "text": "Ask each adviser to keep a personal copy of the Skill that they adjust to suit their letters.",
+          "correct": false,
+          "reason": "Six private versions end the consistency the shared Skill was for."
+        },
+        {
+          "text": "Revise the closing section from the advisers' edits, rerun the tests, then release it.",
+          "correct": true,
+          "reason": "The repeated edits show what is wrong, and testing keeps the rest working."
+        },
+        {
+          "text": "Remind advisers that the Skill is tested and that its letters should be sent as drafted.",
+          "correct": false,
+          "reason": "Spring tests did not cover what advisers now find they must change."
+        },
+        {
+          "text": "Lock the closing section as fixed text that is added by the letter template afterwards.",
+          "correct": false,
+          "reason": "Fixed text would freeze the very wording that advisers keep having to change."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise"
     }
   ]
 }

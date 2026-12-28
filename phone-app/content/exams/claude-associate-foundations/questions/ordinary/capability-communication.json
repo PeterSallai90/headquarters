@@ -253,6 +253,90 @@
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/capabilities-limitations"
+    },
+    {
+      "id": "capability-communication-q012",
+      "scenario": "A department head wants to tell the board that Claude will cut report writing from four hours to ten minutes. In a short trial, Claude did produce a full draft in a few minutes, but officers then spent time checking figures against the source system and rewriting the judgments. The board will set next year's staffing on this claim. What should the department head report?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Report the drafting time, and note separately that staff remain accountable for every report.",
+          "correct": false,
+          "reason": "The note does not tell the board how much time the whole task takes."
+        },
+        {
+          "text": "Report the drafting time from the trial, and promise a whole-task figure in three months.",
+          "correct": false,
+          "reason": "The board is deciding staffing now, and the drafting time alone would mislead it."
+        },
+        {
+          "text": "Report a saving of half, which is a cautious figure that leaves room for checking and rework.",
+          "correct": false,
+          "reason": "A round guess is not what the trial measured."
+        },
+        {
+          "text": "Report measured time from start to approved report, including checking and rewriting.",
+          "correct": true,
+          "reason": "The claim used for staffing must cover the work people still do."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/workflow-augmentation"
+    },
+    {
+      "id": "capability-communication-q013",
+      "scenario": "Before promising a client a new workflow, a consultant asks Claude whether the company's Claude plan can read a particular kind of file and keep it available across a shared project. Claude answers confidently that it can. The consultant's manager, who knows little about AI, asks whether that settles it. What should the consultant say?",
+      "select": 1,
+      "options": [
+        {
+          "text": "No: product features change, so check the current documentation and try it on such a file.",
+          "correct": true,
+          "reason": "A model's statement about its product may be out of date or wrong, and both checks are cheap."
+        },
+        {
+          "text": "Yes: Claude is the product being asked about, so it knows its own features best.",
+          "correct": false,
+          "reason": "A model's knowledge has a cutoff and need not match the current product or plan."
+        },
+        {
+          "text": "No: promise only features that the consultant has used before, and leave this one out.",
+          "correct": false,
+          "reason": "This drops a feature that may well exist, when a short check would settle it."
+        },
+        {
+          "text": "Partly: rely on it for reading the file, a long-standing ability, and check only the sharing.",
+          "correct": false,
+          "reason": "Which file types and plans are covered can change too, so both parts need checking."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/knowledge"
+    },
+    {
+      "id": "capability-communication-q014",
+      "scenario": "A council trial had Claude sort 500 residents' messages into service queues. It was right in 94 of every 100 overall, but in only about half of the messages that reported two problems at once, which are one in twelve. A director with no AI background asks for one sentence for the committee. Which answer serves the committee best?",
+      "select": 1,
+      "options": [
+        {
+          "text": "It sorted 94 per cent correctly in the trial, which is a strong result for this kind of task.",
+          "correct": false,
+          "reason": "The single figure hides the group where residents are likely to be misrouted."
+        },
+        {
+          "text": "It sorts most messages well, but fails about half of two-problem ones, which staff need to check.",
+          "correct": true,
+          "reason": "The committee learns both the usefulness and the specific weakness that needs oversight."
+        },
+        {
+          "text": "It is not yet reliable enough for residents' messages, since some kinds are wrong half the time.",
+          "correct": false,
+          "reason": "This understates a tool that works well on most of the messages."
+        },
+        {
+          "text": "It is right for 94 in 100 messages, so staff need only check a small random sample of them.",
+          "correct": false,
+          "reason": "A random sample would miss most of the two-problem messages that go wrong."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
     }
   ]
 }

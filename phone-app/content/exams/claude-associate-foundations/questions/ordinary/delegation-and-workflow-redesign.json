@@ -347,6 +347,123 @@
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-delegation"
+    },
+    {
+      "id": "delegation-and-workflow-redesign-q015",
+      "scenario": "A charity now has Claude translate its advice sheets about benefits into Somali. The rule is that the programme officer approves each sheet before printing, and the officer does so promptly, after checking the English original and the layout. The officer reads no Somali. Errors could lead readers to miss a claim deadline. Two volunteers and one part-time caseworker speak Somali. What should change in the workflow?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Have the officer compare dates, sums and headings in each translation against the English sheet.",
+          "correct": false,
+          "reason": "Figures can match while the sentence around them says the wrong thing."
+        },
+        {
+          "text": "Have Claude translate each sheet back into English, for the officer to compare before approval.",
+          "correct": false,
+          "reason": "A back-translation by the same tool can look right and still miss errors readers meet."
+        },
+        {
+          "text": "Keep the approval as it is and print a line inviting readers to report anything unclear.",
+          "correct": false,
+          "reason": "Readers may act on an error before they know it is one."
+        },
+        {
+          "text": "Give the check of the Somali text to the caseworker, and leave release with the officer.",
+          "correct": true,
+          "reason": "The review step needs someone who can read what is being approved."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-delegation"
+    },
+    {
+      "id": "delegation-and-workflow-redesign-q016",
+      "scenario": "A project office's shared drive holds thousands of files. An assistant wants Claude, working through a connected tool that can move and delete, to tidy it. Misplaced files can be moved back from a log. The drive has no recycle bin or backup, and some old-looking files are signed records the office must keep. How should the work be divided?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Claude moves and logs files itself; it only lists proposed deletions, which a person decides.",
+          "correct": true,
+          "reason": "The split follows what can be undone: moves can, deletions here cannot."
+        },
+        {
+          "text": "Claude proposes every move and deletion in a list, and a person approves each line first.",
+          "correct": false,
+          "reason": "Approving thousands of reversible moves costs much time for little protection."
+        },
+        {
+          "text": "Claude moves, logs and deletes by written rules; a person samples the log each week.",
+          "correct": false,
+          "reason": "A weekly sample finds a wrong deletion only after the file is gone."
+        },
+        {
+          "text": "A person moves and deletes the files, using folder rules that Claude drafts beforehand.",
+          "correct": false,
+          "reason": "This keeps the reversible bulk work manual without need."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-delegation"
+    },
+    {
+      "id": "delegation-and-workflow-redesign-q017",
+      "scenario": "A care agency moved its early-morning visit rota changes to Claude: it reads sickness messages and proposes cover, and a coordinator approves. It works well. New coordinators have never built cover by hand. Visits include medication and start at seven, whether or not any tool is available. What should the manager put in place? (Select two.)",
+      "select": 2,
+      "options": [
+        {
+          "text": "A written way to arrange cover without Claude, with the contacts and priorities it needs.",
+          "correct": true,
+          "reason": "The visits must happen when the tool is down, so the fallback has to exist in advance."
+        },
+        {
+          "text": "A second coordinator who also approves each morning's proposed cover before it is sent out.",
+          "correct": false,
+          "reason": "A second approval adds control but no ability to work without the tool."
+        },
+        {
+          "text": "A rule that the previous day's rota is reused unchanged whenever Claude cannot be reached.",
+          "correct": false,
+          "reason": "An old rota ignores the sickness that caused the change."
+        },
+        {
+          "text": "Practice mornings in which coordinators build cover by hand from the day's messages.",
+          "correct": true,
+          "reason": "A written fallback only helps if the people on duty can actually carry it out."
+        },
+        {
+          "text": "A monthly review of Claude's proposals against the changes coordinators made to them.",
+          "correct": false,
+          "reason": "This checks quality and leaves the outage problem untouched."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-delegation"
+    },
+    {
+      "id": "delegation-and-workflow-redesign-q018",
+      "scenario": "A team has Claude turn rough notes from its weekly planning meeting into a summary for the five people who attended. The note-taker reads it and posts it where anyone present can correct it, which they routinely do. A new manager proposes that a second person must also approve each summary before posting. Nothing is decided by the summary alone. What is the best advice?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Add the approval, because a second reader catches errors that the note-taker is used to seeing.",
+          "correct": false,
+          "reason": "Those present already act as second readers after posting."
+        },
+        {
+          "text": "Skip the second approval and keep posting as now, with corrections made by those present.",
+          "correct": true,
+          "reason": "The stakes are low and errors are seen and fixed by people who know what was said."
+        },
+        {
+          "text": "Replace the approval with a monthly spot check of summaries against the raw meeting notes.",
+          "correct": false,
+          "reason": "An extra check of any kind adds little where every attendee already corrects."
+        },
+        {
+          "text": "Have the manager approve only summaries that record a date, a sum of money or a named task.",
+          "correct": false,
+          "reason": "These are exactly what attendees notice and correct themselves."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-delegation"
     }
   ]
 }
