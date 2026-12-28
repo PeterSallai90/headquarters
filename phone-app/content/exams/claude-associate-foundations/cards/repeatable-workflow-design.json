@@ -22,7 +22,7 @@
     {
       "id": "repeatable-workflow-design-c004",
       "front": "A colleague will take over your recurring workflow. What should the team record about its Skill?",
-      "back": "Who owns it and is responsible for keeping it up to date, which version is in use, what it depends on and when it was last tested.\n\nSomeone who did not build it can then run and maintain it.",
+      "back": "Who owns it and is responsible for keeping it up to date, which version is in use, what it depends on and when it was last tested.\n\nIn the Claude app a shared Skill is view-only: a new owner who must change it needs its files from the old owner, to upload as their own Skill.",
       "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise"
     },
     {

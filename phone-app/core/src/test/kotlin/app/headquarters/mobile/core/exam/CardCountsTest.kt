@@ -26,7 +26,7 @@ class CardCountsTest {
 
     private val quoted = Regex("\"[^\"]*\"|“[^”]*”")
 
-    /** The numbers of the 105 cards of #168. The gaps are replaced cards, whose ids are not reused. */
+    /** The numbers of the cards of #168 that still ship: 104, after #205 replaced one. The gaps are replaced cards, whose ids are not reused. */
     private val firstSet: Map<String, List<Int>> = run {
         val plain = listOf(1, 2, 3, 4, 5)
         mapOf(
@@ -47,7 +47,7 @@ class CardCountsTest {
             "project-configuration" to plain,
             "connector-and-knowledge-management" to plain,
             "persistent-instruction-design" to plain,
-            "configuration-lifecycle-and-degradation" to listOf(2, 3, 4, 5, 6),
+            "configuration-lifecycle-and-degradation" to listOf(2, 3, 4, 6),
             "use-case-appropriateness" to listOf(1, 2, 3, 5, 6),
             "data-protection-in-practice" to plain,
             "policy-ethics-and-diligence" to listOf(1, 3, 4, 5, 6),
@@ -81,9 +81,19 @@ class CardCountsTest {
     }
 
     @Test
-    fun `AC5 the 105 cards of the first set are still there`() {
-        assertEquals(105, firstSetIds.size)
+    fun `AC5 the 104 cards of the first set that were not replaced are still there`() {
+        assertEquals(104, firstSetIds.size)
         assertEquals(emptySet<String>(), firstSetIds - exam().cards.map { it.id }.toSet())
+    }
+
+    @Test
+    fun `AC8 the card replaced by the recheck is gone and its replacement has a never used id`() {
+        // c014 was the highest number the skill had in any commit before #205.
+        val ids = exam().cards.map { it.id }.toSet()
+        assertEquals(
+            listOf(false, true),
+            listOf(5, 15).map { "configuration-lifecycle-and-degradation-c%03d".format(it) in ids },
+        )
     }
 
     @Test

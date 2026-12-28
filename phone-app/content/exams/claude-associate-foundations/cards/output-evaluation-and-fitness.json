@@ -16,7 +16,7 @@
     {
       "id": "output-evaluation-and-fitness-c006",
       "front": "You have judged an output from Claude. How do you decide between using it as it is, having it revised and correcting it yourself?",
-      "back": "Use it when it gives you what you need.\n\nHave it revised when your feedback or a clearer description can close the gap: say what worked and what did not, and ask again.\n\nCorrect it yourself where your own expertise and judgment are needed: change or discard those parts. The final output stays your responsibility.",
+      "back": "Use it when it gives you what you need.\n\nHave it revised when your feedback or a clearer description can close the gap: say what worked and what did not, and ask again.\n\nCorrect it yourself where your own expertise and judgment are needed: change or discard those parts. The final output stays your responsibility.\n\nThe three-way split is the exam guide's.",
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/the-description-discernment-loop"
     },
     {
@@ -34,7 +34,7 @@
     {
       "id": "output-evaluation-and-fitness-c008",
       "front": "Claude followed your instruction to the letter, but the result is of no use to you. How do you classify it, and what do you judge it against?",
-      "back": "As requiring revision. Judge it against your goal, not only the wording.\n\nAn instruction can be honoured while its intent is missed, so check whether the result does the job you needed it for.",
+      "back": "In the exam guide's terms it is \"requiring revision\". Judge it against your goal, not only the wording.\n\nAn instruction can be honoured while its intent is missed, so check whether the result does the job you needed it for.",
       "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/steerability"
     },
     {
