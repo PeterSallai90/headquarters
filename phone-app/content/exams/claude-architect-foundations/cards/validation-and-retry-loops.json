@@ -4,7 +4,7 @@
     {
       "id": "validation-and-retry-loops-c001",
       "front": "An extraction fails validation. What should the retry request contain so Claude can correct it?",
-      "back": "The exam guide recommends sending the original document, the failed extraction and the specific validation errors, such as which field broke which rule. A bare \"try again\" gives nothing to correct against; the docs likewise advise instructive error messages.\n\nCap the number of retries so a case that cannot succeed does not loop.",
+      "back": "The exam guide's advice is to send the source text again together with the rejected output and the exact rule each wrong field broke. A bare \"try again\" gives nothing to correct against; the docs likewise advise instructive error messages.\n\nCap the number of retries so a case that cannot succeed does not loop.",
       "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
     },
     {

@@ -22,7 +22,7 @@
     {
       "id": "large-codebase-context-c004",
       "front": "A multi-agent code analysis may crash halfway. How should it be designed so it can resume without starting over?",
-      "back": "Build in checkpoints: each agent exports its state to a known location, and on resume the coordinator loads a manifest of done and open items into the agents' prompts (the exam guide's design). Restarting from zero is slow and costly.",
+      "back": "Have every agent save its progress to an agreed place as it works. After a crash, the coordinator reads a manifest of what is finished and what is open and puts it into the new prompts (the exam guide's design). Restarting from zero is slow and costly.",
       "source": "https://www.anthropic.com/research/multi-agent-research-system"
     },
     {
