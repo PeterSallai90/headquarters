@@ -18,3 +18,6 @@ data/
 
 # Phone channel relay keys (#112): the real file lives in the user profile, never here
 relay-keys.json
+
+# Built apps are published outside the repository (#117)
+*.apk

@@ -6,7 +6,10 @@ import path from "node:path";
 const REPO_ROOT = path.resolve(import.meta.dirname, "..", "..");
 
 // Refuses a file that would live inside the repository (it would risk being committed).
-export function refuseInsideRepo(file: string, what: "keys file" | "machine file" | "starter settings file"): void {
+export function refuseInsideRepo(
+  file: string,
+  what: "keys file" | "machine file" | "starter settings file" | "app folder",
+): void {
   let dir = path.dirname(path.resolve(file));
   const rest: string[] = [];
   for (;;) {
