@@ -4,56 +4,56 @@
   "questions": [
     {
       "id": "few-shot-prompting-q001",
-      "scenario": "A review assistant must judge whether a new code branch needs its own test. Detailed guidelines ask for tests on meaningful branches, yet runs disagree on cases such as a logging-only branch or a rare fallback that changes stored data. The team has past reviews in which it settled such cases. What helps most?",
+      "scenario": "A review assistant must judge whether a new code branch needs its own test. Detailed guidelines ask for tests on meaningful branches, yet runs disagree on cases such as a logging-only branch or a rare fallback that changes stored data. The team has past reviews in which it settled such cases, but cannot put what decides them into a general rule. It wants the assistant to reach the verdicts its own members would. What helps most?",
       "select": 1,
       "options": [
         {
-          "text": "Add a few of those settled cases as examples, each with its verdict and the reason.",
+          "text": "Add some judged cases as examples, each with verdict and reason.",
           "correct": true,
-          "reason": "Instructions leave the judgment open; examples with reasons show how to weigh a case and carry over to new ones."
+          "reason": "Examples with reasons show how the team weighs a case, which instructions left open, and help Claude judge new ones."
         },
         {
-          "text": "Extend the guidelines with a list of every branch type that does or does not need a test.",
+          "text": "State the condition under which a finding should be reported at all.",
           "correct": false,
-          "reason": "A list cannot foresee every branch, and detailed instructions already left these cases open."
+          "reason": "Right if the team could say in words what decides a case; it cannot, and its detailed guidelines leave these open."
         },
         {
-          "text": "Require a test for every new branch, so that all reviews apply one and the same rule.",
+          "text": "Run each review several times and keep the verdict most runs reach.",
           "correct": false,
-          "reason": "This is consistent but drops the judgment the team wants, including for logging-only branches."
+          "reason": "Voting smooths chance differences, but the runs still lack the team's way of deciding."
         },
         {
-          "text": "Run each review three times and require a test when two of the runs ask for one.",
+          "text": "Have Claude rate its confidence and pass doubtful cases to a person.",
           "correct": false,
-          "reason": "Voting smooths the variation without telling the model how the team decides."
+          "reason": "Right for cases nobody has settled; the team has decided such cases and wants the assistant to follow."
         }
       ],
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
     },
     {
-      "id": "few-shot-prompting-q002",
-      "scenario": "A prompt that sorts facility requests has four examples so that all replies share one layout. All four happen to be urgent plumbing faults. Replies now follow the layout well, but many electrical and cleaning requests that could wait are also marked urgent. What is the best fix?",
+      "id": "few-shot-prompting-q003",
+      "scenario": "An intake prompt holds four worked examples, chosen to differ in product, tone and length, followed directly by the customer's email as plain text. Replies follow the layout well, but now and then a reply quotes an order number that stands in an example and not in the email, although each email states its own number. What is the best fix?",
       "select": 1,
       "options": [
         {
-          "text": "Use examples that differ in trade and urgency while keeping the same layout.",
+          "text": "Put the examples and the incoming email in separate XML tags.",
           "correct": true,
-          "reason": "The examples share a detail that the model treats as part of the pattern; varied ones keep the layout without it."
+          "reason": "Tags let Claude tell example material from the input it has to answer, which plain running text does not."
         },
         {
-          "text": "Remove the examples and describe the reply layout as a numbered list instead.",
+          "text": "Add more examples with further products and order numbers.",
           "correct": false,
-          "reason": "This gives up what already works, the consistent layout."
+          "reason": "Right if the examples shared a trait Claude copied; they already differ, and more numbers add more to mix up."
         },
         {
-          "text": "Keep the examples and add a rule against marking requests urgent without cause.",
+          "text": "Move the email to the top and end the prompt with the task.",
           "correct": false,
-          "reason": "The examples keep showing urgency in every case, against the added rule."
+          "reason": "Placing data first helps with long documents; the email would still not be marked off from the examples."
         },
         {
-          "text": "Add a second call that checks every request marked urgent once more.",
+          "text": "Define the reply as a strict schema with a required order number.",
           "correct": false,
-          "reason": "It adds cost to every urgent case and leaves the misleading examples in place."
+          "reason": "A schema fixes the shape, which already works; a number taken from an example would still be valid."
         }
       ],
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"

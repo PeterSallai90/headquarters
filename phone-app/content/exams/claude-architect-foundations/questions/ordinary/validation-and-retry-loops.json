@@ -8,55 +8,55 @@
       "select": 1,
       "options": [
         {
-          "text": "Stop retrying, mark the number as not available and request the annex for the case.",
+          "text": "Mark the value unavailable and request the missing document.",
           "correct": true,
-          "reason": "The fact is not in the input, so retries cannot find it and only invite a made-up value."
+          "reason": "The fact is not in the input, so another attempt cannot find it and only invites a made-up value."
         },
         {
-          "text": "Keep retrying, with a fuller error message that describes the licence number format.",
+          "text": "Send back the input, the failed result and the exact error.",
           "correct": false,
-          "reason": "A format description helps a malformed value and makes an invented one look more plausible."
+          "reason": "Right for a format or placement fault in information that was sent; the number is in an annex that was not."
         },
         {
-          "text": "Retry once with the form, the rejected output and the rule that the field broke.",
+          "text": "Make the field nullable and pass the record to the next step.",
           "correct": false,
-          "reason": "This fixes format or placement errors, not information that was never provided."
+          "reason": "Right if the next step could do without the number; a permit cannot be issued without it."
         },
         {
-          "text": "Stop retrying and accept the record, treating the licence number as optional.",
+          "text": "Route the case to a clerk who types the value in by hand.",
           "correct": false,
-          "reason": "The permit needs the number, so the record would pass with a gap nobody follows up."
+          "reason": "Right if the number were on the form and Claude misread it; the clerk would find only the pointer to the annex."
         }
       ],
       "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
     },
     {
-      "id": "validation-and-retry-loops-q002",
-      "scenario": "A code scanner shows findings to developers, who dismiss many with one click. The team wants to improve its prompt but stores only file, line, message and whether a finding was dismissed. Developers will not be asked for more input, and reading hundreds of dismissals has not revealed the common causes. What should be added?",
+      "id": "validation-and-retry-loops-q003",
+      "scenario": "An order intake service extracts order lines from emails with a tool, and a check in code rejects quantities above 500. Now and then an item code is read as the quantity, although the right figure stands in the email. Hundreds of orders arrive each hour, no staff are free to retype them, and no line may ship without a quantity. What should happen to a rejected line?",
       "select": 1,
       "options": [
         {
-          "text": "A field naming the code construct behind each finding, to group the dismissals by.",
+          "text": "Send back the input, the failed result and the exact error.",
           "correct": true,
-          "reason": "Counting dismissals per construct shows which criteria cause false positives; the exam guide recommends such a field."
+          "reason": "The figure is in the input and the check names the fault, so another attempt can correct it; the exam guide recommends sending all three."
         },
         {
-          "text": "A field holding the model's confidence in each finding, to hide the doubtful ones.",
+          "text": "Mark the value unavailable and request the missing document.",
           "correct": false,
-          "reason": "Hiding findings does not show why they are wrong, and confidence may not match dismissals."
+          "reason": "Right if the quantity were in a file the service never received; here the email holds it."
         },
         {
-          "text": "A field rating the severity of each finding, to group the dismissals by rating.",
+          "text": "Make the field nullable and pass the record to the next step.",
           "correct": false,
-          "reason": "Severity says how much a finding would matter, not what set it off."
+          "reason": "Right if a line could go on without the figure; here none may ship without it."
         },
         {
-          "text": "A second model call for each finding that predicts whether it will be dismissed.",
+          "text": "Route the case to a clerk who types the value in by hand.",
           "correct": false,
-          "reason": "A prediction filters output but still names no cause to fix in the prompt."
+          "reason": "Right for rare cases that another attempt cannot solve; here no one is free and the figure can be read."
         }
       ],
-      "source": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
     }
   ]
 }

@@ -3,57 +3,57 @@
   "pool": "ordinary",
   "questions": [
     {
-      "id": "batch-processing-q001",
-      "scenario": "A batch of 30,000 insurance letters for summarizing has ended. Most requests succeeded, but 200 errored because a long attachment made the request too large. The other results are stored, the summaries are due in three days and each full run costs a noticeable amount. What should the team do?",
-      "select": 1,
-      "options": [
-        {
-          "text": "Split the long attachments and submit just those 200 again, matched by custom_id.",
-          "correct": true,
-          "reason": "Only the failed items are redone, with the cause fixed, and custom_id ties each result to its letter."
-        },
-        {
-          "text": "Submit the whole set again with long attachments split, so all come from one run.",
-          "correct": false,
-          "reason": "This pays again for results that are already good."
-        },
-        {
-          "text": "Submit those 200 again as they are, since errored requests were not billed.",
-          "correct": false,
-          "reason": "The same input is still too large and fails the same way."
-        },
-        {
-          "text": "Send those 200 unchanged to the Messages API, so that errors show up at once.",
-          "correct": false,
-          "reason": "A different endpoint does not shorten the request."
-        }
-      ],
-      "source": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
-    },
-    {
       "id": "batch-processing-q002",
       "scenario": "A publisher is about to run 80,000 book records through the Message Batches API with a newly written prompt that must produce a set format. Nobody has seen any output from this prompt yet. The results are needed tomorrow, a batch can take hours to return and every resubmission costs money. What should happen first?",
       "select": 1,
       "options": [
         {
-          "text": "Try a varied sample through the Messages API and fix the prompt before the batch.",
+          "text": "Try a varied sample on the Messages API and refine the prompt.",
           "correct": true,
           "reason": "Problems show within seconds on a few records; the exam guide advises refining on a sample before bulk runs."
         },
         {
-          "text": "Submit the full set now and use the results to repair the failures in a second batch.",
+          "text": "Dry run one request on the Messages API, then submit every record.",
           "correct": false,
-          "reason": "A fault in the untested prompt would be paid for across 80,000 records."
+          "reason": "A single dry run catches validation errors, but says little about whether outputs keep the format across varied records."
         },
         {
-          "text": "Submit a first batch of 1,000 records and adjust the prompt from what comes back.",
+          "text": "Split the records into smaller batches and submit them together.",
           "correct": false,
-          "reason": "Testing on a sample is right, but each batch round can take hours and the launch is close."
+          "reason": "Smaller batches ease handling of large sets, but submitted together they all carry the same untested prompt."
         },
         {
-          "text": "Ask Claude to critique the prompt for weak points and then submit the full set.",
+          "text": "Cache the shared instructions for an hour and submit one batch.",
           "correct": false,
-          "reason": "A critique is no substitute for seeing real output on real records."
+          "reason": "Caching can lower the cost of shared text; it does nothing to show whether the prompt works."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+    },
+    {
+      "id": "batch-processing-q003",
+      "scenario": "A nightly job sent 30,000 insurance letters for summarizing as one batch. Most succeeded. 900 results came back expired, and 200 came back errored as invalid requests because long attachments made them too large. The summaries are due in three days, and the team wants to pay for no result twice. What should they do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Resend expired requests as they are, errored ones after splitting.",
+          "correct": true,
+          "reason": "Expired requests never reached the model, so nothing in them needs changing; errored ones fail again unless the cause is fixed."
+        },
+        {
+          "text": "Split the attachments of all 1,100 failed letters and resend them.",
+          "correct": false,
+          "reason": "Right if all had failed on size; the expired letters did not, and splitting them changes how they are summarised for no gain."
+        },
+        {
+          "text": "Resend all 1,100 failed requests unchanged, matched by custom_id.",
+          "correct": false,
+          "reason": "Right for expiry or passing server errors; the 200 oversized requests would fail the same way."
+        },
+        {
+          "text": "Split and batch the errored ones, run expired ones on Messages API.",
+          "correct": false,
+          "reason": "The Messages API is right when results are needed soon; three days leave time for a batch at half the price."
         }
       ],
       "source": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"

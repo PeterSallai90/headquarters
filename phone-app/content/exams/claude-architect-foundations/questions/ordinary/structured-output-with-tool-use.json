@@ -3,34 +3,6 @@
   "pool": "ordinary",
   "questions": [
     {
-      "id": "structured-output-with-tool-use-q001",
-      "scenario": "An intake service receives scans that may be invoices, delivery notes or claims, and the type is not known in advance. There is one extraction tool per type. With tool_choice at auto, the model sometimes answers in prose and the parser fails. The model in use accepts forced tool use and runs without manual extended thinking. What should change?",
-      "select": 1,
-      "options": [
-        {
-          "text": "Set tool_choice to any, so a tool call is required and the model picks which one.",
-          "correct": true,
-          "reason": "A call is guaranteed while the choice among the three types stays with the model."
-        },
-        {
-          "text": "Set tool_choice to the invoice tool, and send the other types again when it fails.",
-          "correct": false,
-          "reason": "Forcing one named tool pushes the other document types into the wrong schema."
-        },
-        {
-          "text": "Merge the three tools into one schema that holds the fields of all three types.",
-          "correct": false,
-          "reason": "With auto the model may still answer in prose."
-        },
-        {
-          "text": "Keep auto and state in the system prompt that each reply should be a tool call.",
-          "correct": false,
-          "reason": "This is the route for models that reject forced calls, but it does not guarantee one, and this model accepts forcing."
-        }
-      ],
-      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
-    },
-    {
       "id": "structured-output-with-tool-use-q002",
       "scenario": "A contract extractor uses a strict schema in which every field is required and the contract type is one of four fixed values, which downstream routing relies on. Some contracts have no renewal date, and some are of other kinds. Output validates, yet reviewers find invented dates and leases filed as service agreements. Which two changes fix this?",
       "select": 2,
@@ -62,6 +34,34 @@
         }
       ],
       "source": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules"
+    },
+    {
+      "id": "structured-output-with-tool-use-q003",
+      "scenario": "A claims service needs one JSON object with fixed fields for each email, and its parser cannot handle prose. No tool is run: the object is the whole answer. Today the service defines one strict tool and forces it with tool_choice. The team is moving to a model that rejects forced tool use with an error. What should replace the current setup?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Use structured outputs with the JSON schema as the reply format.",
+          "correct": true,
+          "reason": "For a reply in a fixed JSON shape on such a model, the documentation points to structured outputs; the exam guide teaches tool use."
+        },
+        {
+          "text": "Keep the strict tool at auto and request it by name in the message.",
+          "correct": false,
+          "reason": "Right when a particular tool should be called and a check can follow; Claude might still answer in prose."
+        },
+        {
+          "text": "Keep the strict tool and set tool_choice to any in each request.",
+          "correct": false,
+          "reason": "any is also forced tool use, which this model rejects."
+        },
+        {
+          "text": "Show the JSON layout with examples and retry replies that fail.",
+          "correct": false,
+          "reason": "Prompted JSON can work, but nothing enforces the schema and each failure costs another call."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
     }
   ]
 }
