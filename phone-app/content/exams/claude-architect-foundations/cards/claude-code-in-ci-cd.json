@@ -15,9 +15,9 @@
     },
     {
       "id": "claude-code-in-ci-cd-c003",
-      "front": "Why should code be reviewed by another Claude session than the one that wrote it?",
-      "back": "The writing session has its own history and reasoning in context. A fresh session or subagent has not watched the code being written, so it acts as an independent reviewer.\n\nGive it the diff and the criteria to check against.",
-      "source": "https://code.claude.com/docs/en/best-practices"
+      "front": "How does Claude in a CI pipeline learn your review criteria and project conventions?",
+      "back": "From a CLAUDE.md file committed to the repository. Put code style, review criteria, project rules and preferred patterns there, and the runs follow them.\n\nYour personal user file is not on the CI runner, so team standards belong in the project.",
+      "source": "https://code.claude.com/docs/en/github-actions"
     },
     {
       "id": "claude-code-in-ci-cd-c004",

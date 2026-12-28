@@ -21,9 +21,9 @@
     },
     {
       "id": "mcp-error-responses-c004",
-      "front": "A search tool runs fine but finds no matching record. Should it return this as an error?",
-      "back": "No. A query that ran and found nothing is a valid result: return it as success and say that there are no matches.\n\nKeep isError for calls that failed, such as a timeout or a refused request. Otherwise Claude may retry a good query, or treat a failure as \"nothing exists\".",
-      "source": "https://code.claude.com/docs/en/agent-sdk/custom-tools"
+      "front": "In your own Messages API tool loop, the tool function throws an error. What do you send back to Claude?",
+      "back": "Still send a tool_result for that tool_use block: same tool_use_id, is_error set to true and a message describing the failure.\n\nEvery tool_use block needs its result, even when the tool failed. Claude can then retry or tell the user what happened.",
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
     },
     {
       "id": "mcp-error-responses-c005",
