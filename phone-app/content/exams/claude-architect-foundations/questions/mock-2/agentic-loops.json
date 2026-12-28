@@ -32,7 +32,7 @@
     },
     {
       "id": "agentic-loops-q202",
-      "scenario": "A charity's donation assistant uses the SDK tool runner and must stay on the Messages API. A new rule says that each refund call must wait until a staff member has read its arguments and clicked approve. The tool functions are shared with a nightly batch job that has nobody at a screen, so they must stay as they are. What is the smallest change that meets the rule?",
+      "scenario": "A charity's donation assistant uses the SDK tool runner and must stay on the Messages API. A new rule says that each refund call must wait until a staff member has read its arguments and clicked approve. The tool functions are shared with a nightly batch job that has nobody at a screen, so they must stay as they are. Which change meets the rule?",
       "select": 1,
       "options": [
         {
