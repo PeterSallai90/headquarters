@@ -32,7 +32,7 @@
     },
     {
       "id": "context-and-memory-management-q104",
-      "scenario": "A grants officer has spent a long chat with Claude shaping a funding proposal, including why several points were worded as they are. The proposal is now finished. Before sending it, she wants to know whether a reviewer who has seen none of that discussion would understand it. The call for proposals and the text are both allowed in her account. What should she do?",
+      "scenario": "A grants officer has spent a long chat with Claude shaping a funding proposal, including why several points were worded as they are. The proposal is now finished. Before sending it, she wants to know whether a reviewer who has seen none of that discussion would understand it. The call for proposals and the text are both allowed in her account. Memory and the search of past chats are switched off in her account. What should she do?",
       "select": 1,
       "options": [
         {
@@ -56,7 +56,7 @@
           "reason": "The review would again draw on background that the real reviewer will not have."
         }
       ],
-      "source": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+      "source": "https://code.claude.com/docs/en/best-practices"
     },
     {
       "id": "context-and-memory-management-q103",
@@ -71,7 +71,7 @@
         {
           "text": "Check the summary for those two rules and add whatever is missing before using it.",
           "correct": true,
-          "reason": "A summary can drop constraints, and the new chat will know nothing that it leaves out."
+          "reason": "A summary can drop constraints, and a new chat cannot be relied on to recover what it leaves out."
         },
         {
           "text": "Ask for an even shorter summary, so that the new chat starts with as little as possible.",
