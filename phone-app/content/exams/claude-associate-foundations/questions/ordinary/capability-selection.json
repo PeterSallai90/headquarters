@@ -237,32 +237,32 @@
       "source": "https://support.claude.com/en/articles/10684626-enable-and-use-web-search"
     },
     {
-      "id": "capability-selection-q012",
-      "scenario": "A consultant keeps one Project for each of six clients, whose material must stay apart. In all six she scores risks by the same method, which runs to several pages, lives on her laptop and changes a few times a year. The copies pasted into the Project instructions have drifted apart. She wants one place to update, without handing Claude the method in each chat. What should she do?",
+      "id": "capability-selection-q018",
+      "scenario": "A procurement officer has three cleaning proposals as PDFs, each about twenty pages, with terms scattered through them. By lunchtime the panel needs a table comparing price, notice period and insurance cover, based only on what the bidders submitted. A colleague says that Research is the thorough choice for anything that goes to a panel. What should the officer do?",
       "select": 1,
       "options": [
         {
-          "text": "Keep a master file and upload a fresh copy to each Project's knowledge.",
+          "text": "Run Research on the three firms, then check the table's figures against the PDFs.",
           "correct": false,
-          "reason": "Six copies would still have to be replaced by hand after every change."
+          "reason": "Research searches beyond the files, and the panel asked only for what the bidders submitted."
         },
         {
-          "text": "Turn the method into a Skill that Claude can apply within any Project.",
+          "text": "Attach the three PDFs to a chat, ask for the table and check it against them.",
           "correct": true,
-          "reason": "One procedure is kept once and used wherever it is relevant, while client material stays put."
+          "reason": "Everything the panel asked for is in the three files, so there is nothing to search for."
         },
         {
-          "text": "Put the method in her profile preferences, so that every chat has it.",
+          "text": "Attach the three PDFs, turn on web search and have any gaps filled from the firms' sites.",
           "correct": false,
-          "reason": "Preferences suit short standing habits, not pages of procedure that only scoring needs."
+          "reason": "Website terms are not what was submitted, and a gap in a proposal is something the panel should see."
         },
         {
-          "text": "Attach the current method file to each chat in which she scores risks.",
+          "text": "Copy each price page into a chat, ask for the table and check it against those pages.",
           "correct": false,
-          "reason": "She would have to remember it every time and have the right version to hand."
+          "reason": "Notice periods and insurance cover may sit elsewhere in each proposal and would be missed."
         }
       ],
-      "source": "https://support.claude.com/en/articles/12512180-use-skills-in-claude"
+      "source": "https://support.claude.com/en/articles/11088861-use-research-on-claude"
     },
     {
       "id": "capability-selection-q016",

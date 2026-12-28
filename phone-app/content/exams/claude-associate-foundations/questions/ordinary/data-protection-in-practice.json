@@ -299,13 +299,13 @@
     },
     {
       "id": "data-protection-in-practice-q015",
-      "scenario": "A man wants Claude to help him understand why one deduction on his own payslip is much larger this month, and draft a question to payroll. The payslip shows only his own details. He is using his personal account at home, has blanked his bank account number, and his employer has no rule about staff's own documents. What should he do?",
+      "scenario": "A man wants Claude to help him understand why one deduction on his own payslip is much larger this month, and draft a question to payroll. The payslip shows only his own details. He is using his personal account at home, has blanked his bank account, tax and insurance numbers, and his employer has no rule about staff's own documents. What should he do?",
       "select": 1,
       "options": [
         {
           "text": "Share the payslip as prepared, and confirm anything important with payroll.",
           "correct": true,
-          "reason": "The data is his own, the unneeded number is gone and nothing forbids it."
+          "reason": "The data is his own, the unneeded numbers are gone and nothing forbids it."
         },
         {
           "text": "Replace his name, employer and pay figures with invented ones before asking.",

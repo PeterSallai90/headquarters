@@ -237,9 +237,9 @@
       "select": 1,
       "options": [
         {
-          "text": "Say what the job involves, and ask for the items week by week across the month.",
+          "text": "Say what the job involves, and ask for short items, grouped week by week.",
           "correct": false,
-          "reason": "This gives a layout but sets no limit, so the list may again be too long to use."
+          "reason": "Short items can still be a great many, so the list may again be too long to use."
         },
         {
           "text": "Say what the job involves, that you will do the cutting, and ask for all that could belong.",
@@ -326,12 +326,12 @@
       "select": 1,
       "options": [
         {
-          "text": "Attach last week's notice and ask for it to be reissued with the changes in bold.",
+          "text": "Attach the notice tenants got, give the new details, and ask for a reissue with changes in bold.",
           "correct": false,
           "reason": "This suits people who missed the notice, but it asks these tenants to read it all again."
         },
         {
-          "text": "Attach last week's notice, say tenants have it, and ask for a note on changes and what stands.",
+          "text": "Attach the notice tenants got, give the new details, and ask for a note on what changed and stands.",
           "correct": true,
           "reason": "Claude can only tell what has changed and what still stands if it sees what tenants were told."
         },

@@ -182,23 +182,23 @@
     },
     {
       "id": "persistent-instruction-design-q013",
-      "scenario": "A charity's Project for trainee fundraisers says \"Help staff with their appeal letters.\" Some trainees get their letter rewritten from top to bottom, others get a few remarks. The team lead wants trainees to become better writers, and each will go on using the Project for every draft. The letters are checked by a mentor before they are sent. Which change to the instructions is best?",
+      "scenario": "A charity's Project for trainee fundraisers says \"Help staff with their appeal letters.\" Some trainees get their letter rewritten from top to bottom, others get a few remarks. A mentor checks every letter before it is sent. Trainees use the Project for each draft, and their probation ends with a letter written in one supervised hour without Claude. Which change to the instructions is best?",
       "select": 1,
       "options": [
         {
-          "text": "Ask Claude to rewrite each letter in full, and then explain every change it has made.",
+          "text": "Ask Claude to rewrite only the weakest paragraph of each letter, and say why it changed it.",
           "correct": false,
-          "reason": "Trainees would receive finished text, so reading the explanations replaces practising."
+          "reason": "Claude would write the passage where the trainee most needs the practice."
         },
         {
-          "text": "Add two strong appeal letters, so that Claude knows the standard to help trainees reach.",
+          "text": "Ask Claude to suggest new wording beside weak lines, for the trainee to accept or change.",
           "correct": false,
-          "reason": "A standard does not say whether to rewrite or to comment."
+          "reason": "Trainees can take the wording as offered, so Claude would still do much of the writing."
         },
         {
-          "text": "Tell trainees to head each draft they paste into a chat with a request for comments.",
+          "text": "Ask Claude to check first whether each trainee wants a rewrite or comments on the draft.",
           "correct": false,
-          "reason": "A need that applies to every chat belongs in the instructions, not in each person's memory."
+          "reason": "Trainees could still pick a rewrite, so the help would differ and the practice could be lost."
         },
         {
           "text": "Ask Claude to point out the main weaknesses and why, and leave the rewriting to the trainee.",
