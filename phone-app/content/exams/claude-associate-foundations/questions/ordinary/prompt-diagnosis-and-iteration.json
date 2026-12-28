@@ -285,7 +285,7 @@
           "reason": "It finds some cases, but the source of the recurring framing remains."
         }
       ],
-      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+      "source": "https://code.claude.com/docs/en/best-practices"
     },
     {
       "id": "prompt-diagnosis-and-iteration-q014",

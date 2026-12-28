@@ -28,7 +28,7 @@
           "reason": "This is a guess that may drop helpful changes and keep a harmful one."
         }
       ],
-      "source": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+      "source": "https://claude.com/resources/articles/best-practices-for-prompt-engineering"
     },
     {
       "id": "prompt-diagnosis-and-iteration-q202",
