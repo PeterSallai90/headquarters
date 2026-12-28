@@ -16,13 +16,13 @@
     {
       "id": "tool-interface-design-c003",
       "front": "When should you combine several tools into one, and when should one generic tool be split?",
-      "back": "Combine: related steps on one resource or workflow, such as separate create, review and merge tools, can become one tool with an action parameter.\n\nSplit (design advice): when one vague tool covers distinct jobs, make purpose-specific tools, each with its own inputs and output.\n\nThe aim in both cases is no ambiguity about which tool to call.",
+      "back": "Combine: related steps on one resource or workflow, such as separate create, review and merge tools, can become one tool with an action parameter.\n\nSplit (the exam guide's advice): when one vague tool covers distinct jobs, make purpose-specific tools, each with its own inputs and output.\n\nThe aim in both cases is no ambiguity about which tool to call.",
       "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
     },
     {
       "id": "tool-interface-design-c004",
       "front": "A tool fires far too often after your system prompt says it MUST be used. Why, and what is the fix?",
-      "back": "Current models respond strongly to the system prompt, so aggressive wording written to prevent undertriggering can now cause overtriggering.\n\nSoften it to plain guidance such as \"Use this tool when...\", and review the prompt for wording that pushes Claude toward a tool regardless of its description.",
+      "back": "Current models respond strongly to the system prompt, so aggressive wording written to prevent undertriggering can now cause overtriggering. The exam guide's point: keyword-sensitive instructions can create unintended tool associations.\n\nSoften it to plain guidance such as \"Use this tool when...\", and review the prompt for wording that pushes Claude toward a tool regardless of its description.",
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
     },
     {

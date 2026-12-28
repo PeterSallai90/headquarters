@@ -4,20 +4,20 @@
     {
       "id": "built-in-tools-c001",
       "front": "When do you use Grep and when Glob?",
-      "back": "Grep searches inside files: function calls, error messages, import lines.\n\nGlob finds files by name or path pattern, such as **/*.test.tsx.\n\nAsk whether you know something about the content or about the name.",
+      "back": "Grep searches inside files: function calls, error messages, import lines.\n\nGlob finds files by name or path pattern, such as **/*.test.tsx.\n\nAsk whether you know something about the content or about the name.\n\nOn macOS, Linux and WSL, Claude Code leaves both out by default and searches with find and grep through Bash.",
       "source": "https://code.claude.com/docs/en/tools-reference"
     },
     {
       "id": "built-in-tools-c002",
       "front": "An Edit fails because old_string occurs several times in the file. What are your options?",
-      "back": "Include more surrounding text so that it matches exactly once, or set replace_all to true if every occurrence should change.\n\nIf no usable unique anchor exists, a fallback is to Read the whole file and Write it back with the change.",
+      "back": "Include more surrounding text so that it matches exactly once, or set replace_all to true if every occurrence should change.\n\nThe exam guide also names a fallback: Read the whole file and Write it back with the change.",
       "source": "https://code.claude.com/docs/en/tools-reference"
     },
     {
       "id": "built-in-tools-c003",
       "front": "How do you learn an unfamiliar codebase with Grep and Read without filling the context?",
       "back": "Build up step by step: Grep for an entry point, such as a function name or error text, Read the files it points to, then follow their imports and calls with further searches.\n\nDo not read every file up front; large reads use up context that you need for the work.",
-      "source": "https://code.claude.com/docs/en/tools-reference"
+      "source": "https://code.claude.com/docs/en/common-workflows"
     },
     {
       "id": "built-in-tools-c004",

@@ -16,7 +16,7 @@
     {
       "id": "mcp-error-responses-c003",
       "front": "Why is the error text \"Operation failed\" a poor tool result, and what should it contain?",
-      "back": "Claude cannot tell whether to retry, change the input or give up.\n\nSay what went wrong and what to try next, for example: \"Rate limit exceeded. Retry after 60 seconds.\" Fields such as errorCategory or isRetryable are your own design; put them in the content.",
+      "back": "Claude cannot tell whether to retry, change the input or give up.\n\nSay what went wrong and what to try next, for example: \"Rate limit exceeded. Retry after 60 seconds.\" The exam guide separates transient, validation, business and permission errors, and recommends fields such as errorCategory and isRetryable. These are your own design, so put them in the content.",
       "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
     },
     {
@@ -28,7 +28,7 @@
     {
       "id": "mcp-error-responses-c005",
       "front": "A refund tool refuses because company policy forbids the refund. What should the error result give the agent?",
-      "back": "A clear message that this is a rule, not a temporary fault: retrying will not help. Add an explanation that can be passed to the customer and what to do instead, such as escalating.\n\nA flag such as retriable: false is your own convention, carried in the content next to isError.",
+      "back": "A clear message that this is a business rule, not a temporary fault, so retrying will not help. Add an explanation that can be passed to the customer, and what to do instead, such as escalating.\n\nThe exam guide calls this a business error and recommends a retriable: false flag. Such a flag is your own convention, carried in the content next to isError.",
       "source": "https://code.claude.com/docs/en/agent-sdk/custom-tools"
     }
   ]
