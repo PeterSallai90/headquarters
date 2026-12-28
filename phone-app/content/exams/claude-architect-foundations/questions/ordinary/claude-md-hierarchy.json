@@ -8,24 +8,24 @@
       "select": 1,
       "options": [
         {
-          "text": "Add a line to the product's CLAUDE.md saying that the parent file does not apply.",
+          "text": "List that file under claudeMdExcludes in the shared project settings.",
           "correct": false,
-          "reason": "Both files still load, and conflicting instructions may be picked either way."
+          "reason": "Right when nobody in this project should load it. Colleagues must not be affected."
         },
         {
-          "text": "Narrow the parent file by moving its rules into path rules for the other team.",
-          "correct": false,
-          "reason": "That edits another team's file and changes how it works for them."
-        },
-        {
-          "text": "List that file under claudeMdExcludes in their local settings for the project.",
+          "text": "List that file under claudeMdExcludes in their local project settings.",
           "correct": true,
           "reason": "The setting skips chosen CLAUDE.md files, and local settings affect this developer alone."
         },
         {
-          "text": "List that file under claudeMdExcludes in the project settings that are committed.",
+          "text": "State in the product's CLAUDE.md which of the conventions take priority.",
           "correct": false,
-          "reason": "A shared setting would skip the file for colleagues too."
+          "reason": "Right when both files must load. It is shared, and conflicting text may still be picked either way."
+        },
+        {
+          "text": "Move the parent file's rules into path rules for that team's folders.",
+          "correct": false,
+          "reason": "Right if the owners agree to restructure. Their file has to stay as it is."
         }
       ],
       "source": "https://code.claude.com/docs/en/memory"
@@ -36,29 +36,29 @@
       "select": 2,
       "options": [
         {
-          "text": "Split the file into three files and pull them into CLAUDE.md with @import lines.",
+          "text": "Split the file into topic files that CLAUDE.md pulls in with @import.",
           "correct": false,
-          "reason": "Imported files load together with CLAUDE.md, so the context stays as large."
+          "reason": "Right for easier upkeep. Imported files load with CLAUDE.md, so the context stays as large."
         },
         {
-          "text": "Mark each standard with IMPORTANT, so that it stands out from the other text.",
+          "text": "Split the file into topic files in .claude/rules/ without paths.",
           "correct": false,
-          "reason": "Emphasis on everything does not shorten a file in which lines get lost."
+          "reason": "Right for organising by topic. Rules without paths still load in each session."
         },
         {
-          "text": "Move the billing rules into a rule file with paths that match that module.",
+          "text": "Move the billing rules into a rule file with a paths pattern.",
           "correct": true,
           "reason": "A path rule loads when matching files are worked with, not in other sessions."
         },
         {
-          "text": "Turn the release procedure into a skill that is loaded when a release is run.",
+          "text": "Turn the release procedure into a skill in the project's folder.",
           "correct": true,
           "reason": "A skill's body loads when used, so a monthly procedure no longer takes space daily."
         },
         {
-          "text": "Ask each developer to keep the standards in their user-level CLAUDE.md as well.",
+          "text": "Mark the standards that get overlooked with the word IMPORTANT.",
           "correct": false,
-          "reason": "This duplicates text in context and the copies drift apart between people."
+          "reason": "Emphasis does not shorten a file in which lines get lost."
         }
       ],
       "source": "https://code.claude.com/docs/en/memory"

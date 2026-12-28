@@ -8,52 +8,52 @@
       "select": 1,
       "options": [
         {
-          "text": "Set user-invocable: false in the skill's frontmatter to limit who can start it.",
+          "text": "Set user-invocable: false in the frontmatter of the skill file.",
           "correct": false,
-          "reason": "That does the opposite: it hides the command from people while Claude can still use it."
+          "reason": "Right for background knowledge only Claude should load. It takes the command from the editor."
         },
         {
-          "text": "Set disable-model-invocation: true in the skill's frontmatter and keep the command.",
+          "text": "Set disable-model-invocation: true in the frontmatter of the skill.",
           "correct": true,
           "reason": "Claude can then not start the skill itself, while the editor can still type /send-issue."
         },
         {
-          "text": "Remove the allowed-tools line, so that the skill holds no tool rights of its own.",
+          "text": "Set context: fork in the frontmatter so it runs in a subagent.",
           "correct": false,
-          "reason": "allowed-tools only pre-approves tools; without it Claude can still invoke the skill."
+          "reason": "Right for a skill with much output. A forked run still sends the issue."
         },
         {
-          "text": "Say in the skill's description that it is meant for use on the editor's request.",
+          "text": "State in the skill's description that the editor asks for it first.",
           "correct": false,
-          "reason": "A description guides the model's choice and does not prevent an invocation."
+          "reason": "Right for guiding when a skill applies. A description does not prevent an invocation."
         }
       ],
       "source": "https://code.claude.com/docs/en/skills"
     },
     {
-      "id": "slash-commands-and-skills-q002",
-      "scenario": "A surveying firm made a skill that states how coordinates are written in its reports. It was given context: fork to keep the main conversation small. When Claude uses it while drafting, a subagent returns nothing useful and the draft ignores the conventions. The skill is twelve lines long. What should you do?",
+      "id": "slash-commands-and-skills-q003",
+      "scenario": "A surveying firm's repository is mostly software work. A few times a month someone asks Claude to draft a survey report in chat, before any file exists, and it must follow sixty lines of coordinate and unit conventions. The team does not want those lines in other sessions. Where should the conventions go?",
       "select": 1,
       "options": [
         {
-          "text": "Set agent: general-purpose, so that the forked subagent has all the usual tools.",
+          "text": "Put the conventions in the project's CLAUDE.md file.",
           "correct": false,
-          "reason": "The subagent lacks a task, not tools, so it still has nothing to do."
+          "reason": "Right for standards needed in all work. These would load in each session."
         },
         {
-          "text": "Add allowed-tools for Read, so that the subagent can open the draft report.",
+          "text": "Put them in a rule under .claude/rules/ with a paths pattern.",
           "correct": false,
-          "reason": "Pre-approving a tool does not give the subagent a task or bring the rules back."
+          "reason": "Right for conventions tied to certain files. A chat draft opens no matching file."
         },
         {
-          "text": "Add an argument-hint, so that the draft's file name is passed to the skill.",
-          "correct": false,
-          "reason": "A hint only shows during autocomplete and does not turn guidelines into a task."
-        },
-        {
-          "text": "Remove context: fork, so that the conventions join the drafting conversation.",
+          "text": "Put them in a skill that loads into the conversation when relevant.",
           "correct": true,
-          "reason": "Forking suits skills with an explicit task; guidelines need to be where the work happens."
+          "reason": "A skill's body loads only when used, and it then guides the drafting conversation."
+        },
+        {
+          "text": "Put them in a skill that sets context: fork in its frontmatter.",
+          "correct": false,
+          "reason": "Right for a self-contained task with much output. A subagent given only conventions has no task."
         }
       ],
       "source": "https://code.claude.com/docs/en/skills"
