@@ -4,54 +4,54 @@
   "questions": [
     {
       "id": "tool-distribution-and-choice-q001",
-      "scenario": "A translation bureau's Agent SDK application has a main agent that edits glossary files, and a subagent meant only to check them and report. Last week the subagent rewrote entries itself. Its definition has a description and a prompt but no tools field. The main agent must keep its editing tools. What should the team change?",
+      "scenario": "A translation bureau's application has a main agent that maintains glossaries through an MCP server with search, read and update tools. A subagent meant only to check entries has no tools field, and last week it rewrote entries itself. The main agent must keep updating. What should the team change?",
       "select": 1,
       "options": [
         {
-          "text": "Add Read, Grep and Glob to allowedTools, so that the session is limited to reading.",
+          "text": "Add the server's wildcard entry to allowedTools in the options.",
           "correct": false,
-          "reason": "allowedTools approves tools without asking; it does not take other tools away."
+          "reason": "Right when calls are refused for lack of permission. It approves tools and does not limit the checker."
         },
         {
-          "text": "Add Edit and Write to disallowedTools for the session, so that files cannot be changed.",
-          "correct": false,
-          "reason": "This blocks the main agent too, which has to keep editing the glossaries."
-        },
-        {
-          "text": "List Read, Grep and Glob in the tools field of the checking subagent's definition.",
+          "text": "List the permitted tools in the tools field of the subagent definition.",
           "correct": true,
-          "reason": "A subagent without a tools field inherits the tools; listing them limits this one role."
+          "reason": "A subagent without a tools field inherits the tools; listing only search and read limits this one role."
         },
         {
-          "text": "State in the subagent's prompt that it reports findings and leaves the files as they are.",
+          "text": "Add the server's wildcard entry to disallowedTools in the options.",
           "correct": false,
-          "reason": "An instruction guides the model but leaves the editing tools within its reach."
+          "reason": "Right when no agent may use the server. The main agent has to keep updating."
+        },
+        {
+          "text": "Set alwaysLoad to true in the configuration of that server.",
+          "correct": false,
+          "reason": "Right when tools must be loaded from the first turn. Loading does not decide who may call them."
         }
       ],
       "source": "https://code.claude.com/docs/en/agent-sdk/subagents"
     },
     {
       "id": "tool-distribution-and-choice-q002",
-      "scenario": "A facilities helpdesk uses one Agent SDK agent, which handles each ticket from start to end with 80 tools from several MCP servers. Tool search was switched off during an earlier experiment. A typical ticket needs three or four tools, though any of them may be needed. The agent now picks wrong tools and its context fills early. What should you change first?",
+      "scenario": "A facilities helpdesk uses one Agent SDK agent that handles each ticket from start to end with 80 tools from several MCP servers. Tool search was switched off in an earlier experiment. Descriptions are distinct, and any tool may be needed. The agent now picks wrong tools and its context fills early. What should you change first?",
       "select": 1,
       "options": [
         {
-          "text": "Split the agent into one subagent per server, each holding that server's tools.",
+          "text": "Divide the work among subagents that each hold one server's tools.",
           "correct": false,
-          "reason": "The exam guide advises small tool sets by role; here one ticket can need any server, and loading on demand is a far smaller change."
+          "reason": "The exam guide advises small tool sets by role. One ticket can need any server, and this is a larger redesign."
         },
         {
-          "text": "Remove the tools that are used least, until about twenty remain in the list.",
+          "text": "Remove the tools that tickets use least until about twenty remain.",
           "correct": false,
-          "reason": "Any of the tools may be needed for a ticket, so removing them loses capability."
+          "reason": "Right for tools that are not needed. Any of these may be needed for a ticket."
         },
         {
-          "text": "Rewrite all the tool descriptions to be longer and to contrast them with each other.",
+          "text": "Rewrite the tool descriptions with sharper boundaries between them.",
           "correct": false,
-          "reason": "Longer descriptions add to a context that is already filling with definitions."
+          "reason": "Right when similar tools are confused. They are already distinct, and the definitions fill the context."
         },
         {
-          "text": "Turn tool search back on, so that definitions are loaded when a ticket needs them.",
+          "text": "Turn tool search on so that definitions load when they are needed.",
           "correct": true,
           "reason": "Selection degrades with more than 30 to 50 tools loaded at once, and search loads only the relevant ones."
         }

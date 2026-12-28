@@ -4,28 +4,28 @@
   "questions": [
     {
       "id": "mcp-server-integration-q001",
-      "scenario": "A print shop connects its order system to an Agent SDK application as an MCP server named \"orders\". The server connects and Claude can see its tools, but each attempt to call one is refused for lack of permission. No person is there to approve calls. The shop trusts all the server's tools. What should you add?",
+      "scenario": "A print shop connects its order system to an Agent SDK application with one agent, as an MCP server named \"orders\". The server connects and Claude can see its tools, but each call is refused for lack of permission. No person is there to approve calls, and the shop trusts all the server's tools. What should you add?",
       "select": 1,
       "options": [
         {
-          "text": "alwaysLoad: true in the server's configuration, so that its tools are loaded upfront.",
-          "correct": false,
-          "reason": "This affects when definitions are loaded, not whether calls are permitted."
-        },
-        {
-          "text": "permissionMode \"acceptEdits\", so that the application approves actions on its own.",
-          "correct": false,
-          "reason": "That mode covers file edits, not calls to tools from this server."
-        },
-        {
-          "text": "The entry mcp__orders__* in allowedTools, which approves the tools of that server.",
+          "text": "Add the server's wildcard entry to allowedTools in the options.",
           "correct": true,
           "reason": "MCP tools need explicit permission, and a wildcard entry allows all tools of the one server."
         },
         {
-          "text": "A PreToolUse hook that logs each call to the orders tools before it goes ahead.",
+          "text": "List the permitted tools in the tools field of the subagent definition.",
           "correct": false,
-          "reason": "Logging does not grant permission unless the hook also returns an allow decision."
+          "reason": "Right for limiting what a subagent can use. There is no subagent, and listing does not approve a call."
+        },
+        {
+          "text": "Add the server's wildcard entry to disallowedTools in the options.",
+          "correct": false,
+          "reason": "Right for blocking a server. The shop wants these tools used."
+        },
+        {
+          "text": "Set alwaysLoad to true in the configuration of that server.",
+          "correct": false,
+          "reason": "Right when tools are not loaded in time. Claude already sees them, and permission is what is missing."
         }
       ],
       "source": "https://code.claude.com/docs/en/agent-sdk/mcp"
@@ -36,24 +36,24 @@
       "select": 1,
       "options": [
         {
-          "text": "Add the current tracker address to their user configuration under the same name.",
+          "text": "Remove the tracker entry that is stored in their user-level scope.",
           "correct": false,
-          "reason": "A user entry ranks below both the local and the project entry, so nothing would change."
+          "reason": "A user entry ranks below the project one, so it cannot be hiding the shared server."
         },
         {
-          "text": "Remove the tracker entry at local scope, which takes precedence over the shared one.",
+          "text": "Remove the tracker entry that is stored in their local scope.",
           "correct": true,
           "reason": "For a server name defined twice, the local definition is used in place of the project one."
         },
         {
-          "text": "Reset their approval of the project's MCP servers and approve them once more.",
+          "text": "Reset their project server approvals and approve them once more.",
           "correct": false,
-          "reason": "Approval decides whether project servers load; it does not replace a local entry with the same name."
+          "reason": "Right when a shared server was rejected. Approval does not replace a local entry of the same name."
         },
         {
-          "text": "Remove the tracker entry at user scope, which takes precedence over the shared one.",
+          "text": "Read the server address in .mcp.json from an environment variable.",
           "correct": false,
-          "reason": "A user entry ranks below the project one, so it cannot be what hides the shared server."
+          "reason": "Right when people need different addresses. The shared entry is not the one in use here."
         }
       ],
       "source": "https://code.claude.com/docs/en/mcp"

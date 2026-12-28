@@ -4,56 +4,56 @@
   "questions": [
     {
       "id": "tool-interface-design-q001",
-      "scenario": "A library network's agent finds a book with one tool and places a hold with another. Search results identify branches and editions by 36-character UUIDs. The agent often places holds at the wrong branch, copying or mixing up identifiers, although its choice of tool is correct. Which change addresses the cause?",
+      "scenario": "A library network's agent finds a book with one tool and places a hold with another. Results identify branches and editions by 36-character UUIDs. Claude picks the right tool each time and each tool does one clear job, yet holds often go to the wrong branch because identifiers get mixed up. What should you change?",
       "select": 1,
       "options": [
         {
-          "text": "Turn on strict tool use for the hold tool, so that its branch field must be a string.",
+          "text": "Replace the separate calls with one tool that does the whole task.",
           "correct": false,
-          "reason": "Strict mode enforces the schema, and a wrong identifier is still a valid string."
+          "reason": "Right when a chain of calls is where errors arise. The patron still chooses between results here."
         },
         {
-          "text": "Return branch names and short readable edition codes, and accept those in the hold tool.",
+          "text": "Return readable names and short codes from the tools, not UUIDs.",
           "correct": true,
           "reason": "Agents handle meaningful identifiers far more reliably than cryptic ones such as UUIDs."
         },
         {
-          "text": "Extend the hold tool's description to say that identifiers must be copied with care.",
+          "text": "Rewrite each tool description to say when to use it and when not to.",
           "correct": false,
-          "reason": "The description affects how a tool is used, but the lookalike values stay as hard to tell apart."
+          "reason": "Right when the wrong tool gets picked. The tool choice is already correct."
         },
         {
-          "text": "Return the branch name beside each UUID, and keep the UUID as the hold input.",
+          "text": "Split each broad tool into narrower tools with defined outputs.",
           "correct": false,
-          "reason": "The agent would still have to copy the long identifier into the hold call, where the mix-ups happen."
+          "reason": "The exam guide advises this when one tool covers distinct jobs. Each tool here has one job."
         }
       ],
       "source": "https://www.anthropic.com/research/writing-tools-for-agents"
     },
     {
       "id": "tool-interface-design-q002",
-      "scenario": "A clinic's scheduling agent books a room by calling list_rooms, list_bookings and create_booking, then comparing the results itself. It often overlooks a booking and double-books, and the long lists fill its context. The three tools are used in no other task. What is the best change?",
+      "scenario": "A clinic's scheduling agent books a room by calling list_rooms, list_bookings and create_booking, comparing the long lists itself. All names are short and readable, and the right tool is picked each time. It often overlooks a booking and double-books. The three tools serve no other task. What should you change?",
       "select": 1,
       "options": [
         {
-          "text": "Write the required order of the three calls into the system prompt, with an example.",
-          "correct": false,
-          "reason": "The order is not what fails; the agent still compares long lists itself."
-        },
-        {
-          "text": "Replace list_bookings with a tool that returns one room's day as a short table.",
-          "correct": false,
-          "reason": "Shorter lists help, but the agent still has to compare rooms and bookings across several calls."
-        },
-        {
-          "text": "State in each tool's description which of the other two tools should run before it.",
-          "correct": false,
-          "reason": "Clearer descriptions help selection, yet the comparison and the long lists remain."
-        },
-        {
-          "text": "Replace them with one book_room tool that finds a free room and books it in code.",
+          "text": "Replace the separate calls with one tool that does the whole task.",
           "correct": true,
-          "reason": "One tool for the frequently chained task does the comparison in code and returns only what matters."
+          "reason": "One tool for a frequently chained task does the comparison in code and returns only what matters."
+        },
+        {
+          "text": "Return readable names and short codes from the tools, not UUIDs.",
+          "correct": false,
+          "reason": "Right when identifiers are confused. The names here are already readable."
+        },
+        {
+          "text": "Rewrite each tool description to say when to use it and when not to.",
+          "correct": false,
+          "reason": "Right when selection is unreliable. The right tool is picked; the comparing fails."
+        },
+        {
+          "text": "Split each broad tool into narrower tools with defined outputs.",
+          "correct": false,
+          "reason": "The exam guide advises this for vague tools. These are already narrow, and splitting adds calls."
         }
       ],
       "source": "https://www.anthropic.com/research/writing-tools-for-agents"

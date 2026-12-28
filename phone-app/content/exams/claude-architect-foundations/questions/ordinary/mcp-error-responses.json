@@ -4,61 +4,61 @@
   "questions": [
     {
       "id": "mcp-error-responses-q001",
-      "scenario": "A gym chain's MCP tool looks up class reservations. When its database times out, the tool returns an empty list, as it does for a member with no reservations. The agent then tells members they have no booking. Real empty results are common and correct. What should the tool do?",
+      "scenario": "A gym chain's MCP tool looks up class reservations. When its database is down, often for several minutes, the tool returns an empty list, just as for a member with no reservations. The agent then tells members they have no booking. Members without bookings are common. What should the tool do?",
       "select": 1,
       "options": [
         {
-          "text": "Return isError for each empty list, so that the agent treats it as a problem to retry.",
+          "text": "Return isError whenever the lookup finds no rows for a member.",
           "correct": false,
-          "reason": "Members without bookings would then be handled as failures, although the query succeeded."
+          "reason": "Right if an empty result could not happen in normal use. It is common here."
         },
         {
-          "text": "Keep the empty list and add a prompt rule to say the booking system may be down.",
+          "text": "Retry the query several times inside the tool before it returns.",
           "correct": false,
-          "reason": "The agent still cannot tell which of the two happened, so it has to guess."
+          "reason": "Right for brief glitches. These outages outlast any retry, and the result would still look empty."
         },
         {
-          "text": "Return isError with a timeout message, and keep the empty list for a real no-match.",
+          "text": "Return isError with a message when the database query fails.",
           "correct": true,
-          "reason": "A failure marked as one is not read as data, while a successful query with no matches stays a normal result."
+          "reason": "A marked failure is not read as data, and a successful query with no matches stays an ordinary empty result."
         },
         {
-          "text": "Return isError for both, with one message for a timeout and another for no match.",
+          "text": "Append a note about possible outages to each empty result it sends.",
           "correct": false,
-          "reason": "No match is a successful query, and marking it as an error invites pointless recovery."
+          "reason": "Right if the two cases could not be told apart. The tool knows whether its query failed."
         }
       ],
       "source": "https://code.claude.com/docs/en/agent-sdk/custom-tools"
     },
     {
       "id": "mcp-error-responses-q002",
-      "scenario": "A car rental agent calls a tool to extend a booking. Company policy forbids extensions on vehicles due for inspection, and the tool now answers \"Operation failed\". The agent retries several times and then gives the customer a vague apology. Which two things should the error result convey? (Select two.)",
+      "scenario": "A car rental agent calls a tool to extend a booking. Company policy forbids extensions on vehicles due for inspection, and the tool answers \"Operation failed\". The agent retries several times, then gives the customer a vague apology. A replacement vehicle can be offered instead. Which two things should the error result carry? (Select two.)",
       "select": 2,
       "options": [
         {
-          "text": "That a rental policy blocks the extension, so another attempt cannot succeed.",
+          "text": "A statement that rental policy blocks this and a retry will not help.",
           "correct": true,
           "reason": "Saying why it failed and that retrying is pointless lets the agent stop and explain."
         },
         {
-          "text": "That the service is busy, with a number of seconds to wait before the next call.",
+          "text": "The number of seconds to wait before the same call is made again.",
           "correct": false,
-          "reason": "This suits a rate limit; a policy refusal does not change after a wait."
+          "reason": "Right for a rate limit. A policy refusal does not change after a wait."
         },
         {
-          "text": "That the request was accepted, with a status field in the body reading \"refused\".",
+          "text": "The steps already attempted and any partial results gathered so far.",
           "correct": false,
-          "reason": "A refusal presented as success can be read as done; the failure should be marked."
+          "reason": "Right when a subagent passes a failure up. Nothing partial exists for this refusal."
         },
         {
-          "text": "That the agent can offer a different vehicle, with wording to tell the customer.",
+          "text": "The alternative to offer, with wording the customer can be told.",
           "correct": true,
           "reason": "An instructive error says what to try next instead of leaving the agent to guess."
         },
         {
-          "text": "That the internal policy engine raised an exception, with its stack trace attached.",
+          "text": "The expected input format, with an example of a well-formed call.",
           "correct": false,
-          "reason": "A trace describes the code, not what the agent or the customer can do now."
+          "reason": "Right for a validation error. The input here was fine."
         }
       ],
       "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
