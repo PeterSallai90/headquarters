@@ -1,0 +1,67 @@
+{
+  "skill": "escalation-and-ambiguity",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "escalation-and-ambiguity-q001",
+      "scenario": "A furniture retailer's support agent may rebook deliveries and may refund purchases up to 30 days old. Its written policy grants nothing beyond that, and the company does not want it making commitments of its own. The team is writing the escalation rules. Which two of these chats should go to a person?",
+      "select": 2,
+      "options": [
+        {
+          "text": "A buyer asks for a refund after 40 days because a hospital stay kept them away.",
+          "correct": true,
+          "reason": "The request is an exception outside the policy, which the agent has no authority to grant."
+        },
+        {
+          "text": "A buyer calmly asks for a person about a delivery that the agent could rebook.",
+          "correct": true,
+          "reason": "An explicit request for a human is honoured at once, as the exam guide advises."
+        },
+        {
+          "text": "A buyer is furious about a late delivery that the agent can rebook for tomorrow.",
+          "correct": false,
+          "reason": "Anger alone is not a trigger; the agent can acknowledge it and fix the problem."
+        },
+        {
+          "text": "A buyer asks on day 10 for a refund and tells a long and muddled story about it.",
+          "correct": false,
+          "reason": "However long the story, the request is inside the agent's authority."
+        },
+        {
+          "text": "A buyer asks on day 29 for a refund and adds several complaints about the shop.",
+          "correct": false,
+          "reason": "The refund is still within the limit and the agent may grant it."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/about-claude/use-case-guides/customer-support-chat"
+    },
+    {
+      "id": "escalation-and-ambiguity-q002",
+      "scenario": "A gym chain's assistant looks up members by name before freezing a membership. For one request the lookup returns two active members with the same name at the same club. The current prompt lets the assistant take whichever visited most recently. What should it do instead?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Ask the member for another identifier, such as an email address, before acting.",
+          "correct": true,
+          "reason": "One question settles which record is meant without a guess; the exam guide advises asking for more identifiers."
+        },
+        {
+          "text": "Take the record whose history best matches what the member wrote in this chat.",
+          "correct": false,
+          "reason": "This is still a guess and can change a stranger's membership."
+        },
+        {
+          "text": "Hand the chat to club staff so that a person can work out which member it is.",
+          "correct": false,
+          "reason": "Nothing is beyond the assistant here; one question resolves it."
+        },
+        {
+          "text": "Freeze the newer membership and send a notice that the member can dispute.",
+          "correct": false,
+          "reason": "It acts before knowing whose account it is."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"
+    }
+  ]
+}

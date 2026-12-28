@@ -1,0 +1,67 @@
+{
+  "skill": "error-propagation",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "error-propagation-q001",
+      "scenario": "A research system writes supplier risk briefings from five sources. In one run the court records and the sanctions service stayed unavailable after retries. The briefing was written from the other three and reads as complete, and buyers took silence on lawsuits as good news. What should the synthesis step do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Mark which topics are well supported and which have gaps from the missing sources.",
+          "correct": true,
+          "reason": "Readers can tell an unchecked topic from a clean result and follow up; the exam guide recommends such coverage notes."
+        },
+        {
+          "text": "Hold the briefing back until all five sources can be reached in one and the same run.",
+          "correct": false,
+          "reason": "The findings from three sources are useful now if the gaps are stated."
+        },
+        {
+          "text": "Leave out the lawsuit and sanctions headings, so that each statement shown is supported.",
+          "correct": false,
+          "reason": "A missing heading is silent too and does not tell buyers that the check never ran."
+        },
+        {
+          "text": "Give the whole briefing one confidence rating, lowered for each source that was missed.",
+          "correct": false,
+          "reason": "A single rating does not tell buyers which topics were not checked."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/multi-agent-research-system"
+    },
+    {
+      "id": "error-propagation-q002",
+      "scenario": "A research subagent queries a flight data service that often fails for a few seconds and now and then stays down for an hour. At present any error makes the subagent give up, and the coordinator restarts the whole task, losing the rows already collected. Which two changes help most?",
+      "select": 2,
+      "options": [
+        {
+          "text": "Retry brief failures inside the subagent, a limited number of times.",
+          "correct": true,
+          "reason": "Short faults are solved where they happen without involving the coordinator."
+        },
+        {
+          "text": "If it still fails, return the failure, the attempts and the rows so far.",
+          "correct": true,
+          "reason": "The coordinator can decide how to go on without discarding collected work."
+        },
+        {
+          "text": "Send every error to the coordinator at once and let it order each retry.",
+          "correct": false,
+          "reason": "Faults of a few seconds would cost the coordinator context and turns for nothing."
+        },
+        {
+          "text": "On failure, return the collected rows as a normal, finished result.",
+          "correct": false,
+          "reason": "Partial data would pass as complete and mislead the final report."
+        },
+        {
+          "text": "Let the subagent keep retrying without limit until the service answers.",
+          "correct": false,
+          "reason": "An hour-long outage would stall the task with no word to the coordinator."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/multi-agent-research-system"
+    }
+  ]
+}

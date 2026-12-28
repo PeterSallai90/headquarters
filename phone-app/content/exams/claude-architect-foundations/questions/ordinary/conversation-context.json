@@ -1,0 +1,62 @@
+{
+  "skill": "conversation-context",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "conversation-context-q001",
+      "scenario": "A moving company's assistant handles three problems in one long chat: a damaged table, a double charge of 184 euros and a missed delivery slot. The application summarizes older turns to save space. Late in the chat the assistant speaks of a billing issue and asks the customer for the amount again. What is the best fix?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Keep amounts, dates and order numbers per issue in a block sent with each request.",
+          "correct": true,
+          "reason": "Facts held outside the summarized history are not blurred by it; the exam guide calls this a case facts block."
+        },
+        {
+          "text": "Summarize later and less often, so that early turns stay word for word for longer.",
+          "correct": false,
+          "reason": "This delays the loss; the facts are still condensed once a summary is made."
+        },
+        {
+          "text": "Tell the summarizing step to write a longer and more detailed account each time.",
+          "correct": false,
+          "reason": "A longer summary may still drop or round a figure and costs more context."
+        },
+        {
+          "text": "Start a separate conversation for each problem, so that every history stays short.",
+          "correct": false,
+          "reason": "The customer raises them together, and splitting the chat does not protect exact figures."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    },
+    {
+      "id": "conversation-context-q002",
+      "scenario": "A developer's first chatbot on the Messages API answers an opening question well. When the user then writes 'and what does that cost?', it asks what they mean. The application sends the system prompt and the newest user message on each call. What should the developer change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Send the earlier user and assistant turns along with each new user message.",
+          "correct": true,
+          "reason": "The API keeps no state between calls, so the history has to be passed each time."
+        },
+        {
+          "text": "Add a line to the system prompt asking the model to remember earlier questions.",
+          "correct": false,
+          "reason": "An instruction cannot recall messages that were never sent."
+        },
+        {
+          "text": "Give the model a tool that searches a log of the chat whenever it is unsure.",
+          "correct": false,
+          "reason": "A lookup tool is a detour for a short chat whose turns can simply be sent."
+        },
+        {
+          "text": "Put a summary of the first question into the system prompt for later calls.",
+          "correct": false,
+          "reason": "Only the first question would survive, without the answers and later turns."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/working-with-messages"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "skill": "large-codebase-context",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "large-codebase-context-q001",
+      "scenario": "A coordinator has had subagents map how an old billing system creates invoices. It now starts new subagents to find where each invoice rule is tested. They spend many steps finding the same modules again, and some study a path that the first phase showed to be unused. What is the best change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Summarize the first phase's findings and put them into each new subagent's task.",
+          "correct": true,
+          "reason": "A new subagent knows only what it is given; a short summary passes on what matters without the noise."
+        },
+        {
+          "text": "Give each new subagent the full transcripts of all the first phase's subagents.",
+          "correct": false,
+          "reason": "The verbose output would fill their context, which delegation was meant to avoid."
+        },
+        {
+          "text": "Tell each new subagent to keep a notes file while it explores the code base.",
+          "correct": false,
+          "reason": "Notes help within a long task but do not carry the earlier findings to a new agent."
+        },
+        {
+          "text": "Do the second phase in the coordinator, so that nothing has to be handed over.",
+          "correct": false,
+          "reason": "The coordinator would take on the verbose exploration and lose room for the overall picture."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/multi-agent-research-system"
+    },
+    {
+      "id": "large-codebase-context-q002",
+      "scenario": "A developer has spent two hours with Claude Code tracing a memory leak. Long profiler output and file listings have nearly filled the context window. The developer is about to test the likeliest cause in the same session and does not want to lose the list of causes already ruled out. What should they do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Run /compact with a note to keep the suspected cause and what was ruled out.",
+          "correct": true,
+          "reason": "It frees room while the focus instruction keeps the facts that the next step needs."
+        },
+        {
+          "text": "Run /clear and describe the leak again, so the window is empty for the test.",
+          "correct": false,
+          "reason": "Clearing drops the ruled-out causes unless they are all retyped."
+        },
+        {
+          "text": "Go on as before and let automatic compaction choose what to keep when it runs.",
+          "correct": false,
+          "reason": "The developer knows what matters; the automatic summary has to guess."
+        },
+        {
+          "text": "Hand the test to a subagent that is told just the name of the leaking service.",
+          "correct": false,
+          "reason": "It would start without the findings and might retrace ruled-out causes."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/best-practices"
+    }
+  ]
+}

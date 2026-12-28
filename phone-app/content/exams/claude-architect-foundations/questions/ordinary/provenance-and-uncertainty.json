@@ -1,0 +1,62 @@
+{
+  "skill": "provenance-and-uncertainty",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "provenance-and-uncertainty-q001",
+      "scenario": "A research system reports market sizes. One subagent finds 4.1 billion and another 5.6 billion for the same market, and the report calls the two sources contradictory. They were in fact published several years apart, which the subagents did not record. What change prevents this?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Require each finding to carry the publication date or data period of its source.",
+          "correct": true,
+          "reason": "With dates the synthesis can read the difference as change over time; the exam guide advises requiring them."
+        },
+        {
+          "text": "Tell the synthesis agent to give a range whenever two figures for one thing differ.",
+          "correct": false,
+          "reason": "A range still presents figures from different years as doubt about one value."
+        },
+        {
+          "text": "Let the coordinator keep only the figure from the better-known of the two sources.",
+          "correct": false,
+          "reason": "This drops a valid data point without seeing that the years differ."
+        },
+        {
+          "text": "Require each finding to carry the full text of the page it was taken from.",
+          "correct": false,
+          "reason": "It floods the context and does not make sure that a date is found or passed on."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "provenance-and-uncertainty-q002",
+      "scenario": "A document analysis subagent reads two respected surveys that give adoption rates of 38 and 52 percent for the same year, using different definitions of an adopter. The coordinator decides how sources are reconciled before anything goes to synthesis. What should the subagent return?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Both rates, marked as conflicting, each with its source and its definition.",
+          "correct": true,
+          "reason": "Nothing is lost and the coordinator can judge; the exam guide advises annotating conflicts."
+        },
+        {
+          "text": "The rate with the stricter definition, with the reason for leaving out the other.",
+          "correct": false,
+          "reason": "Choosing between definitions is the coordinator's decision, and the other figure would be lost."
+        },
+        {
+          "text": "The rate from the larger survey, with the other one named in a short footnote.",
+          "correct": false,
+          "reason": "Picking a value is the coordinator's decision, and size does not settle a difference of definition."
+        },
+        {
+          "text": "A request that the coordinator pick a survey before the analysis is finished.",
+          "correct": false,
+          "reason": "The analysis can be completed with both values included."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/multi-agent-research-system"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "skill": "human-review-and-confidence",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "human-review-and-confidence-q001",
+      "scenario": "An extraction system gives each field a score from 0 to 1. The team plans to send everything below 0.8 to reviewers, a figure picked because it sounds strict. Reviewers can check about a fifth of the fields, and 1,500 documents with verified answers are available. How should the threshold be set?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Check on the verified documents how often each score range is right, then set it.",
+          "correct": true,
+          "reason": "A score means something only once compared with real correctness, as the exam guide advises."
+        },
+        {
+          "text": "Set it each day so that the lowest-scoring fifth of the fields goes to reviewers.",
+          "correct": false,
+          "reason": "This fills capacity but leaves unknown how wrong the fields that pass are."
+        },
+        {
+          "text": "Tell the model to give high scores only to fields it is very sure it read right.",
+          "correct": false,
+          "reason": "Stricter wording shifts the numbers without measuring what they mean."
+        },
+        {
+          "text": "Keep 0.8 for now and raise it whenever users report a wrong value afterwards.",
+          "correct": false,
+          "reason": "Errors would be found only after delivery, although verified documents allow testing now."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/language-models-mostly-know-what-they-know"
+    },
+    {
+      "id": "human-review-and-confidence-q002",
+      "scenario": "A claims pipeline is 97 percent accurate on a mixed test set, and the team wants to stop human review of high-confidence extractions. Most documents are typed forms, while a small share are handwritten claims that carry the largest payments. Which two steps make this safe?",
+      "select": 2,
+      "options": [
+        {
+          "text": "Measure accuracy for each document type and field before removing any review.",
+          "correct": true,
+          "reason": "The overall figure is dominated by typed forms and can hide poor results on handwriting."
+        },
+        {
+          "text": "Keep checking random samples of confident results within every document type.",
+          "correct": true,
+          "reason": "Sampling by group keeps measuring the rare, costly claims and finds new errors; the exam guide advises it."
+        },
+        {
+          "text": "Enlarge the mixed test set, so that the overall figure becomes more exact.",
+          "correct": false,
+          "reason": "A sharper average still says little about the small group."
+        },
+        {
+          "text": "Raise the confidence threshold until the overall figure reaches 99 percent.",
+          "correct": false,
+          "reason": "The average can reach it while handwritten claims remain weak."
+        },
+        {
+          "text": "Check a random sample drawn from all confident results taken together, whatever the document type or field.",
+          "correct": false,
+          "reason": "Such a sample would barely contain handwritten claims."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    }
+  ]
+}
