@@ -28,7 +28,7 @@
     {
       "id": "structured-output-with-tool-use-c005",
       "front": "A source document may lack some values. How should the schema fields be designed so Claude is not pushed to invent them?",
-      "back": "Let the field hold null, for example \"type\": [\"string\", \"null\"], so there is an honest way to say the value is missing. The docs suggest keeping such a property required while allowing null.\n\nFor categories, add values like \"unclear\" or \"other\" plus a detail string.",
+      "back": "Let the field hold null, for example \"type\": [\"string\", \"null\"], so there is an honest way to say the value is missing. The docs suggest keeping such a property required while allowing null; the exam guide calls such fields optional (nullable).\n\nFor categories, the guide recommends values like \"unclear\", or \"other\" plus a detail string.",
       "source": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules"
     }
   ]

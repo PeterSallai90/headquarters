@@ -3,14 +3,14 @@
   "cards": [
     {
       "id": "few-shot-prompting-c001",
-      "front": "Detailed instructions still give review comments in varying shapes. What is usually the most effective next step?",
-      "back": "Add a few examples of the exact output you want, for instance each with location, issue, severity and suggested fix. Examples are one of the most reliable ways to steer format and structure, more than further abstract description.",
+      "front": "A code reviewer with detailed instructions still flags a pattern that is deliberate in your codebase, while real misuse of it must be caught. What should you add to the prompt?",
+      "back": "Few-shot examples: the tool for when detailed instructions still leave a judgment or the output inconsistent. Contrast code that only looks suspicious with similar code that is a real issue, each with the reason for the verdict. Keep them diverse, so Claude does not pick up unintended patterns.\n\nThe exam guide recommends this to cut false positives while still generalizing, and calls examples the most effective technique.",
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
     },
     {
       "id": "few-shot-prompting-c002",
       "front": "What three qualities should the examples in a few-shot prompt have?",
-      "back": "Relevant: close to the real use case.\n\nDiverse: covering edge cases and varied enough that Claude does not pick up unintended patterns.\n\nStructured: wrapped in example tags, so Claude can tell them apart from instructions. The current guidance suggests 3 to 5 examples.",
+      "back": "Relevant: close to the real use case.\n\nDiverse: covering edge cases and varied enough that Claude does not pick up unintended patterns.\n\nStructured: wrapped in example tags, so Claude can tell them apart from instructions. The current guidance suggests 3 to 5 examples; the exam guide puts it as 2 to 4 targeted ones for ambiguous cases.",
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
     },
     {

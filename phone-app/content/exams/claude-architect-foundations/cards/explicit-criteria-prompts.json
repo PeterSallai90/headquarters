@@ -3,14 +3,14 @@
   "cards": [
     {
       "id": "explicit-criteria-prompts-c001",
-      "front": "A review prompt says \"check that comments are accurate\" and produces noisy findings. How should the criterion be rewritten?",
-      "back": "State the exact condition that makes something a finding, for example: flag a comment only when the behavior it claims contradicts what the code actually does.\n\nA testable condition leaves far less to interpretation than a goal such as \"accurate\". Say what to skip as well, such as wording and style.",
+      "front": "A review prompt says \"make sure error handling is adequate\" and produces noisy findings. How should the criterion be rewritten?",
+      "back": "State the exact condition that makes something a finding, for example: flag a catch block only when it discards the error without logging it, rethrowing it or returning a failure.\n\nA testable condition leaves far less to interpretation than a goal such as \"adequate\". Say what to skip as well, such as the wording of log messages.",
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
     },
     {
       "id": "explicit-criteria-prompts-c002",
       "front": "Why can adding \"be conservative\" or \"only report high-severity issues\" to a review prompt backfire on recent Claude models?",
-      "back": "Claude may follow it literally: it still finds bugs but does not report those it judges below your unstated bar, so real issues go missing.\n\nEither define the bar concretely, or ask for every finding with confidence and severity and filter in a separate step.",
+      "back": "Claude may follow it faithfully: it still finds bugs but does not report those it judges below that vague bar, so recall can fall even though precision typically rises.\n\nState concretely what to report and what to skip, for example: report bugs that could cause wrong behavior or a test failure, and omit pure style.\n\nThe exam guide puts it as: such wording fails to improve precision compared with specific categories.",
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-4-8"
     },
     {
@@ -22,13 +22,13 @@
     {
       "id": "explicit-criteria-prompts-c004",
       "front": "One finding category in an automated review is mostly false positives, and developers have started ignoring all findings. What is a sensible immediate step?",
-      "back": "Turn that category off for now with an explicit skip rule, so the accurate categories are trusted again. Then improve its criteria on real examples and re-enable it once it performs well.\n\nLowering thoroughness everywhere would also weaken the categories that work.",
+      "back": "The exam guide recommends turning that category off for now, here with an explicit skip rule, so the accurate categories are trusted again. Then improve its criteria on real examples and re-enable it once it performs well.\n\nLowering thoroughness everywhere would also weaken the categories that work.",
       "source": "https://code.claude.com/docs/en/code-review-customize"
     },
     {
       "id": "explicit-criteria-prompts-c005",
       "front": "How do you get Claude to classify review findings into severity levels consistently across runs?",
-      "back": "Define each level by concrete criteria for your codebase, ideally with a short code example per level. For instance: Important means incorrect logic, leaked data or a change that blocks rollback; style and naming are at most a nit.\n\nA bare label such as \"critical\" leaves the boundary to judgment.",
+      "back": "Define each level by concrete criteria for your codebase. For instance: Important means incorrect logic, leaked data or a change that blocks rollback; style and naming are at most a nit. The exam guide also recommends a short code example for each level.\n\nA bare label such as \"critical\" leaves the boundary to judgment.",
       "source": "https://code.claude.com/docs/en/code-review-customize"
     }
   ]
