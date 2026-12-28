@@ -32,7 +32,7 @@
     },
     {
       "id": "provenance-and-uncertainty-q004",
-      "scenario": "Three search subagents return a few pages of claims with their sources. A condensing agent, added when the report agent had a far smaller context window, rewrites them first. It is already told to keep each source with its claim, yet the report still credits figures to the wrong sources. What should change?",
+      "scenario": "Three search subagents return a few pages of claims with their sources. A condensing agent rewrites them first; its only job was to fit the report agent's earlier, far smaller context window. Although told to keep each source with its claim, it swaps some, and the report credits figures to the wrong sources. What should change?",
       "select": 1,
       "options": [
         {

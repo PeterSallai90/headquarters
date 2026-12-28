@@ -32,7 +32,7 @@
     },
     {
       "id": "path-specific-rules-q002",
-      "scenario": "A publisher's repository has a three-line rule with paths \"**/*.md\" requiring British spelling. The team now wants British spelling in everything Claude writes there, including code comments and commit messages. Claude often works on code without opening a Markdown file. Where should the requirement go?",
+      "scenario": "A publisher's repository has a three-line rule with paths \"**/*.md\" requiring British spelling. The team now wants British spelling in everything Claude writes there, including code comments and commit messages. Claude often works on code without opening a Markdown file. Where should the spelling conventions go?",
       "select": 1,
       "options": [
         {

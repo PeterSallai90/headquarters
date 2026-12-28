@@ -4,61 +4,61 @@
   "questions": [
     {
       "id": "task-decomposition-strategies-q001",
-      "scenario": "A town council's digital team is deciding which of its jobs to build as a fixed chain of prompts, with a check between steps. The other jobs will go to an agent that plans its own next steps. The team wants a chain only where the steps are known before the job starts. Which two jobs fit a chain? (Select two.)",
+      "scenario": "A town council's digital team will build a job as a fixed chain of prompts, with checks between steps, only if its steps are known before it starts. Transport appeals are long and all different, but each is tested for distance, then siblings, then route safety, and answered. Each month's resident comments raise new themes, and are grouped, counted and written up. A permit applicant's circumstances decide which records are opened, and one often leads to another. In a missed-bin case, each record read shows which to open next. The road report traces each overspend to wherever it began. Which two jobs fit a chain? (Select two.)",
       "select": 2,
       "options": [
         {
-          "text": "Turning a planning notice into plain English, then into Welsh from that draft.",
+          "text": "Drafting the reply to each appeal about school transport.",
           "correct": true,
-          "reason": "The two stages are the same for every notice, and the draft can be checked before translation."
+          "reason": "The letters differ, yet the checks and their order are the same for every appeal, so the steps are known."
         },
         {
-          "text": "Finding out why a nightly data import has begun to fail on some mornings.",
+          "text": "Drafting the reply to each request for a parking permit.",
           "correct": false,
-          "reason": "An agent suits this: what to look at next depends on what each finding shows."
+          "reason": "A chain would fit if each request needed the same records. Here the applicant's circumstances decide, one lead at a time."
         },
         {
-          "text": "Pulling the fees from a licence application, then drafting the payment letter.",
+          "text": "Preparing the monthly summary of the comments from residents.",
           "correct": true,
-          "reason": "The steps are fixed, and the fees can be verified before the letter is written."
+          "reason": "The themes are new each month, but grouping, counting and writing up are fixed stages."
         },
         {
-          "text": "Answering a councillor's open question about why bus use fell in one district.",
+          "text": "Preparing the quarterly report on the spending on road repairs.",
           "correct": false,
-          "reason": "An agent suits this: the lines of enquiry emerge only during the research."
+          "reason": "A chain would fit a report with set sections. Tracing an overspend depends on what each finding shows."
         },
         {
-          "text": "Updating whatever parts of the website a new bylaw turns out to affect.",
+          "text": "Drafting the reply to each report of a missed bin collection.",
           "correct": false,
-          "reason": "The subtasks depend on the bylaw, so they cannot be listed ahead."
+          "reason": "A chain would fit if the same sources were always read. Here each record decides which comes next."
         }
       ],
       "source": "https://www.anthropic.com/research/building-effective-agents"
     },
     {
       "id": "task-decomposition-strategies-q002",
-      "scenario": "A bakery chain routes supplier emails with one Claude call that labels the topic and drafts a two-line acknowledgement. On a test set it meets the team's quality target, staff read each draft before sending, and speed matters in the morning. A consultant suggests a redesign with several steps. What should you advise?",
+      "scenario": "A bakery chain's single Claude call labels each supplier email and drafts a two-line acknowledgement, which staff read before sending. Emails range from recall notices to invoices in three languages. The team asks for 95% correct labels and 90% usable drafts, written down as clear criteria; on 500 reviewed emails it measured 98% and 94%. A consultant shows two wrong labels and two stiff drafts from last week and proposes a redesign. What should you advise?",
       "select": 1,
       "options": [
         {
-          "text": "Chain a labelling call and a drafting call with a code check between.",
+          "text": "Split the work into a labelling call and then a drafting call.",
           "correct": false,
-          "reason": "Right when one call is not accurate enough. The target is already met."
+          "reason": "Right when one call cannot do both well enough. Both measures are above what the team asks."
         },
         {
-          "text": "Let an orchestrator call decide which worker calls each email needs.",
+          "text": "Route each label to a drafting prompt written for that kind.",
           "correct": false,
-          "reason": "Right when subtasks cannot be predicted. These two are the same for each email."
+          "reason": "Right when kinds of email need different handling to reach the target. The target is reached on the whole set."
         },
         {
-          "text": "Add an evaluator call that sends weak drafts back to be revised.",
+          "text": "Have a second call grade each draft against the written criteria.",
           "correct": false,
-          "reason": "Right when drafts fall short of clear criteria. They pass, and staff read them anyway."
+          "reason": "Right when drafts fall short and feedback improves them. They pass, and staff read each one anyway."
         },
         {
-          "text": "Keep the one call that labels the email and writes the draft.",
+          "text": "Go on with the single call and keep reviewing samples of its work.",
           "correct": true,
-          "reason": "The simplest design that meets the target is preferred; more steps add delay without a shown gain."
+          "reason": "The simplest design that meets the target is preferred; a few misses within it do not show that more steps would pay."
         }
       ],
       "source": "https://www.anthropic.com/research/building-effective-agents"

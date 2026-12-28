@@ -4,7 +4,7 @@
   "questions": [
     {
       "id": "subagent-invocation-and-context-q001",
-      "scenario": "A travel publisher's agent delegates fact gathering to a search subagent. The guidebook pages lack source links. Logs show that the subagent opened the right pages, but its final message lists only the facts, and the coordinator passes that message on unchanged to the writing step. What should you change?",
+      "scenario": "A travel publisher's agent delegates fact gathering to a search subagent. The finished guidebook entries come out without source links. Logs show that the subagent opened the right pages, but its final message lists only the facts, and the coordinator passes that message on unchanged to the writing step. What should you change?",
       "select": 1,
       "options": [
         {

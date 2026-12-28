@@ -53,7 +53,7 @@
         {
           "text": "Return an is_error result for each call that the loop has not run.",
           "correct": false,
-          "reason": "This suits a call that could not run. All three readings are needed, so skipping two loses the decision."
+          "reason": "This suits a call that failed. These can run, so an error only delays the decision while Claude asks again or decides without them."
         }
       ],
       "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"

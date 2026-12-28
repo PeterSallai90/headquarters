@@ -38,7 +38,7 @@
         {
           "text": "Remove the tracker entry that is stored in their user-level scope.",
           "correct": false,
-          "reason": "A user entry ranks below the project one, so it cannot be hiding the shared server."
+          "reason": "The exam guide keeps experiments at user level, but a user entry ranks below the project one, so it cannot be hiding the shared server."
         },
         {
           "text": "Remove the tracker entry that is stored in their local scope.",

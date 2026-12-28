@@ -4,7 +4,7 @@
   "questions": [
     {
       "id": "tool-interface-design-q001",
-      "scenario": "A library network's agent finds a book with one tool and places a hold with another. Results identify branches and editions by 36-character UUIDs. Claude picks the right tool each time and each tool does one clear job, yet holds often go to the wrong branch because identifiers get mixed up. What should you change?",
+      "scenario": "A library network's agent finds a book with one tool and places a hold with another. Results identify branches and editions by 36-character UUIDs. Patrons choose an edition and a branch from the results before any hold is placed. Claude picks the right tool each time and each tool does one clear job, yet holds often go to the wrong branch because identifiers get mixed up. What should you change?",
       "select": 1,
       "options": [
         {

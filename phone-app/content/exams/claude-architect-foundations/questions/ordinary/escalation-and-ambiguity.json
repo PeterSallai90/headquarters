@@ -43,7 +43,7 @@
         {
           "text": "Carry both values forward, each one labelled with where it came from.",
           "correct": false,
-          "reason": "This would be right if someone later reconciled the figures before acting; an order needs one number now."
+          "reason": "This would be right if someone later reconciled the figures before acting; an order needs one number before it is sent."
         },
         {
           "text": "Carry the newer value forward and add a short note about the older one.",
@@ -61,7 +61,7 @@
           "reason": "A range can describe an estimate in a report, but an order has to name one quantity."
         }
       ],
-      "source": "https://www.anthropic.com/research/building-effective-agents"
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#balancing-autonomy-and-safety"
     }
   ]
 }

@@ -25,7 +25,7 @@
         {
           "text": "Force the earlier tool with tool_choice on the opening request.",
           "correct": false,
-          "reason": "Right when one tool must be the first call. A forced check does not prove that it passed before release."
+          "reason": "Right when one tool must be the first call, on a model that accepts it. A forced check does not prove a pass."
         }
       ],
       "source": "https://code.claude.com/docs/en/agent-sdk/hooks"
@@ -53,7 +53,7 @@
         {
           "text": "Force the earlier tool with tool_choice on the opening request.",
           "correct": false,
-          "reason": "Right when each session must open with that call. Date corrections would read the guide for nothing."
+          "reason": "Right when each session must open with that call, on a model that accepts it. Date corrections would read the guide for nothing."
         }
       ],
       "source": "https://code.claude.com/docs/en/best-practices"
