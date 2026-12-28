@@ -1,0 +1,164 @@
+{
+  "id": "claude-architect-foundations",
+  "name": "Claude Certified Architect - Foundations",
+  "questions": 60,
+  "minutes": 120,
+  "mocks": 2,
+  "domains": [
+    {
+      "id": "agentic-architecture-and-orchestration",
+      "name": "Agentic Architecture & Orchestration",
+      "weight": 27,
+      "skills": [
+        {
+          "id": "agentic-loops",
+          "name": "Design and implement agentic loops for autonomous task execution"
+        },
+        {
+          "id": "multi-agent-orchestration",
+          "name": "Orchestrate multi-agent systems with coordinator-subagent patterns"
+        },
+        {
+          "id": "subagent-invocation-and-context",
+          "name": "Configure subagent invocation, context passing, and spawning"
+        },
+        {
+          "id": "workflow-enforcement-and-handoff",
+          "name": "Implement multi-step workflows with enforcement and handoff patterns"
+        },
+        {
+          "id": "agent-sdk-hooks",
+          "name": "Apply Agent SDK hooks for tool call interception and data normalization"
+        },
+        {
+          "id": "task-decomposition-strategies",
+          "name": "Design task decomposition strategies for complex workflows"
+        },
+        {
+          "id": "session-state-and-forking",
+          "name": "Manage session state, resumption, and forking"
+        }
+      ]
+    },
+    {
+      "id": "tool-design-and-mcp-integration",
+      "name": "Tool Design & MCP Integration",
+      "weight": 18,
+      "skills": [
+        {
+          "id": "tool-interface-design",
+          "name": "Design effective tool interfaces with clear descriptions and boundaries"
+        },
+        {
+          "id": "mcp-error-responses",
+          "name": "Implement structured error responses for MCP tools"
+        },
+        {
+          "id": "tool-distribution-and-choice",
+          "name": "Distribute tools appropriately across agents and configure tool choice"
+        },
+        {
+          "id": "mcp-server-integration",
+          "name": "Integrate MCP servers into Claude Code and agent workflows"
+        },
+        {
+          "id": "built-in-tools",
+          "name": "Select and apply built-in tools (Read, Write, Edit, Bash, Grep, Glob) effectively"
+        }
+      ]
+    },
+    {
+      "id": "claude-code-configuration-and-workflows",
+      "name": "Claude Code Configuration & Workflows",
+      "weight": 20,
+      "skills": [
+        {
+          "id": "claude-md-hierarchy",
+          "name": "Configure CLAUDE.md files with appropriate hierarchy, scoping, and modular organization"
+        },
+        {
+          "id": "slash-commands-and-skills",
+          "name": "Create and configure custom slash commands and skills"
+        },
+        {
+          "id": "path-specific-rules",
+          "name": "Apply path-specific rules for conditional convention loading"
+        },
+        {
+          "id": "plan-mode-or-direct-execution",
+          "name": "Determine when to use plan mode vs direct execution"
+        },
+        {
+          "id": "iterative-refinement",
+          "name": "Apply iterative refinement techniques for progressive improvement"
+        },
+        {
+          "id": "claude-code-in-ci-cd",
+          "name": "Integrate Claude Code into CI/CD pipelines"
+        }
+      ]
+    },
+    {
+      "id": "prompt-engineering-and-structured-output",
+      "name": "Prompt Engineering & Structured Output",
+      "weight": 20,
+      "skills": [
+        {
+          "id": "explicit-criteria-prompts",
+          "name": "Design prompts with explicit criteria to improve precision and reduce false positives"
+        },
+        {
+          "id": "few-shot-prompting",
+          "name": "Apply few-shot prompting to improve output consistency and quality"
+        },
+        {
+          "id": "structured-output-with-tool-use",
+          "name": "Enforce structured output using tool use and JSON schemas"
+        },
+        {
+          "id": "validation-and-retry-loops",
+          "name": "Implement validation, retry, and feedback loops for extraction quality"
+        },
+        {
+          "id": "batch-processing",
+          "name": "Design efficient batch processing strategies"
+        },
+        {
+          "id": "multi-pass-review",
+          "name": "Design multi-instance and multi-pass review architectures"
+        }
+      ]
+    },
+    {
+      "id": "context-management-and-reliability",
+      "name": "Context Management & Reliability",
+      "weight": 15,
+      "skills": [
+        {
+          "id": "conversation-context",
+          "name": "Manage conversation context to preserve critical information across long interactions"
+        },
+        {
+          "id": "escalation-and-ambiguity",
+          "name": "Design effective escalation and ambiguity resolution patterns"
+        },
+        {
+          "id": "error-propagation",
+          "name": "Implement error propagation strategies across multi-agent systems"
+        },
+        {
+          "id": "large-codebase-context",
+          "name": "Manage context effectively in large codebase exploration"
+        },
+        {
+          "id": "human-review-and-confidence",
+          "name": "Design human review workflows and confidence calibration"
+        },
+        {
+          "id": "provenance-and-uncertainty",
+          "name": "Preserve information provenance and handle uncertainty in multi-source synthesis"
+        }
+      ]
+    }
+  ]
+}
