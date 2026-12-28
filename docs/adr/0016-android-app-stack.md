@@ -2,8 +2,8 @@
 
 - Status: Proposed in the pull request of #114; accepted with it. The owner approved the runtime
   libraries (section 2) and strong face unlock (section 4) on #114. Amended in #115 (sections 3 and 4:
-  reading messages, see ADR 0017), #138 (sections 3 and 4: answer, new message, delete) and #139
-  (sections 3 and 4: sessions).
+  reading messages, see ADR 0017), #138 (sections 3 and 4: answer, new message, delete), #139
+  (sections 3 and 4: sessions) and #117 (sections 4, 5 and 8: self-update).
 - Date: 2026-12-22
 - Issues: #114, epic #109; used by #115 (threads), #138 (writing), #116 (notifications), #117 (self-update)
 - Elaborates: D22 (read key, write code behind the fingerprint), D23 (Kotlin for Android as a second
@@ -111,7 +111,8 @@ Rules for every write (#138):
   The time limit is 10 s. Only `/messages` and the waiting `/events` (#115) may take up to 60 s in total;
   they end after 10 s without data, `/events` after 35 s (the relay waits 25 s). An answer, new message or delete
   (#138) and a stop may take 30 s, because the relay starts a process that may wait for the store; a start may take
-  50 s and a Start fresh 75 s (#139), because the PC opens a window. "No repeats" is about
+  50 s and a Start fresh 75 s (#139), because the PC opens a window. The download of an
+  update (#117) may take 30 minutes and ends after 30 s without data. "No repeats" is about
   OkHttp: the sync asks again by its own rules (ADR 0017).
 - **Messages (#115):** one encrypted file per PC, see ADR 0017.
 - **Read keys:** one Android Keystore key without a fingerprint (reading must work without one).
@@ -136,6 +137,8 @@ Rules for every write (#138):
 - `allowBackup="false"` plus data extraction rules that exclude everything, because phone-to-phone
   transfer has its own rules.
 - **Exam practice (#167):** results in the same no-backup folder, unencrypted; see ADR 0019.
+- **A downloaded update (#117):** in the folder `app-update` of the same no-backup folder, only until it is
+  handed to Android or refused; leftovers are deleted at the start of the app.
 
 ### 5. Signing
 
@@ -150,7 +153,7 @@ first build and reuse it for 30 years, so every build from this PC installs over
 keeps the stored keys. The CI build gets a new key each run; it is built with `-PciBuild`, which adds
 `.ci` to the application ID and "CI" to the name. It installs next to the real app and can never
 force it to be uninstalled. If the key file is lost, or another PC builds without a copy
-of it, one uninstall and re-entry is needed. #117 can keep this key.
+of it, one uninstall and re-entry is needed. The self-update (section 8) uses this key too.
 
 The build is not debuggable (`isDebuggable = false` on the `debug` type), so a connected PC cannot read the
 app's private files or attach a debugger.
@@ -176,11 +179,39 @@ A separate workflow, `phone-app.yml`, runs on `pull_request` only, with a read-o
 offers the CI APK for 7 days. The monthly update issue (ADR 0001, section 9) covers this stack as well; AGP,
 Gradle and Kotlin move together, only within the documented ranges.
 
+### 8. Self-update (#117)
+
+The app gets a newer version of itself from the relay (ADR 0014, rules 36 to 41) and hands it to Android.
+
+| Option for handing it over | For | Against |
+|---|---|---|
+| A. Open the file with Android's installer (`ACTION_VIEW`) | Few lines | Needs a content provider to share the file (a library class or our own); no word about the result; the file can change after the check. |
+| B. `PackageInstaller` session | Platform API, no library and nothing shared; Android gets its own copy; the result comes back | More code: a session and a receiver. |
+
+**Decision: B.**
+
+1. **Permission `REQUEST_INSTALL_PACKAGES`.** It only allows the app to ask. Android also wants "Allow from this source"
+   once, and its own window every time (`USER_ACTION_REQUIRED` from Android 12 on). The app never asks for
+   the permission to update without that window (`UPDATE_PACKAGES_WITHOUT_USER_ACTION`).
+2. **Only by tapping.** Asking the PCs needs a tap on "Check for update", the download a tap on "Update". There is no
+   timer, no background work and no check at the start of the app.
+3. **Checks before Android gets the file**, all decided in `:core`: size and SHA-256 as stated by the PC; then, read
+   from the file itself, the application ID of the running app and a higher version code. A file that fails is deleted.
+4. **The signature** is checked by Android, not by the app: an APK with another key is refused and the installed app and
+   its data stay.
+5. **A PC is asked only while it is connected**, so an update check never adds wrong keys to the lockout.
+6. **The result** comes to a receiver that is not exported, through a mutable `PendingIntent` that names this receiver
+   (Android has to add the result, so it cannot be immutable). It accepts only the session under way.
+7. **Sessions** left over are given up at the next "Update", not at the start of the app: Android may end the app while
+   the owner allows installing, and that install must go on.
+8. A CI build finds no update: its application ID differs.
+
 ## Consequences
 
 - Almost every rule is tested without a phone. Keystore, fingerprint prompt, layout and
   installation are checked by hand on the phone.
 - #115, #116 and #138 add their relay calls in `:core`; a write that skips the fingerprint does not compile.
+- The first version with the self-update has to be installed by cable or file once more.
 - The build machine needs a JDK, the Android SDK and about 300 MB of first-build downloads; Android Studio
   is not needed.
 - `.gitignore` ignores folders named `data`, `dist` and `coverage` everywhere, so no Kotlin package may
