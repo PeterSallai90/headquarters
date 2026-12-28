@@ -28,7 +28,7 @@
     {
       "id": "claude-md-hierarchy-c005",
       "front": "Claude behaves differently between sessions. How do you check which instruction files were loaded?",
-      "back": "Run /context all and look under Memory files.\n\n/memory lists your CLAUDE.md and other memory file locations and opens them for editing.\n\nA subdirectory file is missing from the list until Claude works there.",
+      "back": "Run /context all and look under Memory files.\n\nThe exam guide names /memory for this check; it lists memory file locations, including files that do not exist yet, and opens them.\n\nA subdirectory CLAUDE.md is not loaded at launch, so it is not in that launch list. It loads when Claude works with files in its folder.",
       "source": "https://code.claude.com/docs/en/memory"
     }
   ]

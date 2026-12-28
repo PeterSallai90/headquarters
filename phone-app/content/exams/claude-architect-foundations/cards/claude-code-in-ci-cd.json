@@ -22,13 +22,13 @@
     {
       "id": "claude-code-in-ci-cd-c004",
       "front": "Tests generated in CI repeat existing ones and add little value. What context should the run have?",
-      "back": "The existing test files, so it can follow their patterns and see what is already covered, and, as good practice, notes in CLAUDE.md on testing standards, worthwhile tests and available fixtures.",
+      "back": "The existing test files, so it can follow their patterns and see what is already covered.\n\nThe exam guide also recommends documenting testing standards, what makes a test worthwhile and the available fixtures in CLAUDE.md.",
       "source": "https://code.claude.com/docs/en/common-workflows"
     },
     {
       "id": "claude-code-in-ci-cd-c005",
       "front": "A CI review runs again after new commits. How do you avoid repeating the same comments?",
-      "back": "Put the earlier findings into the new run's context and tell Claude to report only new issues and those still not fixed.\n\nThe managed Code Review service likewise focuses a later review on what changed and takes earlier findings into account.",
+      "back": "The exam guide recommends putting the earlier findings into the new run's context and telling Claude to report only new issues and those still not fixed.\n\nIn the managed Code Review service, a later review that starts on its own, such as after a push, focuses on what changed since the last one.",
       "source": "https://code.claude.com/docs/en/code-review-pull-requests"
     }
   ]

@@ -10,7 +10,7 @@
     {
       "id": "path-specific-rules-c002",
       "front": "When exactly does a path-scoped rule load, and which kind of change can miss it?",
-      "back": "When Claude uses Read, Write or Edit on a matching file, or views it with a Bash command that counts as a read, such as cat.\n\nA change made by a shell command such as sed -i does not load it. Rules that must always apply should have no paths field.",
+      "back": "When Claude uses Read, Write or Edit on a matching file, or views it with a Bash command that counts as a read, such as cat. The exam guide says only when editing matching files, but reading is enough.\n\nA change made by a shell command such as sed -i does not load it. Rules that must always apply should have no paths field.",
       "source": "https://code.claude.com/docs/en/memory"
     },
     {

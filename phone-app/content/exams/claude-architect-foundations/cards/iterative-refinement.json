@@ -10,7 +10,7 @@
     {
       "id": "iterative-refinement-c002",
       "front": "In test-driven iteration with Claude, what do you write first and what do you feed back?",
-      "back": "First write tests for the expected behaviour, edge cases and any performance limits. Then let Claude implement and run them.\n\nThe failing output is the feedback for each next round, so Claude has a check to run instead of guessing when it is done.",
+      "back": "First write tests for the expected behaviour and edge cases; the exam guide also includes performance requirements. Then let Claude implement and run them.\n\nThe failing output is the feedback for each next round, so Claude has a check to run instead of guessing when it is done.",
       "source": "https://code.claude.com/docs/en/best-practices"
     },
     {
@@ -27,8 +27,8 @@
     },
     {
       "id": "iterative-refinement-c005",
-      "front": "Claude still gets something wrong after two corrections. What should you do instead of a third?",
-      "back": "Start over with /clear and one better prompt that includes what you learned.\n\nThe old conversation now holds failed attempts that Claude keeps re-reading, which gets in the way.",
+      "front": "Claude's code has several problems. When do you report them all in one message, and when one at a time?",
+      "back": "The exam guide recommends one detailed message when the fixes interact, so that changing one affects another, and one after another when the problems are independent.\n\nEither way, describe each symptom and say what fixed looks like; that usually saves a round of corrections.",
       "source": "https://code.claude.com/docs/en/best-practices"
     }
   ]

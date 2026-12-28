@@ -16,13 +16,13 @@
     {
       "id": "slash-commands-and-skills-c003",
       "front": "In skill frontmatter, what is the difference between allowed-tools and disallowed-tools?",
-      "back": "allowed-tools pre-approves the listed tools, so Claude can use them without asking. It does not take other tools away.\n\ndisallowed-tools blocks the listed tools while the skill is active. Use it, or permission deny rules, to prevent destructive actions.",
+      "back": "allowed-tools pre-approves the listed tools, so Claude can use them without asking. It does not take other tools away, although the exam guide describes it as restricting tool access.\n\ndisallowed-tools blocks the listed tools for the rest of that turn, or for a forked skill's subagent. To block them always, use permission deny rules.",
       "source": "https://code.claude.com/docs/en/skills"
     },
     {
       "id": "slash-commands-and-skills-c004",
       "front": "A skill needs an issue number. How do you hint this to the user and use the value inside the skill?",
-      "back": "Set argument-hint in the frontmatter, for example [issue-number]; it shows during autocomplete.\n\nIn the skill text, $ARGUMENTS stands for everything typed after the name, and $0, $1 for single arguments by position.",
+      "back": "Set argument-hint in the frontmatter, for example [issue-number]; it shows during autocomplete. The exam guide describes it as prompting for missing parameters.\n\nIn the skill text, $ARGUMENTS stands for everything typed after the name; $0 is the first argument and $1 the second.",
       "source": "https://code.claude.com/docs/en/skills"
     },
     {
