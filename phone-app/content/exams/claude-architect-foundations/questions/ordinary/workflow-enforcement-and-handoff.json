@@ -1,0 +1,62 @@
+{
+  "skill": "workflow-enforcement-and-handoff",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "workflow-enforcement-and-handoff-q001",
+      "scenario": "A food laboratory's agent prepares test certificates and releases them to customers. A certificate must not go out until the batch's quality check is recorded as passed, and a release cannot be recalled. The system prompt already states this, yet one unchecked certificate went out last month. What should you do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Add a PreToolUse hook that denies the later tool until the step is done.",
+          "correct": true,
+          "reason": "A hook runs in your code before the tool, so the order holds each time."
+        },
+        {
+          "text": "State the order of the two steps and its reason in the system prompt.",
+          "correct": false,
+          "reason": "Right for a preference where a rare miss is cheap. It is already in place and one miss was too many."
+        },
+        {
+          "text": "Add a PostToolUse hook that records each call made out of that order.",
+          "correct": false,
+          "reason": "Right for auditing a soft rule. It runs after the release, when the customer already has the certificate."
+        },
+        {
+          "text": "Force the earlier tool with tool_choice on the opening request.",
+          "correct": false,
+          "reason": "Right when one tool must be the first call, on a model that accepts it. A forced check does not prove a pass."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/agent-sdk/hooks"
+    },
+    {
+      "id": "workflow-enforcement-and-handoff-q002",
+      "scenario": "A museum's agent drafts exhibit captions. The curator wants it to read the tone guide before drafting a new caption. Now and then it skips this, and the curator fixes the caption in a minute. Short date corrections need no guide, and every text is approved before printing. What should you do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Add a PreToolUse hook that denies the later tool until the step is done.",
+          "correct": false,
+          "reason": "Right when a miss cannot be undone. It would also block date corrections, which need no guide."
+        },
+        {
+          "text": "State the order of the two steps and its reason in the system prompt.",
+          "correct": true,
+          "reason": "This is a preference with room for judgment, and the curator's approval already catches the rare miss."
+        },
+        {
+          "text": "Add a PostToolUse hook that records each call made out of that order.",
+          "correct": false,
+          "reason": "Right when misses need to be counted for audit. The curator already sees every one before printing."
+        },
+        {
+          "text": "Force the earlier tool with tool_choice on the opening request.",
+          "correct": false,
+          "reason": "Right when each session must open with that call, on a model that accepts it. Date corrections would read the guide for nothing."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/best-practices"
+    }
+  ]
+}

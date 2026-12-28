@@ -1,0 +1,67 @@
+{
+  "skill": "built-in-tools",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "built-in-tools-q001",
+      "scenario": "A developer asks Claude Code why a payroll system prints \"rate table missing\" for some employees. The repository holds about two thousand files that nobody on the team knows well. The message text appears somewhere in the code. Which two actions should come first? (Select two.)",
+      "select": 2,
+      "options": [
+        {
+          "text": "Search the file contents for the message text with Grep.",
+          "correct": true,
+          "reason": "A content search turns the one known fact into an entry point."
+        },
+        {
+          "text": "Find files with \"payroll\" in their names with Glob and read them.",
+          "correct": false,
+          "reason": "Right when names are the only lead. The exact message is a stronger one."
+        },
+        {
+          "text": "Ask a subagent to read the payroll module and summarise it.",
+          "correct": false,
+          "reason": "Right for broad orientation. A single known message can be traced directly."
+        },
+        {
+          "text": "Read the matching code and follow its imports and callers.",
+          "correct": true,
+          "reason": "Reading along the references builds understanding of the one path that matters."
+        },
+        {
+          "text": "Run /init to create a CLAUDE.md that describes the repository.",
+          "correct": false,
+          "reason": "Right for setting up later work. It does not bring this fault closer."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/common-workflows"
+    },
+    {
+      "id": "built-in-tools-q002",
+      "scenario": "A team's hook runs a code formatter after each Edit or Write call. In a long session, Claude Code edits a configuration file, then tries a second edit using the lines as it first wrote them. The Edit call fails because that text is not found. The formatter must still run on changes. What should Claude do next?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Repeat the Edit call with replace_all set to true on it.",
+          "correct": false,
+          "reason": "Right when the text matches several places. Here it matches none."
+        },
+        {
+          "text": "Widen old_string with the neighbouring lines as first written.",
+          "correct": false,
+          "reason": "Right for text that is not unique. The added lines are just as out of date."
+        },
+        {
+          "text": "Make the change with a sed command through the Bash tool.",
+          "correct": false,
+          "reason": "Right for mechanical changes without such a hook. The formatter would not run on it."
+        },
+        {
+          "text": "Read the file again and then Edit using its current text.",
+          "correct": true,
+          "reason": "Edit needs an exact match with the current content, which the formatter changed."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/tools-reference"
+    }
+  ]
+}

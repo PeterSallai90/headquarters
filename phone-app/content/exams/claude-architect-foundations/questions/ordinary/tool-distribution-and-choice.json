@@ -1,0 +1,62 @@
+{
+  "skill": "tool-distribution-and-choice",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "tool-distribution-and-choice-q001",
+      "scenario": "A translation bureau's application has a main agent that maintains glossaries through an MCP server with search, read and update tools. A subagent meant only to check entries has no tools field, and last week it rewrote entries itself. The main agent must keep updating. What should the team change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Add the server's wildcard entry to allowedTools in the options.",
+          "correct": false,
+          "reason": "Right when calls are refused for lack of permission. It approves tools and does not limit the checker."
+        },
+        {
+          "text": "List the permitted tools in the tools field of the subagent definition.",
+          "correct": true,
+          "reason": "A subagent without a tools field inherits the tools; listing only search and read limits this one role."
+        },
+        {
+          "text": "Add the server's wildcard entry to disallowedTools in the options.",
+          "correct": false,
+          "reason": "Right when no agent may use the server. The main agent has to keep updating."
+        },
+        {
+          "text": "Set alwaysLoad to true in the configuration of that server.",
+          "correct": false,
+          "reason": "Right when tools must be loaded from the first turn. Loading does not decide who may call them."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/agent-sdk/subagents"
+    },
+    {
+      "id": "tool-distribution-and-choice-q002",
+      "scenario": "A facilities helpdesk uses one Agent SDK agent that handles each ticket from start to end with 80 tools from several MCP servers. Tool search was switched off in an earlier experiment. Descriptions are distinct, and any tool may be needed. The agent now picks wrong tools and its context fills early. What should you change first?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Divide the work among subagents that each hold one server's tools.",
+          "correct": false,
+          "reason": "The exam guide advises small tool sets by role. One ticket can need any server, and this is a larger redesign."
+        },
+        {
+          "text": "Remove the tools that tickets use least until about twenty remain.",
+          "correct": false,
+          "reason": "Right for tools that are not needed. Any of these may be needed for a ticket."
+        },
+        {
+          "text": "Rewrite the tool descriptions with sharper boundaries between them.",
+          "correct": false,
+          "reason": "Right when similar tools are confused. They are already distinct, and the definitions fill the context."
+        },
+        {
+          "text": "Turn tool search on so that definitions load when they are needed.",
+          "correct": true,
+          "reason": "Selection degrades with more than 30 to 50 tools loaded at once, and search loads only the relevant ones."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/agent-sdk/tool-search"
+    }
+  ]
+}

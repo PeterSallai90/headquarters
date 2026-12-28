@@ -1,0 +1,67 @@
+{
+  "skill": "claude-code-in-ci-cd",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "claude-code-in-ci-cd-q001",
+      "scenario": "A nightly pipeline runs claude -p to fix lint errors and then run the project's test command. The job ends with the fixes made but the tests not run, because that command needed an approval nobody could give. The runner holds deployment credentials. The job needs the same few actions every night, and nothing beyond them may run. What is the best change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Run the job in dontAsk mode with an allow list of its actions.",
+          "correct": true,
+          "reason": "Listed calls run without a prompt and a call that would prompt is denied, which fits a fixed set of actions on a sensitive runner."
+        },
+        {
+          "text": "Run the job in auto mode, with its classifier reviewing each action.",
+          "correct": false,
+          "reason": "Right for work whose actions cannot be listed ahead; here they are known and nothing else may run."
+        },
+        {
+          "text": "Run the job in acceptEdits mode, with the repository as workspace.",
+          "correct": false,
+          "reason": "This approves file edits, but the test command would still need an allow rule of its own."
+        },
+        {
+          "text": "Pass --permission-prompts none to the scheduled claude -p call.",
+          "correct": false,
+          "reason": "It denies what would prompt, which is useful unattended, but the test command would be denied and still not run."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/permission-modes"
+    },
+    {
+      "id": "claude-code-in-ci-cd-q002",
+      "scenario": "A pipeline step runs claude -p to write unit tests for each changed file. It pipes in that source file and gives Claude no file tools. The tests often repeat cases the suite already covers and build their own database fakes, although the team has shared fixtures. Reviewers delete most of them. Which two changes address this?",
+      "select": 2,
+      "options": [
+        {
+          "text": "Give the run the existing tests for the changed code, so it can see what is covered.",
+          "correct": true,
+          "reason": "Without them Claude cannot know which cases exist; the exam guide recommends providing the test files."
+        },
+        {
+          "text": "Describe the testing standards and shared fixtures in the project's CLAUDE.md file.",
+          "correct": true,
+          "reason": "A claude -p run without --bare loads CLAUDE.md, so each run gets the project conventions, including which fixtures to use."
+        },
+        {
+          "text": "Ask for more tests for each file, so that reviewers can keep the useful ones.",
+          "correct": false,
+          "reason": "More output without the missing context adds more duplicates to delete."
+        },
+        {
+          "text": "Have a second Claude run judge the new tests and drop those that look weak.",
+          "correct": false,
+          "reason": "A second run that also lacks the suite and the fixtures cannot tell what is duplicated."
+        },
+        {
+          "text": "Require the output to follow a JSON schema that states a name and a purpose for every test.",
+          "correct": false,
+          "reason": "A schema fixes the shape of the answer, not the missing knowledge about the suite."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/headless"
+    }
+  ]
+}

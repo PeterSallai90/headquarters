@@ -1,0 +1,62 @@
+{
+  "skill": "explicit-criteria-prompts",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "explicit-criteria-prompts-q001",
+      "scenario": "An automated reviewer is asked to check that code comments are accurate. It reports comments that are brief, that leave out an edge case or that it would word differently, and developers skim past a docstring promising a retry that the code no longer performs. The team can say in one sentence what it wants: comments that mislead. It has no collection of judged comments. What should change first?",
+      "select": 1,
+      "options": [
+        {
+          "text": "State the condition under which a finding should be reported at all.",
+          "correct": true,
+          "reason": "A testable condition, such as a comment claiming behaviour that the code does not have, tells Claude what to report and what to leave."
+        },
+        {
+          "text": "Add some judged cases as examples, each with verdict and reason.",
+          "correct": false,
+          "reason": "Right if the wanted judgment were hard to put into words and past verdicts existed; here one sentence says it and none are collected."
+        },
+        {
+          "text": "Run each review several times and keep the verdict most runs reach.",
+          "correct": false,
+          "reason": "Voting evens out chance differences; each run would still be free to report wording and brevity."
+        },
+        {
+          "text": "Have Claude rate its confidence and pass doubtful cases to a person.",
+          "correct": false,
+          "reason": "Confidence is not a criterion: Claude can be very sure that a comment is brief."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-4-8"
+    },
+    {
+      "id": "explicit-criteria-prompts-q003",
+      "scenario": "A review prompt names the categories to report and defines a severity for each. Its findings about broken caller contracts have caught real bugs, and the team wants to keep them. Several, however, state that a function can return nothing when its code shows that it cannot; the reviewer had judged from the function's name. What should be added to the review instructions?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Require a file and line from the source for each claim about behaviour.",
+          "correct": true,
+          "reason": "Requiring evidence before such a finding is posted makes the reviewer read the code instead of inferring from a name."
+        },
+        {
+          "text": "Switch this category off while its instructions are rewritten and tried.",
+          "correct": false,
+          "reason": "Right when a category is mostly noise and costs trust; this one finds real bugs that the team wants."
+        },
+        {
+          "text": "Narrow the meaning of Important and post this category's findings as nits.",
+          "correct": false,
+          "reason": "Right when true findings are rated too high; these findings are false, whatever the rating."
+        },
+        {
+          "text": "List paths and finding types to skip, such as generated files and CI checks.",
+          "correct": false,
+          "reason": "Right for noise on generated or already checked code, not for wrong claims about the team's own functions."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/code-review-customize"
+    }
+  ]
+}

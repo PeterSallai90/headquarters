@@ -1,0 +1,62 @@
+{
+  "skill": "slash-commands-and-skills",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "slash-commands-and-skills-q001",
+      "scenario": "A newsletter team keeps a project skill that sends the current draft to all subscribers. An editor runs it with /send-issue. Last week Claude ran it on its own after the editor wrote that the draft looked ready. The team wants sending to stay a deliberate human step. What should they change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Set user-invocable: false in the frontmatter of the skill file.",
+          "correct": false,
+          "reason": "Right for background knowledge only Claude should load. It takes the command from the editor."
+        },
+        {
+          "text": "Set disable-model-invocation: true in the frontmatter of the skill.",
+          "correct": true,
+          "reason": "Claude can then not start the skill itself, while the editor can still type /send-issue."
+        },
+        {
+          "text": "Set context: fork in the frontmatter so it runs in a subagent.",
+          "correct": false,
+          "reason": "Right for a skill with much output. A forked run still sends the issue."
+        },
+        {
+          "text": "State in the skill's description that the editor asks for it first.",
+          "correct": false,
+          "reason": "Right for guiding when a skill applies. A description does not prevent an invocation."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/skills"
+    },
+    {
+      "id": "slash-commands-and-skills-q003",
+      "scenario": "A surveying firm's repository is mostly software work. A few times a month someone asks Claude to draft a survey report in chat, before any file exists, and it must follow sixty lines of coordinate and unit conventions. The team does not want those lines in other sessions. Where should the conventions go?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Put the conventions in the project's CLAUDE.md file.",
+          "correct": false,
+          "reason": "Right for standards needed in all work. These would load in each session."
+        },
+        {
+          "text": "Put them in a rule under .claude/rules/ with a paths pattern.",
+          "correct": false,
+          "reason": "Right for conventions tied to certain files. A chat draft opens no matching file."
+        },
+        {
+          "text": "Put them in a skill that loads into the conversation when relevant.",
+          "correct": true,
+          "reason": "A skill's body loads only when used, and it then guides the drafting conversation."
+        },
+        {
+          "text": "Put them in a skill that sets context: fork in its frontmatter.",
+          "correct": false,
+          "reason": "Right for a self-contained task with much output. A subagent given only conventions has no task."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/skills"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "skill": "validation-and-retry-loops",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "validation-and-retry-loops-q001",
+      "scenario": "A permit cannot be issued without the inspector's licence number, and one extraction fails validation because it is empty. The form says the number is listed in a separate annex, which the pipeline does not receive. The retry loop returns the error up to five times and sometimes ends with a plausible number that matches no licence. What should the pipeline do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Mark the value unavailable and request the missing document.",
+          "correct": true,
+          "reason": "The fact is not in the input, so another attempt cannot find it and only invites a made-up value."
+        },
+        {
+          "text": "Send back the input, the failed result and the exact error.",
+          "correct": false,
+          "reason": "Right for a format or placement fault in information that was sent; the number is in an annex that was not."
+        },
+        {
+          "text": "Make the field nullable and pass the record to the next step.",
+          "correct": false,
+          "reason": "Right if the next step could do without the number; a permit cannot be issued without it."
+        },
+        {
+          "text": "Route the case to a clerk who types the value in by hand.",
+          "correct": false,
+          "reason": "Right if the number were on the form and Claude misread it; the clerk would find only the pointer to the annex."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    },
+    {
+      "id": "validation-and-retry-loops-q003",
+      "scenario": "An order intake service extracts order lines from emails with a tool, and a check in code rejects quantities above 500. Now and then an item code is read as the quantity, although the right figure stands in the email. Hundreds of orders arrive each hour, no staff are free to retype them, and no line may ship without a quantity. What should happen to a rejected line?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Send back the input, the failed result and the exact error.",
+          "correct": true,
+          "reason": "The figure is in the input and the check names the fault, so another attempt can correct it; the exam guide recommends sending all three."
+        },
+        {
+          "text": "Mark the value unavailable and request the missing document.",
+          "correct": false,
+          "reason": "Right if the quantity were in a file the service never received; here the email holds it."
+        },
+        {
+          "text": "Make the field nullable and pass the record to the next step.",
+          "correct": false,
+          "reason": "Right if a line could go on without the figure; here none may ship without it."
+        },
+        {
+          "text": "Route the case to a clerk who types the value in by hand.",
+          "correct": false,
+          "reason": "Right for rare cases that another attempt cannot solve; here no one is free and the figure can be read."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    }
+  ]
+}

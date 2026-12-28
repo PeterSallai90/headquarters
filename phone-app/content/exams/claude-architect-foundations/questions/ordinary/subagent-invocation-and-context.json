@@ -1,0 +1,62 @@
+{
+  "skill": "subagent-invocation-and-context",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "subagent-invocation-and-context-q001",
+      "scenario": "A travel publisher's agent delegates fact gathering to a search subagent. The finished guidebook entries come out without source links. Logs show that the subagent opened the right pages, but its final message lists only the facts, and the coordinator passes that message on unchanged to the writing step. What should you change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "State in the delegation prompt what the final message must list.",
+          "correct": true,
+          "reason": "Only the final message reaches the parent, so the links have to be asked for in it."
+        },
+        {
+          "text": "Rewrite the subagent's description to say when it is to be used.",
+          "correct": false,
+          "reason": "Right when the main agent fails to delegate. Here it does delegate and the report lacks content."
+        },
+        {
+          "text": "Name the subagent in the request that is sent to the main agent.",
+          "correct": false,
+          "reason": "Right when a particular request must use that subagent. The subagent is already being used."
+        },
+        {
+          "text": "Tell the main agent to repeat subagent reports word for word.",
+          "correct": false,
+          "reason": "Right when the coordinator drops details from a report. This report never held the links."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/agent-sdk/subagents"
+    },
+    {
+      "id": "subagent-invocation-and-context-q002",
+      "scenario": "A housing association's assistant has a subagent for checking tenancy letters against legal wording. It is described as \"Helps with documents\". Staff type free requests and should not have to learn any phrasing. The main agent usually reviews letters itself and misses clauses. What should you change first?",
+      "select": 1,
+      "options": [
+        {
+          "text": "State in the delegation prompt what the final message must list.",
+          "correct": false,
+          "reason": "Right when the subagent runs but leaves out something needed. Here it is mostly not called."
+        },
+        {
+          "text": "Rewrite the subagent's description to say when it is to be used.",
+          "correct": true,
+          "reason": "Claude decides when to delegate from the task and each description, so it must say what this one is for."
+        },
+        {
+          "text": "Name the subagent in the request that is sent to the main agent.",
+          "correct": false,
+          "reason": "Right for a single scripted request. Staff would have to learn to do it, which is ruled out."
+        },
+        {
+          "text": "Tell the main agent to repeat subagent reports word for word.",
+          "correct": false,
+          "reason": "Right when the main agent condenses a good report. Here no subagent report exists for most letters."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/agent-sdk/subagents"
+    }
+  ]
+}

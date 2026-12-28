@@ -1,0 +1,62 @@
+{
+  "skill": "multi-pass-review",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "multi-pass-review-q002",
+      "scenario": "A security review runs as a finding pass followed by a separate ranking pass that removes weak findings. The finding prompt says to report only serious issues that you are sure of. An audit of several runs shows that the finding pass noticed the same real injection flaw in its reasoning each time and left it out. The changed code is a single file. What should change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Report each suspicion with a rating and filter in a later pass.",
+          "correct": true,
+          "reason": "The ranking pass can only filter what reaches it, so the finding pass should aim at coverage."
+        },
+        {
+          "text": "Run the review several times and flag what any one run reports.",
+          "correct": false,
+          "reason": "Right if the flaw were noticed only now and then; every run saw it and obeyed the same instruction to drop it."
+        },
+        {
+          "text": "Review each file alone, then add one pass across all the files.",
+          "correct": false,
+          "reason": "Right if attention thinned across many files; there is one file and the flaw was seen."
+        },
+        {
+          "text": "Add a stage that checks each finding against the code it cites.",
+          "correct": false,
+          "reason": "Right if false findings reached developers; here a true one never gets that far."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-4-8"
+    },
+    {
+      "id": "multi-pass-review-q003",
+      "scenario": "A payments team already has a fresh Claude instance, which never saw the writing session, review each change to its checkout code for injection flaws and report every suspicion. In a trial it caught a planted flaw on some runs and missed it on others. A missed flaw is very costly, the changes are small, and paying for extra review work is acceptable. What should change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Run the review several times and flag what any one run reports.",
+          "correct": true,
+          "reason": "Several independent looks raise the chance of catching a flaw, and flagging on any one favours coverage."
+        },
+        {
+          "text": "Report each suspicion with a rating and filter in a later pass.",
+          "correct": false,
+          "reason": "Right if the review noticed flaws and held them back; it already reports every suspicion."
+        },
+        {
+          "text": "Review each file alone, then add one pass across all the files.",
+          "correct": false,
+          "reason": "Right for large multi-file changes where attention thins out; these changes are small."
+        },
+        {
+          "text": "Add a stage that checks each finding against the code it cites.",
+          "correct": false,
+          "reason": "Right if false findings were the problem; checking cannot add a flaw that was never reported."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/building-effective-agents"
+    }
+  ]
+}

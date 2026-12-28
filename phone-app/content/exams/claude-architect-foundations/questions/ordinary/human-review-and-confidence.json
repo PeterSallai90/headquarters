@@ -1,0 +1,67 @@
+{
+  "skill": "human-review-and-confidence",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "human-review-and-confidence-q001",
+      "scenario": "Before going live, a team must choose which extracted fields go to reviewers. The model scores each field, typed forms and handwritten notes behave differently, and 1,500 documents with verified values are at hand. Reviewers can take about a fifth of the fields. How should the cut-off be set?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Compare scores with the verified values for each document type, and set cut-offs from that.",
+          "correct": true,
+          "reason": "Scores need calibrating on labelled data, and the two types can differ; the exam guide advises both."
+        },
+        {
+          "text": "Send reviewers the lowest-scoring fifth of the fields from each day's incoming documents.",
+          "correct": false,
+          "reason": "This fills capacity but does not show how wrong the passed fields are, although verified data can."
+        },
+        {
+          "text": "Draw a weekly sample from the passed fields and move the cut-off by its error rate.",
+          "correct": false,
+          "reason": "This is the way to watch a running system; before launch the verified documents can answer now."
+        },
+        {
+          "text": "Send every field of documents with contradictory content, and pass the other documents.",
+          "correct": false,
+          "reason": "Contradictions are one routing signal, but the model's scores and the two types are left untested."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/language-models-mostly-know-what-they-know"
+    },
+    {
+      "id": "human-review-and-confidence-q002",
+      "scenario": "A claims pipeline is 97 percent accurate on a mixed test set, and the team wants to stop human review of high-confidence extractions. Most documents are typed forms, while a small share are handwritten claims that carry the largest payments. Which two steps make this safe?",
+      "select": 2,
+      "options": [
+        {
+          "text": "Measure accuracy for each document type and field before removing any review.",
+          "correct": true,
+          "reason": "The overall figure is dominated by typed forms and can hide poor results on handwriting."
+        },
+        {
+          "text": "Keep checking random samples of confident results within every document type.",
+          "correct": true,
+          "reason": "Sampling by group keeps measuring the rare, costly claims and finds new errors; the exam guide advises it."
+        },
+        {
+          "text": "Enlarge the mixed test set several times over and measure the overall figure again.",
+          "correct": false,
+          "reason": "A sharper average still says little about the small group."
+        },
+        {
+          "text": "Raise the confidence threshold until the overall figure reaches 99 percent.",
+          "correct": false,
+          "reason": "The average can reach it while handwritten claims remain weak."
+        },
+        {
+          "text": "Check a random sample drawn from all confident results taken together, whatever the document type or field.",
+          "correct": false,
+          "reason": "Such a sample would barely contain handwritten claims."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    }
+  ]
+}

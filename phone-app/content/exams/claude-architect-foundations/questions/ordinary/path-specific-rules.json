@@ -1,0 +1,62 @@
+{
+  "skill": "path-specific-rules",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "path-specific-rules-q001",
+      "scenario": "A hotel software team has a rule in .claude/rules/ with paths set to \"src/api/*.ts\". Claude follows it for src/api/rooms.ts but not for src/api/v2/billing/invoices.ts, even after reading that file. The team meant the rule to cover all TypeScript under src/api, and nothing else. What should they change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Change the pattern in the paths field to \"src/api/**/*.ts\".",
+          "correct": true,
+          "reason": "A single star stays within one folder; ** reaches files at any depth below it."
+        },
+        {
+          "text": "Change the pattern in the paths field to the wider \"**/*.ts\".",
+          "correct": false,
+          "reason": "Right for all TypeScript in the repository. The rule is meant for src/api alone."
+        },
+        {
+          "text": "Add the pattern \"src/api/*/*.ts\" beside the one in paths.",
+          "correct": false,
+          "reason": "Right for a fixed depth of one folder. The billing file lies two levels down."
+        },
+        {
+          "text": "Remove the paths field from the frontmatter of the rule.",
+          "correct": false,
+          "reason": "Right for a standard needed everywhere. This one belongs to API code only."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/memory"
+    },
+    {
+      "id": "path-specific-rules-q002",
+      "scenario": "A publisher's repository has a three-line rule with paths \"**/*.md\" requiring British spelling. The team now wants British spelling in everything Claude writes there, including code comments and commit messages. Claude often works on code without opening a Markdown file. Where should the spelling conventions go?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Put the conventions in the project's CLAUDE.md file.",
+          "correct": true,
+          "reason": "CLAUDE.md loads in each session, and three lines cost little context."
+        },
+        {
+          "text": "Put them in a rule under .claude/rules/ with a paths pattern.",
+          "correct": false,
+          "reason": "Right for conventions tied to certain files. Commit messages belong to no file."
+        },
+        {
+          "text": "Put them in a skill that loads into the conversation when relevant.",
+          "correct": false,
+          "reason": "Right for guidance needed now and then. A standard for all writing should not depend on being judged relevant."
+        },
+        {
+          "text": "Put them in a skill that sets context: fork in its frontmatter.",
+          "correct": false,
+          "reason": "Right for a self-contained task with much output. Spelling has to apply in the main conversation."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/memory"
+    }
+  ]
+}

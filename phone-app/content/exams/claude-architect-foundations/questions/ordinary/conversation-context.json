@@ -1,0 +1,62 @@
+{
+  "skill": "conversation-context",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "conversation-context-q003",
+      "scenario": "A support assistant already keeps a case facts block and summarizes old turns. Its order lookup returns about forty fields, and return handling needs the same five every time. After a few lookups in one live chat, requests grow large and the assistant quotes a dispatch date as the delivery date. What should change first?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Cut each tool result down to the needed fields before it enters the conversation.",
+          "correct": true,
+          "reason": "The five fields are known in advance, so the unused ones, including look-alike dates, can be dropped at the source."
+        },
+        {
+          "text": "Keep the key facts in a separate block that is sent along with each later request.",
+          "correct": false,
+          "reason": "This protects facts that summarizing would blur and is already in place; the unused fields still pile up."
+        },
+        {
+          "text": "Hand the reading to a subagent that returns just the answer to the current question.",
+          "correct": false,
+          "reason": "This would be right if the useful part could only be found by reading; here it is five fixed fields in a live chat."
+        },
+        {
+          "text": "Summarize the older turns, with instructions on what the summary is required to keep.",
+          "correct": false,
+          "reason": "This would be right if long old dialogue were the bulk; here each new lookup brings the bulk."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+    },
+    {
+      "id": "conversation-context-q004",
+      "scenario": "A synthesis agent receives the findings of twelve research subagents in one input, already cut to short structured facts with sources. The input is well within the context window and the task is stated after it. Its reports keep leaving out what the fifth to eighth subagents found. What should change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Open the input with an overview of key findings and put each subagent under a heading.",
+          "correct": true,
+          "reason": "Position is the likely cause, and the exam guide advises a key findings summary first with clear sections."
+        },
+        {
+          "text": "Have each subagent return fewer findings, ranked by how relevant they are to the question.",
+          "correct": false,
+          "reason": "This helps a tight context budget; here the input fits and dropping findings loses content."
+        },
+        {
+          "text": "Summarize the combined findings in a separate step and give the report agent that summary.",
+          "correct": false,
+          "reason": "This helps an input too large to use; here it adds a step that can drop the same middle findings."
+        },
+        {
+          "text": "Have the subagents return their search notes and reasoning along with each of the facts.",
+          "correct": false,
+          "reason": "Fuller material suits a check of how facts were found; it lengthens the input without changing position effects."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    }
+  ]
+}

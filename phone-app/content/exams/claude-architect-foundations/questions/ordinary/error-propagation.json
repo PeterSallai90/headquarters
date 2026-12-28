@@ -1,0 +1,67 @@
+{
+  "skill": "error-propagation",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "error-propagation-q001",
+      "scenario": "A research system writes supplier briefings from five sources. Subagents already retry, and report each failure with its type and partial results to the coordinator. In one run no source could replace the unreachable court records. The briefing reads as complete, and buyers took its silence on lawsuits as good news. What should change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Have the synthesis step mark which topics are well supported and which are not, and why.",
+          "correct": true,
+          "reason": "The failures are known to the system but not shown to readers; the exam guide recommends coverage notes in the output."
+        },
+        {
+          "text": "Have the coordinator send the failed search to a fresh subagent before synthesis starts.",
+          "correct": false,
+          "reason": "This would help if another route existed; no source can replace the records."
+        },
+        {
+          "text": "Have subagents add the attempted query and possible alternatives to each failure report.",
+          "correct": false,
+          "reason": "This helps a coordinator choose a recovery; here nothing is left to try and the reader is still not told."
+        },
+        {
+          "text": "Have each finding in the briefing carry the name of its source and the date it was read.",
+          "correct": false,
+          "reason": "Attribution covers what was found; an unchecked topic has no finding to label."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6#final-reports"
+    },
+    {
+      "id": "error-propagation-q002",
+      "scenario": "A research subagent queries a flight data service that often fails for a few seconds and now and then stays down for an hour. At present any error makes the subagent give up, and the coordinator restarts the whole task, losing the rows already collected. Which two changes help most?",
+      "select": 2,
+      "options": [
+        {
+          "text": "Retry brief failures inside the subagent, a limited number of times.",
+          "correct": true,
+          "reason": "Short faults are solved where they happen without involving the coordinator."
+        },
+        {
+          "text": "If it still fails, return the failure, the attempts and the rows so far.",
+          "correct": true,
+          "reason": "The coordinator can decide how to go on without discarding collected work."
+        },
+        {
+          "text": "Send every error to the coordinator at once and let it order each retry.",
+          "correct": false,
+          "reason": "Faults of a few seconds would cost the coordinator context and turns for nothing."
+        },
+        {
+          "text": "On failure, return the collected rows as a normal, finished result.",
+          "correct": false,
+          "reason": "Partial data would pass as complete and mislead the final report."
+        },
+        {
+          "text": "Let the subagent keep retrying without limit until the service answers.",
+          "correct": false,
+          "reason": "An hour-long outage would stall the task with no word to the coordinator."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/multi-agent-research-system"
+    }
+  ]
+}

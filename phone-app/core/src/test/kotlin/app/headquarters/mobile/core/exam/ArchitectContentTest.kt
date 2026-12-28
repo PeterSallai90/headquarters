@@ -3,6 +3,8 @@ package app.headquarters.mobile.core.exam
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
@@ -12,8 +14,10 @@ private const val ARCHITECT = "claude-architect-foundations"
 private const val ARCHITECT_NAME = "Claude Certified Architect - Foundations"
 
 /**
- * The second exam (#178) as it ships in the app: its definition and its 150 cards. The rules for the text of
- * a card are in `CardCountsTest`, which runs for every exam. Questions and mocks come with #195 and #196.
+ * The second exam (#178) as it ships in the app: its definition, its 150 cards and its 60 ordinary questions
+ * (#195). The rules for the text of a card are in `CardCountsTest` and those for the text of a question in
+ * `OrdinaryQuestionCountsTest`; both run for every exam. The mocks come with #196.
+ * No message here may show a text of the content.
  */
 class ArchitectContentTest {
     /** Domain id, name, weight and skills (id to name), from the public exam guide, version 1.0. */
@@ -143,6 +147,89 @@ class ArchitectContentTest {
             listOf(35, 25, 30, 30, 30),
             exam.domains.map { domain -> exam.cards.count { it.skill.domain.id == domain.id } },
         )
+    }
+
+    private fun ordinary() = exam().questionBank.filter { it.pool == Pool.Ordinary }
+
+    @Test
+    fun `AC3b there are 60 ordinary questions, 2 for every skill`() {
+        val questions = ordinary()
+        assertEquals(60, questions.size)
+        val count = questions.groupingBy { it.skill.id }.eachCount()
+        val skills = blueprint.flatMap { it.third }.map { it.first }
+        assertEquals(skills.associateWith { 2 }, skills.associateWith { count[it] ?: 0 })
+    }
+
+    @Test
+    fun `AC3b the five domains have 14, 10, 12, 12 and 12 ordinary questions`() {
+        val questions = ordinary()
+        assertEquals(
+            listOf(14, 10, 12, 12, 12),
+            exam().domains.map { domain -> questions.count { it.skill.domain.id == domain.id } },
+        )
+    }
+
+    @Test
+    fun `AC3b at least 9 ordinary questions are select two`() {
+        val two = ordinary().count { it.select == 2 }
+        assertTrue("only $two are select two", two >= 9)
+    }
+
+    @Test
+    fun `AC3b a quiz that asks for more of a domain than it holds is filled up by the others and says so`() =
+        runTest {
+            // Of 55 questions the first domain, 27 %, would get 15 and holds 14.
+            val domainOf = ordinary().associate { it.id to it.skill.domain.id }
+            val first = exam().domains.first().id
+            ExamRig(this, Fixture(), 1, ExamContent()).use { rig ->
+                rig.act { open() }
+                rig.act { openQuiz(ARCHITECT) }
+                assertEquals(60, rig.quizSetup.available)
+                rig.number("55")
+                assertEquals("Some chosen domains have too few questions. The others fill up.", rig.quizSetup.note)
+                rig.start()
+                val seen = mutableListOf<String>()
+                while (rig.screen is ExamScreen.Question) {
+                    assertTrue("the quiz does not end", seen.size < 100)
+                    seen += rig.question.questionId
+                    rig.showAnswer()
+                    rig.next()
+                }
+                assertEquals(55, seen.toSet().size)
+                assertEquals(14, seen.count { domainOf[it] == first })
+            }
+        }
+
+    @Test
+    fun `AC6 after a quiz of the second exam, Repeat my mistakes and History have it`() = runTest {
+        ExamRig(this, Fixture(), 1, ExamContent()).use { rig ->
+            rig.act { open() }
+            rig.act { openQuiz(ARCHITECT) }
+            rig.start()
+            assertTrue("no quiz started", rig.screen is ExamScreen.Question)
+            while (rig.screen is ExamScreen.Question) {
+                rig.showAnswer()
+                rig.next()
+            }
+            rig.toHome()
+            rig.act { openRepeat(ARCHITECT) }
+            assertEquals(10, rig.repeatChoice.quiz.count)
+            rig.act { done() }
+            rig.act { openHistory(ARCHITECT) }
+            assertNull((rig.screen as ExamScreen.History).note)
+        }
+    }
+
+    /** The state after part 2; #196 replaces this test. */
+    @Test
+    fun `AC6 the second exam has no mock exam yet and says so`() = runTest {
+        assertEquals(emptyList<String>(), exam().questionBank.filter { it.pool != Pool.Ordinary }.map { it.id })
+        ExamRig(this, Fixture(), 1, ExamContent()).use { rig ->
+            rig.act { open() }
+            rig.act { openMock(ARCHITECT) }
+            assertEquals("No mock exam yet.", rig.mockSetup.note)
+            assertTrue(rig.mockSetup.offers.isEmpty())
+        }
     }
 
     @Test

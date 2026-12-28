@@ -1,0 +1,62 @@
+{
+  "skill": "session-state-and-forking",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "session-state-and-forking-q001",
+      "scenario": "A shipyard's pipeline runs two Agent SDK jobs on separate short-lived containers. The first studies a hull inspection report, and the second, hours later, writes the repair plan. No shared storage for transcripts is available, only the usual passing of small build artifacts between jobs. How should the second job get the analysis?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Start a new session with the saved findings written into its prompt.",
+          "correct": true,
+          "reason": "Session files are local to the machine, so findings passed as an artifact into a fresh session work without them."
+        },
+        {
+          "text": "Store the session ID and pass it as resume with the next request.",
+          "correct": false,
+          "reason": "Right when the transcript is on the same machine. A new container has no file for that ID."
+        },
+        {
+          "text": "Set continue to true on the call that sends the next request.",
+          "correct": false,
+          "reason": "Right to carry on the latest session on one machine. The new container has no earlier session."
+        },
+        {
+          "text": "Resume the stored session ID with fork_session set to true.",
+          "correct": false,
+          "reason": "Right for trying another approach from a stored session. There is no stored session here to fork."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/agent-sdk/sessions"
+    },
+    {
+      "id": "session-state-and-forking-q002",
+      "scenario": "A tutoring company runs one Agent SDK service for many pupils from one project directory on one server. Pupils report answers that mention other pupils' homework when several are online. Each pupil's conversation must stay one thread that every new question extends. What should the service do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Start a new session with the saved findings written into its prompt.",
+          "correct": false,
+          "reason": "Right when the transcript is unavailable or stale. Here it is on the server and the thread should continue."
+        },
+        {
+          "text": "Store the session ID and pass it as resume with the next request.",
+          "correct": true,
+          "reason": "Resume selects the session named by its ID, so each pupil extends their own history."
+        },
+        {
+          "text": "Set continue to true on the call that sends the next request.",
+          "correct": false,
+          "reason": "Right for one conversation per directory. It picks the most recent session, whoever it belongs to."
+        },
+        {
+          "text": "Resume the stored session ID with fork_session set to true.",
+          "correct": false,
+          "reason": "Right for branching off to try something else. Each fork starts a new session and not the same thread."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/agent-sdk/sessions"
+    }
+  ]
+}

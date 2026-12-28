@@ -1,0 +1,67 @@
+{
+  "skill": "structured-output-with-tool-use",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "structured-output-with-tool-use-q002",
+      "scenario": "A contract extractor uses a strict schema in which every field is required and the contract type is one of four fixed values, which downstream routing relies on. Some contracts have no renewal date, and some are of other kinds. Output validates, yet reviewers find invented dates and leases filed as service agreements. Which two changes fix this?",
+      "select": 2,
+      "options": [
+        {
+          "text": "Allow null for the renewal date, so that a missing date can be reported as missing.",
+          "correct": true,
+          "reason": "A required text field with no honest empty value invites an invented date."
+        },
+        {
+          "text": "Add an other value to the type list, with a text field that names the actual kind.",
+          "correct": true,
+          "reason": "Other kinds get an honest value while routing keeps a fixed list; the exam guide recommends this pattern."
+        },
+        {
+          "text": "Add a date format to the renewal date, so that only well-formed dates come back.",
+          "correct": false,
+          "reason": "An invented date can be perfectly well formed."
+        },
+        {
+          "text": "Turn the contract type into free text, so that any kind can be named as found.",
+          "correct": false,
+          "reason": "Routing relies on fixed values, which free text would break."
+        },
+        {
+          "text": "Add a confidence score beside each field, so that values the model doubts can be filtered out later.",
+          "correct": false,
+          "reason": "The schema would still force a date and one of four types."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules"
+    },
+    {
+      "id": "structured-output-with-tool-use-q003",
+      "scenario": "A claims service needs one JSON object with fixed fields for each email, and its parser cannot handle prose. No tool is run: the object is the whole answer. Today the service defines one strict tool and forces it with tool_choice. The team is moving to a model that rejects forced tool use with an error. What should replace the current setup?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Use structured outputs with the JSON schema as the reply format.",
+          "correct": true,
+          "reason": "For a reply in a fixed JSON shape on such a model, the documentation points to structured outputs; the exam guide teaches tool use."
+        },
+        {
+          "text": "Keep the strict tool at auto and request it by name in the message.",
+          "correct": false,
+          "reason": "Right when a particular tool should be called and a check can follow; Claude might still answer in prose."
+        },
+        {
+          "text": "Keep the strict tool and set tool_choice to any in each request.",
+          "correct": false,
+          "reason": "any is also forced tool use, which this model rejects."
+        },
+        {
+          "text": "Show the JSON layout with examples and retry replies that fail.",
+          "correct": false,
+          "reason": "Prompted JSON can work, but nothing enforces the schema and each failure costs another call."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+    }
+  ]
+}

@@ -55,3 +55,20 @@ test("#178 AC7 a check by hand covers the first screen with two exams", () => {
   const text = checks.join(" ");
   for (const need of [/Architect/, /largest font/i, /sideways/i, /scroll/i, /Continue/]) assert.match(text, need);
 });
+
+test("#195 AC8 the phone app guide no longer says that the Architect exam has its cards only", () => {
+  const doc = flat(section("Exam practice"));
+  assert.doesNotMatch(doc, /only the cards are there/i);
+  assert.match(doc, /\b60 (ordinary |quiz |practice )questions\b/i, "the 60 quiz questions are not named");
+  assert.match(doc, /No mock exam yet\./);
+});
+
+test("#195 AC7 the check by hand has a saved round under both headings", () => {
+  const checks = section("Checks by hand")
+    .split(/^### /m)
+    .map(flat)
+    .filter((c) => c.includes("#178"));
+  const text = checks.join(" ");
+  assert.doesNotMatch(text, /no questions yet/i);
+  assert.match(text, /both headings[^.]*saved|saved[^.]*both headings|"Continue"[^.]*both headings/i);
+});
