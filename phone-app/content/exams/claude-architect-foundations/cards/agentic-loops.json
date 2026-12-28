@@ -1,0 +1,35 @@
+{
+  "skill": "agentic-loops",
+  "cards": [
+    {
+      "id": "agentic-loops-c001",
+      "front": "In a Messages API agentic loop with client tools, which stop_reason continues the loop, and when does it end?",
+      "back": "Continue while stop_reason is \"tool_use\": run the requested tools and send the results back.\n\nLeave the loop on any other value, such as \"end_turn\", \"max_tokens\", \"stop_sequence\" or \"refusal\", and handle it: not every exit means the work is finished.",
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works"
+    },
+    {
+      "id": "agentic-loops-c002",
+      "front": "Your code has run the tools Claude asked for. What must the next API request contain, so that Claude can reason about the results?",
+      "back": "The earlier messages, then Claude's assistant turn with its tool_use blocks, then a user message with a tool_result block for each call, matched by tool_use_id.\n\nThe result blocks come first in that user message; any text goes after them.",
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    },
+    {
+      "id": "agentic-loops-c003",
+      "front": "Why is the presence of text in Claude's response a poor test that an agent's task is finished?",
+      "back": "One response can contain text, tool calls, or both. A sentence such as \"Now I will check the file\" may come together with a tool request.\n\nDecide from the structured signal: tool calls or stop_reason \"tool_use\" mean there is more to do. Do not parse the wording.",
+      "source": "https://code.claude.com/docs/en/agent-sdk/agent-loop"
+    },
+    {
+      "id": "agentic-loops-c004",
+      "front": "What is the role of maxTurns in an Agent SDK loop, and what happens when a run hits it?",
+      "back": "It is a safety limit, not the normal way to finish: the loop normally ends when Claude answers without tool calls.\n\nAt the limit you get a ResultMessage with subtype error_max_turns and no final answer. With no limit set, open-ended prompts can run long.",
+      "source": "https://code.claude.com/docs/en/agent-sdk/agent-loop"
+    },
+    {
+      "id": "agentic-loops-c005",
+      "front": "What separates an agent from a workflow in Anthropic's description of agentic systems?",
+      "back": "In a workflow, LLMs and tools are orchestrated through predefined code paths.\n\nIn an agent, the LLM directs its own process and tool use, choosing the next step from what it has just learned.\n\nUse fixed paths for predictable tasks, an agent when the steps cannot be known in advance.",
+      "source": "https://www.anthropic.com/research/building-effective-agents"
+    }
+  ]
+}

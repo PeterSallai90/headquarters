@@ -1,0 +1,35 @@
+{
+  "skill": "agent-sdk-hooks",
+  "cards": [
+    {
+      "id": "agent-sdk-hooks-c001",
+      "front": "When do you use a PreToolUse hook and when a PostToolUse hook?",
+      "back": "PreToolUse runs before the tool: inspect, change or block the outgoing call, for example to enforce a policy.\n\nPostToolUse runs after a successful call: log it, add context, or transform the result before Claude processes it.",
+      "source": "https://code.claude.com/docs/en/agent-sdk/hooks"
+    },
+    {
+      "id": "agent-sdk-hooks-c002",
+      "front": "MCP tools return dates as Unix timestamps and as ISO 8601 text. How can a hook give Claude one format?",
+      "back": "Use a PostToolUse hook that converts the result and returns it in updatedToolOutput, which replaces the output before Claude sees it.\n\nadditionalContext is different: it only appends information and leaves the original data in place.",
+      "source": "https://code.claude.com/docs/en/agent-sdk/hooks"
+    },
+    {
+      "id": "agent-sdk-hooks-c003",
+      "front": "In a PreToolUse hook that blocks a refund, how do permissionDecisionReason and systemMessage differ?",
+      "back": "Both sit beside permissionDecision \"deny\" but address different readers.\n\npermissionDecisionReason tells the model why, so it can change course, for example by escalating to a person.\n\nsystemMessage is shown to the user, not to the model.",
+      "source": "https://code.claude.com/docs/en/agent-sdk/hooks"
+    },
+    {
+      "id": "agent-sdk-hooks-c004",
+      "front": "Why is a PostToolUse hook the wrong place to stop a forbidden payment?",
+      "back": "The tool has already run when PostToolUse fires, so the payment has happened. The hook can only react to the result.\n\nBlock the call beforehand with a PreToolUse hook that returns permissionDecision \"deny\".",
+      "source": "https://code.claude.com/docs/en/agent-sdk/hooks"
+    },
+    {
+      "id": "agent-sdk-hooks-c005",
+      "front": "A hook should act only on refunds above 500 dollars. Can its matcher express that?",
+      "back": "No. For tool hooks the matcher filters by tool name only, not by arguments.\n\nMatch the refund tool, then read the amount from tool_input inside the callback. Return a deny when it is above the limit and an empty object otherwise.",
+      "source": "https://code.claude.com/docs/en/agent-sdk/hooks"
+    }
+  ]
+}

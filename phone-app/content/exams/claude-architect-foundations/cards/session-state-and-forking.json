@@ -1,0 +1,35 @@
+{
+  "skill": "session-state-and-forking",
+  "cards": [
+    {
+      "id": "session-state-and-forking-c001",
+      "front": "In the Agent SDK, what is the difference between continue and resume?",
+      "back": "continue picks up the most recent session in the current directory, so you track no ID.\n\nresume takes a specific session ID. Use it when there are several sessions, such as one per user, or the one you want is not the latest.",
+      "source": "https://code.claude.com/docs/en/agent-sdk/sessions"
+    },
+    {
+      "id": "session-state-and-forking-c002",
+      "front": "How do you give a Claude Code CLI session a name and return to it days later?",
+      "back": "Name it when you start with --name (or -n), or during the session with /rename.\n\nReturn with claude --resume <name>, or /resume <name> from inside a session. claude --continue only reopens the most recent session in the directory.",
+      "source": "https://code.claude.com/docs/en/sessions"
+    },
+    {
+      "id": "session-state-and-forking-c003",
+      "front": "From one codebase analysis you want to try two refactoring approaches without mixing their histories. What do you use in the Agent SDK?",
+      "back": "Resume the analysis session with fork_session (Python) or forkSession (TypeScript) set to true, once for each approach.\n\nEach fork starts with a copy of the history and gets its own session ID. The original stays unchanged.",
+      "source": "https://code.claude.com/docs/en/agent-sdk/sessions"
+    },
+    {
+      "id": "session-state-and-forking-c004",
+      "front": "Two forked sessions edit files in the same working directory. Are the edits isolated from each other?",
+      "back": "No. Forking branches the conversation history, not the filesystem. Edits made by one fork are real and visible to the other.\n\nTo try file changes side by side, separate the files as well, for example with separate git worktrees. File checkpointing can revert changes.",
+      "source": "https://code.claude.com/docs/en/agent-sdk/sessions"
+    },
+    {
+      "id": "session-state-and-forking-c005",
+      "front": "Files changed since an agent analyzed them. Resume the old session or start a new one?",
+      "back": "A session keeps the conversation, including old tool results, not the current state of the files.\n\nIf most of it still holds, resume and name the changed files so they are read again. If it is largely stale, start fresh and pass a summary of findings and decisions into the prompt.",
+      "source": "https://code.claude.com/docs/en/agent-sdk/sessions"
+    }
+  ]
+}

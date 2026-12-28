@@ -1,0 +1,35 @@
+{
+  "skill": "workflow-enforcement-and-handoff",
+  "cards": [
+    {
+      "id": "workflow-enforcement-and-handoff-c001",
+      "front": "A support agent must never call process_refund before get_customer has returned a verified ID. How do you enforce this order in code?",
+      "back": "With a prerequisite gate: a PreToolUse hook on process_refund that returns permissionDecision \"deny\" while no verified customer ID has been recorded.\n\nPut a reason in permissionDecisionReason, so Claude learns that it must verify the customer first.",
+      "source": "https://code.claude.com/docs/en/agent-sdk/hooks"
+    },
+    {
+      "id": "workflow-enforcement-and-handoff-c002",
+      "front": "Why is a system prompt instruction such as \"always verify identity first\" not enough for a rule that has no exceptions?",
+      "back": "Claude reads the instruction and decides what to do with it. It usually follows it, but nothing guarantees that.\n\nA rule that must always hold belongs in something the harness executes, such as a hook or a deny rule. Keep prompts for guidance that needs judgment.",
+      "source": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "id": "workflow-enforcement-and-handoff-c003",
+      "front": "One customer message raises three separate problems. How can the work be structured before replying?",
+      "back": "Split the message into distinct items, investigate the independent ones in parallel, each with the shared customer context, then combine the findings into one consistent reply.\n\nThis is the sectioning form of parallelization: each concern gets focused attention.",
+      "source": "https://www.anthropic.com/research/building-effective-agents"
+    },
+    {
+      "id": "workflow-enforcement-and-handoff-c004",
+      "front": "In a prompt chain, what is a gate between two steps for?",
+      "back": "It is a programmatic check of one step's output before the next step starts, to make sure the process is still on track.\n\nFor example, verify that an outline meets the criteria before the document is written from it. If the check fails, the chain does not simply continue.",
+      "source": "https://www.anthropic.com/research/building-effective-agents"
+    },
+    {
+      "id": "workflow-enforcement-and-handoff-c005",
+      "front": "A permission check sits in the canUseTool callback, yet a tool listed in allowedTools runs without it. Where should a check that must always run go?",
+      "back": "In a PreToolUse hook. Calls approved by an allow rule, acceptEdits or bypassPermissions never reach canUseTool.\n\nHooks run first, also for approved calls, and a hook's deny applies even in bypassPermissions mode.",
+      "source": "https://code.claude.com/docs/en/agent-sdk/permissions"
+    }
+  ]
+}

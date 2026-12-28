@@ -1,0 +1,35 @@
+{
+  "skill": "subagent-invocation-and-context",
+  "cards": [
+    {
+      "id": "subagent-invocation-and-context-c001",
+      "front": "Which Agent SDK tool spawns subagents, and why does older material call it something else?",
+      "back": "The Agent tool. It was called Task before Claude Code version 2.1.63; the system:init tools list still says Task, so code that detects calls should match both names.\n\nThe SDK examples add Agent to allowedTools. That list auto-approves tools; it does not limit what exists.",
+      "source": "https://code.claude.com/docs/en/agent-sdk/subagents"
+    },
+    {
+      "id": "subagent-invocation-and-context-c002",
+      "front": "A synthesis subagent must work from the results of two earlier subagents. How does it get them?",
+      "back": "Write them into the Agent tool's prompt. A normal (non-fork) subagent gets its own system prompt and that prompt string, not the parent's conversation or system prompt, and not what sibling agents saw.\n\nInclude the findings, file paths, errors and decisions it needs.",
+      "source": "https://code.claude.com/docs/en/agent-sdk/subagents"
+    },
+    {
+      "id": "subagent-invocation-and-context-c003",
+      "front": "Which two fields are required in an Agent SDK AgentDefinition, and what happens if you leave out tools?",
+      "back": "description: tells Claude when to use this subagent. prompt: the subagent's system prompt.\n\nWithout tools, it inherits every tool available to subagents. List only what it needs, for example Read, Grep and Glob for a reviewer that must not edit.",
+      "source": "https://code.claude.com/docs/en/agent-sdk/subagents"
+    },
+    {
+      "id": "subagent-invocation-and-context-c004",
+      "front": "How does a coordinator make several independent subagents run at the same time instead of one after another?",
+      "back": "It requests them together: several Agent tool calls in one response, rather than one call, waiting for its result, then the next.\n\nIndependent tasks then take about as long as the slowest one. Tasks that depend on an earlier result must still wait for it.",
+      "source": "https://code.claude.com/docs/en/agent-sdk/subagents"
+    },
+    {
+      "id": "subagent-invocation-and-context-c005",
+      "front": "Should a coordinator's delegation prompt give a subagent a fixed list of steps or a goal with quality criteria, when the research path is unknown?",
+      "back": "A goal and quality criteria, with scope and output format. Good heuristics, such as how to judge sources or when to go deep or broad, work better than rigid rules.\n\nA step-by-step script leaves the subagent unable to adapt to what it finds.",
+      "source": "https://www.anthropic.com/research/multi-agent-research-system"
+    }
+  ]
+}
