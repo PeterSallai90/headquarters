@@ -1,0 +1,62 @@
+{
+  "skill": "tool-distribution-and-choice",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "tool-distribution-and-choice-q101",
+      "scenario": "A car-sharing agent has a hold_vehicle tool that returns a hold ID and a charge_deposit tool that needs that ID. Claude sometimes requests both in one response and makes up the ID for the second call. Tool choice is left on auto, and some turns need no tool at all. Your code runs the calls. What request setting fixes this most directly?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Set tool_choice to any so that Claude must call a tool in every turn.",
+          "correct": false,
+          "reason": "Right when a reply without a tool call is the problem. It would break the turns that need none and still allow two calls."
+        },
+        {
+          "text": "Set disable_parallel_tool_use to true inside the tool_choice object.",
+          "correct": true,
+          "reason": "With auto, Claude then makes at most one call per response, so the hold result exists before the charge is requested."
+        },
+        {
+          "text": "Force hold_vehicle through tool_choice on each request of the conversation.",
+          "correct": false,
+          "reason": "Right for making one tool run first on a model that accepts forcing. Kept on every request it would never let the charge happen."
+        },
+        {
+          "text": "Set strict to true on both tool definitions to check their inputs.",
+          "correct": false,
+          "reason": "Right when arguments break the schema. A made-up ID is a well-formed string."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use"
+    },
+    {
+      "id": "tool-distribution-and-choice-q102",
+      "scenario": "After a long tool-using session, a travel agency's application sends one last request asking Claude to summarise the itinerary for the client. Claude sometimes runs another flight search instead of writing. The application keeps the same tool definitions in every request so that their cached prefix stays valid. What should the application set for this request?",
+      "select": 1,
+      "options": [
+        {
+          "text": "tool_choice set to auto, with disable_parallel_tool_use set to true.",
+          "correct": false,
+          "reason": "Right for limiting a turn to one call at most. A search can still happen."
+        },
+        {
+          "text": "tool_choice set to none, leaving the tool definitions in place.",
+          "correct": true,
+          "reason": "With none, Claude cannot call tools, so the reply to this request is written text."
+        },
+        {
+          "text": "tool_choice set to any, together with a new write_summary tool.",
+          "correct": false,
+          "reason": "Adding a tool changes the definitions and breaks the cache, and Claude could still pick the search tool."
+        },
+        {
+          "text": "An empty tools list, so that no search tool is offered this turn.",
+          "correct": false,
+          "reason": "Changing the tool definitions invalidates the whole prompt cache, which the application is set up to keep."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+    }
+  ]
+}

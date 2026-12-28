@@ -1,0 +1,67 @@
+{
+  "skill": "plan-mode-or-direct-execution",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "plan-mode-or-direct-execution-q201",
+      "scenario": "A developer asked Claude Code for what looked like a small change to a parking app: return the fee in cents. After three edits, Claude reports that about thirty callers in billing, receipts and reporting depend on the old value, and that they could be converted at once or served by a second function for a while. What should the developer do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Stop, switch to plan mode and agree on a design before more edits.",
+          "correct": true,
+          "reason": "The task now spans many files and has two valid routes. Planning before going on avoids costly rework."
+        },
+        {
+          "text": "Let Claude finish, then review the whole diff and correct it.",
+          "correct": false,
+          "reason": "Right for a change with one obvious route; here Claude would pick the design for thirty callers without agreement."
+        },
+        {
+          "text": "Rewind, then repeat the request and name each file to change.",
+          "correct": false,
+          "reason": "Right if the route were settled and only the file list was missing; the choice between two designs is still open."
+        },
+        {
+          "text": "Send an Explore subagent to find all the callers, then carry on.",
+          "correct": false,
+          "reason": "Right if the callers were unknown; Claude has already found them, and the open point is the design."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/costs"
+    },
+    {
+      "id": "plan-mode-or-direct-execution-q202",
+      "scenario": "A web shop's developer has five tickets for Claude Code. Crash: checkout fails on an empty coupon, and the stack trace names the function. Receipts: send them by text message too, from orders, refunds or returns, through a provider not yet picked. Tax: one country's rate constant changed. Servers: add a second web server; logins and carts now live in the first one's memory. Postcode: apply a given pattern in the address validator. Which two should start in plan mode?",
+      "select": 2,
+      "options": [
+        {
+          "text": "The crash ticket.",
+          "correct": false,
+          "reason": "The stack trace gives the place and the symptom the cause, so the fix can be made directly, even though checkout matters."
+        },
+        {
+          "text": "The receipts ticket.",
+          "correct": true,
+          "reason": "A new provider and several senders leave the design open, which is worth exploring and agreeing before edits."
+        },
+        {
+          "text": "The tax ticket.",
+          "correct": false,
+          "reason": "A change to one known constant is well scoped."
+        },
+        {
+          "text": "The servers ticket.",
+          "correct": true,
+          "reason": "Logins and carts must move to a shared place, a change to the architecture with more than one way to do it."
+        },
+        {
+          "text": "The postcode ticket.",
+          "correct": false,
+          "reason": "Applying a given pattern in one validator needs no plan."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/costs"
+    }
+  ]
+}

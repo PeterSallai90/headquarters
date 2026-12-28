@@ -1,0 +1,62 @@
+{
+  "skill": "claude-code-in-ci-cd",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "claude-code-in-ci-cd-q201",
+      "scenario": "A review step runs claude -p with --bare, because the team does not want the repository's hooks or MCP servers to run in the pipeline. Its reviews ignore the coding conventions that developers' sessions follow, which are written in the project's CLAUDE.md. What is the best change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Pass the conventions file to the run with --append-system-prompt-file.",
+          "correct": true,
+          "reason": "Bare mode skips CLAUDE.md, and this flag hands the text to the run while hooks and MCP servers stay unloaded."
+        },
+        {
+          "text": "Remove the --bare flag from the command in the review step.",
+          "correct": false,
+          "reason": "This would load CLAUDE.md, but also the hooks and MCP servers the team wants kept out."
+        },
+        {
+          "text": "Move the conventions into a REVIEW.md file at the repository root.",
+          "correct": false,
+          "reason": "REVIEW.md tailors Code Review and /code-review; a plain claude -p prompt is neither of these."
+        },
+        {
+          "text": "Pass the project's settings file to the run with --settings.",
+          "correct": false,
+          "reason": "Right for permission rules and other settings; the conventions are not in a settings file."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/headless"
+    },
+    {
+      "id": "claude-code-in-ci-cd-q202",
+      "scenario": "On a shared build machine, several jobs run at once in the same directory. A job's first claude -p step reads many files to find why a build broke and returns a short summary. Its second step, which writes the fix, starts from nothing and reads everything again. It needs the detail the first step saw. What should the job do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Capture the first step's session ID and pass it to --resume.",
+          "correct": true,
+          "reason": "The second step continues that exact conversation, with the files already read, whatever other jobs are running."
+        },
+        {
+          "text": "Start the second step with --continue in the same directory.",
+          "correct": false,
+          "reason": "Right when only one run uses the directory; here the most recent conversation may belong to another job."
+        },
+        {
+          "text": "Pass the first step's JSON result into the second step's prompt.",
+          "correct": false,
+          "reason": "Right if the summary were enough; the fix needs detail the summary leaves out."
+        },
+        {
+          "text": "Have the first step write its summary into the project's CLAUDE.md.",
+          "correct": false,
+          "reason": "CLAUDE.md is for standing project instructions, and parallel jobs would mix their notes in it."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/headless"
+    }
+  ]
+}

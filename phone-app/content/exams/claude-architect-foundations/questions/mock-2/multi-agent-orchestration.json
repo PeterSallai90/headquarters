@@ -1,0 +1,95 @@
+{
+  "skill": "multi-agent-orchestration",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "multi-agent-orchestration-q201",
+      "scenario": "A consultancy's research subagents send findings and requests straight to one another through a message queue. When a report is wrong, nobody can tell who passed what, and each subagent handles a failed peer in its own way. Their tools and context must stay separate. The owner wants one place to watch and handle all of this. What should you do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Have each subagent log the messages that it sends and receives to a file.",
+          "correct": false,
+          "reason": "Right for tracing alone. Failures would still be handled in several different ways."
+        },
+        {
+          "text": "Let the subagents post their findings to one shared file that all can read.",
+          "correct": false,
+          "reason": "Right for handing over large outputs. Nobody would decide what each needs or act on failures."
+        },
+        {
+          "text": "Route each exchange between subagents through the coordinator agent.",
+          "correct": true,
+          "reason": "One hub sees all traffic, handles errors in one way and controls what is passed on; the exam guide recommends it."
+        },
+        {
+          "text": "Merge the subagents into one agent that holds all their tools and data.",
+          "correct": false,
+          "reason": "Right when the work is tightly coupled. The tools and context must stay separate here."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/multi-agent-research-system"
+    },
+    {
+      "id": "multi-agent-orchestration-q202",
+      "scenario": "A patent research run uses many subagents over about forty minutes. Each call is already retried with growing delays, yet a server fault near the end still stops some runs. Such a run then begins again from nothing, which doubles cost and keeps the lawyers waiting. Every part of the search must be in the final report. What should you build?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A second copy of each subagent that takes over if the first one fails.",
+          "correct": false,
+          "reason": "Right where a fast answer is worth doubled cost. A fault in the service can hit both copies."
+        },
+        {
+          "text": "A rule that the coordinator writes the report from what it has so far.",
+          "correct": false,
+          "reason": "Right when a partial answer with stated gaps is acceptable. Every part is required here."
+        },
+        {
+          "text": "Saved checkpoints from which the run resumes after a failure occurs.",
+          "correct": true,
+          "reason": "Finished work is kept, so only what was in progress is done again."
+        },
+        {
+          "text": "A schedule that runs the subagents one after another instead of together.",
+          "correct": false,
+          "reason": "Right for easing a rate limit by lowering the request rate. Faults would still come, and a stopped run would start again."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/multi-agent-research-system"
+    },
+    {
+      "id": "multi-agent-orchestration-q203",
+      "scenario": "A relocation firm tests a multi-agent system that books movers, updates records and sends confirmations over many turns. The test compares each run's tool calls with one recorded sequence, and fails many runs that did the job correctly by another route. Which two checks should replace it? (Select two.)",
+      "select": 2,
+      "options": [
+        {
+          "text": "Whether the records and bookings end in the state the case calls for.",
+          "correct": true,
+          "reason": "Judging the end state accepts any route that delivers the right outcome."
+        },
+        {
+          "text": "Whether the tool calls match any one of several recorded sequences.",
+          "correct": false,
+          "reason": "Right where only a few routes are allowed. These runs can vary in ways no list covers."
+        },
+        {
+          "text": "Whether the run used the same number of subagents as the recorded one.",
+          "correct": false,
+          "reason": "Right for watching cost. The number of subagents does not show that the job was done."
+        },
+        {
+          "text": "Whether set milestones, such as a confirmed slot, were reached on the way.",
+          "correct": true,
+          "reason": "Checkpoints verify important state changes without fixing each step between them."
+        },
+        {
+          "text": "Whether each tool call, judged alone and turn by turn, looks sensible.",
+          "correct": false,
+          "reason": "Right for finding a faulty tool choice. Sensible single calls can still leave the move unbooked."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/multi-agent-research-system"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "skill": "provenance-and-uncertainty",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "provenance-and-uncertainty-q201",
+      "scenario": "A tourism board's research system reports that two respected studies disagree about yearly visitor numbers. Staff find that one counted a year before a new ferry opened and the other a year after. Subagents return each claim with its source and excerpt, and nothing about time. What should change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Report both figures side by side, each one naming its source.",
+          "correct": false,
+          "reason": "Right for a true conflict over the same period; here it would still present a change over time as a disagreement."
+        },
+        {
+          "text": "Split the report into established and contested findings.",
+          "correct": false,
+          "reason": "Right when sources really dispute a point; these figures describe different years."
+        },
+        {
+          "text": "Require each finding to carry its publication or collection date.",
+          "correct": true,
+          "reason": "With dates attached, later steps can read the two numbers as a change over time; the exam guide recommends requiring them."
+        },
+        {
+          "text": "Require each claim to keep its source and excerpt at every step.",
+          "correct": false,
+          "reason": "Right if claims lost their origin on the way; source and excerpt already arrive."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "provenance-and-uncertainty-q202",
+      "scenario": "A market research report on electric delivery vans states every finding in the same confident voice. Several studies back most of them, but a few are questioned by other analysts. A client has just spent money on one of those. Each claim already carries its source and date, and no rival figures are involved. What should change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Require each finding to carry its publication or collection date.",
+          "correct": false,
+          "reason": "Right if findings from different times were confused; the claims arrive dated."
+        },
+        {
+          "text": "Require each claim to keep its source and excerpt at every step.",
+          "correct": false,
+          "reason": "Right if claims lost their origin on the way; each already carries its source."
+        },
+        {
+          "text": "Report both figures side by side, each one naming its source.",
+          "correct": false,
+          "reason": "Right for two values of one quantity; here the question is whether some claims hold at all."
+        },
+        {
+          "text": "Split the report into established and contested findings.",
+          "correct": true,
+          "reason": "Readers can then tell what is well supported from what is disputed; the exam guide advises keeping the two apart."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/multi-agent-research-system"
+    }
+  ]
+}

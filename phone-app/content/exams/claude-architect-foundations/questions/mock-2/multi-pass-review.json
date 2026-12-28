@@ -1,0 +1,67 @@
+{
+  "skill": "multi-pass-review",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "multi-pass-review-q201",
+      "scenario": "An independent instance reviews each change to a payroll tool, and developers act on every suggestion. The code now carries extra layers and tests for cases that cannot happen. The suggestions are factually sound, and now and then one exposes a missed requirement that matters. What should change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Add a verification pass that rates confidence in each suggestion.",
+          "correct": false,
+          "reason": "Right if suggestions were often mistaken; these are sound but unneeded, so confidence does not separate them."
+        },
+        {
+          "text": "Run the review three times and keep what at least two runs raise.",
+          "correct": false,
+          "reason": "Right for cutting one-off noise; optional improvements recur, and a real gap seen once would be lost."
+        },
+        {
+          "text": "Move the review back into the session that wrote the change.",
+          "correct": false,
+          "reason": "Right for a quick self-check; it loses the independent view that finds the missed requirements."
+        },
+        {
+          "text": "Limit the reviewer to gaps in correctness or stated requirements.",
+          "correct": true,
+          "reason": "A reviewer asked to find problems tends to find something; narrowing what counts keeps the real gaps and drops the padding."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "id": "multi-pass-review-q202",
+      "scenario": "The session that drafted thirty lift maintenance manuals is now checking them one after another. It passes steps that rest on assumptions it made while drafting. It has also missed that two manuals give different torque limits for the same brake, since it judges one manual at a time. Which two changes help most?",
+      "select": 2,
+      "options": [
+        {
+          "text": "Check each manual in a new instance that did not draft it.",
+          "correct": true,
+          "reason": "A reviewer without the drafting history does not take the drafter's assumptions for granted."
+        },
+        {
+          "text": "Ask the drafting session to reread each one with extended thinking.",
+          "correct": false,
+          "reason": "Right for working harder on a hard point; the session keeps the same assumptions, and the exam guide rates an independent reviewer higher."
+        },
+        {
+          "text": "Add a pass that compares terms and limit values across manuals.",
+          "correct": true,
+          "reason": "Mismatches between documents only show when they are looked at together; the exam guide recommends a separate cross-document pass."
+        },
+        {
+          "text": "Run the drafting session's check three times and pool the results.",
+          "correct": false,
+          "reason": "Right for faults noticed only by chance; every run shares the drafting assumptions and still reads one manual at a time."
+        },
+        {
+          "text": "Have the check state a confidence level beside every finding.",
+          "correct": false,
+          "reason": "Right for routing many findings to people; the problem is what is never found."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/best-practices"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "skill": "multi-agent-orchestration",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "multi-agent-orchestration-q101",
+      "scenario": "A travel insurer's research assistant sends every question through search, policy analysis, synthesis and report subagents. Each has a clearly bounded job, and their outputs are short. Staff complain that a one-line question, such as whether a named country is covered, takes four minutes, the same as a market study. What should you change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Give each subagent its own search scope, with clear boundaries.",
+          "correct": false,
+          "reason": "Right when subagents repeat each other's work. Each job is bounded already."
+        },
+        {
+          "text": "Have the coordinator choose which subagents each request needs.",
+          "correct": true,
+          "reason": "The coordinator can scale the effort to the question, using one subagent or none for a simple fact."
+        },
+        {
+          "text": "Have the subagents save results to files and return references.",
+          "correct": false,
+          "reason": "Right when large outputs get garbled or fill the coordinator. The outputs here are short."
+        },
+        {
+          "text": "Have the coordinator check the synthesis for gaps and delegate again.",
+          "correct": false,
+          "reason": "Right when reports come out with holes. It adds rounds to a system that is already too slow for simple questions."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/multi-agent-research-system"
+    },
+    {
+      "id": "multi-agent-orchestration-q102",
+      "scenario": "A foundation's coordinator splits each grant topic into areas, gives every area to its own search subagent and runs one synthesis. The areas are complete and do not overlap. Still, the finished reviews often leave sub-questions unanswered, which becomes visible only when the combined draft is read. The coordinator publishes that draft as it is. What should you change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Have the coordinator check the synthesis for gaps and delegate again.",
+          "correct": true,
+          "reason": "The coordinator judges whether the draft is sufficient, sends targeted follow-up tasks and synthesizes again."
+        },
+        {
+          "text": "Have the subagents save results to files and return references.",
+          "correct": false,
+          "reason": "Right when text is lost between stages. The missing answers were never researched."
+        },
+        {
+          "text": "Have the coordinator choose which subagents each request needs.",
+          "correct": false,
+          "reason": "Right when some requests do not need every subagent. Every area of a grant topic is needed here."
+        },
+        {
+          "text": "Give each subagent its own search scope, with clear boundaries.",
+          "correct": false,
+          "reason": "Right when areas overlap or are missed. The areas are complete and separate already."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/multi-agent-research-system"
+    }
+  ]
+}

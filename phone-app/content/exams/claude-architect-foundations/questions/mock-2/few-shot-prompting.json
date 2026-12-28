@@ -1,0 +1,67 @@
+{
+  "skill": "few-shot-prompting",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "few-shot-prompting-q201",
+      "scenario": "A moderation prompt for a school forum has five examples, each a post with its verdict. Posts that resemble an example are judged well. New kinds of borderline posts are often judged by surface likeness, such as removing a history question because it mentions a weapon. The team can explain each past verdict. What is the best change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Add to each example why that verdict was chosen over the other one.",
+          "correct": true,
+          "reason": "The reason shows what decides a case, which helps Claude judge new kinds of posts; the exam guide recommends this."
+        },
+        {
+          "text": "Add many more examples so that each new kind of post is included.",
+          "correct": false,
+          "reason": "Right if the kinds of posts were few and fixed; new ones keep appearing, and verdicts alone invite likeness matching."
+        },
+        {
+          "text": "Write a separate rule for every kind of post that was misjudged.",
+          "correct": false,
+          "reason": "Right for a small closed set of cases; rules added after each miss do not cover the next new kind."
+        },
+        {
+          "text": "Judge each post several times and keep the verdict that most runs give.",
+          "correct": false,
+          "reason": "Right when runs disagree by chance; a shared wrong reading of likeness wins the vote."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "few-shot-prompting-q202",
+      "scenario": "A recipe site extracts ingredients and oven temperature with a schema whose temperature may be null. Its two examples are neat recipes with tables and stated temperatures. Amounts like a knob of butter in running text are left out, and dishes that need no oven still get a temperature. Which two examples should be added?",
+      "select": 2,
+      "options": [
+        {
+          "text": "An example where an informal amount in running text is extracted.",
+          "correct": true,
+          "reason": "It shows that such wording counts as an amount and how to record it, a case the neat tables never show."
+        },
+        {
+          "text": "An example where a dish without an oven step has a null temperature.",
+          "correct": true,
+          "reason": "It shows that leaving the field null is the right answer when the recipe gives none."
+        },
+        {
+          "text": "An example where amounts in cups are converted into grams.",
+          "correct": false,
+          "reason": "Right if a unit conversion were required; the complaint is about amounts that are skipped."
+        },
+        {
+          "text": "An example where one page with two dishes yields two records.",
+          "correct": false,
+          "reason": "Right if dishes were being merged; nothing of that kind is reported."
+        },
+        {
+          "text": "An example where the cooking time is added up from several steps.",
+          "correct": false,
+          "reason": "Right if cooking time were extracted wrongly; it is not one of the problem fields."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "skill": "agentic-loops",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "agentic-loops-q201",
+      "scenario": "An IT help desk service runs three lookups in a fixed order in code (account, device, network) and then asks Claude for a reply. Many tickets need only one lookup. Others need the licence server, depending on what the account record shows, and so get wrong answers. How should the design change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Add the licence server lookup as a fourth step of the sequence in code.",
+          "correct": false,
+          "reason": "Right if each ticket needed it. Most would pay for lookups that they do not use."
+        },
+        {
+          "text": "Offer the lookups as tools and let Claude choose each next one in a loop.",
+          "correct": true,
+          "reason": "Claude can decide from each result what to check next, which a fixed order cannot."
+        },
+        {
+          "text": "Sort each ticket first and run one of several fixed sequences for its kind.",
+          "correct": false,
+          "reason": "Right when the kind of ticket settles the lookups. Here the need shows only in what a lookup returns."
+        },
+        {
+          "text": "Run all four lookups at once and then give Claude every result to use.",
+          "correct": false,
+          "reason": "Right when lookups are cheap and all relevant. Most tickets need one, and the rest is noise."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/building-effective-agents"
+    },
+    {
+      "id": "agentic-loops-q202",
+      "scenario": "A charity's donation assistant uses the SDK tool runner and must stay on the Messages API. A new rule says that each refund call must wait until a staff member has read its arguments and clicked approve. The tool functions are shared with a nightly batch job that has nobody at a screen, so they must stay as they are. What is the smallest change that meets the rule?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Wait for the staff member's click inside the refund tool's own function.",
+          "correct": false,
+          "reason": "Right when the function serves only this assistant. It is shared with the batch job and must stay as it is."
+        },
+        {
+          "text": "Move to the Agent SDK and decide on refunds in its canUseTool callback.",
+          "correct": false,
+          "reason": "Right for an agent built on the Agent SDK. This assistant must stay on the Messages API."
+        },
+        {
+          "text": "Force an approval tool with tool_choice at the start of each conversation.",
+          "correct": false,
+          "reason": "Right on a model that accepts it when one tool must come first. The approval must precede each refund, not the conversation."
+        },
+        {
+          "text": "Replace the runner with your own loop that pauses before a refund call.",
+          "correct": true,
+          "reason": "The documentation advises a manual loop when you need human approval or conditional execution."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-runner"
+    }
+  ]
+}

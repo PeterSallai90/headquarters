@@ -1,0 +1,90 @@
+{
+  "skill": "tool-distribution-and-choice",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "tool-distribution-and-choice-q201",
+      "scenario": "An insurer's intake application runs on a model that accepts forced tool use. In each new claim, extract_claim_header must run before anything else, because later tools read what it saves. With all six tools offered on auto and a clear prompt, Claude sometimes starts with a policy lookup or a plain text question. What should the first request do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Force one named tool with tool_choice, then switch back to auto.",
+          "correct": true,
+          "reason": "Forcing the named tool guarantees that it is the first call; later turns return to auto, where Claude chooses freely."
+        },
+        {
+          "text": "Set tool_choice to any, so a tool call is made but Claude picks it.",
+          "correct": false,
+          "reason": "Right when any of several tools is acceptable. Here Claude could still start with the policy lookup."
+        },
+        {
+          "text": "Keep tool_choice on auto and state the rule in the system prompt.",
+          "correct": false,
+          "reason": "Right when an occasional other start is tolerable. A clear prompt has already proved insufficient."
+        },
+        {
+          "text": "Send just one tool in the request and keep tool_choice on auto.",
+          "correct": false,
+          "reason": "It limits the choice but does not guarantee a call: with auto, Claude can still reply in plain text."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+    },
+    {
+      "id": "tool-distribution-and-choice-q202",
+      "scenario": "A warehouse voice system, on a model that accepts forced tool use, turns each spoken command into exactly one of four actions: move, count, report damage or ask_worker. Free text is useless, because a scanner cannot read it aloud. Claude sometimes answers in prose. Which action fits varies from command to command. What should every request do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Force one named tool with tool_choice, then switch back to auto.",
+          "correct": false,
+          "reason": "Right when one particular tool must run first. Here the right action differs by command."
+        },
+        {
+          "text": "Set tool_choice to any, so a tool call is made but Claude picks it.",
+          "correct": true,
+          "reason": "With any, every response is a tool call and Claude still selects whichever of the four fits."
+        },
+        {
+          "text": "Keep tool_choice on auto and state the rule in the system prompt.",
+          "correct": false,
+          "reason": "Right where prose is sometimes acceptable. A prompt rule does not guarantee a call."
+        },
+        {
+          "text": "Send just one tool in the request and keep tool_choice on auto.",
+          "correct": false,
+          "reason": "Offering one tool limits which action is possible, and auto still allows a prose reply."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+    },
+    {
+      "id": "tool-distribution-and-choice-q203",
+      "scenario": "In an Agent SDK application, a research subagent should be able to use whatever tools the main agent has, including tools from servers that are connected later, with one exception: nothing from the \"payments\" MCP server. The main agent must keep using that server. How should the subagent be defined?",
+      "select": 1,
+      "options": [
+        {
+          "text": "List in its tools field every current tool apart from the payments ones.",
+          "correct": false,
+          "reason": "Right when the subagent should have a fixed set. Tools added later would be missing."
+        },
+        {
+          "text": "Put mcp__payments in the disallowedTools field of its definition.",
+          "correct": true,
+          "reason": "A server-level entry removes every tool of that server from this subagent, while it still inherits the rest."
+        },
+        {
+          "text": "Put mcp__payments in the disallowedTools option of the main query.",
+          "correct": false,
+          "reason": "Right for removing the server from the whole run. The main agent must keep it."
+        },
+        {
+          "text": "Leave the payments entry out of the allowedTools list of the query.",
+          "correct": false,
+          "reason": "allowedTools decides what runs without approval. It does not take tools away from a subagent."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/agent-sdk/subagents"
+    }
+  ]
+}

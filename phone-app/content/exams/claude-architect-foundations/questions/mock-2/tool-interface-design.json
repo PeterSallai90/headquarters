@@ -1,0 +1,67 @@
+{
+  "skill": "tool-interface-design",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "tool-interface-design-q201",
+      "scenario": "A property manager's agent has lookup_lease and search_faq. Both descriptions explain inputs, outputs and when to use each. The system prompt, written for an older model, says: \"Whenever a lease comes up, you MUST consult the lease records.\" The agent now looks up leases even for general questions such as how notice periods work. What should you change first?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Rename lookup_lease so that its name states it reads one tenant's record.",
+          "correct": false,
+          "reason": "Right when two tools overlap by name. These two are already clearly described, and the push comes from the prompt."
+        },
+        {
+          "text": "Change the system prompt to say when a lookup is needed.",
+          "correct": true,
+          "reason": "Forceful, keyword-based wording makes current models call tools too readily, and it can override good descriptions."
+        },
+        {
+          "text": "Add to the lookup_lease description that it is rarely needed.",
+          "correct": false,
+          "reason": "This would put the description against the prompt and blur a tool that is needed for real tenant questions."
+        },
+        {
+          "text": "Set tool_choice to none for any message that mentions notice periods.",
+          "correct": false,
+          "reason": "Right for a turn that must not use tools at all. A keyword filter would also block real questions about a tenant's own notice period."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "tool-interface-design-q202",
+      "scenario": "A water company's read_meter tool has the description \"Gets a meter.\" Logs show two faults: Claude often passes the customer's account number where the 14-character meter point code is required, and it calls the tool to send in a new reading, which the tool cannot do. A separate submit_reading tool exists. Which two additions to the description fix this? (Select two.)",
+      "select": 2,
+      "options": [
+        {
+          "text": "Say what the parameter stands for and the form that its value takes.",
+          "correct": true,
+          "reason": "A description should explain what each parameter means; here that separates the meter point code from the account number."
+        },
+        {
+          "text": "Say what the tool cannot do and which other tool to use for that.",
+          "correct": true,
+          "reason": "Boundaries and the better alternative tell Claude when the tool should not be used, so new readings go to submit_reading."
+        },
+        {
+          "text": "Say what the tool returns and what each of the returned fields means.",
+          "correct": false,
+          "reason": "Right when results are misread. Both faults happen before any result comes back."
+        },
+        {
+          "text": "List example customer requests that should lead to using this tool.",
+          "correct": false,
+          "reason": "Right when the tool is passed over. It is already being called, sometimes when it should not be."
+        },
+        {
+          "text": "Say how large a result can become and how to narrow down a request.",
+          "correct": false,
+          "reason": "Right when results flood the context. Neither fault concerns the size of a result."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+    }
+  ]
+}

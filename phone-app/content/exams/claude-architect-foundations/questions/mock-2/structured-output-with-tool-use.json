@@ -1,0 +1,62 @@
+{
+  "skill": "structured-output-with-tool-use",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "structured-output-with-tool-use-q201",
+      "scenario": "A booking agent for a ferry line calls the right tools at the right time, but now and then passes a passenger count as the word two or leaves out a required date, and the booking function fails. The descriptions already state the types. What should the team change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Set strict: true on each of the tool definitions in the request.",
+          "correct": true,
+          "reason": "Strict tool use constrains tool inputs to the schema, so types and required fields are enforced rather than described."
+        },
+        {
+          "text": "Ask for the tool by name in the message and check for the call.",
+          "correct": false,
+          "reason": "Right when a particular tool is not being called; here the right tools are called with bad arguments."
+        },
+        {
+          "text": "Set tool_choice to any on each request that needs a tool call.",
+          "correct": false,
+          "reason": "Right when the model answers in text instead of calling a tool; it already calls them, and this checks no argument."
+        },
+        {
+          "text": "Define the reply format as a JSON schema in output_config.format.",
+          "correct": false,
+          "reason": "Right when the final reply must have a fixed shape; it does not constrain the arguments of a tool call."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use"
+    },
+    {
+      "id": "structured-output-with-tool-use-q202",
+      "scenario": "A records service sends each scanned form to Claude and expects a call to its save_record tool, which writes to the database and returns a record number that Claude must quote in its reply. The arguments are correct when the call is made, but sometimes Claude only describes the form. The model in use rejects forced tool use with an error. What should the service do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Set strict: true on each of the tool definitions in the request.",
+          "correct": false,
+          "reason": "Right when arguments break the schema; here they are correct, and strictness does not make Claude call the tool."
+        },
+        {
+          "text": "Ask for the tool by name in the message and check for the call.",
+          "correct": true,
+          "reason": "With tool_choice on auto, asking for the tool by name steers Claude to it, and checking the response catches the cases where it is missing. The exam guide teaches forced choice, which this model rejects."
+        },
+        {
+          "text": "Set tool_choice to any on each request that needs a tool call.",
+          "correct": false,
+          "reason": "Right on a model that accepts forced tool use; this one returns an error."
+        },
+        {
+          "text": "Define the reply format as a JSON schema in output_config.format.",
+          "correct": false,
+          "reason": "This shapes the reply and calls no tool, so no record is written and no record number comes back."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+    }
+  ]
+}

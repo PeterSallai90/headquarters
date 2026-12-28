@@ -1,0 +1,62 @@
+{
+  "skill": "mcp-server-integration",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "mcp-server-integration-q201",
+      "scenario": "A language school's four developers all need the same course-database MCP server in one repository. Each has a personal access token, and security forbids tokens in version control. New hires should get the server setup by cloning. What should you do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Add it to .mcp.json and read the token from an environment variable.",
+          "correct": true,
+          "reason": "The shared file carries the server definition, and a variable reference expands to each developer's own token."
+        },
+        {
+          "text": "Add it with user scope on your own machine, outside the repository.",
+          "correct": false,
+          "reason": "Right for a personal tool used across your projects. New hires would not receive it by cloning."
+        },
+        {
+          "text": "Add it with local scope, which is the default, from this project.",
+          "correct": false,
+          "reason": "Right for a private or experimental setup. It is stored on one machine and is not shared."
+        },
+        {
+          "text": "Load it from your own file with --mcp-config at each start.",
+          "correct": false,
+          "reason": "Right for a one-off or scripted run. A file of your own does not reach new hires through the clone."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/mcp"
+    },
+    {
+      "id": "mcp-server-integration-q202",
+      "scenario": "A consultant has written a small MCP server that converts time zones and currencies, and wants it in every repository opened on their own laptop. The clients' repositories must not gain any new or changed files, and nobody else should get the server. It should be there when Claude Code is started as usual. What should the consultant do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Add it to .mcp.json and read the token from an environment variable.",
+          "correct": false,
+          "reason": "Right for sharing a server with everyone on one repository. It changes a client's files."
+        },
+        {
+          "text": "Add it with user scope on your own machine, outside the repository.",
+          "correct": true,
+          "reason": "User scope makes a server available in all of your projects while keeping it private."
+        },
+        {
+          "text": "Add it with local scope, which is the default, from this project.",
+          "correct": false,
+          "reason": "Right for one project only. The server would have to be added again in every repository."
+        },
+        {
+          "text": "Load it from your own file with --mcp-config at each start.",
+          "correct": false,
+          "reason": "Right for a single special run. The flag would be needed at every start."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/mcp"
+    }
+  ]
+}

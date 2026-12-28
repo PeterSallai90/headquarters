@@ -1,0 +1,67 @@
+{
+  "skill": "validation-and-retry-loops",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "validation-and-retry-loops-q201",
+      "scenario": "A food importer has Claude review product labels, and staff dismiss many of its findings. Each finding already records the label, the review criterion, a severity and a message. The team suspects that a few habits of phrasing on the labels cause most dismissals, but cannot count them. What is the most useful addition?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A field in which the reviewer states how confident it is.",
+          "correct": false,
+          "reason": "Right for deciding which findings a person sees first; a confidence level says nothing about which wording caused a dismissal."
+        },
+        {
+          "text": "A field for the text pattern that set off each of the findings.",
+          "correct": true,
+          "reason": "Dismissals can then be counted per trigger and the criterion rewritten where they cluster; the exam guide recommends such a detected_pattern field."
+        },
+        {
+          "text": "A field that quotes the label text on which the finding rests.",
+          "correct": false,
+          "reason": "Right for checking a single finding against its evidence; free quotations differ from label to label and do not group into kinds."
+        },
+        {
+          "text": "A check that returns each dismissed finding for a second try.",
+          "correct": false,
+          "reason": "Right when a finding breaks a rule that code can state; a dismissal is a judgement by staff, and retrying records no cause."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    },
+    {
+      "id": "validation-and-retry-loops-q202",
+      "scenario": "A firm extracts purchase invoices from emailed scans. Checks in code reject some records, and a nightly job can send a rejected record back with the scan and the error. The team wants to resend only the cases that another attempt is likely to fix. Which two qualify?",
+      "select": 2,
+      "options": [
+        {
+          "text": "A date read month first, though the invoice writes the day first.",
+          "correct": true,
+          "reason": "The information is on the page and the fault is one of reading; the exam guide expects a retry that names the error to fix such faults."
+        },
+        {
+          "text": "A total that differs from the lines because the supplier added wrongly.",
+          "correct": false,
+          "reason": "Another reading gives the same figures; this needs a flag and a person, or a corrected invoice."
+        },
+        {
+          "text": "A line's tax amount placed in the field meant for its net amount.",
+          "correct": true,
+          "reason": "The source holds what is needed, and the exam guide counts a misplaced value among the faults a retry with the error can fix."
+        },
+        {
+          "text": "An order number that appears only on a delivery note not sent in.",
+          "correct": false,
+          "reason": "The value is not in the input, so no attempt can find it; request the note instead."
+        },
+        {
+          "text": "A bank account number that sits under a stamp on the scanned page.",
+          "correct": false,
+          "reason": "The digits cannot be read from this input, and pushing for them invites a made-up number."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    }
+  ]
+}

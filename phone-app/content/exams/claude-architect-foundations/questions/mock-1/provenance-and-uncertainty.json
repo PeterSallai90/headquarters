@@ -1,0 +1,34 @@
+{
+  "skill": "provenance-and-uncertainty",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "provenance-and-uncertainty-q101",
+      "scenario": "A tenant advice service answers questions about uploaded leases in ordinary prose. It is instructed to quote the lease word for word, yet advisers still find quotes that have been slightly reworded. They need every quoted passage to come from the document itself. What should the team use?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A second instance that checks each quote against the lease.",
+          "correct": false,
+          "reason": "Right as an extra check where no built-in support exists; it is another model judgement, not a guarantee."
+        },
+        {
+          "text": "A structured output schema that pairs each claim with an excerpt.",
+          "correct": false,
+          "reason": "Right for machine-readable records; the excerpt is still written by the model and can drift."
+        },
+        {
+          "text": "Tagged word-for-word quotes, gathered before the answer is written.",
+          "correct": false,
+          "reason": "Right for grounding an answer; the model still types the quotes, and rewording already happens."
+        },
+        {
+          "text": "The Citations feature of the API, with the lease as a document.",
+          "correct": true,
+          "reason": "The API extracts the cited text from the supplied document, so the pointers are valid."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/citations"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "skill": "human-review-and-confidence",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "human-review-and-confidence-q201",
+      "scenario": "A surveyor's pipeline extracts forty fields per report, and Claude gives one confidence score per report. Reviewers then recheck all forty, while some high-scoring reports still hide one misread handwritten value. A labelled set is available, and a second extraction repeats the same misreadings. What should change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Ask for a score per field and set a cut-off for each field.",
+          "correct": true,
+          "reason": "Review can then go to the doubtful value itself; the exam guide advises field-level scores with cut-offs set on labelled data."
+        },
+        {
+          "text": "Set a new report-level cut-off by using the labelled reports.",
+          "correct": false,
+          "reason": "Right if wrong reports simply scored a little low; one doubtful field is averaged away, and reviewers would read far more."
+        },
+        {
+          "text": "Review a random sample of reports drawn within each report type.",
+          "correct": false,
+          "reason": "Right for measuring how often errors occur; it does not send the doubtful values to anyone."
+        },
+        {
+          "text": "Extract each report twice and review the fields that differ.",
+          "correct": false,
+          "reason": "Right for errors that vary between runs; these misreadings repeat."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    }
+  ]
+}

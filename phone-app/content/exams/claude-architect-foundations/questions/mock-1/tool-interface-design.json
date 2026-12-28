@@ -1,0 +1,90 @@
+{
+  "skill": "tool-interface-design",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "tool-interface-design-q101",
+      "scenario": "A museum's collections agent has one search tool over 90,000 object records. A broad request such as \"Dutch ceramics\" returns several thousand rows and fills the context before any reasoning happens. Curators' requests vary too much to fix the filters in advance, and narrow requests work well. The tool does one clear job and no other call follows it. What is the best change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Add a parameter that selects a short or a detailed response.",
+          "correct": false,
+          "reason": "Right when the amount of detail per record differs between tasks. The flood here comes from the number of rows, and a shorter form of thousands of rows is still very long."
+        },
+        {
+          "text": "Cap each response and state in it how to narrow the query.",
+          "correct": true,
+          "reason": "Truncation with sensible defaults, plus a hint toward filters and smaller searches, keeps context free and leaves narrow requests as they are."
+        },
+        {
+          "text": "Split the tool into narrower tools with defined outputs.",
+          "correct": false,
+          "reason": "The exam guide advises this when one tool covers distinct jobs. This search has one job, and each narrower tool could still return thousands of rows."
+        },
+        {
+          "text": "Replace the chain of calls with one tool that does the job.",
+          "correct": false,
+          "reason": "Right when a task needs several calls in sequence. No other call follows this search."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/writing-tools-for-agents"
+    },
+    {
+      "id": "tool-interface-design-q102",
+      "scenario": "A support team's agent reads email threads through one get_thread tool. Each result carries message text plus long sender, message and attachment IDs. Most tasks only summarise a thread. About one in five then replies to or forwards a particular message and needs those IDs. Threads are short, and the agent picks the right tool. What should you change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Add a parameter that selects a short or a detailed response.",
+          "correct": true,
+          "reason": "A response format setting lets the agent leave out IDs for summaries and ask for them when a follow-up call needs them."
+        },
+        {
+          "text": "Cap each response and state in it how to narrow the query.",
+          "correct": false,
+          "reason": "Right when a result is too large because of the number of items. These threads are short; the extra weight is detail per message."
+        },
+        {
+          "text": "Split the tool into narrower tools with defined outputs.",
+          "correct": false,
+          "reason": "The exam guide advises this when one tool covers distinct jobs. Reading a thread is one job, and two tools differing only in detail would overlap."
+        },
+        {
+          "text": "Replace the chain of calls with one tool that does the job.",
+          "correct": false,
+          "reason": "Right when the same calls always follow each other. Most requests stop after reading, and the next step differs when they do not."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/writing-tools-for-agents"
+    },
+    {
+      "id": "tool-interface-design-q103",
+      "scenario": "A freight broker's quoting tool takes a nested shipment object with pallet groups, a date range and country-specific postcode formats. Its description already explains each field over several paragraphs. Claude picks the tool correctly, but often nests the pallet groups wrongly and writes dates in the wrong shape. What should you add to the tool definition?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Further sentences on when to use the tool and when not to use it.",
+          "correct": false,
+          "reason": "Right when the tool is picked at the wrong moment. Selection is already correct here."
+        },
+        {
+          "text": "An input_examples field holding a few valid sample calls.",
+          "correct": true,
+          "reason": "The documentation suggests examples for nested objects and format-sensitive parameters, when descriptions alone leave the shape unclear."
+        },
+        {
+          "text": "A service prefix on the tool name, matching the other freight tools.",
+          "correct": false,
+          "reason": "Right when similar tools from several services get confused. The problem is in the arguments, not in the choice."
+        },
+        {
+          "text": "A response_format parameter offering a concise or a detailed reply.",
+          "correct": false,
+          "reason": "Right for controlling what comes back. The errors are in what goes in."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+    }
+  ]
+}

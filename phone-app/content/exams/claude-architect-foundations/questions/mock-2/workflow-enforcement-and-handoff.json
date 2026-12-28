@@ -1,0 +1,67 @@
+{
+  "skill": "workflow-enforcement-and-handoff",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "workflow-enforcement-and-handoff-q201",
+      "scenario": "A research lab runs an Agent SDK agent in bypassPermissions mode on a throwaway machine. One MCP server it uses also offers a delete_dataset tool that acts on the shared archive. The agent has no reason ever to call it, whatever the arguments, and allowedTools does not list it. The app's canUseTool callback approves whatever reaches it. What is the smallest change that stops such calls?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Return \"ask\" for each such call from a PreToolUse hook of the agent.",
+          "correct": false,
+          "reason": "Right when some calls may go ahead once a person approves them. Here none should, and asking for approval is not refusing."
+        },
+        {
+          "text": "Decide each such call in the canUseTool callback of the app.",
+          "correct": false,
+          "reason": "Right when a person must judge calls that reach the callback. In this mode calls are approved before it is asked."
+        },
+        {
+          "text": "Check the call's arguments in a PreToolUse hook of the agent.",
+          "correct": false,
+          "reason": "Right when some calls are fine and others not. Here none is, so there is nothing in the arguments to check."
+        },
+        {
+          "text": "Add the tool to disallowedTools in the options of the agent.",
+          "correct": true,
+          "reason": "A deny rule holds in every permission mode, bypassPermissions included."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/agent-sdk/permissions"
+    },
+    {
+      "id": "workflow-enforcement-and-handoff-q202",
+      "scenario": "A tool hire firm's agent must not release a machine unless the customer's operator licence has passed verify_licence. A PreToolUse hook on release_machine checks that verify_licence was called earlier. A machine still went out: the call had succeeded and answered \"expired\". Which two changes close the gap? (Select two.)",
+      "select": 2,
+      "options": [
+        {
+          "text": "Log each release in a PostToolUse hook for a weekly check by the manager.",
+          "correct": false,
+          "reason": "Right for auditing. The machine has already left when the hook runs."
+        },
+        {
+          "text": "Read verify_licence answers in a PostToolUse hook and keep those that passed.",
+          "correct": true,
+          "reason": "The hook sees the result of the successful call, so your code can note only valid licences."
+        },
+        {
+          "text": "State in the system prompt that an expired licence forbids any release.",
+          "correct": false,
+          "reason": "Right as guidance beside a gate. It gives no guarantee, and a release cannot be left to it."
+        },
+        {
+          "text": "Deny release_machine in PreToolUse when the customer has no valid licence.",
+          "correct": true,
+          "reason": "The gate then depends on the outcome of the check for this customer, not on a call having been made."
+        },
+        {
+          "text": "Add release_machine to disallowedTools in the options given to the agent.",
+          "correct": false,
+          "reason": "Right if the agent may never release. Customers with valid licences must still be served."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/agent-sdk/hooks"
+    }
+  ]
+}

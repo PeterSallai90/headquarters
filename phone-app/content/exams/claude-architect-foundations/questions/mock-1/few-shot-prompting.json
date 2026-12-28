@@ -1,0 +1,62 @@
+{
+  "skill": "few-shot-prompting",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "few-shot-prompting-q101",
+      "scenario": "An appliance retailer extracts the warranty period from supplier leaflets with a strict schema whose field may be null. Leaflets that print it under a heading work. Where it sits in a footnote, a table cell or a sentence about service, the field often comes back null although the period is there. The instructions already say to search the whole leaflet. What should be added?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Add examples of extraction from documents laid out differently.",
+          "correct": true,
+          "reason": "Examples show Claude how the value appears in other layouts; an instruction to look everywhere has not done that."
+        },
+        {
+          "text": "Add format normalisation rules to the prompt beside the schema.",
+          "correct": false,
+          "reason": "Right when values are found but written in differing forms; here they are not found."
+        },
+        {
+          "text": "Make the field nullable so that a gap can be reported.",
+          "correct": false,
+          "reason": "Right when a leaflet may lack the value and must not get an invented one; the field already allows null."
+        },
+        {
+          "text": "Check each result in code and send failures back with the error.",
+          "correct": false,
+          "reason": "Right when code can tell that a result is wrong; a null is valid for leaflets without a warranty, and no error says where to look."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "few-shot-prompting-q102",
+      "scenario": "A review bot's instructions ask for location, problem, severity and suggested fix, and all four appear. The location is sometimes a function name and sometimes a line, and the fix ranges from 'consider refactoring' to a usable change. Developers read the comments as plain text. Two rewrites of the wording have not evened this out. What should the team try?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Add a few sample comments that show all four parts as wanted.",
+          "correct": true,
+          "reason": "Samples show the level of detail expected in each part, which the wording has failed to convey."
+        },
+        {
+          "text": "Define the comment as a strict schema with four required fields.",
+          "correct": false,
+          "reason": "Right if parts were missing or software had to parse them; all four appear, and a schema would accept a vague fix."
+        },
+        {
+          "text": "Spell out the criteria for each severity level more precisely.",
+          "correct": false,
+          "reason": "Right if severity labels varied; the complaint is about location and fix."
+        },
+        {
+          "text": "Add a second pass that checks each comment before it is posted.",
+          "correct": false,
+          "reason": "A checking pass could reject weak comments, but the first pass would still not know what a good one looks like."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    }
+  ]
+}

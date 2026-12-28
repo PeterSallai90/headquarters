@@ -1,0 +1,34 @@
+{
+  "skill": "conversation-context",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "conversation-context-q201",
+      "scenario": "A council officer asks questions about five long tender submissions. They stand at the top of the prompt, each tagged and titled, with the question last. Answers still lean on sales text and miss relevant clauses, and which clauses matter differs from question to question. What should be tried next?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Move the question and instructions above all the submissions.",
+          "correct": false,
+          "reason": "Right for no case with long documents; the documented advice is documents first, which is already done."
+        },
+        {
+          "text": "Open the input with a short overview of each submission.",
+          "correct": false,
+          "reason": "Right when key findings are known and sit where they get missed; an overview cannot foresee which clauses a question needs."
+        },
+        {
+          "text": "Have Claude quote the relevant passages before it answers.",
+          "correct": true,
+          "reason": "Pulling out the passages first focuses the answer on them and away from the rest of the documents."
+        },
+        {
+          "text": "Summarize every submission first and answer from the summaries.",
+          "correct": false,
+          "reason": "Right when only the gist is needed; summaries can drop the very clause that is asked about."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    }
+  ]
+}

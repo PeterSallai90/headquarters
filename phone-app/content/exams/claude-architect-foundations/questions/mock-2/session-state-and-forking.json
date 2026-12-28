@@ -1,0 +1,67 @@
+{
+  "skill": "session-state-and-forking",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "session-state-and-forking-q201",
+      "scenario": "After a long analysis of a pricing service, a team wants two different restructurings tried side by side, each editing and testing the code. Each must start with the whole analysis, which is too detailed to sum up, and neither may see the other's messages or file changes. Which two steps do you take? (Select two.)",
+      "select": 2,
+      "options": [
+        {
+          "text": "Fork the analysis session once for each of the two restructurings.",
+          "correct": true,
+          "reason": "Each fork copies the history into its own session and leaves the original unchanged."
+        },
+        {
+          "text": "Resume the analysis session for both, one request after the other.",
+          "correct": false,
+          "reason": "Right for following up in one line of work. Both designs would share one history."
+        },
+        {
+          "text": "Turn on file checkpointing and rewind the code between the attempts.",
+          "correct": false,
+          "reason": "Right for trying one after the other and undoing. The two must run side by side."
+        },
+        {
+          "text": "Give each attempt its own git worktree of the repository to edit.",
+          "correct": true,
+          "reason": "A fork separates the conversation, not the files, so the files need separating too."
+        },
+        {
+          "text": "Start two new sessions, each with a short summary of the analysis.",
+          "correct": false,
+          "reason": "Right when old results are stale. The analysis is current and too detailed to sum up."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/agent-sdk/sessions"
+    },
+    {
+      "id": "session-state-and-forking-q204",
+      "scenario": "A week ago an agent traced how a billing system rounds charges. It found two likely causes of a fault, and the team ruled out a third. The billing code has since been largely rewritten, so the team will start a new session. What should its first prompt hold?",
+      "select": 1,
+      "options": [
+        {
+          "text": "The findings and decisions so far, with a note to check them in the new code.",
+          "correct": true,
+          "reason": "The useful conclusions carry over without the old file contents. The exam guide calls such a fresh start more reliable than stale tool results."
+        },
+        {
+          "text": "The whole old transcript, with every tool result that the session collected.",
+          "correct": false,
+          "reason": "Right when nothing has changed. It brings the outdated code back into the context."
+        },
+        {
+          "text": "The question first asked, without any finding or decision reached since then.",
+          "correct": false,
+          "reason": "Right when earlier findings are worthless. Here the ruled-out cause and the two leads would be traced again."
+        },
+        {
+          "text": "The list of files that the old session read, with a request to read them all again.",
+          "correct": false,
+          "reason": "Right for refreshing file contents. It carries no findings, and a rewrite may have moved the logic."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/agent-sdk/sessions"
+    }
+  ]
+}

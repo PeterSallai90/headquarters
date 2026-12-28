@@ -1,0 +1,67 @@
+{
+  "skill": "built-in-tools",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "built-in-tools-q101",
+      "scenario": "A developer on Windows asks Claude Code where the constant MAX_RETRIES gets its value in a client library. The value is written in a generated file, generated/client/config.ts, and the folder generated/ is listed in .gitignore. A Grep over the repository finds only the places that use the constant. What should Claude do next?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Run the same Grep again with multiline set to true.",
+          "correct": false,
+          "reason": "Right when a match spans several lines. The file is skipped, so no pattern setting reaches it."
+        },
+        {
+          "text": "Run Grep again and pass the path of the generated file to it.",
+          "correct": true,
+          "reason": "Grep skips gitignored files in a search, but searches one when its path is given directly."
+        },
+        {
+          "text": "Run Glob for config.ts and take the value from the list it returns.",
+          "correct": false,
+          "reason": "Glob does find gitignored files, but it matches names and returns no content."
+        },
+        {
+          "text": "Run Grep again with the output mode switched to content.",
+          "correct": false,
+          "reason": "Right for seeing matching lines of files already searched. The generated file is still skipped."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/tools-reference"
+    },
+    {
+      "id": "built-in-tools-q102",
+      "scenario": "A YAML pipeline file holds three identical blocks reading \"retries: 3\" under different jobs. Claude must change only the block of the nightly job. Its Edit call with that line as old_string fails because the text appears three times. Which two approaches change only that block? (Select two.)",
+      "select": 2,
+      "options": [
+        {
+          "text": "Extend old_string with the nearby job name until it matches once.",
+          "correct": true,
+          "reason": "A longer old_string with enough surrounding context pins down a single occurrence."
+        },
+        {
+          "text": "Read the file, change that block and Write the full content back.",
+          "correct": true,
+          "reason": "Read followed by Write is the fallback the exam guide names when unique matching is not available."
+        },
+        {
+          "text": "Repeat the Edit call with replace_all set to true.",
+          "correct": false,
+          "reason": "Right when every occurrence should change. Only the nightly job may."
+        },
+        {
+          "text": "Run a sed substitution on that line across the whole file.",
+          "correct": false,
+          "reason": "It would change all three identical lines."
+        },
+        {
+          "text": "Repeat the Edit call with the same text after reading the file again.",
+          "correct": false,
+          "reason": "Right when the old text was out of date. It is current and still not unique."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/tools-reference"
+    }
+  ]
+}

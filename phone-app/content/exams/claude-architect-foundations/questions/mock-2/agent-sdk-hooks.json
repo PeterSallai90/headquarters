@@ -1,0 +1,90 @@
+{
+  "skill": "agent-sdk-hooks",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "agent-sdk-hooks-q201",
+      "scenario": "A broker's PreToolUse hook copies the details of each tool call to a remote audit store before letting the call go on. The store takes three seconds to answer, so tasks with dozens of calls crawl. The copy changes nothing about any call, a rare late entry is acceptable, and all tools must stay audited. What should you change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Set onFailure to \"block\" on the matcher that registers the hook.",
+          "correct": false,
+          "reason": "Right for a guard whose failure must stop the call. This hook decides nothing, and blocking adds no speed."
+        },
+        {
+          "text": "Narrow the hook's matcher so that it covers fewer of the tools.",
+          "correct": false,
+          "reason": "Right when a hook runs for tools that do not concern it. Every tool must be audited."
+        },
+        {
+          "text": "Give the matcher that registers the hook a longer timeout value.",
+          "correct": false,
+          "reason": "Right when a hook is cut off before it finishes. A longer limit does not shorten the wait."
+        },
+        {
+          "text": "Return an async output from the hook's callback for the call.",
+          "correct": true,
+          "reason": "The agent goes on without waiting, which suits a side effect that decides nothing."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/agent-sdk/hooks"
+    },
+    {
+      "id": "agent-sdk-hooks-q202",
+      "scenario": "On a current TypeScript Agent SDK, a PreToolUse hook checks each payment against a sanctions list service. When the service returns an error, the callback throws within a second, and the payment tool still runs under its allow rule. No payment may go out unchecked, and checks must finish before the call. What should you change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Give the matcher that registers the hook a longer timeout value.",
+          "correct": false,
+          "reason": "Right for a check that needs more time. This one fails fast with an error."
+        },
+        {
+          "text": "Return an async output from the hook's callback for the call.",
+          "correct": false,
+          "reason": "Right for logging that need not decide anything. An async hook cannot block the call at all."
+        },
+        {
+          "text": "Set onFailure to \"block\" on the matcher that registers the hook.",
+          "correct": true,
+          "reason": "By default a callback that throws lets the call continue; this setting makes the failure block it."
+        },
+        {
+          "text": "Narrow the hook's matcher so that it covers fewer of the tools.",
+          "correct": false,
+          "reason": "Right when unrelated tools trigger the hook. It would not change what happens when the check fails."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/agent-sdk/hooks"
+    },
+    {
+      "id": "agent-sdk-hooks-q203",
+      "scenario": "A law firm's Agent SDK app runs in the default permission mode, with a lawyer at the screen. Each send_contract call must be shown to that lawyer, who approves or refuses it after reading it. The tool is not in allowedTools, no rule or hook covers it, and the app cannot yet answer approval requests. What should you add?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Add the tool to disallowedTools in the options of the agent.",
+          "correct": false,
+          "reason": "Right when the tool must never run. The lawyer has to be able to approve a sending."
+        },
+        {
+          "text": "Check the call's arguments in a PreToolUse hook of the agent.",
+          "correct": false,
+          "reason": "Right for a rule that code can decide from the arguments. Here a lawyer must read and decide each one."
+        },
+        {
+          "text": "Decide each such call in the canUseTool callback of the app.",
+          "correct": true,
+          "reason": "Calls that nothing else has settled reach this callback, where your app can ask the lawyer and return the answer."
+        },
+        {
+          "text": "Return \"ask\" for each such call from a PreToolUse hook of the agent.",
+          "correct": false,
+          "reason": "Right when the app can answer approval requests. It cannot yet, so the lawyer would be shown nothing."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/agent-sdk/permissions"
+    }
+  ]
+}

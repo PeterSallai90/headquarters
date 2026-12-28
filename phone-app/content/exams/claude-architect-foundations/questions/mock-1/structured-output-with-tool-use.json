@@ -1,0 +1,67 @@
+{
+  "skill": "structured-output-with-tool-use",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "structured-output-with-tool-use-q101",
+      "scenario": "A grain trader extracts prices from broker emails with a strict schema. Each price is found and lands in the right field, but the text reads as 212 EUR/t, €212 per tonne or 212,00 according to the broker. The database import expects one written form, which the team can state in one line. What is the best change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Add examples of extraction from documents laid out differently.",
+          "correct": false,
+          "reason": "Right when values are missed in unfamiliar layouts; here each price is already found."
+        },
+        {
+          "text": "Add format normalisation rules to the prompt beside the schema.",
+          "correct": true,
+          "reason": "The schema types the price as text and leaves its written form open. A stated target form closes that gap, as the exam guide recommends."
+        },
+        {
+          "text": "Make the field nullable so that a gap can be reported.",
+          "correct": false,
+          "reason": "Right when a source may lack a price; these emails all contain one."
+        },
+        {
+          "text": "Check each result in code and send failures back with the error.",
+          "correct": false,
+          "reason": "This would catch odd forms afterwards at the cost of extra calls, while the prompt has not yet said which form is wanted."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "structured-output-with-tool-use-q102",
+      "scenario": "A marketplace extracts listings with structured outputs. The attributes differ for each product, so the schema declares an attributes object with no listed properties, and it always comes back empty. The condition field allows new or used, and listings that do not make this clear get one of the two anyway. Which two changes fix this?",
+      "select": 2,
+      "options": [
+        {
+          "text": "Declare the attributes as an array of name and value pairs.",
+          "correct": true,
+          "reason": "An object with no listed properties can only come back empty; an array of name and value items holds names not known in advance."
+        },
+        {
+          "text": "Add an unclear value to the list of allowed condition values.",
+          "correct": true,
+          "reason": "It gives an honest answer for ambiguous listings instead of forcing a guess; the exam guide recommends this."
+        },
+        {
+          "text": "Make the attributes object a required property of each listing.",
+          "correct": false,
+          "reason": "A required object with no listed properties can still only be empty."
+        },
+        {
+          "text": "Add format normalisation rules for the attributes to the prompt.",
+          "correct": false,
+          "reason": "Rules shape how values are written; the object has no keys to put them in."
+        },
+        {
+          "text": "Check each result in code and retry when the object is empty.",
+          "correct": false,
+          "reason": "The schema allows nothing else, so each retry would return the same empty object."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "skill": "conversation-context",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "conversation-context-q101",
+      "scenario": "A dispatch agent plans thirty delivery rounds in one conversation. For each it loads a long route sheet, uses nearly every field, and writes its decision in the reply. Old sheets are never needed again, but they are filling the context. The dispatcher's constraints, given in the chat, must stay word for word. What should be done?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Summarize the whole conversation when the window is nearly full.",
+          "correct": false,
+          "reason": "Right when the history itself must be condensed; a summary would reword the dispatcher's constraints."
+        },
+        {
+          "text": "Remove old tool results from the history after they are used.",
+          "correct": true,
+          "reason": "Raw results already acted on are among the safest things to clear, and the messages and decisions stay as written."
+        },
+        {
+          "text": "Keep a case facts block holding the key numbers of every route.",
+          "correct": false,
+          "reason": "Right if figures from earlier rounds were needed later; they are not, and the sheets would still be there."
+        },
+        {
+          "text": "Cut each route sheet to fewer fields as the tool returns it.",
+          "correct": false,
+          "reason": "Right if most fields were irrelevant; here nearly all are used at the step."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    },
+    {
+      "id": "conversation-context-q102",
+      "scenario": "A holiday rental assistant sends each request with the system prompt, a running summary and only the newest message. It asks customers to repeat what they just said, and it mixes up amounts between their two bookings, although the summarizer is told to keep every figure. Lookups already return only what is needed. Which two changes help?",
+      "select": 2,
+      "options": [
+        {
+          "text": "Send the recent turns along with every new customer message.",
+          "correct": true,
+          "reason": "The API keeps no memory between calls, so what was just said has to be sent again."
+        },
+        {
+          "text": "Tell the summarizer once more to keep every amount and date.",
+          "correct": false,
+          "reason": "Right if it had no such instruction; it has one and the figures still get mixed."
+        },
+        {
+          "text": "Keep each booking's amounts and status in a structured block.",
+          "correct": true,
+          "reason": "Exact facts held per booking outside the summary cannot blur into one another; the exam guide recommends it."
+        },
+        {
+          "text": "Start a separate conversation for each booking the customer has.",
+          "correct": false,
+          "reason": "Right for unrelated tasks; these customers move between bookings within one chat."
+        },
+        {
+          "text": "Cut each lookup result down to fewer fields before it is stored.",
+          "correct": false,
+          "reason": "Right if results carried unused fields; they already return only what is needed."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/working-with-messages"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "skill": "mcp-server-integration",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "mcp-server-integration-q101",
+      "scenario": "A utility company's developers added an MCP server whose search tool indexes code, tickets and design notes together. Its description reads \"Searches the company index and returns ranked matches.\" Claude Code connects, and the tool's full definition is loaded at the start of the session, yet when asked why code was changed, Claude searches with Grep and misses the ticket history. Everyone who needs the server already has it. What should you do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Expose the catalogue of documents as MCP resources.",
+          "correct": false,
+          "reason": "Right when the agent has to discover which documents exist. Here it does not understand what the search tool offers."
+        },
+        {
+          "text": "Rewrite the tool's description to say what it finds and returns.",
+          "correct": true,
+          "reason": "A detailed description of capabilities and output is what lets Claude prefer the tool over a built-in such as Grep."
+        },
+        {
+          "text": "Set alwaysLoad to true in the configuration of that server.",
+          "correct": false,
+          "reason": "Right when a deferred tool is not found in time. The definition is already loaded."
+        },
+        {
+          "text": "Move the server entry into the .mcp.json file of the project.",
+          "correct": false,
+          "reason": "Right for sharing a server with a team. Everyone already has it, and sharing does not change tool choice."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/mcp"
+    },
+    {
+      "id": "mcp-server-integration-q102",
+      "scenario": "A records office connects Claude to a document server with well-described tools: list_folders, list_files and read_file. To find which of some 300 policy documents applies, Claude spends a dozen listing calls at the start of almost every task. The set of documents changes rarely, and the tools are loaded and chosen correctly. What should the server add?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Expose the catalogue of documents as MCP resources.",
+          "correct": true,
+          "reason": "The exam guide advises offering such a catalogue as resources, so the agent can see what exists without a run of exploratory calls."
+        },
+        {
+          "text": "Rewrite the tool's description to say what it finds and returns.",
+          "correct": false,
+          "reason": "Right when the tool is passed over. The right tools are being chosen."
+        },
+        {
+          "text": "Set alwaysLoad to true in the configuration of that server.",
+          "correct": false,
+          "reason": "Right when tools are deferred and found late. They are already loaded."
+        },
+        {
+          "text": "Move the server entry into the .mcp.json file of the project.",
+          "correct": false,
+          "reason": "Right for sharing the server through version control. It does not reduce the listing calls."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/mcp"
+    }
+  ]
+}

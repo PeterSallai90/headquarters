@@ -1,0 +1,67 @@
+{
+  "skill": "mcp-error-responses",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "mcp-error-responses-q101",
+      "scenario": "A ticketing company's MCP tool reads seat availability from a venue system that answers about one request in twenty with \"busy, try again in two seconds\". The next attempt nearly always succeeds. Today the tool passes the first busy reply back as an error, and the agent often tells customers that availability cannot be checked. Reading availability changes nothing. What is the best change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Retry inside the tool after the stated wait and report only a lasting failure.",
+          "correct": true,
+          "reason": "The exam guide recommends recovering from transient failures locally. The read is safe to repeat and the wait is short and known."
+        },
+        {
+          "text": "Return the busy reply as a normal result with an empty list of seats.",
+          "correct": false,
+          "reason": "An access failure would then look like a sold-out show, and the customer would be told something false."
+        },
+        {
+          "text": "Mark the error result as non-retryable so that the agent stops at once.",
+          "correct": false,
+          "reason": "Right for faults that will not change, such as a refused policy. This one usually clears in seconds."
+        },
+        {
+          "text": "Put a system prompt line telling the agent to call again after busy replies.",
+          "correct": false,
+          "reason": "Right when only the model can judge whether to retry. Here the rule is fixed, and code can apply it every time."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/agent-sdk/custom-tools"
+    },
+    {
+      "id": "mcp-error-responses-q102",
+      "scenario": "A hotel chain's MCP booking tool can fail in several ways. Its author wants each error result to say whether sending the very same request again later could succeed, so the agent stops wasting calls. The booking system ignores a request it has already carried out, so nothing is booked twice. Which two of these failures should be marked as retryable? (Select two.)",
+      "select": 2,
+      "options": [
+        {
+          "text": "The reservation system does not answer within the time limit.",
+          "correct": true,
+          "reason": "A timeout is transient: the same request may well succeed a little later."
+        },
+        {
+          "text": "The payment gateway reports that it is briefly down for maintenance.",
+          "correct": true,
+          "reason": "A temporarily unavailable service is transient, so repeating the call later makes sense."
+        },
+        {
+          "text": "The arrival date was sent as free text that the system cannot read.",
+          "correct": false,
+          "reason": "A validation error: the same input fails again. The message should name the expected format so Claude can correct it."
+        },
+        {
+          "text": "The guest asks for a refund that the fare's terms rule out.",
+          "correct": false,
+          "reason": "A business error: the rule gives the same answer every time, and the agent should explain it."
+        },
+        {
+          "text": "The account used by the tool has no rights to see that hotel's bookings.",
+          "correct": false,
+          "reason": "A permission error: it lasts until someone changes the rights, so repeating the call does not help."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    }
+  ]
+}
