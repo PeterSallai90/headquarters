@@ -1,0 +1,35 @@
+{
+  "skill": "conversation-context",
+  "cards": [
+    {
+      "id": "conversation-context-c001",
+      "front": "What can go wrong when a long support conversation is repeatedly summarized, and how do you protect the key facts?",
+      "back": "Summaries can blur amounts, dates, order numbers and what the customer expected. Keep such facts in a structured block outside the summarized history, update it as they change, and include it in every request.",
+      "source": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    },
+    {
+      "id": "conversation-context-c002",
+      "front": "What must an application send on each Messages API call for Claude to remember earlier turns?",
+      "back": "The conversation history. The Messages API is stateless by default: add each reply to messages as an assistant turn, unchanged, including thinking and tool_use blocks, then append the next user turn.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/working-with-messages"
+    },
+    {
+      "id": "conversation-context-c003",
+      "front": "An order lookup returns over 40 fields but only a few matter. Why and how should the tool output be trimmed?",
+      "back": "Every extra field uses context tokens in this and later turns and makes the relevant data harder to pick out. Return only the fields needed for the next step, for example by filtering in the tool itself, with stable identifiers for follow-up lookups.",
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+    },
+    {
+      "id": "conversation-context-c004",
+      "front": "A prompt holds several long documents and a question. Where should each go, and what helps Claude find sections?",
+      "back": "Put the long documents near the top and the question at the end. Wrap each document in tags with its source and other metadata. For aggregated results, a short key-findings summary first and clear section headers also help against material being overlooked.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "conversation-context-c005",
+      "front": "In a long agent loop, what does the API's tool result clearing do, and what stays in your application?",
+      "back": "The strategy clear_tool_uses_20250919 replaces the oldest tool results with a placeholder once the context passes a threshold; you can keep recent ones or exclude tools. The edit happens server-side, so your application still holds the full, unmodified history.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/context-editing"
+    }
+  ]
+}

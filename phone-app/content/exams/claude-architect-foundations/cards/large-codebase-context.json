@@ -1,0 +1,35 @@
+{
+  "skill": "large-codebase-context",
+  "cards": [
+    {
+      "id": "large-codebase-context-c001",
+      "front": "Late in a long exploration session, Claude starts describing \"typical patterns\" instead of the classes it found earlier. What is happening and what helps?",
+      "back": "The context has filled and recall degrades as it grows. Keep key findings in a notes file and read it back for later questions, compact or start fresh with that summary, and delegate verbose exploration.",
+      "source": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    },
+    {
+      "id": "large-codebase-context-c002",
+      "front": "What does running /compact with an instruction, such as a focus on the auth bug, achieve in Claude Code?",
+      "back": "It replaces the conversation with a summary that keeps what you name, instead of what the automatic pass guesses is important. Use it when discovery output fills the context. Lasting rules belong in CLAUDE.md, since early instructions can be lost in a summary.",
+      "source": "https://code.claude.com/docs/en/context-window"
+    },
+    {
+      "id": "large-codebase-context-c003",
+      "front": "Why send \"find every test that touches the refund flow\" to a subagent instead of doing it in the main session?",
+      "back": "The subagent reads the many files in its own context window and returns only its final summary. The main session stays free for the overall picture and decisions. Include the paths and findings it needs in its prompt, since it starts without your conversation.",
+      "source": "https://code.claude.com/docs/en/agent-sdk/subagents"
+    },
+    {
+      "id": "large-codebase-context-c004",
+      "front": "A multi-agent code analysis may crash halfway. How should it be designed so it can resume without starting over?",
+      "back": "Have each agent write its state and findings to known files, such as a manifest of done and open items. On resume, the coordinator loads them and puts the relevant parts into the new agents' prompts. Restarting from zero is slow and costly.",
+      "source": "https://www.anthropic.com/research/multi-agent-research-system"
+    },
+    {
+      "id": "large-codebase-context-c005",
+      "front": "What should an agent leave behind so that a fresh context window can continue a long coding task?",
+      "back": "A progress notes file saying what was done and what is next, a structured list of tests or features with their status, and descriptive git commits. A new session starts by reading these before changing code.",
+      "source": "https://www.anthropic.com/research/effective-harnesses-for-long-running-agents"
+    }
+  ]
+}

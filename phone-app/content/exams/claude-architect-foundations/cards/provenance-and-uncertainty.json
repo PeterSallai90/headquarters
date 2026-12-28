@@ -1,0 +1,35 @@
+{
+  "skill": "provenance-and-uncertainty",
+  "cards": [
+    {
+      "id": "provenance-and-uncertainty-c001",
+      "front": "Why does source attribution often vanish in a multi-agent research pipeline, and what prevents it?",
+      "back": "Each summarizing step compresses text and can drop where a claim came from. Require subagents to return claim-source mappings, with URL or document name and the relevant excerpt, and require later agents to carry and merge them instead of writing free prose.",
+      "source": "https://www.anthropic.com/research/multi-agent-research-system"
+    },
+    {
+      "id": "provenance-and-uncertainty-c002",
+      "front": "What does the citations feature of the Claude API give you that asking for quotes in the prompt does not?",
+      "back": "The API parses citations into a structured form and extracts cited_text straight from your documents, so the pointers to the source are guaranteed valid. The quoted text also does not count toward output tokens.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/citations"
+    },
+    {
+      "id": "provenance-and-uncertainty-c003",
+      "front": "Two credible sources give different figures for the same quantity. How should the document analysis step report it?",
+      "back": "Keep both values, mark the conflict and name the source and method behind each. Do not average or silently pick one. The coordinator or the reader can then reconcile them, and the report can list the point as contested.",
+      "source": "https://www.anthropic.com/research/multi-agent-research-system"
+    },
+    {
+      "id": "provenance-and-uncertainty-c004",
+      "front": "Why should subagents return the publication or data collection date with each finding?",
+      "back": "Without dates, figures from different years look like a contradiction, or old data passes as current. A date field lets the synthesis step order and interpret them correctly. Carry it in the metadata beside the source.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "provenance-and-uncertainty-c005",
+      "front": "Your retrieval tool returns passages from an internal knowledge base. How can Claude cite them like web results?",
+      "back": "Return them as search_result content blocks, each with a source and a title, with citations enabled. Claude then attaches the source and title to the text that draws on them. A prompt asking for JSON only may yield few or no citations.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/search-results"
+    }
+  ]
+}

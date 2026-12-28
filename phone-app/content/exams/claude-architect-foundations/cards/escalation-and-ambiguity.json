@@ -1,0 +1,35 @@
+{
+  "skill": "escalation-and-ambiguity",
+  "cards": [
+    {
+      "id": "escalation-and-ambiguity-c001",
+      "front": "A support agent gets a request that the written policy does not cover, such as matching a competitor's price. What should it do?",
+      "back": "Escalate to a human rather than improvise a yes or no. The agent should not make promises or enter agreements it is not authorized to make, and a gap in policy means authority is unclear, however simple the request looks.",
+      "source": "https://platform.claude.com/docs/en/about-claude/use-case-guides/customer-support-chat"
+    },
+    {
+      "id": "escalation-and-ambiguity-c002",
+      "front": "A customer explicitly asks for a human, although the agent could solve the problem itself. What does good escalation design do?",
+      "back": "Hand over right away without first investigating: respect the explicit request, and say what happens next. If instead the customer is only frustrated about a solvable issue, acknowledge it, offer the fix, and escalate if they repeat the wish for a person.",
+      "source": "https://www.anthropic.com/constitution"
+    },
+    {
+      "id": "escalation-and-ambiguity-c003",
+      "front": "A tool search for a customer returns three matching accounts. What should the agent do?",
+      "back": "Ask for another identifier, such as an email address or order number, and search again. Choosing the most likely or most recent match is a guess that can expose or change the wrong person's data.\n\nSay this in the system prompt, since a model may otherwise infer.",
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"
+    },
+    {
+      "id": "escalation-and-ambiguity-c004",
+      "front": "Why are customer sentiment and the model's self-rated confidence weak triggers for escalation?",
+      "back": "Neither measures whether the case is beyond the agent. An angry customer may have a trivial problem and a calm one a case that needs authority the agent lacks. Self-ratings can be poorly calibrated on unfamiliar tasks. Use explicit criteria with examples instead.",
+      "source": "https://www.anthropic.com/research/language-models-mostly-know-what-they-know"
+    },
+    {
+      "id": "escalation-and-ambiguity-c005",
+      "front": "What is the trade-off when deciding how readily an agent should stop to ask for clarification?",
+      "back": "Asking too little means acting on wrong assumptions about intent; asking at every question gives up the value of autonomy. Let the agent research what it can find out itself, and pause for matters of preference, intent or authority that only the person can settle.",
+      "source": "https://www.anthropic.com/research/trustworthy-agents"
+    }
+  ]
+}
