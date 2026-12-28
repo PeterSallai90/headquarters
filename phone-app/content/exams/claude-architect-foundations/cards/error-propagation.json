@@ -4,8 +4,8 @@
     {
       "id": "error-propagation-c001",
       "front": "A subagent's search fails and it returns only \"search unavailable\". Why is that a poor error report for the coordinator?",
-      "back": "It hides what was attempted, why it failed, what partial results exist and what could be tried instead, so the coordinator cannot choose sensibly between retrying, changing the query, using another source or proceeding with a gap.",
-      "source": "https://www.anthropic.com/research/writing-tools-for-agents"
+      "back": "It gives the coordinator nothing to decide with: retry, change the query, use another source or go on with a gap. An error should say what went wrong and what to try next. The exam guide lists failure type, attempted query, partial results and alternatives.",
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
     },
     {
       "id": "error-propagation-c002",
@@ -16,7 +16,7 @@
     {
       "id": "error-propagation-c003",
       "front": "Where should a transient failure inside a subagent be handled, and what goes up to the coordinator?",
-      "back": "Handle it locally first with limited retries or an alternative. Propagate only what the subagent cannot resolve, together with the error type, what was tried and any partial results. Aborting the whole workflow for one failure throws away good work.",
+      "back": "Locally first, with limited retries or an alternative. Send up only what the subagent cannot resolve, with what was tried and any partial results. Aborting the whole workflow for one failure throws away good work. This is the exam guide's pattern.",
       "source": "https://www.anthropic.com/research/multi-agent-research-system"
     },
     {
@@ -28,7 +28,7 @@
     {
       "id": "error-propagation-c005",
       "front": "Some sources could not be reached during a multi-agent research task. How should the synthesized report reflect that?",
-      "back": "Add coverage notes: which findings are well supported and which topics have gaps because sources were unavailable. The reader can then judge the conclusions and follow up, instead of assuming everything was checked.",
+      "back": "With coverage annotations, as the exam guide calls them: say which findings are well supported and which topics have gaps because sources were unavailable. The reader can then judge the conclusions and follow up, instead of assuming everything was checked.",
       "source": "https://www.anthropic.com/research/multi-agent-research-system"
     }
   ]

@@ -4,25 +4,25 @@
     {
       "id": "human-review-and-confidence-c001",
       "front": "An extraction system is 97% accurate overall. Why is that not enough to stop human review?",
-      "back": "An aggregate can hide a document type or field that fails far more often. Measure accuracy per document type and per field on test data that mirrors real inputs, including hard cases, and reduce review only for segments that pass.",
+      "back": "An aggregate can hide a document type or field that fails far more often. Test on data that mirrors real inputs, including edge cases. Check accuracy per document type and per field before reducing review for any segment, as the exam guide advises.",
       "source": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
     },
     {
       "id": "human-review-and-confidence-c002",
       "front": "Why keep sampling high-confidence extractions after they are processed automatically, and how should the sample be drawn?",
-      "back": "To measure the real error rate and catch new error patterns that high confidence hides. Sample within strata, such as document type and field group, so rare categories are not missed, as a plain random sample could.",
+      "back": "To keep measuring the real error rate and to catch new error patterns that high confidence hides. Use stratified random sampling, for example by document type and field, so rare categories are not missed as a plain random sample could (exam guide advice).",
       "source": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
     },
     {
       "id": "human-review-and-confidence-c003",
       "front": "What must happen before field-level confidence scores from a model are used to route review?",
-      "back": "Calibrate them on a labeled validation set: check how often each score level is really correct, and set thresholds from that. Raw scores need not match accuracy, particularly on tasks unlike those checked.",
+      "back": "Calibrate them on a labeled validation set, as the exam guide asks: check how often each score level is really correct and set review thresholds from that. Raw scores need not match accuracy, particularly on tasks unlike those checked.",
       "source": "https://www.anthropic.com/research/language-models-mostly-know-what-they-know"
     },
     {
       "id": "human-review-and-confidence-c004",
       "front": "Reviewers can check only part of the output. Which extractions should go to them first?",
-      "back": "Those with low calibrated confidence on any field, and those whose source is ambiguous or contradicts itself. This puts scarce reviewer time where errors are likeliest, while a sample of the rest is still audited.",
+      "back": "Those with low calibrated confidence on any field, and those whose source is ambiguous or contradicts itself: the exam guide's routing rule. This puts scarce reviewer time where errors are likeliest, while a sample of the rest is still audited.",
       "source": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
     },
     {
