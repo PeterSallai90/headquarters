@@ -28,7 +28,7 @@
     {
       "id": "session-state-and-forking-c005",
       "front": "Files changed since an agent analyzed them. Resume the old session or start a new one?",
-      "back": "A session keeps the conversation, including old tool results, not the current state of the files.\n\nIf most of it still holds, resume and name the changed files so they are read again. If it is largely stale, start fresh and pass a summary of findings and decisions into the prompt.",
+      "back": "A session keeps the conversation, including old tool results, not the current state of the files.\n\nThe exam guide recommends: if most context still holds, resume and name the changed files to be read again; if the tool results are stale, start fresh with a summary of findings and decisions, which it calls more reliable.",
       "source": "https://code.claude.com/docs/en/agent-sdk/sessions"
     }
   ]

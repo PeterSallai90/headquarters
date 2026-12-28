@@ -4,7 +4,7 @@
     {
       "id": "agentic-loops-c001",
       "front": "In a Messages API agentic loop with client tools, which stop_reason continues the loop, and when does it end?",
-      "back": "Continue while stop_reason is \"tool_use\": run the requested tools and send the results back.\n\nLeave the loop on any other value, such as \"end_turn\", \"max_tokens\", \"stop_sequence\" or \"refusal\", and handle it: not every exit means the work is finished.",
+      "back": "Continue while stop_reason is \"tool_use\": run the requested tools and send the results back.\n\nLeave the loop on any other value, such as \"end_turn\", \"max_tokens\", \"stop_sequence\" or \"refusal\", and handle it: not every exit means the work is finished. The exam guide puts it as: terminate on \"end_turn\".",
       "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works"
     },
     {

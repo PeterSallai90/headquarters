@@ -16,14 +16,14 @@
     {
       "id": "workflow-enforcement-and-handoff-c003",
       "front": "One customer message raises three separate problems. How can the work be structured before replying?",
-      "back": "Split the message into distinct items, investigate the independent ones in parallel, each with the shared customer context, then combine the findings into one consistent reply.\n\nThis is the sectioning form of parallelization: each concern gets focused attention.",
+      "back": "The exam guide recommends treating each problem as its own item, looking into the independent ones side by side with the same customer context, and merging the findings into one reply.\n\nThe pattern behind it is sectioning: independent subtasks run in parallel, each with focused attention, and their outputs are combined.",
       "source": "https://www.anthropic.com/research/building-effective-agents"
     },
     {
       "id": "workflow-enforcement-and-handoff-c004",
-      "front": "In a prompt chain, what is a gate between two steps for?",
-      "back": "It is a programmatic check of one step's output before the next step starts, to make sure the process is still on track.\n\nFor example, verify that an outline meets the criteria before the document is written from it. If the check fails, the chain does not simply continue.",
-      "source": "https://www.anthropic.com/research/building-effective-agents"
+      "front": "A support agent escalates mid-case to a person who cannot see the conversation transcript. What should the handoff contain?",
+      "back": "The exam guide recommends a structured summary that stands on its own: customer ID, root cause, refund amount and recommended action.\n\nIn Anthropic's own sales handoff, the person also learns why the case was passed on and what the customer has been told, so they can continue without starting over.",
+      "source": "https://claude.com/resources/articles/how-anthropics-sales-team-rebuilt-inbound-with-claude-managed-agents"
     },
     {
       "id": "workflow-enforcement-and-handoff-c005",

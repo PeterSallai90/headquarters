@@ -4,7 +4,7 @@
     {
       "id": "subagent-invocation-and-context-c001",
       "front": "Which Agent SDK tool spawns subagents, and why does older material call it something else?",
-      "back": "The Agent tool. It was called Task before Claude Code version 2.1.63; the system:init tools list still says Task, so code that detects calls should match both names.\n\nThe SDK examples add Agent to allowedTools. That list auto-approves tools; it does not limit what exists.",
+      "back": "The Agent tool (Task in the exam guide). It was called Task before Claude Code 2.1.63, and the system:init tools list still says Task, so code that detects calls should match both names.\n\nThe exam guide puts it as: allowedTools must include \"Task\". Today allowedTools auto-approves tools; it does not define which tools exist.",
       "source": "https://code.claude.com/docs/en/agent-sdk/subagents"
     },
     {
@@ -15,15 +15,15 @@
     },
     {
       "id": "subagent-invocation-and-context-c003",
-      "front": "Which two fields are required in an Agent SDK AgentDefinition, and what happens if you leave out tools?",
-      "back": "description: tells Claude when to use this subagent. prompt: the subagent's system prompt.\n\nWithout tools, it inherits every tool available to subagents. List only what it needs, for example Read, Grep and Glob for a reviewer that must not edit.",
+      "front": "Which two fields are required in an Agent SDK AgentDefinition, and what is each one for?",
+      "back": "description: says when to use this subagent, so Claude can match tasks to it.\n\nprompt: the subagent's system prompt, which defines its role and behavior.\n\nOther fields, such as tools, disallowedTools and model, are optional.",
       "source": "https://code.claude.com/docs/en/agent-sdk/subagents"
     },
     {
       "id": "subagent-invocation-and-context-c004",
       "front": "How does a coordinator make several independent subagents run at the same time instead of one after another?",
-      "back": "It requests them together: several Agent tool calls in one response, rather than one call, waiting for its result, then the next.\n\nIndependent tasks then take about as long as the slowest one. Tasks that depend on an earlier result must still wait for it.",
-      "source": "https://code.claude.com/docs/en/agent-sdk/subagents"
+      "back": "Have it ask for them together: several Agent calls (Task in the exam guide) in one response, not one per turn. Anthropic's prompting guide for Claude Opus 4.8 suggests telling the model to spawn multiple subagents in the same turn when fanning out across items or reading multiple files.\n\nA task that needs an earlier result must still wait for it.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-4-8"
     },
     {
       "id": "subagent-invocation-and-context-c005",

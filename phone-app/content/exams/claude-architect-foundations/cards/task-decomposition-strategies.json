@@ -9,14 +9,14 @@
     },
     {
       "id": "task-decomposition-strategies-c002",
-      "front": "A single review of many changed files misses problems. How can the review be split?",
-      "back": "Run a focused pass on each file for local issues, then a separate pass that looks across files, such as data flow and interfaces.\n\nModels generally do better when each consideration gets its own call and its own focused attention.",
+      "front": "What risks come with letting an agent decide its next steps itself instead of following a fixed sequence, and how are they limited?",
+      "back": "Higher cost, and mistakes that can compound from step to step.\n\nAnthropic recommends extensive testing in sandboxed environments with appropriate guardrails, and notes that stopping conditions, such as a maximum number of iterations, are common. Where the steps are predictable, a fixed sequence avoids paying that price.",
       "source": "https://www.anthropic.com/research/building-effective-agents"
     },
     {
       "id": "task-decomposition-strategies-c003",
       "front": "You are asked to add tests to a large, poorly covered codebase. How can the work be broken down?",
-      "back": "First get an overview of the structure. Then find the untested code, rank the areas by impact and write tests in that order.\n\nTreat the plan as provisional: change it when new dependencies turn up. Do not fix every step before you have looked.",
+      "back": "First get an overview of the codebase, then find the code that no test covers.\n\nThe exam guide recommends ranking the areas by impact, making a prioritized plan and changing it as dependencies turn up, instead of fixing every step before you have looked.",
       "source": "https://code.claude.com/docs/en/common-workflows"
     },
     {
