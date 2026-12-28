@@ -41,7 +41,7 @@
           "reason": "A consumer-facing chatbot must disclose that it is AI, and a human name and photo suggest otherwise."
         },
         {
-          "text": "Have the assistant confirm that it is AI whenever a member sincerely asks whether they are talking to a person.",
+          "text": "Tell members that it is AI only if they sincerely ask whether they are talking to a person.",
           "correct": false,
           "reason": "Disclosure is needed from the start, not only on request."
         },
@@ -56,9 +56,9 @@
           "reason": "A line in the terms does not tell the member in the chat."
         },
         {
-          "text": "Have staff read a sample of transcripts every week and correct wrong answers about fees with the member.",
+          "text": "Have staff read a sample of chat transcripts every week and put right any wrong answers about fees with the member concerned.",
           "correct": false,
-          "reason": "Monitoring is useful but does not replace telling members that it is AI."
+          "reason": "Sampling is useful, but it catches only some wrong answers, after the fact, and gives a member disputing a charge no route to a person."
         }
       ],
       "source": "https://www.anthropic.com/legal/aup"

@@ -272,7 +272,7 @@
         {
           "text": "Add a new cost line, and see whether the grand total picks it up.",
           "correct": true,
-          "reason": "A total can cover only the rows that were there when it was written, and later events will add rows."
+          "reason": "A total may cover only the rows that were there when it was written, and later events will add rows."
         },
         {
           "text": "Change the attendance and prices again, this time to far larger numbers.",

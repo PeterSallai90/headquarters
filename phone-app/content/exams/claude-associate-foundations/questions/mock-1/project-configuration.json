@@ -46,9 +46,9 @@
           "reason": "Knowledge is shared reference material, so it is the wrong place for one person's habit."
         },
         {
-          "text": "In her own preferences or requests, leaving the shared Project instructions unchanged.",
+          "text": "In her own requests or Instructions for Claude, with the shared Project left as it is.",
           "correct": true,
-          "reason": "The wish is personal, and shared instructions would apply it to all eight."
+          "reason": "The wish is personal: her requests and Instructions for Claude, formerly personal preferences, reach only her chats, while shared instructions would apply it to all eight."
         },
         {
           "text": "In a second copy of the Project, with its own instructions and material for her.",

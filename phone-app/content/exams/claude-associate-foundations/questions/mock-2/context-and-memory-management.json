@@ -20,7 +20,7 @@
         {
           "text": "Create a separate Project for the experiments.",
           "correct": false,
-          "reason": "A Project keeps its memory apart, but its chats are still saved and listed."
+          "reason": "Its chats are still saved and listed, and by default what it remembers can be used outside it too."
         },
         {
           "text": "Pause memory for her account until the evening is over.",

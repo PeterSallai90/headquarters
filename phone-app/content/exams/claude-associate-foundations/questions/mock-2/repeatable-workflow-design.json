@@ -36,7 +36,7 @@
       "select": 2,
       "options": [
         {
-          "text": "Write the method and site quirks into a shared Project or Skill the colleague can edit.",
+          "text": "Write the method and site quirks into a shared Project that the colleague can edit.",
           "correct": true,
           "reason": "Knowledge held in her chats and memory would not move with the task."
         },
@@ -51,7 +51,7 @@
           "reason": "Sharing credentials breaks accountability and is not a handover."
         },
         {
-          "text": "Send the colleague last week's finished summary to copy as the pattern.",
+          "text": "Send the colleague last week's finished summary, so that they can copy it as the pattern each week.",
           "correct": false,
           "reason": "One output shows the form but not the sources, quirks or checks."
         },

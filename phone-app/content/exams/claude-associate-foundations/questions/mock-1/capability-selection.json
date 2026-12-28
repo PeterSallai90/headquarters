@@ -4,7 +4,7 @@
   "questions": [
     {
       "id": "capability-selection-q101",
-      "scenario": "A school secretary has one stiff paragraph in a letter about new gate opening times and wants it to sound friendlier. She may write similar notices once or twice a year, each on a different subject. Her account offers Projects, Skills and personal preferences for all chats. The facts are already in the paragraph. What should she use?",
+      "scenario": "A school secretary has one stiff paragraph in a letter about new gate opening times and wants it to sound friendlier. She may write similar notices once or twice a year, each on a different subject. Her account offers Projects, Skills and account-wide Instructions for Claude. The facts are already in the paragraph. What should she use?",
       "select": 1,
       "options": [
         {
@@ -13,9 +13,9 @@
           "reason": "A Project pays off for regular work with shared material, not for one or two notices a year."
         },
         {
-          "text": "A personal preference asking for a friendly tone, which then applies to all her chats.",
+          "text": "A line in Instructions for Claude asking for a friendly tone, which then applies to all her chats.",
           "correct": false,
-          "reason": "A preference would colour all her other work because of one kind of letter."
+          "reason": "Instructions for Claude, formerly personal preferences, would colour all her other work because of one kind of letter."
         },
         {
           "text": "A Skill describing the school's notice style, so that later notices match this one.",

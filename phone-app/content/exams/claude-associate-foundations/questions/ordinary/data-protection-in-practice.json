@@ -76,12 +76,12 @@
         {
           "text": "Run the analysis in an incognito chat, so that the payroll file and its results are kept out of history.",
           "correct": false,
-          "reason": "Incognito does not limit what code with network access can send out."
+          "reason": "Incognito does not limit what code with network access can send out, and in the new Claude experience incognito chats cannot run code at all."
         },
         {
           "text": "Have network access turned off or narrowed for this work, and watch what Claude does with the file.",
           "correct": true,
-          "reason": "Text in an outside file could steer the code to send data, and limiting the network closes that route."
+          "reason": "Text in an outside file could steer the code to send data; network access off closes that route and narrowing it lowers the risk, though connectors and artifacts can still send data."
         },
         {
           "text": "Tell Claude in the prompt to treat the comment cells as data and to send nothing to any outside address.",
@@ -327,13 +327,13 @@
     },
     {
       "id": "data-protection-in-practice-q016",
-      "scenario": "An Enterprise owner set the organisation to delete conversations after ninety days, to meet a promise made to clients. Three months later an audit finds client chats from last year still present, all of them inside projects. The owner has checked that the organisation setting was saved. What should the owner do?",
+      "scenario": "An Enterprise owner set the organisation's chat retention to ninety days, to meet a promise made to clients. Months later an audit finds last year's client chats still present, all of them inside projects that nobody has opened since last year. The firm needs nothing from those projects and wants idle ones cleared from now on. The owner has checked that the chat setting was saved. What should the owner do?",
       "select": 1,
       "options": [
         {
-          "text": "Lower the organisation period to thirty days, so that the older chats fall due.",
+          "text": "Set the chat retention period to thirty days.",
           "correct": false,
-          "reason": "Project chats do not follow the organisation period, however short."
+          "reason": "Project chats do not follow the chat period, however short."
         },
         {
           "text": "Have project owners delete last year's chats, and audit again next quarter.",
@@ -341,17 +341,17 @@
           "reason": "This clears today's backlog but leaves new project chats to build up again."
         },
         {
-          "text": "Ask Anthropic support to purge those chats, quoting the setting that was saved.",
+          "text": "Have project owners archive the idle projects, and keep the chat period as it is.",
           "correct": false,
-          "reason": "The saved setting does not cover project chats, so there is a setting to change."
+          "reason": "Archiving declutters the project list; the projects and their chats are still kept."
         },
         {
-          "text": "Set the retention period that applies to chats in projects to ninety days too.",
+          "text": "Set the project retention period to ninety days.",
           "correct": true,
-          "reason": "Chats in projects follow their own project retention period."
+          "reason": "Chats in projects follow the project's retention period, which counts from the project's last activity and removes the whole project; the chat period does not reach them."
         }
       ],
-      "source": "https://academy.claude.com/tutorials/claude-for-nonprofits-data-handling-and-your-ai-use-policy"
+      "source": "https://privacy.claude.com/en/articles/10440198-configure-custom-data-retention-controls-for-enterprise-plans"
     },
     {
       "id": "data-protection-in-practice-q017",

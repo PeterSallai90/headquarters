@@ -252,9 +252,9 @@
           "reason": "The company has to keep those records, and the connection would still exist."
         },
         {
-          "text": "Switch it off in the menu of each new chat, so that it stays ready if wanted.",
+          "text": "Switch it off in the chat menu and keep it connected, so that it stays ready if wanted.",
           "correct": false,
-          "reason": "That depends on remembering every time, for a service that will not be used again."
+          "reason": "The switch only stops Claude using it in chats; Claude stays signed in to a service that will not be used again."
         }
       ],
       "source": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities"

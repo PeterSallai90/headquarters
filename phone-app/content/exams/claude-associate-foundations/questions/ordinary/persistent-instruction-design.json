@@ -346,7 +346,7 @@
           "reason": "Even the likeliest has never arisen, and staff would catch a poor reply."
         }
       ],
-      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+      "source": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
     }
   ]
 }

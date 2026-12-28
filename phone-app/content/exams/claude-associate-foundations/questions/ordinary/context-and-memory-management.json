@@ -183,7 +183,7 @@
         {
           "text": "Do the secondment work in one new Project, which keeps a memory of its own.",
           "correct": false,
-          "reason": "That keeps the two apart, but secondment details would still be saved to a memory."
+          "reason": "The secondment details would still be saved, to the Project's memory, and by default chats outside the Project can draw on it."
         },
         {
           "text": "Pause memory for the two months, then switch it on again when she is back.",
