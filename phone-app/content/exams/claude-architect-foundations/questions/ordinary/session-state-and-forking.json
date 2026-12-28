@@ -1,0 +1,62 @@
+{
+  "skill": "session-state-and-forking",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "session-state-and-forking-q001",
+      "scenario": "A shipyard's pipeline runs two Agent SDK jobs on separate short-lived containers. The first studies a hull inspection report and the second, hours later, writes the repair plan. The second calls resume with the first job's session ID and starts without any of the analysis. No shared storage for transcripts is available. What is the best design?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Have the second job set continue to true in place of passing the session ID.",
+          "correct": false,
+          "reason": "continue picks the most recent session on disk, and a new container has none from the first job."
+        },
+        {
+          "text": "Save the findings and decisions as a job artifact and put them in the second prompt.",
+          "correct": true,
+          "reason": "Session files are local to the machine, so passing the results into a fresh session works without them."
+        },
+        {
+          "text": "Have the first job fork its session so that the second job receives its own copy.",
+          "correct": false,
+          "reason": "A fork is also stored on the first container, which the second job cannot read."
+        },
+        {
+          "text": "Give the session a readable name in the first job and resume by that name in the second.",
+          "correct": false,
+          "reason": "A name does not move the transcript to the other container."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/agent-sdk/sessions"
+    },
+    {
+      "id": "session-state-and-forking-q002",
+      "scenario": "A tutoring company runs one Agent SDK service for many pupils from a single project directory. Each follow-up question is sent with continue set to true. Pupils report answers that refer to other pupils' homework whenever several are online. Each pupil must get back their own earlier conversation. What should the service do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Store each pupil's session ID and pass it as resume with their next question.",
+          "correct": true,
+          "reason": "continue takes the most recent session in the directory; resume selects the one you name by ID."
+        },
+        {
+          "text": "Fork the most recent session for each pupil before sending their question.",
+          "correct": false,
+          "reason": "A fork of the latest session still starts with whichever pupil's history is newest."
+        },
+        {
+          "text": "Add the pupil's name to each prompt and tell Claude to ignore other names.",
+          "correct": false,
+          "reason": "The other history is still loaded, and private homework can still surface."
+        },
+        {
+          "text": "Start a new session for each question, with no history of earlier answers.",
+          "correct": false,
+          "reason": "This stops the mixing, but pupils lose their own earlier conversation."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/agent-sdk/sessions"
+    }
+  ]
+}

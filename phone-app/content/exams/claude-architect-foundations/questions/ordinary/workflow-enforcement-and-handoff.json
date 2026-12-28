@@ -1,0 +1,62 @@
+{
+  "skill": "workflow-enforcement-and-handoff",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "workflow-enforcement-and-handoff-q001",
+      "scenario": "A food laboratory's agent prepares test certificates and releases them to customers. A certificate must not be released until the quality check for that batch has been recorded as passed, and a release cannot be recalled. The system prompt already states this, yet one unchecked certificate went out last month. What should you do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Restate the rule at the top of the system prompt and explain why a release cannot be recalled.",
+          "correct": false,
+          "reason": "Explaining helps Claude follow guidance, but a rule without exceptions needs more than a likely outcome."
+        },
+        {
+          "text": "Add example conversations to the prompt in which the agent checks the batch before releasing.",
+          "correct": false,
+          "reason": "Examples steer behaviour, yet the order still depends on what the model chooses to do."
+        },
+        {
+          "text": "Add a PostToolUse hook that reports each release made without a passed check.",
+          "correct": false,
+          "reason": "It runs after the release has happened, so the certificate is already with the customer."
+        },
+        {
+          "text": "Add a PreToolUse hook that denies the release tool until a passed check is on record.",
+          "correct": true,
+          "reason": "A hook runs in your code before the tool, so the order holds each time."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/agent-sdk/hooks"
+    },
+    {
+      "id": "workflow-enforcement-and-handoff-q002",
+      "scenario": "A museum's agent drafts exhibit captions. The curator would like it to read the tone guide before drafting. Now and then it skips this, the curator edits the caption in a minute, and short date corrections need no guide at all. Every caption is approved by the curator before printing. What should you do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Add a PreToolUse hook that denies the drafting tool until the tone guide has been read.",
+          "correct": false,
+          "reason": "That would also block date corrections, which need no guide, to prevent a slip that is cheap to fix."
+        },
+        {
+          "text": "State in the system prompt that new captions start from the tone guide, and why.",
+          "correct": true,
+          "reason": "This is a preference with room for judgment, and the curator's approval already catches the rare miss."
+        },
+        {
+          "text": "Add a check after each run that rejects captions written without reading the guide.",
+          "correct": false,
+          "reason": "Rejecting and redrafting costs more than the one-minute edit it would save."
+        },
+        {
+          "text": "Force the read tool with tool_choice on the first request of every caption session.",
+          "correct": false,
+          "reason": "A forced first call also applies to date corrections, where reading the guide is wasted work."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/best-practices"
+    }
+  ]
+}

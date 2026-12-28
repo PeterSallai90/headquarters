@@ -1,0 +1,62 @@
+{
+  "skill": "agentic-loops",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "agentic-loops-q001",
+      "scenario": "A ferry operator has built an agent on the Messages API that answers planning questions with the server-side web search tool. Your loop runs client tools on \"tool_use\" and returns the text otherwise. On long questions, staff sometimes receive a half-finished answer, and the logged stop_reason for those turns is \"pause_turn\". What should the loop do with such a response?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Append the assistant content to the messages and send the request again.",
+          "correct": true,
+          "reason": "\"pause_turn\" means the server-side tool loop reached its iteration limit; sending the content back lets Claude continue."
+        },
+        {
+          "text": "Run the pending search in your own code and return a tool_result for it.",
+          "correct": false,
+          "reason": "A server tool runs on Anthropic's side. The loop has no client tool call to execute here."
+        },
+        {
+          "text": "Retry the original question from the start with a higher max_tokens value.",
+          "correct": false,
+          "reason": "That suits a response cut off at max_tokens. Here the work already done can be continued."
+        },
+        {
+          "text": "Add a system prompt line telling Claude to finish every answer in one turn.",
+          "correct": false,
+          "reason": "The pause comes from a limit on the server-side loop, which wording in the prompt does not lift."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+    },
+    {
+      "id": "agentic-loops-q002",
+      "scenario": "A vineyard's irrigation assistant has a hand-written tool loop. In one turn Claude asked for soil moisture for three plots as three tool_use blocks. The loop ran the first call and sent back its result, and the next API request failed with a 400 error. The plot sensors all work when called one by one. What is the right fix?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Run all three calls and send each result in a user message of its own, in order.",
+          "correct": false,
+          "reason": "All results for one assistant turn belong together in the user message that directly follows it."
+        },
+        {
+          "text": "Set disable_parallel_tool_use so that Claude asks for one plot in each turn from now on.",
+          "correct": false,
+          "reason": "That would avoid several calls at once, but the loop can handle them and would then need more round trips."
+        },
+        {
+          "text": "Run all three calls and return one tool_result for each in the same user message.",
+          "correct": true,
+          "reason": "Every tool_use block needs its own result, matched by ID, in the next user message."
+        },
+        {
+          "text": "Change the tool to take a list of plots, so that one call covers all three plots.",
+          "correct": false,
+          "reason": "That can be a good design later; the loop would still fail whenever a turn holds more than one call."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    }
+  ]
+}

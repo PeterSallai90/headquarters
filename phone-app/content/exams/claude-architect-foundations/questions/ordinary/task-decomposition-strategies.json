@@ -1,0 +1,67 @@
+{
+  "skill": "task-decomposition-strategies",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "task-decomposition-strategies-q001",
+      "scenario": "A town council's digital team is deciding which of its jobs to build as a fixed chain of prompts, with a check between steps. The other jobs will go to an agent that plans its own next steps. The team wants a chain only where the steps are known before the job starts. Which two jobs fit a chain? (Select two.)",
+      "select": 2,
+      "options": [
+        {
+          "text": "Turning a planning notice into plain English, then into Welsh from that draft.",
+          "correct": true,
+          "reason": "The two stages are the same for every notice, and the draft can be checked before translation."
+        },
+        {
+          "text": "Finding out why a nightly data import has begun to fail on some mornings.",
+          "correct": false,
+          "reason": "What to look at next depends on what each finding shows."
+        },
+        {
+          "text": "Pulling the fees from a licence application, then drafting the payment letter from them.",
+          "correct": true,
+          "reason": "The steps are fixed, and the fees can be verified before the letter is written."
+        },
+        {
+          "text": "Answering a councillor's open question about why bus use fell in one district.",
+          "correct": false,
+          "reason": "Which sources and lines of enquiry matter emerges only during the research."
+        },
+        {
+          "text": "Updating whatever parts of the website a new bylaw turns out to affect.",
+          "correct": false,
+          "reason": "The number and nature of the changes depend on the bylaw, so the subtasks cannot be listed ahead."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/building-effective-agents"
+    },
+    {
+      "id": "task-decomposition-strategies-q002",
+      "scenario": "A bakery chain routes supplier emails with one Claude call that labels the topic and drafts a two-line acknowledgement. On a test set it meets the team's quality target, staff read each draft before sending, and speed matters in the morning. A consultant suggests rebuilding it as several coordinated steps. What should you advise?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Split it into a labelling call and a drafting call with a code check between them.",
+          "correct": false,
+          "reason": "A chain trades latency for accuracy, and accuracy already meets the target here."
+        },
+        {
+          "text": "Add an orchestrator that decides for each email which worker calls it needs.",
+          "correct": false,
+          "reason": "Orchestration pays off when subtasks cannot be predicted, and these two are fixed."
+        },
+        {
+          "text": "Add a second call that grades each draft and sends weak ones back for revision.",
+          "correct": false,
+          "reason": "An evaluation loop adds delay to drafts that a person reads anyway and already finds good enough."
+        },
+        {
+          "text": "Keep the single call, and improve its examples if new kinds of email appear.",
+          "correct": true,
+          "reason": "The simplest design that meets the target is preferred; more steps would add delay without a shown gain."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/building-effective-agents"
+    }
+  ]
+}

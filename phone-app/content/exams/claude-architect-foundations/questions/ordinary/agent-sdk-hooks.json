@@ -1,0 +1,67 @@
+{
+  "skill": "agent-sdk-hooks",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "agent-sdk-hooks-q001",
+      "scenario": "A charity's Agent SDK app registers a PreToolUse hook with the matcher \"send_donor_email\", meant to block messages to donors who opted out. The tool comes from an MCP server registered as \"crm\", and the hook's log shows that it has not fired once, though emails were sent. What is the cause?",
+      "select": 1,
+      "options": [
+        {
+          "text": "PreToolUse hooks run for built-in tools, so MCP tools need a PostToolUse hook.",
+          "correct": false,
+          "reason": "PreToolUse also covers MCP tools, and a check after sending would come too late."
+        },
+        {
+          "text": "The tool is listed in allowedTools, so the call is approved before any hook can run.",
+          "correct": false,
+          "reason": "Hooks run before permission rules are applied, also for calls that are approved in advance."
+        },
+        {
+          "text": "The tool's full name is mcp__crm__send_donor_email, which this matcher does not match.",
+          "correct": true,
+          "reason": "A matcher made of plain characters is compared as an exact string, and MCP tools carry the server prefix."
+        },
+        {
+          "text": "The matcher should be the server prefix mcp__crm, which covers all of its tools.",
+          "correct": false,
+          "reason": "A bare server prefix is also compared as an exact string and matches no tool."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/hooks"
+    },
+    {
+      "id": "agent-sdk-hooks-q002",
+      "scenario": "A logistics firm's agent can export shipment records. Exports of more than 5,000 rows need a manager's approval. A PostToolUse hook now reports oversized exports, but by then the file has been sent. When the agent is stopped, it should understand why and start the approval request. Which two changes do you make? (Select two.)",
+      "select": 2,
+      "options": [
+        {
+          "text": "Check the requested row count in a PreToolUse hook and deny oversized exports.",
+          "correct": true,
+          "reason": "The hook runs before the export and can read the arguments, so nothing is sent."
+        },
+        {
+          "text": "Keep the PostToolUse hook and have it replace the tool output with a refusal.",
+          "correct": false,
+          "reason": "Changing what Claude sees does not undo an export that has already happened."
+        },
+        {
+          "text": "Narrow the hook's matcher so that it fires only for exports above 5,000 rows.",
+          "correct": false,
+          "reason": "Matchers filter by tool name, so the row count has to be read inside the callback."
+        },
+        {
+          "text": "Give the denial a permissionDecisionReason that points to the approval request.",
+          "correct": true,
+          "reason": "This field is what tells the model why the call was blocked, so it can change course."
+        },
+        {
+          "text": "Describe the approval request in a systemMessage that the hook returns with the denial.",
+          "correct": false,
+          "reason": "systemMessage shows the user a message; the model learns the reason from the decision reason."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/agent-sdk/hooks"
+    }
+  ]
+}
