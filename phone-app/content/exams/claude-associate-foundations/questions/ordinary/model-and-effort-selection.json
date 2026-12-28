@@ -344,32 +344,32 @@
       "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
     },
     {
-      "id": "model-and-effort-selection-q019",
-      "scenario": "On a Thursday afternoon an office manager sees that the weekly usage limit is nearly reached and does not reset until Monday. The work left is rewording meeting invitations and short thank-you notes, each of which they read before sending. They have been using a highly capable model at the highest effort. What should they do?",
+      "id": "model-and-effort-selection-q023",
+      "scenario": "An office manager is close to the weekly usage limit, which resets on Monday, and must finish some notices before then. One of them states the standard parcel price, which the carrier changed this week and publishes on a single web page. The manager has selected a light model to save the allowance. How should the manager get the price?",
       "select": 1,
       "options": [
         {
-          "text": "Keep the settings and put all the remaining items into one long request to save messages.",
+          "text": "Select Research on the light model, ask only for that one price and open the page it cites.",
           "correct": false,
-          "reason": "The expensive settings remain for work that does not need them."
+          "reason": "Research runs on its own model whatever is selected, and can use up the limit faster than a chat."
         },
         {
-          "text": "Stop using Claude until Monday, so that any harder request can still be met at full strength.",
+          "text": "Ask the light model with web search off, and check its figure against last month's invoice.",
           "correct": false,
-          "reason": "There is no harder request in view, and the routine work is waiting."
+          "reason": "The price changed this week, so neither the model's knowledge nor an older invoice can show it."
         },
         {
-          "text": "Switch to a lower effort or a lighter model for these items and go on reading each one.",
+          "text": "Turn on web search in an ordinary chat on the light model and open the price page it cites.",
           "correct": true,
-          "reason": "Routine wording needs little effort, and lower effort stretches the allowance."
+          "reason": "One published page answers the question, and seeing that page settles it at little cost."
         },
         {
-          "text": "Keep the capable model at highest effort and start a new chat for every single item.",
+          "text": "Draft the other notices first and run Research on the price once the limit resets on Monday.",
           "correct": false,
-          "reason": "New chats trim context but the costly settings still apply."
+          "reason": "The notice has to be finished before then, and one price does not need Research at all."
         }
       ],
-      "source": "https://support.claude.com/en/articles/8664678-change-the-model-effort-and-thinking-settings"
+      "source": "https://support.claude.com/en/articles/11088861-use-research-on-claude"
     },
     {
       "id": "model-and-effort-selection-q020",
@@ -377,24 +377,24 @@
       "select": 1,
       "options": [
         {
-          "text": "Use the capable model for both, so that the guide and the feedback are judged alike.",
+          "text": "Write the guide with the capable model and use it for the first month's feedback before switching.",
           "correct": false,
-          "reason": "It pays for capability on 900 routine items that the trials show do not need it."
+          "reason": "The trials already show that the faster model applies a clear guide well."
         },
         {
-          "text": "Use the faster model for both, and have tutors repair the guide during their reviews.",
+          "text": "Write the guide with the capable model, then share the answers equally between the two models.",
           "correct": false,
-          "reason": "A weak guide would spread its faults across every piece of feedback."
+          "reason": "Half of the routine items would pay for capability that they do not need."
         },
         {
-          "text": "Use the faster model to draft the guide and the capable model to apply it each month.",
+          "text": "Use the faster model at its highest effort for both, and let tutors improve the guide as they review.",
           "correct": false,
-          "reason": "This puts the strength where the volume is, not where the difficulty is."
+          "reason": "A weak guide would spread its faults across the feedback before tutors had repaired it."
         },
         {
-          "text": "Write the guide with the capable model, then apply it with the faster one.",
+          "text": "Write the guide with the capable model, then have the faster model apply it to the answers.",
           "correct": true,
-          "reason": "The hard work happens once, and the frequent work goes to the model that handles it."
+          "reason": "The hard work happens once, and the frequent work goes to a model that handles it well."
         }
       ],
       "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"

@@ -289,28 +289,28 @@
     },
     {
       "id": "context-and-memory-management-q013",
-      "scenario": "A lease administrator has worked with Claude for hours in one chat, with code execution on. Early on they pasted a break clause. Claude has since said it is summarising earlier messages to continue. Now the administrator needs a letter that quotes that clause word for word. What should they do?",
+      "scenario": "A lease administrator has worked with Claude for hours in one chat, with code execution on. Early on they pasted a break clause. Claude has since said it is summarising earlier messages to continue. Now the administrator needs a letter that quotes that clause word for word, and has the signed lease open. What should they do?",
       "select": 1,
       "options": [
         {
-          "text": "Ask Claude to quote the clause from earlier in the chat and use what it returns.",
+          "text": "Point Claude to the first message of this chat and ask for the letter to quote the clause from there.",
           "correct": false,
-          "reason": "After summarising, the exact wording may not be what Claude is working from."
+          "reason": "The history is kept, but a quote recalled after summarising would still need comparing with the lease."
         },
         {
-          "text": "Start a new chat and ask Claude to search past conversations for the clause.",
+          "text": "Start a new chat for the letter and ask Claude to search past conversations for the clause.",
           "correct": false,
-          "reason": "They have the clause to hand, and searching adds an uncertain step."
+          "reason": "The clause is at hand in the lease, and a search adds an uncertain step."
         },
         {
-          "text": "Paste the clause again from the lease and ask for the letter to quote that text.",
+          "text": "Paste the clause from the signed lease into this chat and ask for the letter to quote that text.",
           "correct": true,
-          "reason": "Supplying the source again guarantees the exact words are in front of Claude."
+          "reason": "Pasting it again puts the exact wording from the lease in front of Claude for the letter."
         },
         {
-          "text": "Ask Claude to reconstruct the clause and then confirm that it matches the original.",
+          "text": "Turn code execution off to stop the summarising, and then ask for the letter in this same chat.",
           "correct": false,
-          "reason": "Claude's confirmation is no substitute for the text itself."
+          "reason": "This does not bring the earlier wording back, and a long chat may then reach its length limit."
         }
       ],
       "source": "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work"

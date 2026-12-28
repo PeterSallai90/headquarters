@@ -355,56 +355,56 @@
     },
     {
       "id": "capability-selection-q019",
-      "scenario": "After a workshop, a team assistant has one clear photo of a flip chart with about twenty handwritten points under three headings. They want the points typed up and grouped as on the chart, to email to the eight people who attended. The assistant can read the handwriting and will compare the result. What is the simplest suitable approach?",
+      "scenario": "After a workshop, a team assistant has one clear photo of a flip chart with about twenty handwritten points under three headings. Arrows move some points to another heading, and a few are crossed out. The points are to be emailed to those who attended, grouped as the chart ended up. The assistant can read the writing and will compare the result. What is the most suitable approach?",
       "select": 1,
       "options": [
         {
-          "text": "Type the points into the chat from the photo, then ask Claude to group and tidy them.",
+          "text": "Read the points aloud into the chat by voice, heading by heading, and ask for a tidy list.",
           "correct": false,
-          "reason": "The typing is the work Claude can do from the image."
+          "reason": "The assistant would have to work out every arrow and deletion first, which Claude can try from the image."
         },
         {
-          "text": "Save the photo to Drive, connect Drive and ask Claude to find it and set out the points.",
+          "text": "Save the photo to Drive, connect Drive and ask Claude to find it there and type out the points.",
           "correct": false,
           "reason": "A connector adds set-up for one photo that is already to hand."
         },
         {
-          "text": "Attach the photo to a chat and ask for the points under their three headings.",
+          "text": "Attach the photo to a chat and ask for the points as the arrows and crossings leave them.",
           "correct": true,
-          "reason": "Claude can work from an uploaded image, and the assistant can verify the reading."
+          "reason": "Claude can work from the uploaded image, and the assistant can compare the result with it."
         },
         {
-          "text": "Set up a Project for workshop notes with the photo as knowledge and ask there.",
+          "text": "Ask an attendee for their own notes and have Claude group those under the three headings.",
           "correct": false,
-          "reason": "A Project suits repeated work, and this is a single typing job."
+          "reason": "Personal notes are not the chart, so points and their final places may differ."
         }
       ],
       "source": "https://support.claude.com/en/articles/8241126-upload-files-to-claude"
     },
     {
       "id": "capability-selection-q020",
-      "scenario": "A strategy officer on a train wants a cited overview of how other regions fund community transport, combining public sources with the team's own papers in Google Drive. The Drive connector is set up on their account. The overview is wanted tomorrow afternoon, and they will be at their desk in the morning. When and where should they start Research?",
+      "scenario": "A strategy officer on a train wants a cited overview of how other regions fund community transport, combining public sources with the team's own papers. Those are spread through many Google Drive folders, and the officer does not know which ones matter. The Drive connector is set up. The overview is wanted tomorrow afternoon, and the officer will be at a desk in the morning. How should they go about it?",
       "select": 1,
       "options": [
         {
-          "text": "Now on the phone, since Research will search the Drive papers along with the public web.",
+          "text": "Start Research on the phone now, with the Drive connector switched on and the team papers asked for.",
           "correct": false,
-          "reason": "Research started in the mobile app searches the web only."
+          "reason": "Research started in the mobile app searches the web only and gives no sign that Drive was skipped."
         },
         {
-          "text": "Now on the phone with web search only, asking Claude to recall what the team papers say.",
+          "text": "At the desk, use an ordinary chat with web search and attach the team papers that look most relevant.",
           "correct": false,
-          "reason": "Claude cannot recall papers it has not been given."
+          "reason": "The officer does not know which papers matter, so relevant ones could easily be missed."
         },
         {
-          "text": "In the morning, as an ordinary chat with no tools, using the team papers pasted in by hand.",
-          "correct": false,
-          "reason": "It gives up the public research and the cited sources that are wanted."
-        },
-        {
-          "text": "In the morning on the web or desktop, with Research on and the Drive connector enabled.",
+          "text": "At the desk, start Research on the web or desktop app with the Drive connector switched on.",
           "correct": true,
           "reason": "There Research can use connected tools as well as the web, and the deadline allows it."
+        },
+        {
+          "text": "Start Research on the phone now, after attaching the two team papers the officer remembers.",
+          "correct": false,
+          "reason": "Two remembered papers do not stand for what is spread through many folders."
         }
       ],
       "source": "https://support.claude.com/en/articles/11088861-use-research-on-claude"
