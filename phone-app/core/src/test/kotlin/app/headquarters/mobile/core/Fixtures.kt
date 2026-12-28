@@ -5,6 +5,7 @@ import com.sun.net.httpserver.HttpsExchange
 import com.sun.net.httpserver.HttpsServer
 import java.io.Closeable
 import java.io.File
+import java.io.OutputStream
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.ServerSocket
@@ -128,12 +129,22 @@ class Received(
     val body: String,
 )
 
-/** @param drop close the connection without an answer */
+/**
+ * @param drop close the connection without an answer
+ * @param bytes a binary body instead of [body]
+ * @param declared the announced Content-Length when it is not the length of the body
+ * @param chunked send without a Content-Length
+ * @param stream writes the body itself, for a download that stops in the middle
+ */
 class Reply(
     val status: Int,
     val body: String = "",
     val headers: Map<String, String> = emptyMap(),
     val drop: Boolean = false,
+    val bytes: ByteArray? = null,
+    val declared: Long? = null,
+    val chunked: Boolean = false,
+    val stream: ((OutputStream) -> Unit)? = null,
 )
 
 fun connectedReply() = Reply(200, """{"cursor":"v1.0.","messages":[]}""")
@@ -162,10 +173,20 @@ class FakeRelay(keys: KeyStore = TestCerts.valid, @Volatile var handler: (Receiv
             requests.add(received)
             val reply = handler(received)
             if (!reply.drop) {
-                val bytes = reply.body.encodeToByteArray()
+                val bytes = reply.bytes ?: reply.body.encodeToByteArray()
                 reply.headers.forEach { (name, value) -> exchange.responseHeaders.add(name, value) }
-                exchange.sendResponseHeaders(reply.status, if (bytes.isEmpty()) -1L else bytes.size.toLong())
-                if (bytes.isNotEmpty()) runCatching { exchange.responseBody.write(bytes) }
+                val length = when {
+                    reply.chunked -> 0L
+                    reply.declared != null -> reply.declared
+                    bytes.isEmpty() && reply.stream == null -> -1L
+                    else -> bytes.size.toLong()
+                }
+                exchange.sendResponseHeaders(reply.status, length)
+                val write = reply.stream
+                when {
+                    write != null -> runCatching { write(exchange.responseBody) }
+                    bytes.isNotEmpty() -> runCatching { exchange.responseBody.write(bytes) }
+                }
             }
             (exchange as HttpsExchange).close()
         }

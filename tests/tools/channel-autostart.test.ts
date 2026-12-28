@@ -93,6 +93,7 @@ function cli(w: World, args: string[], extra: NodeJS.ProcessEnv = {}) {
     "HQ_RELAY_HOST",
     "HQ_RELAY_KEYS",
     "HQ_RELAY_MACHINE",
+    "HQ_RELAY_APP",
     "HQ_RELAY_LOCKOUT_SECONDS",
     "HQ_CHANNEL_STORE",
   ]) {
@@ -504,6 +505,16 @@ test("#120: install saves HQ_RELAY_MACHINE with the other settings", win, async 
   assert.equal(r.code, 0, r.out + r.err);
   const cfg = JSON.parse(fs.readFileSync(settingsOf(w), "utf8"));
   assert.deepEqual(cfg, { version: 1, env: { HQ_RELAY_PORT: port, HQ_RELAY_MACHINE: machine } });
+});
+
+test("#117: install saves HQ_RELAY_APP with the other settings", win, async () => {
+  const w = world();
+  const port = String(await freePort());
+  const app = path.join(w.dir, "my-app");
+  const r = cli(w, ["install"], { HQ_RELAY_PORT: port, HQ_RELAY_APP: app });
+  assert.equal(r.code, 0, r.out + r.err);
+  const cfg = JSON.parse(fs.readFileSync(settingsOf(w), "utf8"));
+  assert.deepEqual(cfg, { version: 1, env: { HQ_RELAY_PORT: port, HQ_RELAY_APP: app } });
 });
 
 test("#120: install without a machine file works and does not create one", win, async () => {
