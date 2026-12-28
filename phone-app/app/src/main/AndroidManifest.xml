@@ -23,9 +23,11 @@
             </intent-filter>
         </activity>
 
-        <!-- Brought in by Compose, and exported. Only the launcher may be reachable from outside. -->
+        <!-- Brought in by Compose, and exported. Only the launcher may be reachable from outside.
+             The class comes with a library only at run time, so lint does not find it. -->
         <receiver
             android:name="androidx.profileinstaller.ProfileInstallReceiver"
-            tools:node="remove" />
+            tools:node="remove"
+            tools:ignore="MissingClass" />
     </application>
 </manifest>
