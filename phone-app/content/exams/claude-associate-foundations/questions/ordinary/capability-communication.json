@@ -318,7 +318,7 @@
         {
           "text": "It sorts 94 in 100 correctly; services should pass on any message that reaches the wrong queue.",
           "correct": false,
-          "reason": "A wrong queue may not notice for weeks, so this leaves residents waiting."
+          "reason": "A wrong queue may go unnoticed for weeks, so this leaves residents waiting."
         },
         {
           "text": "It sorts 94 in 100 correctly; staff should read those the web form marks as two problems.",

@@ -71,7 +71,7 @@
         {
           "text": "Paste the survey rows into the chat and ask Claude for the main themes and percentages to set beside the research.",
           "correct": false,
-          "reason": "Figures estimated from pasted text are not computed reliably from the whole file."
+          "reason": "Nothing here makes sure that code counts every row, and the exam guide recommends code-executed results for figures that must be exact."
         },
         {
           "text": "Draft from the cited research, open its sources to confirm them, then add survey results that support each point.",

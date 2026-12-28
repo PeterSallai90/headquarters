@@ -36,7 +36,7 @@
       "select": 2,
       "options": [
         {
-          "text": "Write the method and site quirks into a shared Project or Skill the colleague can edit.",
+          "text": "Write the method and site quirks into a shared Project that the colleague can edit.",
           "correct": true,
           "reason": "Knowledge held in her chats and memory would not move with the task."
         },
