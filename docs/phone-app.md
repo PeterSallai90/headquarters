@@ -273,10 +273,9 @@ available for this choice."
 | "Claude Certified Associate - Foundations" | 6 | 70 questions, 120 minutes | 18 minutes |
 | "Claude Certified Architect - Foundations" | 5 | 60 questions, 120 minutes | 20 minutes |
 
-For the Architect exam only the cards are there so far (150, 5 for each of its 30 skills). Until its questions
-arrive, its "Quiz" says "No question available for this choice." and "Start" cannot be tapped, "Mock exam" says
-"No mock exam yet.", "Repeat my mistakes" offers only missed cards, and "History" says that no history has
-started yet. The Associate exam is not affected.
+The Architect exam has 150 cards, 5 for each of its 30 skills, and 60 quiz questions, 2 for each skill. It has
+no mock exam yet: there, "Mock exam" says "No mock exam yet.". "Cards", "Quiz", "Repeat my mistakes" and
+"History" work as for the Associate exam.
 
 **Open it:** on the first screen tap "Exam practice", then, under the heading of the exam (the Associate exam
 is first; scroll down for the Architect exam), "Cards", "Quiz", "Mock exam", "Repeat my mistakes" or "History".
@@ -351,7 +350,8 @@ does not end the quiz (see "Continue after closing" below).
 A mock exam is a fixed set of questions that ordinary quizzes leave out, so that they are new to you.
 
 1. Tap "Mock exam". The screen names the mock that comes next (1, then 2) and says "70 questions, 120
-   minutes, no feedback until the end" (Architect exam: "60 questions, ..."). There is nothing to set.
+   minutes, no feedback until the end". There is nothing to set. The Architect exam has no mock exam yet (its
+   mocks will have 60 questions each).
 2. Tap "Start". It runs like an Exam mode quiz with these questions in random order, from all domains, and
    with 120 minutes. The clock is the same as under "Time limit" below.
 3. The result shows the total, each domain and the weak skills, and "Review" explains every question.
@@ -942,10 +942,11 @@ Use your own app. Do not start a mock exam: its questions would no longer be new
    Certified Architect - Foundations" with "Cards", "Quiz", "Mock exam", "Repeat my mistakes" and "History".
    Your Associate history and results are still there.
 2. Under the Associate heading open "Quiz", tap "Start", then close the app (swipe it away) and open "Exam
-   practice" again. Expected: "Continue" is under the Associate heading only. The Architect exam has no
-   questions yet, so it cannot have a saved round until they arrive.
+   practice" again. Do the same under the Architect heading, without tapping "Discard" first.
+   Expected: both headings have their own saved quiz with "Continue" and "Discard". Under the Architect heading
+   "Mock exam" says "No mock exam yet.".
 3. Set the largest font size in Android's settings, then turn the phone sideways.
    Expected: every button under both headings, also "Continue" and "Discard", can be reached by scrolling, and
    no text is cut off.
 4. Under the Architect heading open "Cards", turn a card and open its source. Expected: 150 cards are offered
-   and the Associate saved quiz is still there afterwards. Discard it and set the font size back.
+   and both saved quizzes are still there afterwards. Discard them and set the font size back.
