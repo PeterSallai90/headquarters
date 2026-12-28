@@ -20,7 +20,7 @@
         {
           "text": "A buyer is furious about a late delivery that the agent can rebook for tomorrow.",
           "correct": false,
-          "reason": "Anger alone is not a trigger; the agent can acknowledge it and fix the problem."
+          "reason": "The exam guide advises that anger alone is no trigger: acknowledge it and offer the fix."
         },
         {
           "text": "A buyer asks on day 10 for a refund and tells a long and muddled story about it.",
@@ -36,32 +36,32 @@
       "source": "https://platform.claude.com/docs/en/about-claude/use-case-guides/customer-support-chat"
     },
     {
-      "id": "escalation-and-ambiguity-q002",
-      "scenario": "A gym chain's assistant looks up members by name before freezing a membership. For one request the lookup returns two active members with the same name at the same club. The current prompt lets the assistant take whichever visited most recently. What should it do instead?",
+      "id": "escalation-and-ambiguity-q003",
+      "scenario": "A hotel group's assistant hands a chat to staff when its self-rated confidence falls below a threshold. A review shows it grants late-checkout exceptions it has no right to give, with high confidence, and passes on simple date changes it may make. The team has 200 reviewed chats showing the right handling. What should change?",
       "select": 1,
       "options": [
         {
-          "text": "Ask the member for another identifier, such as an email address, before acting.",
+          "text": "State in the system prompt when to hand over, with examples of both outcomes from those chats.",
           "correct": true,
-          "reason": "One question settles which record is meant without a guess; the exam guide advises asking for more identifiers."
+          "reason": "The errors are about authority, not doubt, so the boundary has to be spelled out; the exam guide advises explicit criteria with examples."
         },
         {
-          "text": "Take the record whose history best matches what the member wrote in this chat.",
+          "text": "Tune the confidence threshold on those chats until its handovers best match the reviewed ones.",
           "correct": false,
-          "reason": "This is still a guess and can change a stranger's membership."
+          "reason": "Tuning suits scores that track errors; here the wrong grants come with high confidence."
         },
         {
-          "text": "Hand the chat to club staff so that a person can work out which member it is.",
+          "text": "Hand over when the guest's messages show growing frustration, judged again at each turn.",
           "correct": false,
-          "reason": "Nothing is beyond the assistant here; one question resolves it."
+          "reason": "Mood does not show whether a request lies within the assistant's authority."
         },
         {
-          "text": "Freeze the newer membership and send a notice that the member can dispute.",
+          "text": "Add a second model call that reviews each drafted reply and hands over the ones it doubts.",
           "correct": false,
-          "reason": "It acts before knowing whose account it is."
+          "reason": "A reviewer given no statement of the authority limits has nothing to judge them by."
         }
       ],
-      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"
+      "source": "https://platform.claude.com/docs/en/about-claude/use-case-guides/customer-support-chat"
     }
   ]
 }

@@ -4,59 +4,59 @@
   "questions": [
     {
       "id": "large-codebase-context-q001",
-      "scenario": "A coordinator has had subagents map how an old billing system creates invoices. It now starts new subagents to find where each invoice rule is tested. They spend many steps finding the same modules again, and some study a path that the first phase showed to be unused. What is the best change?",
+      "scenario": "Subagents have each mapped one area of an old billing system and returned short reports. The coordinator's context also holds a long design discussion unrelated to testing. New subagents must now find where each invoice rule is tested, and every rule crosses several of the mapped areas. How should they be started?",
       "select": 1,
       "options": [
         {
-          "text": "Summarize the first phase's findings and put them into each new subagent's task.",
+          "text": "Start fresh subagents, each given a summary of the mapping results that its rule needs.",
           "correct": true,
-          "reason": "A new subagent knows only what it is given; a short summary passes on what matters without the noise."
+          "reason": "A short targeted summary spans the areas without carrying the unrelated discussion."
         },
         {
-          "text": "Give each new subagent the full transcripts of all the first phase's subagents.",
+          "text": "Resume the mapping subagents and ask each one where the rules of its own area are tested.",
           "correct": false,
-          "reason": "The verbose output would fill their context, which delegation was meant to avoid."
+          "reason": "Resuming suits follow-up inside one area; here every rule crosses several."
         },
         {
-          "text": "Tell each new subagent to keep a notes file while it explores the code base.",
+          "text": "Fork the coordinator's session for each rule, so that each starts with all it knows.",
           "correct": false,
-          "reason": "Notes help within a long task but do not carry the earlier findings to a new agent."
+          "reason": "A fork suits work that needs the whole conversation; here most of it is unrelated."
         },
         {
-          "text": "Do the second phase in the coordinator, so that nothing has to be handed over.",
+          "text": "Start fresh subagents that each record findings in a scratchpad file as they explore.",
           "correct": false,
-          "reason": "The coordinator would take on the verbose exploration and lose room for the overall picture."
+          "reason": "Notes help within their own work but do not hand them what is already known."
         }
       ],
       "source": "https://www.anthropic.com/research/multi-agent-research-system"
     },
     {
-      "id": "large-codebase-context-q002",
-      "scenario": "A developer has spent two hours with Claude Code tracing a memory leak. Long profiler output and file listings have nearly filled the context window. The developer is about to test the likeliest cause in the same session and does not want to lose the list of causes already ruled out. What should they do?",
+      "id": "large-codebase-context-q003",
+      "scenario": "A developer investigates a fault in a shared repository over several days with Claude Code. Each evening they run /compact with a focus, and each morning resume the session. After several rounds Claude names typical classes instead of the ones it found, and teammates change code overnight. What should the developer do instead?",
       "select": 1,
       "options": [
         {
-          "text": "Run /compact with a note to keep the suspected cause and what was ruled out.",
+          "text": "Keep the findings in a notes file, and start each day in a new session that reads it.",
           "correct": true,
-          "reason": "It frees room while the focus instruction keeps the facts that the next step needs."
+          "reason": "Exact names survive outside the context, and a new session reads the code as it is now."
         },
         {
-          "text": "Run /clear and describe the leak again, so the window is empty for the test.",
+          "text": "Run /compact with a longer focus instruction that lists each class found so far.",
           "correct": false,
-          "reason": "Clearing drops the ruled-out causes unless they are all retyped."
+          "reason": "This helps within one session; the list is summarized again and again and old file reads stay stale."
         },
         {
-          "text": "Go on as before and let automatic compaction choose what to keep when it runs.",
+          "text": "Add the findings to the project's CLAUDE.md, so that each session loads them at start.",
           "correct": false,
-          "reason": "The developer knows what matters; the automatic summary has to guess."
+          "reason": "CLAUDE.md holds lasting project rules for everyone; these are passing notes on one fault."
         },
         {
-          "text": "Hand the test to a subagent that is told just the name of the leaking service.",
+          "text": "Have an Explore subagent map the whole area again every morning before work goes on.",
           "correct": false,
-          "reason": "It would start without the findings and might retrace ruled-out causes."
+          "reason": "This gets current code but spends the effort again and loses what was ruled out."
         }
       ],
-      "source": "https://code.claude.com/docs/en/best-practices"
+      "source": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
     }
   ]
 }

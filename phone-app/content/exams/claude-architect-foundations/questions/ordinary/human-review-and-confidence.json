@@ -4,28 +4,28 @@
   "questions": [
     {
       "id": "human-review-and-confidence-q001",
-      "scenario": "An extraction system gives each field a score from 0 to 1. The team plans to send everything below 0.8 to reviewers, a figure picked because it sounds strict. Reviewers can check about a fifth of the fields, and 1,500 documents with verified answers are available. How should the threshold be set?",
+      "scenario": "Before going live, a team must choose which extracted fields go to reviewers. The model scores each field, typed forms and handwritten notes behave differently, and 1,500 documents with verified values are at hand. Reviewers can take about a fifth of the fields. How should the cut-off be set?",
       "select": 1,
       "options": [
         {
-          "text": "Check on the verified documents how often each score range is right, then set it.",
+          "text": "Compare scores with the verified values for each document type, and set cut-offs from that.",
           "correct": true,
-          "reason": "A score means something only once compared with real correctness, as the exam guide advises."
+          "reason": "Scores need calibrating on labelled data, and the two types can differ; the exam guide advises both."
         },
         {
-          "text": "Set it each day so that the lowest-scoring fifth of the fields goes to reviewers.",
+          "text": "Send reviewers the lowest-scoring fifth of the fields from each day's incoming documents.",
           "correct": false,
-          "reason": "This fills capacity but leaves unknown how wrong the fields that pass are."
+          "reason": "This fills capacity but does not show how wrong the passed fields are, although verified data can."
         },
         {
-          "text": "Tell the model to give high scores only to fields it is very sure it read right.",
+          "text": "Draw a weekly sample from the passed fields and move the cut-off by its error rate.",
           "correct": false,
-          "reason": "Stricter wording shifts the numbers without measuring what they mean."
+          "reason": "This is the way to watch a running system; before launch the verified documents can answer now."
         },
         {
-          "text": "Keep 0.8 for now and raise it whenever users report a wrong value afterwards.",
+          "text": "Send every field of documents with contradictory content, and pass the other documents.",
           "correct": false,
-          "reason": "Errors would be found only after delivery, although verified documents allow testing now."
+          "reason": "Contradictions are one routing signal, but the model's scores and the two types are left untested."
         }
       ],
       "source": "https://www.anthropic.com/research/language-models-mostly-know-what-they-know"

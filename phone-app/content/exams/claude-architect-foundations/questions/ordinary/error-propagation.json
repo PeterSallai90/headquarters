@@ -4,31 +4,31 @@
   "questions": [
     {
       "id": "error-propagation-q001",
-      "scenario": "A research system writes supplier risk briefings from five sources. In one run the court records and the sanctions service stayed unavailable after retries. The briefing was written from the other three and reads as complete, and buyers took silence on lawsuits as good news. What should the synthesis step do?",
+      "scenario": "A research system writes supplier briefings from five sources. Subagents already retry, and report each failure with its type and partial results to the coordinator. In one run no source could replace the unreachable court records. The briefing reads as complete, and buyers took its silence on lawsuits as good news. What should change?",
       "select": 1,
       "options": [
         {
-          "text": "Mark which topics are well supported and which have gaps from the missing sources.",
+          "text": "Have the synthesis step mark which topics are well supported and which have gaps, and why.",
           "correct": true,
-          "reason": "Readers can tell an unchecked topic from a clean result and follow up; the exam guide recommends such coverage notes."
+          "reason": "The failures are known but not shown to readers; the exam guide recommends coverage notes in the output."
         },
         {
-          "text": "Hold the briefing back until all five sources can be reached in one and the same run.",
+          "text": "Have the coordinator send the failed search to a fresh subagent before synthesis starts.",
           "correct": false,
-          "reason": "The findings from three sources are useful now if the gaps are stated."
+          "reason": "This helps if another route exists; the scenario says no source can replace the records."
         },
         {
-          "text": "Leave out the lawsuit and sanctions headings, so that each statement shown is supported.",
+          "text": "Have subagents add the attempted query and possible alternatives to each failure report.",
           "correct": false,
-          "reason": "A missing heading is silent too and does not tell buyers that the check never ran."
+          "reason": "This helps a coordinator decide on recovery; here nothing is left to try and the reader still is not told."
         },
         {
-          "text": "Give the whole briefing one confidence rating, lowered for each source that was missed.",
+          "text": "Have each finding in the briefing carry its source and date, so buyers see what it rests on.",
           "correct": false,
-          "reason": "A single rating does not tell buyers which topics were not checked."
+          "reason": "Attribution covers what was found; an unchecked topic has no finding to label."
         }
       ],
-      "source": "https://www.anthropic.com/research/multi-agent-research-system"
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6#final-reports"
     },
     {
       "id": "error-propagation-q002",

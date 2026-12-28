@@ -3,60 +3,60 @@
   "pool": "ordinary",
   "questions": [
     {
-      "id": "conversation-context-q001",
-      "scenario": "A moving company's assistant handles three problems in one long chat: a damaged table, a double charge of 184 euros and a missed delivery slot. The application summarizes older turns to save space. Late in the chat the assistant speaks of a billing issue and asks the customer for the amount again. What is the best fix?",
+      "id": "conversation-context-q003",
+      "scenario": "A support assistant keeps a case facts block with order numbers and amounts, and summarizes old turns. Each order lookup returns about forty fields, of which return handling needs five. After a few lookups in one chat, requests grow large and the assistant quotes a dispatch date as the delivery date. What should change first?",
       "select": 1,
       "options": [
         {
-          "text": "Keep amounts, dates and order numbers per issue in a block sent with each request.",
+          "text": "Have the lookup pass on only the fields that return handling needs from each order.",
           "correct": true,
-          "reason": "Facts held outside the summarized history are not blurred by it; the exam guide calls this a case facts block."
+          "reason": "The bulk and the look-alike dates come from unused fields, so cutting them at the source addresses both."
         },
         {
-          "text": "Summarize later and less often, so that early turns stay word for word for longer.",
+          "text": "Add the delivery date of every order looked up to the case facts block kept in the request.",
           "correct": false,
-          "reason": "This delays the loss; the facts are still condensed once a summary is made."
+          "reason": "This helps when a fact is lost to summarizing; here the unused fields would still pile up beside it."
         },
         {
-          "text": "Tell the summarizing step to write a longer and more detailed account each time.",
+          "text": "Summarize older turns sooner, so that earlier lookup results are condensed out of the chat.",
           "correct": false,
-          "reason": "A longer summary may still drop or round a figure and costs more context."
+          "reason": "This fits long old dialogue; here each new result is bulky and summaries can blur dates."
         },
         {
-          "text": "Start a separate conversation for each problem, so that every history stays short.",
+          "text": "Put a short summary of key findings first and group the lookup results under clear headings.",
           "correct": false,
-          "reason": "The customer raises them together, and splitting the chat does not protect exact figures."
+          "reason": "This helps with long material that must all be read; most of these fields are not needed at all."
         }
       ],
-      "source": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
     },
     {
-      "id": "conversation-context-q002",
-      "scenario": "A developer's first chatbot on the Messages API answers an opening question well. When the user then writes 'and what does that cost?', it asks what they mean. The application sends the system prompt and the newest user message on each call. What should the developer change?",
+      "id": "conversation-context-q004",
+      "scenario": "A synthesis agent receives the findings of twelve research subagents in one input, already cut to short structured facts with sources. The input is well within the context window and the task is stated after it. Its reports keep leaving out what the fifth to eighth subagents found. What should change?",
       "select": 1,
       "options": [
         {
-          "text": "Send the earlier user and assistant turns along with each new user message.",
+          "text": "Open the input with an overview of key findings and put each subagent under a heading.",
           "correct": true,
-          "reason": "The API keeps no state between calls, so the history has to be passed each time."
+          "reason": "Position is the likely cause, and the exam guide advises a key findings summary first with clear sections."
         },
         {
-          "text": "Add a line to the system prompt asking the model to remember earlier questions.",
+          "text": "Have each subagent return fewer findings, ranked by how relevant they are to the question.",
           "correct": false,
-          "reason": "An instruction cannot recall messages that were never sent."
+          "reason": "This helps a tight context budget; here the input fits and dropping findings loses content."
         },
         {
-          "text": "Give the model a tool that searches a log of the chat whenever it is unsure.",
+          "text": "Summarize the combined findings in a separate step and give the report agent that summary.",
           "correct": false,
-          "reason": "A lookup tool is a detour for a short chat whose turns can simply be sent."
+          "reason": "This helps an input too large to use; here it adds a step that can drop the same middle findings."
         },
         {
-          "text": "Put a summary of the first question into the system prompt for later calls.",
+          "text": "Have the subagents return their search notes and reasoning along with each of the facts.",
           "correct": false,
-          "reason": "Only the first question would survive, without the answers and later turns."
+          "reason": "Fuller material suits a check of how facts were found; it lengthens the input without changing position effects."
         }
       ],
-      "source": "https://platform.claude.com/docs/en/build-with-claude/working-with-messages"
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
     }
   ]
 }
