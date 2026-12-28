@@ -294,7 +294,7 @@
     },
     {
       "id": "persistent-instruction-design-q015",
-      "scenario": "A tenancy team runs a Project step overnight that drafts several hundred renewal letters with nobody watching; officers review them next morning. Some records lack the tenancy type, which changes the notice period. A letter that is missing altogether could slip past the sending date. What should the instructions say for such records?",
+      "scenario": "A tenancy team runs a Project step overnight that drafts several hundred renewal letters with nobody watching; officers review them next morning. There are nine tenancy types, each with its own notice period, and some records do not give the type. A letter that is missing altogether could slip past the sending date. What should the instructions say for such records?",
       "select": 1,
       "options": [
         {
@@ -305,7 +305,7 @@
         {
           "text": "Draft one version for each tenancy type, and let the officer delete the ones that do not fit.",
           "correct": false,
-          "reason": "With hundreds of letters this multiplies review and invites sending the wrong one."
+          "reason": "Nine drafts for each affected record multiply the review and invite sending the wrong one."
         },
         {
           "text": "If the tenancy type is missing, ask for it before drafting anything that depends on it.",
