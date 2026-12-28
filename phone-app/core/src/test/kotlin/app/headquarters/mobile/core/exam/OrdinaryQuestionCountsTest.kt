@@ -17,8 +17,9 @@ internal const val ORDINARY_SETS = 4
  * originality are checked by a second agent. The format, a reason per option and the source links are
  * checked by the tests of #167. The mock pools of #172 are not looked at here.
  *
- * The count tests are of the Associate exam. The rules for the text of a question hold for every exam that
- * has ordinary questions (#178).
+ * The count tests are of the Associate exam; those of the Architect exam are in `ArchitectContentTest`. The
+ * rules for the text of a question hold for both exams and for any later one that has ordinary questions
+ * (#178, #195).
  *
  * The app shuffles the options, so their place in the file tells nothing. Their length does.
  */
@@ -65,12 +66,14 @@ class OrdinaryQuestionCountsTest {
 
     private fun ordinary() = exam().questionBank.filter { it.pool == Pool.Ordinary }
 
-    /** The ordinary questions of each exam that has some; the Associate exam must be one of them. */
+    /** The ordinary questions of each exam that has some; both shipped exams must be among them. */
     private fun pools(): Map<String, List<Question>> {
         val pools = ExamContent().load()
             .associate { exam -> exam.id to exam.questionBank.filter { it.pool == Pool.Ordinary } }
             .filterValues { it.isNotEmpty() }
-        assertTrue("no ordinary question", "claude-associate-foundations" in pools)
+        for (exam in listOf("claude-associate-foundations", "claude-architect-foundations")) {
+            assertTrue("$exam: no ordinary question", exam in pools)
+        }
         return pools
     }
 
@@ -118,8 +121,7 @@ class OrdinaryQuestionCountsTest {
     fun `AC1 ordinary questions have the numbers q001 to q099`() {
         // q101 and up are the numbers of the mock questions.
         val numbered = Regex(".*-q0[0-9]{2}")
-        val questions = ordinary()
-        assertTrue("no ordinary question", questions.isNotEmpty())
+        val questions = everyOrdinary()
         assertEquals(emptyList<String>(), questions.map { it.id }.filterNot { numbered.matches(it) })
     }
 
