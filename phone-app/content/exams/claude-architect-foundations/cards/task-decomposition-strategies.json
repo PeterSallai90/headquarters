@@ -1,0 +1,35 @@
+{
+  "skill": "task-decomposition-strategies",
+  "cards": [
+    {
+      "id": "task-decomposition-strategies-c001",
+      "front": "When do you choose prompt chaining and when an orchestrator that creates the subtasks itself?",
+      "back": "Prompt chaining: the task splits cleanly into fixed steps known in advance; you accept more latency for more accuracy.\n\nOrchestrator-workers: you cannot predict the subtasks, for example which files a change will touch, so a central model decides them from the input.",
+      "source": "https://www.anthropic.com/research/building-effective-agents"
+    },
+    {
+      "id": "task-decomposition-strategies-c002",
+      "front": "What risks come with letting an agent decide its next steps itself instead of following a fixed sequence, and how are they limited?",
+      "back": "Higher cost, and mistakes that can compound from step to step.\n\nAnthropic recommends extensive testing in sandboxed environments with appropriate guardrails, and notes that stopping conditions, such as a maximum number of iterations, are common. Where the steps are predictable, a fixed sequence avoids paying that price.",
+      "source": "https://www.anthropic.com/research/building-effective-agents"
+    },
+    {
+      "id": "task-decomposition-strategies-c003",
+      "front": "You are asked to add tests to a large, poorly covered codebase. How can the work be broken down?",
+      "back": "First get an overview of the codebase, then find the code that no test covers.\n\nThe exam guide recommends ranking the areas by impact, making a prioritized plan and changing it as dependencies turn up, instead of fixing every step before you have looked.",
+      "source": "https://code.claude.com/docs/en/common-workflows"
+    },
+    {
+      "id": "task-decomposition-strategies-c004",
+      "front": "Claude can reason in many steps within one call. When is an explicit prompt chain of separate API calls still worth it?",
+      "back": "When you need to inspect intermediate outputs, or to enforce a particular pipeline structure.\n\nA common chain is self-correction: draft, review against criteria, refine. Each step is its own call, so you can log, evaluate or branch there.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "task-decomposition-strategies-c005",
+      "front": "A chain first pulls the figures out of an invoice and then writes a payment note from them. What can your code do between the two calls?",
+      "back": "Check the first result before it is used, a so-called gate: are the required fields there, and do the line items add up to the total. If not, stop, retry or send the invoice to a person, so the error is not carried into the next step.\n\nSuch checks can be written because the chain's steps are fixed in advance.",
+      "source": "https://www.anthropic.com/research/building-effective-agents"
+    }
+  ]
+}

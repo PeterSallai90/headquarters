@@ -1,0 +1,35 @@
+{
+  "skill": "workflow-enforcement-and-handoff",
+  "cards": [
+    {
+      "id": "workflow-enforcement-and-handoff-c001",
+      "front": "A release agent must never call deploy_release before run_tests has reported success. How do you enforce that order in code?",
+      "back": "With a prerequisite gate: a PreToolUse hook on deploy_release that returns permissionDecision \"deny\" while no successful test run has been recorded.\n\nPut the reason in permissionDecisionReason, so Claude learns that it has to run the tests first.",
+      "source": "https://code.claude.com/docs/en/agent-sdk/hooks"
+    },
+    {
+      "id": "workflow-enforcement-and-handoff-c002",
+      "front": "Why is a prompt line such as \"always take a backup before a migration\" not enough for a rule that has no exceptions?",
+      "back": "Claude reads the line and decides what to do with it. It usually follows it, but nothing guarantees that.\n\nWhatever must hold every time belongs in something the harness executes, such as a hook or a deny rule. Leave prompts the guidance that needs judgment.",
+      "source": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "id": "workflow-enforcement-and-handoff-c003",
+      "front": "A caller complains of a late delivery, a double charge and a locked account all at once. How can an agent organise the work before it answers?",
+      "back": "The exam guide's advice: split the message into one item per problem, work on the independent ones at the same time with the same customer details at hand, and answer once with everything joined up.\n\nThis is the sectioning pattern: independent subtasks in parallel, each with its own focus, outputs combined at the end.",
+      "source": "https://www.anthropic.com/research/building-effective-agents"
+    },
+    {
+      "id": "workflow-enforcement-and-handoff-c004",
+      "front": "An agent passes a billing dispute to a colleague who cannot see the chat. What should its note to the colleague contain?",
+      "back": "Enough to act on without the chat. The exam guide recommends a structured note: the customer's ID, the underlying cause, the refund sum and the next step the agent proposes.\n\nWhere the chat can be sent too, it helps: Anthropic's own sales agent passes on the full conversation and explains why it is escalating.",
+      "source": "https://claude.com/resources/articles/how-anthropics-sales-team-rebuilt-inbound-with-claude-managed-agents"
+    },
+    {
+      "id": "workflow-enforcement-and-handoff-c005",
+      "front": "A permission check sits in the canUseTool callback, yet a tool listed in allowedTools runs without it. Where should a check that must always run go?",
+      "back": "In a PreToolUse hook. Calls approved by an allow rule, acceptEdits or bypassPermissions never reach canUseTool.\n\nHooks run first, also for approved calls, and a hook's deny applies even in bypassPermissions mode.",
+      "source": "https://code.claude.com/docs/en/agent-sdk/permissions"
+    }
+  ]
+}

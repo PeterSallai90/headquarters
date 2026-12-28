@@ -1,0 +1,35 @@
+{
+  "skill": "multi-pass-review",
+  "cards": [
+    {
+      "id": "multi-pass-review-c001",
+      "front": "Why is asking the same session that wrote the code to review it weaker than using a separate reviewer?",
+      "back": "The writing session still holds its own reasoning and assumptions, so it tends to accept its earlier choices. A reviewer with a fresh context that has not seen how the code was written judges the diff and requirements on their own.",
+      "source": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "id": "multi-pass-review-c002",
+      "front": "What does the /code-review command in Claude Code do to keep the review independent of your conversation?",
+      "back": "In a terminal session it runs the review as a background subagent with its own context window, so the reviewer does not carry your conversation and the review does not fill it. The findings come back to your conversation when it finishes.",
+      "source": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "id": "multi-pass-review-c003",
+      "front": "A review of many linked API specifications already checks each file in its own call. What is a further pass over them together for?",
+      "back": "The exam guide recommends it to catch what no single-file call can see: problems between files, such as one field named differently in two specifications, types that no longer match or rules that contradict each other.\n\nThat pass looks only at how the files fit together, so each call keeps one concern in focus.",
+      "source": "https://www.anthropic.com/research/building-effective-agents"
+    },
+    {
+      "id": "multi-pass-review-c004",
+      "front": "In a two-stage review, what should the finding stage be told to do about low-confidence issues?",
+      "back": "Report them all, each with a confidence level and estimated severity. Its job is coverage. A separate verification or ranking stage then filters, which avoids dropping real bugs at the moment of discovery.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-4-8"
+    },
+    {
+      "id": "multi-pass-review-c005",
+      "front": "A verification pass states its confidence next to each finding it checks. How can those ratings be used to route the findings?",
+      "back": "Route by level: post high-confidence findings directly, and send doubtful ones to a person or a separate list. Choose the thresholds by comparing earlier ratings with which findings proved right, since a self-rating is not automatically accurate. The exam guide recommends confidence reporting for such calibrated routing.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-4-8"
+    }
+  ]
+}

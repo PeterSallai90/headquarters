@@ -1,0 +1,35 @@
+{
+  "skill": "subagent-invocation-and-context",
+  "cards": [
+    {
+      "id": "subagent-invocation-and-context-c001",
+      "front": "Which Agent SDK tool spawns subagents, and why does older material call it something else?",
+      "back": "The Agent tool (Task in the exam guide). It was called Task before Claude Code 2.1.63, and the system:init tools list still says Task, so code that detects calls should match both names.\n\nThe exam guide puts it as: allowedTools must include \"Task\". Today allowedTools auto-approves tools; it does not define which tools exist.",
+      "source": "https://code.claude.com/docs/en/agent-sdk/subagents"
+    },
+    {
+      "id": "subagent-invocation-and-context-c002",
+      "front": "A synthesis subagent must work from the results of two earlier subagents. How does it get them?",
+      "back": "Write them into the Agent tool's prompt. A normal (non-fork) subagent gets its own system prompt and that prompt string, not the parent's conversation or system prompt, and not what sibling agents saw.\n\nInclude the findings, file paths, errors and decisions it needs.",
+      "source": "https://code.claude.com/docs/en/agent-sdk/subagents"
+    },
+    {
+      "id": "subagent-invocation-and-context-c003",
+      "front": "Which two fields are required in an Agent SDK AgentDefinition, and what is each one for?",
+      "back": "description: says when to use this subagent, so Claude can match tasks to it.\n\nprompt: the subagent's system prompt, which defines its role and behavior.\n\nOther fields, such as tools, disallowedTools and model, are optional.",
+      "source": "https://code.claude.com/docs/en/agent-sdk/subagents"
+    },
+    {
+      "id": "subagent-invocation-and-context-c004",
+      "front": "How does a coordinator make several independent subagents run at the same time instead of one after another?",
+      "back": "Have it ask for them together: several Agent calls (Task in the exam guide) in one response, not one per turn. Anthropic's prompting guide for Claude Opus 4.8 suggests telling the model to spawn multiple subagents in the same turn when fanning out across items or reading multiple files.\n\nA task that needs an earlier result must still wait for it.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-4-8"
+    },
+    {
+      "id": "subagent-invocation-and-context-c005",
+      "front": "Should a coordinator's delegation prompt give a subagent a fixed list of steps or a goal with quality criteria, when the research path is unknown?",
+      "back": "A goal and quality criteria, with scope and output format. Good heuristics, such as how to judge sources or when to go deep or broad, work better than rigid rules.\n\nA step-by-step script leaves the subagent unable to adapt to what it finds.",
+      "source": "https://www.anthropic.com/research/multi-agent-research-system"
+    }
+  ]
+}

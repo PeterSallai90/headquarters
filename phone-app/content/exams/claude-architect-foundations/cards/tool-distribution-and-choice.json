@@ -1,0 +1,35 @@
+{
+  "skill": "tool-distribution-and-choice",
+  "cards": [
+    {
+      "id": "tool-distribution-and-choice-c001",
+      "front": "An agent has dozens of tools and keeps choosing the wrong one. What is the cause, and which two remedies help?",
+      "back": "Tool selection gets less reliable as more tool definitions are loaded; the documentation says accuracy degrades with more than 30 to 50 tools loaded at once. The exam guide makes the point with smaller numbers: 18 tools instead of 4 to 5.\n\nRemedies: give each subagent only the tools its role needs, or use tool search so definitions load on demand.",
+      "source": "https://code.claude.com/docs/en/agent-sdk/tool-search"
+    },
+    {
+      "id": "tool-distribution-and-choice-c002",
+      "front": "What tools does an Agent SDK subagent get if its definition omits the tools field?",
+      "back": "Every tool available to subagents, inherited from the parent.\n\nList tools to restrict it, for example Read, Grep and Glob for a reviewer that must not edit. This keeps an agent from misusing tools outside its role. Listing a tool does not pre-approve it.",
+      "source": "https://code.claude.com/docs/en/agent-sdk/subagents"
+    },
+    {
+      "id": "tool-distribution-and-choice-c003",
+      "front": "What do the tool_choice values auto, any, tool and none make Claude do?",
+      "back": "auto: Claude decides whether to call a tool (default when tools are given).\n\nany: it must call one of the tools, its choice.\n\ntool: it must call the tool you name.\n\nnone: it cannot call tools (default without tools).\n\nSome newest models reject any and tool with a 400 error.",
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+    },
+    {
+      "id": "tool-distribution-and-choice-c004",
+      "front": "A report-writing subagent often has to look up an exchange rate, which is the data agent's job. May it get a tool for that, and within what limit?",
+      "back": "The exam guide's advice: yes, when the need is simple and frequent. Add one narrow tool, such as lookup_rate, and keep harder data work going through the coordinator.\n\nDo not hand over the data agent's full tool set. In the Agent SDK, list only what the subagent needs in the tools field of its definition.",
+      "source": "https://code.claude.com/docs/en/agent-sdk/subagents"
+    },
+    {
+      "id": "tool-distribution-and-choice-c005",
+      "front": "A billing subagent has a general run_sql tool and keeps querying tables that are not its business. Which change to the tool helps?",
+      "back": "The exam guide recommends a constrained tool in its place, for example get_invoice, which takes only an invoice ID and checks it.\n\nThe principle holds more widely: each tool needs a distinct purpose, and in Anthropic's research system agents were told to prefer specialized tools over generic ones.",
+      "source": "https://www.anthropic.com/research/multi-agent-research-system"
+    }
+  ]
+}

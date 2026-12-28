@@ -1,0 +1,35 @@
+{
+  "skill": "human-review-and-confidence",
+  "cards": [
+    {
+      "id": "human-review-and-confidence-c001",
+      "front": "A pipeline gets 95 out of 100 extracted fields right. Why does that figure not justify dropping human review?",
+      "back": "An average can hide a weak spot: handwritten receipts or one particular field may be wrong far more often than the rest. Test on inputs that mirror real ones, including edge cases, and break accuracy down by document type and field. The exam guide advises doing so before reducing review for any segment.",
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    },
+    {
+      "id": "human-review-and-confidence-c002",
+      "front": "Extractions with high confidence skip review. Why should some still be checked, and how would you pick them?",
+      "back": "Confident output can still be wrong, and new kinds of error would go unseen. Keep measuring by drawing random samples within groups, such as each document type or field: stratified random sampling. One random draw over everything may barely touch the rare groups. (Exam guide advice.)",
+      "source": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    },
+    {
+      "id": "human-review-and-confidence-c003",
+      "front": "A model gives a confidence score for every extracted field. What has to happen before those scores decide which fields a person checks?",
+      "back": "Compare them with reality on a labeled validation set: for each score range, how many values were right? Set the review thresholds from that result, as the exam guide advises. A score of 0.9 need not mean 90% correct, especially on material unlike what was checked.",
+      "source": "https://www.anthropic.com/research/language-models-mostly-know-what-they-know"
+    },
+    {
+      "id": "human-review-and-confidence-c004",
+      "front": "Reviewer time does not cover all extractions. How should you choose what people look at?",
+      "back": "Send them the items with low calibrated confidence and those built on unclear or self-contradicting documents, which is the exam guide's routing rule. Scarce attention then goes where mistakes are likeliest, while a sample of what passes is still audited.",
+      "source": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    },
+    {
+      "id": "human-review-and-confidence-c005",
+      "front": "When a model-based grader checks outputs at scale, what keeps its judgments trustworthy?",
+      "back": "Calibrate it against human experts and compare where they disagree. Give it a clear rubric per dimension and let it answer \"Unknown\" when it lacks information, and read transcripts to see whether failures are genuine.",
+      "source": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    }
+  ]
+}

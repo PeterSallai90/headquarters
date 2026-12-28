@@ -1,0 +1,35 @@
+{
+  "skill": "iterative-refinement",
+  "cards": [
+    {
+      "id": "iterative-refinement-c001",
+      "front": "You describe in words how records should be converted, and each run reads the description differently. What helps most?",
+      "back": "A few worked pairs of input and expected output. Choose pairs that differ, for instance an ordinary record and an awkward one.\n\nExamples are one of the most reliable ways to steer format and structure and to get consistent results.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "iterative-refinement-c002",
+      "front": "You want Claude to improve a piece of code round by round against tests. What comes first, and what goes back each round?",
+      "back": "The tests come first: normal behaviour, edge cases and, the exam guide adds, performance requirements. Claude then writes the code and runs them.\n\nWhat fails goes back as the input for the next round, so Claude has a real check instead of guessing whether it is finished.",
+      "source": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "id": "iterative-refinement-c003",
+      "front": "What is the interview pattern, and when is it worth using?",
+      "back": "Ask Claude to question you before it builds anything, then write the answers into a spec.\n\nUse it when you have not thought the design through or the domain is new: the questions surface points such as limits, failure cases and what is out of scope.",
+      "source": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "id": "iterative-refinement-c004",
+      "front": "Claude makes your failing date test pass by special-casing the exact value in it. How do you ask for a real fix?",
+      "back": "Ask for a general solution that works for all valid inputs, without hard-coded values: the tests check correctness, they do not define the solution.\n\nAdd further cases, including edge cases, and ask Claude to tell you if a test itself looks wrong instead of working around it.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "iterative-refinement-c005",
+      "front": "A review turns up several defects in what Claude wrote. Should they go back in one message or one after another?",
+      "back": "It depends on whether they touch each other. The exam guide recommends one detailed message when fixing one affects another, and separate turns when they stand alone.\n\nIn both cases say what you see and what a correct result looks like, which usually saves a round of corrections.",
+      "source": "https://code.claude.com/docs/en/best-practices"
+    }
+  ]
+}

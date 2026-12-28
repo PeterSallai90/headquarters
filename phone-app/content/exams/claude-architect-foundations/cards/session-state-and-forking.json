@@ -1,0 +1,35 @@
+{
+  "skill": "session-state-and-forking",
+  "cards": [
+    {
+      "id": "session-state-and-forking-c001",
+      "front": "In the Agent SDK, what is the difference between continue and resume?",
+      "back": "continue picks up the most recent session in the current directory, so you track no ID.\n\nresume takes a specific session ID. Use it when there are several sessions, such as one per user, or the one you want is not the latest.",
+      "source": "https://code.claude.com/docs/en/agent-sdk/sessions"
+    },
+    {
+      "id": "session-state-and-forking-c002",
+      "front": "How do you give a Claude Code CLI session a name and return to it days later?",
+      "back": "Name it when you start with --name (or -n), or during the session with /rename.\n\nReturn with claude --resume <name>, or /resume <name> from inside a session. claude --continue only reopens the most recent session in the directory.",
+      "source": "https://code.claude.com/docs/en/sessions"
+    },
+    {
+      "id": "session-state-and-forking-c003",
+      "front": "After Claude has analyzed your codebase, you want to explore two database designs from that point without mixing their histories. What does the Agent SDK offer?",
+      "back": "Forking. Resume the analysis session with fork_session (Python) or forkSession (TypeScript) set to true, once for each design.\n\nEach fork starts with a copy of the history and gets its own session ID. The original stays unchanged.",
+      "source": "https://code.claude.com/docs/en/agent-sdk/sessions"
+    },
+    {
+      "id": "session-state-and-forking-c004",
+      "front": "Two forked sessions edit files in the same working directory. Are the edits isolated from each other?",
+      "back": "No. Forking branches the conversation history, not the filesystem. Edits made by one fork are real and visible to the other.\n\nTo try file changes side by side, separate the files as well, for example with separate git worktrees. File checkpointing can revert changes.",
+      "source": "https://code.claude.com/docs/en/agent-sdk/sessions"
+    },
+    {
+      "id": "session-state-and-forking-c005",
+      "front": "Yesterday an agent studied your code, and a teammate has merged changes since. Should it carry on in that session or begin a new one?",
+      "back": "Resuming brings back the conversation, old file contents included, not today's files.\n\nThe exam guide's advice: if most of it still holds, resume and name the changed files so they are read again. If much is out of date, start fresh with a summary of findings and decisions, which it calls more reliable.",
+      "source": "https://code.claude.com/docs/en/agent-sdk/sessions"
+    }
+  ]
+}

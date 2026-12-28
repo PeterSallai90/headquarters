@@ -1,0 +1,35 @@
+{
+  "skill": "structured-output-with-tool-use",
+  "cards": [
+    {
+      "id": "structured-output-with-tool-use-c001",
+      "front": "For data extraction, what does a tool with a JSON schema and strict mode give you that asking for JSON in the prompt does not?",
+      "back": "Schema conformance: with strict: true, the input of the tool_use block follows your input_schema and the tool name is valid, when the stop reason is tool_use. Your code reads the structured data from that input.\n\nPrompting alone can yield invalid JSON, missing fields or wrong types.",
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use"
+    },
+    {
+      "id": "structured-output-with-tool-use-c002",
+      "front": "A strict schema is in place, but source documents write dates and amounts in many different styles. How do you get consistent values?",
+      "back": "Put format normalization rules in the prompt next to the schema (exam guide advice): for example, write every date as YYYY-MM-DD, give amounts as plain numbers with a separate currency code, and leave an ambiguous date null.\n\nA schema can require types and some string formats, such as date, but it does not say how to read messy source text.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules"
+    },
+    {
+      "id": "structured-output-with-tool-use-c003",
+      "front": "A pipeline must extract document metadata before any enrichment step runs. How do you force that first extraction on a model that supports forced tool use?",
+      "back": "Set tool_choice to {\"type\": \"tool\", \"name\": \"extract_metadata\"} on that request, then run enrichment in follow-up turns.\n\nForced tool use returns an error with manual extended thinking. On models that reject it, ask for the tool in the user message and check for a tool_use block.",
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+    },
+    {
+      "id": "structured-output-with-tool-use-c004",
+      "front": "A schema sorts tickets into a fixed list of categories, but some tickets fit none and others are too vague to judge. How should the enum be designed?",
+      "back": "Give both cases an honest answer (exam guide advice). Add \"other\" together with a detail string for tickets outside the list, which also shows what categories are missing, and \"unclear\" for tickets that cannot be judged.\n\nThe output matches the enum exactly, so without these values a ticket is pushed into a wrong category.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules"
+    },
+    {
+      "id": "structured-output-with-tool-use-c005",
+      "front": "A source document may lack some values. How should the schema fields be designed so Claude is not pushed to invent them?",
+      "back": "Let the field hold null, for example \"type\": [\"string\", \"null\"], so there is an honest way to say the value is missing. The docs suggest keeping such a property required while allowing null; the exam guide calls such fields optional (nullable).",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules"
+    }
+  ]
+}

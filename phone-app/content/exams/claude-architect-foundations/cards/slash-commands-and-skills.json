@@ -1,0 +1,35 @@
+{
+  "skill": "slash-commands-and-skills",
+  "cards": [
+    {
+      "id": "slash-commands-and-skills-c001",
+      "front": "Your daily /standup command works for you, but a colleague working in the same repository does not have it. What is the likely cause and the fix?",
+      "back": "It sits in your personal folder, ~/.claude/commands/ or ~/.claude/skills/, which only you have. For the team, put it in the repository's .claude/commands/ or .claude/skills/ and commit it.\n\nIf you want your own variant of a team skill, give it a different name: a personal skill with the same name runs instead of the project's.",
+      "source": "https://code.claude.com/docs/en/skills"
+    },
+    {
+      "id": "slash-commands-and-skills-c002",
+      "front": "A skill reads many files and fills the conversation with its output. Which frontmatter setting fixes this?",
+      "back": "context: fork. The skill runs in a separate subagent and only its result returns to your conversation.\n\nThe subagent does not see the conversation history, so the skill text must state the whole task. The agent field picks the subagent type.",
+      "source": "https://code.claude.com/docs/en/skills"
+    },
+    {
+      "id": "slash-commands-and-skills-c003",
+      "front": "In skill frontmatter, what is the difference between allowed-tools and disallowed-tools?",
+      "back": "allowed-tools pre-approves the listed tools, so Claude can use them without asking. It does not take other tools away, although the exam guide describes it as restricting tool access.\n\ndisallowed-tools blocks the listed tools for the rest of that turn, or for a forked skill's subagent. To block them always, use permission deny rules.",
+      "source": "https://code.claude.com/docs/en/skills"
+    },
+    {
+      "id": "slash-commands-and-skills-c004",
+      "front": "A skill needs an issue number. How do you hint this to the user and use the value inside the skill?",
+      "back": "Set argument-hint in the frontmatter, for example [issue-number]; it shows during autocomplete. The exam guide describes it as prompting for missing parameters.\n\nIn the skill text, $ARGUMENTS stands for everything typed after the name; $0 is the first argument and $1 the second.",
+      "source": "https://code.claude.com/docs/en/skills"
+    },
+    {
+      "id": "slash-commands-and-skills-c005",
+      "front": "A release checklist with many steps is needed only a few times a year. Does it belong in CLAUDE.md or in a skill?",
+      "back": "In a skill: its body loads only when you invoke it or Claude finds it relevant.\n\nCLAUDE.md loads in every session, so keep it for standards and facts Claude always needs, not for occasional procedures.",
+      "source": "https://code.claude.com/docs/en/memory"
+    }
+  ]
+}

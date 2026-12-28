@@ -1,0 +1,35 @@
+{
+  "skill": "explicit-criteria-prompts",
+  "cards": [
+    {
+      "id": "explicit-criteria-prompts-c001",
+      "front": "A review prompt says \"make sure error handling is adequate\" and produces noisy findings. How should the criterion be rewritten?",
+      "back": "State the exact condition that makes something a finding, for example: flag a catch block only when it discards the error without logging it, rethrowing it or returning a failure.\n\nA testable condition leaves far less to interpretation than a goal such as \"adequate\". Say what to skip as well, such as the wording of log messages.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "explicit-criteria-prompts-c002",
+      "front": "Why can adding \"be conservative\" or \"only report high-severity issues\" to a review prompt backfire on recent Claude models?",
+      "back": "The page finds that recent models follow such wording faithfully: precision typically rises, but recall can fall, because real bugs judged below the vague bar go unreported.\n\nThe exam guide claims that such wording fails to improve precision the way specific categories do. For both reasons, state concretely what to report and what to skip, for example: report bugs that could cause wrong behavior or a test failure, and omit pure style.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-4-8"
+    },
+    {
+      "id": "explicit-criteria-prompts-c003",
+      "front": "In Claude Code Review, where do you put rules that say which finding categories to report, skip or rate as Important, for reviews only?",
+      "back": "In REVIEW.md at the repository root. It can redefine what Important means, cap nits, and list paths or categories to skip, such as anything CI already enforces.\n\nCLAUDE.md is for project-wide instructions that every Claude Code task reads.",
+      "source": "https://code.claude.com/docs/en/code-review-customize"
+    },
+    {
+      "id": "explicit-criteria-prompts-c004",
+      "front": "One finding category in an automated review is mostly false positives, and developers have started ignoring all findings. What is a sensible immediate step?",
+      "back": "The exam guide recommends turning that category off for now, here with an explicit skip rule, so the accurate categories are trusted again. Then improve its criteria on real examples and re-enable it once it performs well.\n\nLowering thoroughness everywhere would also weaken the categories that work.",
+      "source": "https://code.claude.com/docs/en/code-review-customize"
+    },
+    {
+      "id": "explicit-criteria-prompts-c005",
+      "front": "How do you get Claude to classify review findings into severity levels consistently across runs?",
+      "back": "Define each level by concrete criteria for your codebase. For instance: Important means incorrect logic, leaked data or a change that blocks rollback; style and naming are at most a nit. The exam guide also recommends a short code example for each level.\n\nA bare label such as \"critical\" leaves the boundary to judgment.",
+      "source": "https://code.claude.com/docs/en/code-review-customize"
+    }
+  ]
+}

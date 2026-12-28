@@ -1,0 +1,35 @@
+{
+  "skill": "validation-and-retry-loops",
+  "cards": [
+    {
+      "id": "validation-and-retry-loops-c001",
+      "front": "An extraction fails validation. What should the retry request contain so Claude can correct it?",
+      "back": "The exam guide's advice is to send the source text again together with the rejected output and the exact rule each wrong field broke. A bare \"try again\" gives nothing to correct against; the docs likewise advise instructive error messages.\n\nCap the number of retries so a case that cannot succeed does not loop.",
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    },
+    {
+      "id": "validation-and-retry-loops-c002",
+      "front": "When is retrying a failed extraction unlikely to help, however good the error message is?",
+      "back": "When the information is not in what Claude was given, for example it sits in an external document that was never provided. Retries can fix format or structure mistakes, but not absent facts; pushing harder invites invented values.\n\nAllow null or an explicit \"not found\" and route the case onward.",
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    },
+    {
+      "id": "validation-and-retry-loops-c003",
+      "front": "How can a payslip extraction make a wrong total visible instead of passing it on?",
+      "back": "Have Claude extract the printed figure as stated_total and also work out calculated_total from the individual lines, then compare the two in code. A boolean such as conflict_detected can mark source data that contradicts itself. A schema does not check meaning, so this check is yours, and mismatches go to review. The field pattern is the exam guide's advice.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+    },
+    {
+      "id": "validation-and-retry-loops-c004",
+      "front": "People reject many findings of an automated reviewer. What should each finding record so that you can see which false positives share a cause?",
+      "back": "The code construct that set it off, in a field such as detected_pattern (the exam guide's advice). Count rejections per value: a construct that is nearly always dismissed points to the criterion or example to rewrite, while findings that people usually accept can stay as they are.",
+      "source": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    },
+    {
+      "id": "validation-and-retry-loops-c005",
+      "front": "An extraction fails to parse and the response's stop_reason is max_tokens. Why is a retry that appends the validation error the wrong fix?",
+      "back": "The output was cut off at the token limit, so feedback about fields does not address the cause. Retry with a higher max_tokens. If the output still does not fit, splitting the input into smaller parts is a sensible option.\n\nCheck stop_reason before parsing: even structured output can end early, at the token limit or with a refusal.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+    }
+  ]
+}

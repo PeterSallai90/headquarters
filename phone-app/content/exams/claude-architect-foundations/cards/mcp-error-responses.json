@@ -1,0 +1,35 @@
+{
+  "skill": "mcp-error-responses",
+  "cards": [
+    {
+      "id": "mcp-error-responses-c001",
+      "front": "An MCP tool call fails. How does the tool tell the agent that this result is a failure?",
+      "back": "It returns a result with isError set to true (is_error in the Python Agent SDK), with content that explains the failure.\n\nThe agent loop continues, and Claude can retry, try another tool or explain the problem.",
+      "source": "https://code.claude.com/docs/en/agent-sdk/custom-tools"
+    },
+    {
+      "id": "mcp-error-responses-c002",
+      "front": "In a custom Agent SDK tool, how do an uncaught exception and a caught error returned with isError differ for Claude?",
+      "back": "Both become error results, and the agent loop continues.\n\nUncaught: Claude only sees the raw exception message.\n\nCaught and returned: you write the message, so you can add which request failed and what to try instead. Catch errors when the raw text is not enough to act on.",
+      "source": "https://code.claude.com/docs/en/agent-sdk/custom-tools"
+    },
+    {
+      "id": "mcp-error-responses-c003",
+      "front": "A tool fails in three ways: the service times out, a date argument has the wrong format, or the account lacks access. Which of these is worth retrying unchanged, and what should the other two results say?",
+      "back": "Only the timeout, a transient error. For the date, a validation error, name the expected format so Claude can correct the call. For the access failure, a permission error, say that retrying will not help.\n\nThe exam guide adds business errors as a fourth category and recommends fields such as errorCategory and isRetryable (it also writes retriable). Put them in the result content.",
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    },
+    {
+      "id": "mcp-error-responses-c004",
+      "front": "In your own Messages API tool loop, the tool function throws an error. What do you send back to Claude?",
+      "back": "Still send a tool_result for that tool_use block: same tool_use_id, is_error set to true and a message describing the failure.\n\nEvery tool_use block needs its result, even when the tool failed. Claude can then retry or tell the user what happened.",
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    },
+    {
+      "id": "mcp-error-responses-c005",
+      "front": "A refund tool refuses because company policy forbids the refund. What should the error result give the agent?",
+      "back": "A clear message that this is a business rule, not a temporary fault, so retrying will not help. Add an explanation that can be passed to the customer, and what to do instead, such as escalating.\n\nThe exam guide calls this a business error and recommends a retriable: false flag (elsewhere it writes isRetryable). Such a flag is your own convention, carried in the content next to isError.",
+      "source": "https://code.claude.com/docs/en/agent-sdk/custom-tools"
+    }
+  ]
+}

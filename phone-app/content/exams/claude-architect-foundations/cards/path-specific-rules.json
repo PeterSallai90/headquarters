@@ -1,0 +1,35 @@
+{
+  "skill": "path-specific-rules",
+  "cards": [
+    {
+      "id": "path-specific-rules-c001",
+      "front": "How do you make a rule file in .claude/rules/ apply only to Terraform files?",
+      "back": "Add YAML frontmatter with a paths field holding a glob:\n\n---\npaths:\n  - \"terraform/**/*\"\n---\n\nThe rule then loads only when Claude works with matching files.",
+      "source": "https://code.claude.com/docs/en/memory"
+    },
+    {
+      "id": "path-specific-rules-c002",
+      "front": "When exactly does a path-scoped rule load, and which kind of change can miss it?",
+      "back": "When Claude uses Read, Write or Edit on a matching file, or views it with a Bash command that counts as a read, such as cat. The exam guide says only when editing matching files, but reading is enough.\n\nA change made by a shell command such as sed -i does not load it. Rules that must always apply should have no paths field.",
+      "source": "https://code.claude.com/docs/en/memory"
+    },
+    {
+      "id": "path-specific-rules-c003",
+      "front": "SQL migration files sit in service folders all over a monorepo. Why is a path rule a better home for their conventions than CLAUDE.md files in those folders?",
+      "back": "One rule file with a glob such as **/*.sql covers every migration wherever it is.\n\nA subdirectory CLAUDE.md is tied to its folder, so you would need a copy in each one, and each copy would also apply to other work done there.",
+      "source": "https://code.claude.com/docs/en/memory"
+    },
+    {
+      "id": "path-specific-rules-c004",
+      "front": "Most sessions never touch your API handlers, yet the handler conventions sit in CLAUDE.md. What do you gain by moving them into a path-scoped rule?",
+      "back": "Context. CLAUDE.md loads in every session, so those lines take up tokens even when they do not matter. A rule in .claude/rules/ with paths such as src/api/**/* loads only when Claude works with matching files, which leaves more room and less noise in all other work.",
+      "source": "https://code.claude.com/docs/en/memory"
+    },
+    {
+      "id": "path-specific-rules-c005",
+      "front": "In a rule's paths field, how do *.md, /*.md and src/**/* differ?",
+      "back": "*.md matches Markdown files anywhere under the base directory.\n\n/*.md matches only those directly in the base directory.\n\nsrc/**/* matches all files under the base directory's src folder.\n\nFor project rules, the base is the folder that contains .claude.",
+      "source": "https://code.claude.com/docs/en/memory"
+    }
+  ]
+}

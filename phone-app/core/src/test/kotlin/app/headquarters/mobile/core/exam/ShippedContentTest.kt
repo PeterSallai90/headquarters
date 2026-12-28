@@ -63,9 +63,10 @@ class ShippedContentTest {
 
     @Test
     fun `AC7 there are cards in every domain, so that the screens can be used`() {
-        val exam = associate()
-        for (domain in exam.domains) {
-            assertTrue("no card in ${domain.name}", exam.cards.any { it.skill.domain.id == domain.id })
+        for (exam in exams()) {
+            for (domain in exam.domains) {
+                assertTrue("no card in ${domain.name}", exam.cards.any { it.skill.domain.id == domain.id })
+            }
         }
     }
 
@@ -89,7 +90,7 @@ class ShippedContentTest {
 
     @Test
     fun `AC3 the content folder is packaged with the code`() {
-        for (path in listOf("exams/exams.json", "exams/claude-associate-foundations/exam.json")) {
+        for (path in listOf("exams/exams.json") + exams().map { "exams/${it.id}/exam.json" }) {
             assertNotNull(path, javaClass.classLoader!!.getResource(path))
         }
     }

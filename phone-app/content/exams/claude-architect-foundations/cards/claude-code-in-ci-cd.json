@@ -1,0 +1,35 @@
+{
+  "skill": "claude-code-in-ci-cd",
+  "cards": [
+    {
+      "id": "claude-code-in-ci-cd-c001",
+      "front": "A nightly script should have Claude summarise the day's commits with nobody at the keyboard. Which flag makes that work?",
+      "back": "-p (or --print) runs Claude Code non-interactively: it processes the prompt, prints the result and exits.\n\nDecide what tools may do as well, for example with --allowedTools or a permission mode, because nobody can answer a prompt. Adding --bare would also skip CLAUDE.md.",
+      "source": "https://code.claude.com/docs/en/headless"
+    },
+    {
+      "id": "claude-code-in-ci-cd-c002",
+      "front": "How do you get findings from claude -p in a fixed shape that a script can post as PR comments?",
+      "back": "Use --output-format json together with --json-schema and your schema.\n\nThe result then has a structured_output field matching the schema. Check that the field is present: a run can end without valid structured output.",
+      "source": "https://code.claude.com/docs/en/headless"
+    },
+    {
+      "id": "claude-code-in-ci-cd-c003",
+      "front": "How does Claude in a CI pipeline learn your review criteria and project conventions?",
+      "back": "From a CLAUDE.md file committed to the repository. Put code style, review criteria, project rules and preferred patterns there, and the runs follow them.\n\nYour personal user file is not on the CI runner, so team standards belong in the project.",
+      "source": "https://code.claude.com/docs/en/github-actions"
+    },
+    {
+      "id": "claude-code-in-ci-cd-c004",
+      "front": "Claude writes tests in your pipeline, but many of them check what the suite already checks. What is the run missing?",
+      "back": "Sight of the tests you have. Give it the existing test files, so it can match their style and see what is still uncovered.\n\nThe exam guide also advises writing into CLAUDE.md how your team tests, which tests are worth having and which fixtures exist.",
+      "source": "https://code.claude.com/docs/en/common-workflows"
+    },
+    {
+      "id": "claude-code-in-ci-cd-c005",
+      "front": "After a fix is pushed, the automated review posts last round's remarks all over again. What should the next run be given?",
+      "back": "The exam guide's advice: hand it the earlier findings and ask only for what is new or still unfixed.\n\nAnthropic's managed Code Review service behaves in a similar spirit: a later review that starts on its own, such as after a push, concentrates on what changed since the last one.",
+      "source": "https://code.claude.com/docs/en/code-review-pull-requests"
+    }
+  ]
+}

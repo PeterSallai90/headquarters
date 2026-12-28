@@ -1,0 +1,35 @@
+{
+  "skill": "error-propagation",
+  "cards": [
+    {
+      "id": "error-propagation-c001",
+      "front": "A subagent's database query fails and it reports only \"lookup failed\". Why does that leave the coordinator stuck?",
+      "back": "It cannot tell whether to retry, reword the query, turn to another source or continue with a gap. A useful report says what kind of failure it was, what was being tried, what had already been retrieved and which other routes are open, the items the exam guide names. A specific error can be acted on.",
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    },
+    {
+      "id": "error-propagation-c002",
+      "front": "Why must a coordinator be able to tell a timed-out query apart from a query that found nothing?",
+      "back": "A timeout is a failure: the answer is unknown, and a retry or another source may be needed. An empty result is a successful answer that there is no match. Reporting a failure as an empty success makes the final output quietly wrong.",
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    },
+    {
+      "id": "error-propagation-c003",
+      "front": "Where should a transient failure inside a subagent be handled, and what goes up to the coordinator?",
+      "back": "Locally first, with limited retries or an alternative. Send up only what the subagent cannot resolve, with what was tried and any partial results. Aborting the whole workflow for one failure throws away good work. This is the exam guide's pattern.",
+      "source": "https://www.anthropic.com/research/multi-agent-research-system"
+    },
+    {
+      "id": "error-propagation-c004",
+      "front": "What does the coordinator receive if a foreground subagent in Claude Code is cut off by a rate limit after writing some text?",
+      "back": "The partial output, with a note that the subagent was cut off and did not finish. If it had produced no text, the Agent tool call fails with an error instead. Treat partial output as incomplete, not as a finished result.",
+      "source": "https://code.claude.com/docs/en/sub-agents"
+    },
+    {
+      "id": "error-propagation-c005",
+      "front": "Some sources could not be reached during a multi-agent research task. How should the synthesized report reflect that?",
+      "back": "With coverage annotations, as the exam guide calls them: say which findings are well supported and which topics have gaps because sources were unavailable. The reader can then judge the conclusions and follow up, instead of assuming everything was checked.",
+      "source": "https://www.anthropic.com/research/multi-agent-research-system"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "skill": "multi-agent-orchestration",
+  "cards": [
+    {
+      "id": "multi-agent-orchestration-c001",
+      "front": "In an orchestrator-worker research system, how do information and control flow between the lead agent and its subagents?",
+      "back": "Hub and spoke: the lead agent plans, gives each subagent its task, receives their findings, combines them and decides what happens next.\n\nSubagents work separately and do not coordinate with each other. The price is that the lead can become a bottleneck while it waits for them.",
+      "source": "https://www.anthropic.com/research/multi-agent-research-system"
+    },
+    {
+      "id": "multi-agent-orchestration-c002",
+      "front": "A coordinator is about to split a broad question on ageing populations among its subagents. What should it settle before writing their tasks?",
+      "back": "Which areas the question spans, such as work, health care, pensions and housing, and then which subagent takes which, so that together they cover it.\n\nWhat nobody is assigned, nobody looks for, even if every subagent does well. The exam guide warns of overly narrow decomposition.",
+      "source": "https://www.anthropic.com/research/multi-agent-research-system"
+    },
+    {
+      "id": "multi-agent-orchestration-c003",
+      "front": "A coordinator spawns many subagents even for a simple fact question. What guidance in its prompt corrects this?",
+      "back": "Rules that scale effort to query complexity: for example one agent with a few tool calls for a simple fact, a few subagents for a comparison, and many with clearly divided roles only for complex research.\n\nThe coordinator should choose what the query needs, not always run the full set.",
+      "source": "https://www.anthropic.com/research/multi-agent-research-system"
+    },
+    {
+      "id": "multi-agent-orchestration-c004",
+      "front": "Two research subagents repeat each other's searches and a whole aspect is missed. What should the coordinator's delegations include?",
+      "back": "A distinct scope for each subagent. Every task needs an objective, an output format, guidance on tools and sources, and clear boundaries.\n\nShort, vague instructions such as one topic name lead to duplicated work and gaps.",
+      "source": "https://www.anthropic.com/research/multi-agent-research-system"
+    },
+    {
+      "id": "multi-agent-orchestration-c005",
+      "front": "After the first round of subagent results, what should a research coordinator do before writing the final answer?",
+      "back": "Check whether the information is sufficient. If there are gaps, spawn further subagents with targeted tasks or refine the strategy, then synthesize again.\n\nIt leaves the research loop only when coverage is good enough, instead of running a fixed one-pass pipeline.",
+      "source": "https://www.anthropic.com/research/multi-agent-research-system"
+    }
+  ]
+}

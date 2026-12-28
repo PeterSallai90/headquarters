@@ -1,0 +1,35 @@
+{
+  "skill": "large-codebase-context",
+  "cards": [
+    {
+      "id": "large-codebase-context-c001",
+      "front": "Hours into exploring a codebase, Claude answers with how such systems are usually built instead of naming the classes it had found. What is happening and what helps?",
+      "back": "The context has filled and recall degrades as it grows. Keep key findings in a notes file (a \"scratchpad\" in the exam guide) and read it back for later questions, compact or start fresh with that summary, and delegate verbose exploration.",
+      "source": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    },
+    {
+      "id": "large-codebase-context-c002",
+      "front": "What does running /compact with an instruction, such as a focus on the auth bug, achieve in Claude Code?",
+      "back": "It replaces the conversation with a summary that keeps what you name, instead of what the automatic pass guesses is important. Use it when discovery output fills the context. Lasting rules belong in CLAUDE.md, since early instructions can be lost in a summary.",
+      "source": "https://code.claude.com/docs/en/context-window"
+    },
+    {
+      "id": "large-codebase-context-c003",
+      "front": "While mapping an unfamiliar codebase, which work should the main agent hand to subagents, and what should it keep?",
+      "back": "Hand off specific questions whose answers take a lot of reading, such as which modules write to the orders table or who still calls a deprecated function. The verbose output stays in the subagent and a summary returns. The main agent keeps the overall picture: how the answers fit together and what to investigate next.",
+      "source": "https://code.claude.com/docs/en/sub-agents"
+    },
+    {
+      "id": "large-codebase-context-c004",
+      "front": "A multi-agent code analysis may crash halfway. How should it be designed so it can resume without starting over?",
+      "back": "Have every agent save its progress to an agreed place as it works. After a crash, the coordinator reads a manifest of what is finished and what is open and puts it into the new prompts (the exam guide's design). Restarting from zero is slow and costly.",
+      "source": "https://www.anthropic.com/research/multi-agent-research-system"
+    },
+    {
+      "id": "large-codebase-context-c005",
+      "front": "What should an agent leave behind so that a fresh context window can continue a long coding task?",
+      "back": "A progress notes file saying what was done and what is next, a structured list of tests or features with their status, and descriptive git commits. A new session starts by reading these before changing code.",
+      "source": "https://www.anthropic.com/research/effective-harnesses-for-long-running-agents"
+    }
+  ]
+}

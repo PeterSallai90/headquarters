@@ -973,16 +973,16 @@ class ExamModel(
                     shown.value = shown.value.copy(reportDialog = dialog.copy(error = REPORT_NOT_SAVED))
                 } else {
                     reporting = null
-                    shown.value = shown.value.copy(screen = marked(shown.value.screen, examId), reportDialog = null)
+                    shown.value = shown.value.copy(screen = marked(shown.value.screen), reportDialog = null)
                 }
             } else if (!fromNote) {
-                listChanged(examId, failed = stored == null)
+                listChanged(failed = stored == null)
             }
         }
     }
 
     /** After "Remove" in the list, on whatever is shown by then. */
-    private fun listChanged(examId: String, failed: Boolean) {
+    private fun listChanged(failed: Boolean) {
         val screen = shown.value.screen
         if (screen is ExamScreen.Reports) return showReports(REPORT_NOT_SAVED.takeIf { failed })
         if (failed) unremoved = true
@@ -991,16 +991,16 @@ class ExamModel(
             val notices = listOfNotNull(shown.value.notice, REPORT_NOT_REMOVED.takeIf { failed })
             shown.value.copy(screen = homeOf(all), notice = notices.joinToString(" ").ifEmpty { null })
         } else {
-            shown.value.copy(screen = marked(screen, examId))
+            shown.value.copy(screen = marked(screen))
         }
     }
 
-    /** [screen] with "Reported" as it is stored now. */
-    private fun marked(screen: ExamScreen, examId: String): ExamScreen = when (screen) {
-        is ExamScreen.Card -> screen.copy(reported = screen.turned && isReported(examId, screen.cardId))
-        is ExamScreen.Question -> screen.copy(reported = screen.explained && isReported(examId, screen.questionId))
+    /** [screen] with "Reported" as it is stored now for the exam of the item it shows. */
+    private fun marked(screen: ExamScreen): ExamScreen = when (screen) {
+        is ExamScreen.Card -> screen.copy(reported = screen.turned && isReported(round?.first?.id, screen.cardId))
+        is ExamScreen.Question -> screen.copy(reported = screen.explained && isReported(quiz?.first?.id, screen.questionId))
         is ExamScreen.Review -> screen.copy(
-            questions = screen.questions.map { it.copy(reported = isReported(examId, it.questionId)) },
+            questions = screen.questions.map { it.copy(reported = isReported(quiz?.first?.id, it.questionId)) },
         )
         else -> screen
     }

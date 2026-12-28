@@ -1,0 +1,35 @@
+{
+  "skill": "plan-mode-or-direct-execution",
+  "cards": [
+    {
+      "id": "plan-mode-or-direct-execution-c001",
+      "front": "Which signs tell you to start a change in plan mode?",
+      "back": "The task is complex or risky: many files, several possible approaches or architecture decisions, for example a library migration.\n\nClaude explores and proposes an approach for your approval, which avoids costly rework if the first direction is wrong.",
+      "source": "https://code.claude.com/docs/en/costs"
+    },
+    {
+      "id": "plan-mode-or-direct-execution-c002",
+      "front": "A log shows that one setting name is misspelled in the single script that reads it. Is this a job for plan mode?",
+      "back": "No, make the change directly. It is small, well understood and clearly bounded, so planning first adds little.\n\nPlan mode pays off for larger or riskier changes, where you want to see which files are affected before anything is edited.",
+      "source": "https://code.claude.com/docs/en/prompt-library"
+    },
+    {
+      "id": "plan-mode-or-direct-execution-c003",
+      "front": "What may Claude do in plan mode, and how do you start a session in it?",
+      "back": "It reads files, runs shell commands to explore and writes a plan. Edits through the file tools are usually blocked until you approve.\n\nStart with --permission-mode plan, or switch during a session with Shift+Tab or /plan.",
+      "source": "https://code.claude.com/docs/en/permission-modes"
+    },
+    {
+      "id": "plan-mode-or-direct-execution-c004",
+      "front": "A multi-step task begins with noisy codebase discovery. How does the Explore subagent help?",
+      "back": "It searches and analyzes the code in its own context without editing files, and returns only the results to the main conversation.\n\nThe verbose search output therefore does not use up the context you need for design and implementation.",
+      "source": "https://code.claude.com/docs/en/sub-agents"
+    },
+    {
+      "id": "plan-mode-or-direct-execution-c005",
+      "front": "You are moving a service to a different logging library. Where does plan mode end and direct work begin?",
+      "back": "At your approval. In plan mode Claude studies the code and you settle the approach together. Approving the plan leaves plan mode, and Claude does the work in the permission mode you picked.\n\nIf the plan is not right yet, stay in planning and say what to change.",
+      "source": "https://code.claude.com/docs/en/permission-modes"
+    }
+  ]
+}

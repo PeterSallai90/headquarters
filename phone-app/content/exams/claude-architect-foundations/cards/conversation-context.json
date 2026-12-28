@@ -1,0 +1,35 @@
+{
+  "skill": "conversation-context",
+  "cards": [
+    {
+      "id": "conversation-context-c001",
+      "front": "What can go wrong when a long support conversation is repeatedly summarized, and how do you protect the key facts?",
+      "back": "Summaries can blur amounts, dates, order numbers and what the customer expected. Keep these in a \"case facts\" block, as the exam guide calls it: structured, outside the summarized history, updated as facts change and included in every request.",
+      "source": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    },
+    {
+      "id": "conversation-context-c002",
+      "front": "What must an application send on each Messages API call for Claude to remember earlier turns?",
+      "back": "The conversation history. The Messages API is stateless by default: add each reply to messages as an assistant turn, unchanged, including thinking and tool_use blocks, then append the next user turn.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/working-with-messages"
+    },
+    {
+      "id": "conversation-context-c003",
+      "front": "A flight status tool returns the airline's full record, although the agent needs only the gate and departure time. Why and how should the result be trimmed?",
+      "back": "Every extra field uses context tokens in this and later turns and makes the relevant data harder to pick out. Return only the fields needed for the next step, for example by filtering in the tool itself, with stable identifiers for follow-up lookups.",
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+    },
+    {
+      "id": "conversation-context-c004",
+      "front": "A prompt holds several long documents and a question. How should you arrange them, and what is known about material getting lost in the middle?",
+      "back": "Documents first, question at the end. The exam guide's \"lost in the middle\" means middle material being missed. The linked page's finding is about an older model, Claude 2: only a small dip in the middle. The guide also advises a key-findings summary first and clear section headers.",
+      "source": "https://www.anthropic.com/news/prompting-long-context"
+    },
+    {
+      "id": "conversation-context-c005",
+      "front": "A report writer that combines the work of several research agents keeps running short of room. What should they stop sending it, and what should they send instead?",
+      "back": "Stop sending the whole trail: long page text, accounts of what was tried and step-by-step thinking. Send a short structured result: each finding, where it came from and how relevant it is (the exam guide's advice).\n\nA subagent may explore at length, but only a condensed summary needs to travel back.",
+      "source": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "skill": "few-shot-prompting",
+  "cards": [
+    {
+      "id": "few-shot-prompting-c001",
+      "front": "A code reviewer with detailed instructions still flags a pattern that is deliberate in your codebase, while real misuse of it must be caught. What should you add to the prompt?",
+      "back": "Few-shot examples: the tool for when detailed instructions still leave a judgment or the output inconsistent. Contrast code that only looks suspicious with similar code that is a real issue, each with the reason for the verdict. Keep them diverse, so Claude does not pick up unintended patterns.\n\nThe exam guide recommends this to cut false positives while still generalizing, and calls examples the most effective technique.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "few-shot-prompting-c002",
+      "front": "What three qualities should the examples in a few-shot prompt have?",
+      "back": "Relevant: close to the real use case.\n\nDiverse: covering edge cases and varied enough that Claude does not pick up unintended patterns.\n\nStructured: wrapped in example tags, so Claude can tell them apart from instructions. The current guidance suggests 3 to 5 examples; the exam guide puts it as 2 to 4 targeted ones for ambiguous cases.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "few-shot-prompting-c003",
+      "front": "You add examples to a ticket triage prompt so that all replies share one layout. How should they be built so that Claude copies the layout and not their content?",
+      "back": "Keep the layout identical in every example, for instance affected product, urgency and next action, but let the tickets differ in topic, length and outcome. Set the examples apart from the instructions in their own XML tags.\n\nExamples that are all alike invite Claude to treat their shared details as part of the pattern.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "few-shot-prompting-c004",
+      "front": "What should an example contain when the goal is to teach Claude how to decide an ambiguous case, not just what format to use?",
+      "back": "The input, the reasoning that weighs the plausible choices, and the chosen action, so the basis for the decision is visible and can carry over to similar cases.\n\nPresent worked examples as problem, method and expected answer.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "few-shot-prompting-c005",
+      "front": "An extraction step returns empty required fields for documents that state the values informally or in another layout. How can examples help?",
+      "back": "Add examples built from those varied layouts, each showing the correct extraction: a value buried in running text, a table, an informal measurement. Also show an input where the value is truly absent and the field stays null, so the model does not learn to fill every field.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    }
+  ]
+}
