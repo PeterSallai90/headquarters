@@ -169,6 +169,76 @@ test("AC8 the manifest check rejects each bad change", () => {
   assert.notDeepEqual(manifestProblems(manifest(), rules().replace('<exclude domain="file" />', "")), []);
 });
 
+// #179: lint reports MissingClass for the receiver that is only named to be removed. CI runs no
+// lint, so this holds the fix to that one entry.
+const RECEIVER = "androidx.profileinstaller.ProfileInstallReceiver";
+
+/** Returns what is wrong with how MissingClass is silenced; `others` are lint and build files. */
+function lintProblems(manifest: string, others: { file: string; text: string }[]): string[] {
+  const m = manifest.replace(/<!--[\s\S]*?-->/g, "");
+  const out: string[] = [];
+  const tags = m.match(/<[A-Za-z](?:"[^"]*"|[^">])*>/g) ?? [];
+  const entries = tags.filter((t) => t.startsWith("<receiver") && t.includes(`android:name="${RECEIVER}"`));
+  if (entries.length !== 1) out.push("receiver entry");
+  if (!/tools:node="remove"/.test(entries[0] ?? "")) out.push("receiver is not removed");
+  if (!/tools:ignore="MissingClass"/.test(entries[0] ?? "")) out.push("receiver does not ignore MissingClass");
+  for (const tag of tags.filter((t) => t !== entries[0])) {
+    if (/tools:ignore="[^"]*\b(MissingClass|all)\b/.test(tag)) out.push("ignored on another element");
+  }
+  for (const { file, text } of others) {
+    const t = text.replace(/<!--[\s\S]*?-->/g, "");
+    if (/baseline[^/]*\.xml$/i.test(file)) out.push(`${file}: baseline`);
+    if (/MissingClass|abortOnError|checkOnly|\bbaseline\b|["']all["']/i.test(t)) out.push(`${file}: lint switched off`);
+  }
+  return out;
+}
+
+const lintFiles = () =>
+  phoneFiles
+    .filter((f) => /\.gradle(\.kts)?$|(^|\/)lint\.xml$|baseline[^/]*\.xml$/i.test(f))
+    .map((file) => ({ file, text: read(file) }));
+
+test("AC8 (#179) lint ignores MissingClass on the removed receiver only", () => {
+  assert.deepEqual(lintProblems(manifest(), lintFiles()), []);
+});
+
+test("AC8 (#179) the lint check rejects each shortcut", () => {
+  const ignore = 'tools:ignore="MissingClass"';
+  const bare = manifest().replace(new RegExp(`\\s*${ignore}`, "g"), "");
+  const fixed = bare.replace('tools:node="remove"', `tools:node="remove" ${ignore}`);
+  assert.deepEqual(lintProblems(fixed, lintFiles()), []);
+  assert.deepEqual(manifestProblems(fixed, rules()), []);
+
+  const changes: [string, string][] = [
+    [`android:name="${RECEIVER}"`, 'android:name=".Other"'],
+    ['tools:node="remove"', ""],
+    [ignore, ""],
+    [ignore, 'tools:ignore="all"'],
+    ["<application", `<application ${ignore}`],
+    ["<manifest", `<manifest ${ignore}`],
+    ["<application", '<application tools:ignore="all"'],
+  ];
+  for (const [from, to] of changes) {
+    const bad = fixed.replace(from, to);
+    assert.notEqual(bad, fixed, from);
+    assert.notDeepEqual(lintProblems(bad, lintFiles()), [], `${from} -> ${to}`);
+  }
+
+  const files: [string, string][] = [
+    ["phone-app/app/build.gradle.kts", 'android { lint { disable += "MissingClass" } }'],
+    ["phone-app/app/build.gradle.kts", 'android { lint { disable += "all" } }'],
+    ["phone-app/app/build.gradle.kts", "android { lint { abortOnError = false } }"],
+    ["phone-app/app/build.gradle.kts", 'android { lint { baseline = file("known.xml") } }'],
+    ["phone-app/build.gradle.kts", 'subprojects { lint { checkOnly += "NewApi" } }'],
+    ["phone-app/app/lint.xml", '<lint><issue id="MissingClass" severity="ignore" /></lint>'],
+    ["phone-app/lint.xml", '<lint><issue id="all" severity="ignore" /></lint>'],
+    ["phone-app/app/lint-baseline.xml", "<issues />"],
+  ];
+  for (const [file, text] of files) {
+    assert.notDeepEqual(lintProblems(fixed, [{ file, text }]), [], text);
+  }
+});
+
 test("AC8 keys live in the Android Keystore, and a write code key needs a strong biometric each time", () => {
   const text = appText();
   for (const need of [
