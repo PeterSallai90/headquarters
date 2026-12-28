@@ -181,9 +181,9 @@
           "reason": "It works only while someone remembers to paste it and keeps every copy current."
         },
         {
-          "text": "Add a short dated note of the agreed rules to your profile preferences, and extend it as needed.",
+          "text": "Add a short dated note of the agreed rules to your Instructions for Claude, and extend it as needed.",
           "correct": false,
-          "reason": "Profile preferences apply to one person's account, not to the colleague's chats."
+          "reason": "Instructions for Claude, formerly profile preferences, apply to one person's account, not to the colleague's chats."
         },
         {
           "text": "Add a short dated note of the agreed rules to the project's knowledge, and extend it as needed.",

@@ -10,7 +10,7 @@
         {
           "text": "Which version of the claim letter Skill the second adjuster is actually running.",
           "correct": true,
-          "reason": "A copy installed by hand does not update itself, which fits old wording on one side only."
+          "reason": "Updates to a shared Skill reach recipients automatically; a copy she uploaded from a file is not a shared one, so it may still be the old version."
         },
         {
           "text": "Whether the same claim, run again in a new chat, gives the old wording once more.",
@@ -18,9 +18,9 @@
           "reason": "The old wording has appeared on similar claims since the update, so it is not a one-off."
         },
         {
-          "text": "Whether her account memory or preferences still hold the old wording.",
+          "text": "Whether her account memory or Instructions for Claude still hold the old wording.",
           "correct": false,
-          "reason": "A fair later check, but her hand-installed copy is the known difference."
+          "reason": "A fair later check, including those instructions, formerly preferences, but her hand-installed copy is the known difference."
         },
         {
           "text": "Whether the Skill's description makes it start for both adjusters' requests.",
@@ -28,7 +28,7 @@
           "reason": "Her letters follow the old wording of the Skill, which points to an old copy rather than none."
         }
       ],
-      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise"
+      "source": "https://support.claude.com/en/articles/12512180-use-skills-in-claude"
     },
     {
       "id": "configuration-lifecycle-and-degradation-q202",
@@ -56,7 +56,7 @@
           "reason": "A change based on one unconfirmed case may harm the entries that work."
         }
       ],
-      "source": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
     },
     {
       "id": "configuration-lifecycle-and-degradation-q203",

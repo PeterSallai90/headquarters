@@ -41,9 +41,9 @@
           "reason": "She needs only to look, so the actions that could disturb the players' calendar are closed off."
         },
         {
-          "text": "Review what access the connection asks for and refuse what finding slots does not need.",
+          "text": "Review what access the connector asks for when signing in, and check that it suits this use.",
           "correct": true,
-          "reason": "Limiting access at sign-in keeps the connection to the task."
+          "reason": "The connector guidance advises reviewing the requested access before approving it."
         },
         {
           "text": "Tell Claude in each request to read the calendar and to change nothing in it.",
