@@ -1,0 +1,35 @@
+{
+  "skill": "tool-distribution-and-choice",
+  "cards": [
+    {
+      "id": "tool-distribution-and-choice-c001",
+      "front": "An agent has dozens of tools and keeps choosing the wrong one. What is the cause, and which two remedies help?",
+      "back": "Tool selection gets less reliable as more tool definitions are loaded; the documentation names 30 to 50 tools as the point where it degrades.\n\nRemedies: give each subagent only the tools its role needs, or use tool search so definitions load on demand.",
+      "source": "https://code.claude.com/docs/en/agent-sdk/tool-search"
+    },
+    {
+      "id": "tool-distribution-and-choice-c002",
+      "front": "What tools does an Agent SDK subagent get if its definition omits the tools field?",
+      "back": "Every tool available to subagents, inherited from the parent.\n\nList tools to restrict it, for example Read, Grep and Glob for a reviewer that must not edit. This keeps an agent from misusing tools outside its role. Listing a tool does not pre-approve it.",
+      "source": "https://code.claude.com/docs/en/agent-sdk/subagents"
+    },
+    {
+      "id": "tool-distribution-and-choice-c003",
+      "front": "What do the tool_choice values auto, any, tool and none make Claude do?",
+      "back": "auto: Claude decides whether to call a tool (default when tools are given).\n\nany: it must call one of the tools, its choice.\n\ntool: it must call the tool you name.\n\nnone: it cannot call tools (default without tools).",
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+    },
+    {
+      "id": "tool-distribution-and-choice-c004",
+      "front": "How do you make extraction run before any enrichment tool, and what limits this method?",
+      "back": "Force it with tool_choice type tool and the extraction tool's name, then handle the later steps in follow-up requests.\n\nLimit: some newest models reject any and tool with a 400 error. There, keep auto, ask for the tool in the user message and check for a tool_use block.",
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+    },
+    {
+      "id": "tool-distribution-and-choice-c005",
+      "front": "A subagent with a generic fetch tool keeps using it for things outside its job. Which change to the tool helps?",
+      "back": "Replace it with a narrow, specialized tool whose name, description and inputs allow only the intended job, for example loading project documents and checking the address before fetching.\n\nAgents do better with tools that have a distinct purpose, and specialized tools are preferable to generic ones.",
+      "source": "https://www.anthropic.com/research/multi-agent-research-system"
+    }
+  ]
+}

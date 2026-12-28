@@ -1,0 +1,35 @@
+{
+  "skill": "mcp-server-integration",
+  "cards": [
+    {
+      "id": "mcp-server-integration-c001",
+      "front": "Where do you configure an MCP server for the whole team, and where one that only you use?",
+      "back": "Team: project scope, the .mcp.json file in the project root, committed to version control.\n\nOnly you, in all your projects: user scope, stored in ~/.claude.json.\n\nOnly you, in one project (the default, good for experiments): local scope, also in ~/.claude.json.",
+      "source": "https://code.claude.com/docs/en/mcp"
+    },
+    {
+      "id": "mcp-server-integration-c002",
+      "front": "How do you share an .mcp.json that needs an access token without committing the secret?",
+      "back": "Reference an environment variable, for example \"Authorization\": \"Bearer ${API_KEY}\", and let each person set it.\n\n${VAR:-default} supplies a fallback. If a variable is unset with no fallback, the server still loads, with a warning and the unexpanded text.",
+      "source": "https://code.claude.com/docs/en/mcp"
+    },
+    {
+      "id": "mcp-server-integration-c003",
+      "front": "What are MCP resources good for, and how do you reference one in Claude Code?",
+      "back": "They expose readable content, such as issues, documentation or database schemas, so the agent can see what data exists instead of probing with exploratory tool calls.\n\nType @ to pick one, in the form @server:protocol://path. Claude Code also gives Claude tools to list and read resources.",
+      "source": "https://code.claude.com/docs/en/mcp"
+    },
+    {
+      "id": "mcp-server-integration-c004",
+      "front": "Claude uses built-in Grep although your MCP search tool is more capable. What should you improve?",
+      "back": "The MCP tool's description. Explain in detail what it can do that a plain text search cannot, when to use it and what it returns, with the key points first: Claude Code cuts very long descriptions.\n\nClear server instructions also help Claude know when to look for your tools.",
+      "source": "https://code.claude.com/docs/en/mcp"
+    },
+    {
+      "id": "mcp-server-integration-c005",
+      "front": "Your team needs Jira and also an in-house deployment process in Claude Code. Which calls for your own MCP server?",
+      "back": "The in-house process: it is specific to your team.\n\nFor a standard service such as Jira, first look for an existing server, for example in the Anthropic Directory, and add it. Check that you trust it, since a server can expose you to prompt injection.",
+      "source": "https://code.claude.com/docs/en/mcp"
+    }
+  ]
+}

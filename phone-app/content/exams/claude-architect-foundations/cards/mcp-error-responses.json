@@ -1,0 +1,35 @@
+{
+  "skill": "mcp-error-responses",
+  "cards": [
+    {
+      "id": "mcp-error-responses-c001",
+      "front": "An MCP tool call fails. How does the tool tell the agent that this result is a failure?",
+      "back": "It returns a result with isError set to true (is_error in the Python Agent SDK), with content that explains the failure.\n\nThe agent loop continues, and Claude can retry, try another tool or explain the problem.",
+      "source": "https://code.claude.com/docs/en/agent-sdk/custom-tools"
+    },
+    {
+      "id": "mcp-error-responses-c002",
+      "front": "In a custom Agent SDK tool, how do an uncaught exception and a caught error returned with isError differ for Claude?",
+      "back": "Both become error results, and the agent loop continues.\n\nUncaught: Claude only sees the raw exception message.\n\nCaught and returned: you write the message, so you can add which request failed and what to try instead. Catch errors when the raw text is not enough to act on.",
+      "source": "https://code.claude.com/docs/en/agent-sdk/custom-tools"
+    },
+    {
+      "id": "mcp-error-responses-c003",
+      "front": "Why is the error text \"Operation failed\" a poor tool result, and what should it contain?",
+      "back": "Claude cannot tell whether to retry, change the input or give up.\n\nSay what went wrong and what to try next, for example: \"Rate limit exceeded. Retry after 60 seconds.\" Fields such as errorCategory or isRetryable are your own design; put them in the content.",
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    },
+    {
+      "id": "mcp-error-responses-c004",
+      "front": "A search tool runs fine but finds no matching record. Should it return this as an error?",
+      "back": "No. A query that ran and found nothing is a valid result: return it as success and say that there are no matches.\n\nKeep isError for calls that failed, such as a timeout or a refused request. Otherwise Claude may retry a good query, or treat a failure as \"nothing exists\".",
+      "source": "https://code.claude.com/docs/en/agent-sdk/custom-tools"
+    },
+    {
+      "id": "mcp-error-responses-c005",
+      "front": "A refund tool refuses because company policy forbids the refund. What should the error result give the agent?",
+      "back": "A clear message that this is a rule, not a temporary fault: retrying will not help. Add an explanation that can be passed to the customer and what to do instead, such as escalating.\n\nA flag such as retriable: false is your own convention, carried in the content next to isError.",
+      "source": "https://code.claude.com/docs/en/agent-sdk/custom-tools"
+    }
+  ]
+}

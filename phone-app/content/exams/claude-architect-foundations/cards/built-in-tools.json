@@ -1,0 +1,35 @@
+{
+  "skill": "built-in-tools",
+  "cards": [
+    {
+      "id": "built-in-tools-c001",
+      "front": "When do you use Grep and when Glob?",
+      "back": "Grep searches inside files: function calls, error messages, import lines.\n\nGlob finds files by name or path pattern, such as **/*.test.tsx.\n\nAsk whether you know something about the content or about the name.",
+      "source": "https://code.claude.com/docs/en/tools-reference"
+    },
+    {
+      "id": "built-in-tools-c002",
+      "front": "An Edit fails because old_string occurs several times in the file. What are your options?",
+      "back": "Include more surrounding text so that it matches exactly once, or set replace_all to true if every occurrence should change.\n\nIf no usable unique anchor exists, a fallback is to Read the whole file and Write it back with the change.",
+      "source": "https://code.claude.com/docs/en/tools-reference"
+    },
+    {
+      "id": "built-in-tools-c003",
+      "front": "How do you learn an unfamiliar codebase with Grep and Read without filling the context?",
+      "back": "Build up step by step: Grep for an entry point, such as a function name or error text, Read the files it points to, then follow their imports and calls with further searches.\n\nDo not read every file up front; large reads use up context that you need for the work.",
+      "source": "https://code.claude.com/docs/en/tools-reference"
+    },
+    {
+      "id": "built-in-tools-c004",
+      "front": "A function is re-exported by wrapper modules under other names. How do you find all its callers?",
+      "back": "First find where it is exported or re-exported and note every name it goes by. Then Grep the codebase for each of those names.\n\nGrep matches text only, so one search for the original name misses callers that use an alias.",
+      "source": "https://code.claude.com/docs/en/tools-reference"
+    },
+    {
+      "id": "built-in-tools-c005",
+      "front": "Why can Glob list a build output file that Grep never searches?",
+      "back": "Grep respects .gitignore and skips ignored files. Glob does not by default, so it also finds them.\n\nTo search an ignored file, pass its path to Grep directly.",
+      "source": "https://code.claude.com/docs/en/tools-reference"
+    }
+  ]
+}
