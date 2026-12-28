@@ -359,24 +359,24 @@
       "select": 1,
       "options": [
         {
-          "text": "The officer follows the page from start to finish in the system and confirms that each step works.",
+          "text": "The officer books a car by the page, doing only what it says and nothing from memory.",
           "correct": false,
-          "reason": "A month of daily use lets the officer fill gaps a newcomer cannot."
+          "reason": "Habit is hard to switch off, so a regular user still fills gaps without noticing."
         },
         {
-          "text": "A colleague who has not used the system books a car with only the page, while the officer watches.",
+          "text": "A colleague new to the system books a car from the page while the officer watches.",
           "correct": true,
           "reason": "The page must work for newcomers, and only a newcomer shows where it does not."
         },
         {
-          "text": "Claude compares the page with the manual once more and lists any step that differs or is missing.",
+          "text": "Claude reads the page as a first-time user and lists each point where it would get stuck.",
           "correct": false,
-          "reason": "The match with the manual is already established."
+          "reason": "Useful for a first pass, but it is a guess at where a real person would stumble."
         },
         {
-          "text": "A second experienced user reads the page and marks anything unclear or out of order.",
+          "text": "The supplier's trainer, who knows the system best, reads the page and marks any gaps.",
           "correct": false,
-          "reason": "Better than nothing, but experience hides the same gaps."
+          "reason": "Expert review finds errors, but an expert also reads past what a beginner needs."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
@@ -448,24 +448,24 @@
       "select": 1,
       "options": [
         {
-          "text": "Ask Claude whether it really means the praise or was being polite about the effort.",
+          "text": "Ask Claude to confirm that night cover is now handled well, and to explain how the rota does it.",
           "correct": false,
-          "reason": "It asks for reassurance about the same judgement, without a new basis for it."
+          "reason": "The question already holds the hoped-for answer and invites agreement."
         },
         {
-          "text": "Ask Claude for three more small edits, since the first two show it has read the plan closely.",
+          "text": "Ask Claude to score the rota out of ten and to say which changes would raise that score.",
           "correct": false,
-          "reason": "More polishing does not test whether the plan holds up."
+          "reason": "The manager's investment is still in view, and no standard is given for the score."
         },
         {
-          "text": "Run the same message again in a new chat and see whether the praise is repeated.",
-          "correct": false,
-          "reason": "The same framing invites the same kind of answer."
-        },
-        {
-          "text": "Ask for an assessment against night cover and fairness, as if reviewing a stranger's proposal.",
+          "text": "Ask for an assessment against night cover and fairness, as of a stranger's proposal.",
           "correct": true,
           "reason": "Neutral framing and named criteria reduce the pull towards agreeing."
+        },
+        {
+          "text": "Send the same message again, asking for three strengths and three weaknesses of the rota.",
+          "correct": false,
+          "reason": "It forces some criticism but keeps the framing and sets no test that matters here."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/how-ai-gets-its-character"

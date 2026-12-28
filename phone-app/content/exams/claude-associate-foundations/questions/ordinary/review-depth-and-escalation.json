@@ -265,24 +265,24 @@
       "select": 1,
       "options": [
         {
-          "text": "Accept the colleague's check, since they prepared it and know the material in detail.",
+          "text": "Ask the colleague to talk through the paper, and sign if the explanations hold together.",
           "correct": false,
-          "reason": "The signer is answerable and does not yet know what was checked."
+          "reason": "A convincing account does not show that figures or legal claims match their sources."
         },
         {
-          "text": "Find out what was checked and against what, then verify the key points not covered.",
+          "text": "Ask what was checked and against what, then verify the key points that this left out.",
           "correct": true,
           "reason": "Accountability needs knowledge of what the check covered, not only that one happened."
         },
         {
-          "text": "Ask the colleague to confirm in writing that it is correct, and sign on that record.",
+          "text": "Check the legal claim with the legal team, and accept the figures that the colleague knows.",
           "correct": false,
-          "reason": "A written assurance does not show what was compared with what."
+          "reason": "Nothing yet shows that the figures were compared with a source."
         },
         {
-          "text": "Add a line saying that AI helped to draft the paper, and sign it on that basis.",
+          "text": "Ask Claude in a new chat to compare the paper with the source files, and sign if it agrees.",
           "correct": false,
-          "reason": "Disclosure does not move responsibility for the content."
+          "reason": "A further AI pass may help, but it does not tell the head what a person has verified."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
@@ -322,28 +322,28 @@
     },
     {
       "id": "review-depth-and-escalation-q017",
-      "scenario": "A lettings assistant has Claude draft a tenant welcome letter from the property file. While checking it, the assistant sees that the letter faithfully says the gas safety check is valid, but the certificate in the file expired two months ago. The letter is due out today, and a property manager handles safety matters. What should the assistant do?",
+      "scenario": "A lettings assistant has Claude draft a tenant welcome letter from the property file. While checking it, the assistant sees that the letter says the gas safety check is valid, but the certificate in the file expired two months ago. A later email says that an engineer's visit was booked. The letter is due out today, and a property manager handles safety matters. What should the assistant do?",
       "select": 1,
       "options": [
         {
-          "text": "Remove the sentence about the gas check and send the letter on time without it.",
+          "text": "Keep the sentence and send the letter, since the booked visit shows that the check was renewed.",
           "correct": false,
-          "reason": "The letter is tidied while a possible safety lapse goes unnoticed."
+          "reason": "A booking does not show that the check took place or that it was passed."
         },
         {
-          "text": "Keep the sentence, since it reports what the property file says about the check.",
+          "text": "Send the letter today without the gas sentence, and note the file for the next monthly review.",
           "correct": false,
-          "reason": "The file itself shows the statement is no longer true."
+          "reason": "A possibly lapsed safety check would then wait weeks for someone who can act."
         },
         {
-          "text": "Change the wording to say that a new gas check will be arranged shortly, and send it.",
-          "correct": false,
-          "reason": "It promises something nobody has agreed and still leaves the manager unaware."
-        },
-        {
-          "text": "Hold back the claim and tell the property manager about the expired certificate at once.",
+          "text": "Tell the property manager today that no current certificate is on file, and hold the claim.",
           "correct": true,
-          "reason": "The review found a real safety issue that someone responsible has to act on."
+          "reason": "The claim is not supported, and the person responsible for safety has to find out and act."
+        },
+        {
+          "text": "Contact the engineer to fix a new visit, and write in the letter that a check is being arranged.",
+          "correct": false,
+          "reason": "It skips the person who handles safety and may state something that is not so."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"

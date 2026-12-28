@@ -448,24 +448,24 @@
       "select": 1,
       "options": [
         {
-          "text": "Use 2019, since Claude accepted the correction and could now explain the change in detail.",
+          "text": "Ask in a new chat with web search, naming no year, and use the year given on the cited page.",
           "correct": false,
-          "reason": "Agreement and added detail can both follow from the user's suggestion."
+          "reason": "This removes the leading, but a citation that nobody has opened and judged is still unchecked."
         },
         {
-          "text": "Use 2021, since a first answer given without any leading is more reliable than a later one.",
+          "text": "Issue the guidance with 2019 and a note that the date is still being confirmed by the team.",
           "correct": false,
-          "reason": "Neither answer has been checked, whichever came first."
+          "reason": "Staff would act on a date that rests only on a recollection, and it can be checked first."
         },
         {
-          "text": "Treat both dates as open and look up the change in the official text of the rule.",
+          "text": "Read the date in the official text of the rule before either year goes into the guidance.",
           "correct": true,
           "reason": "Claude giving way to the assistant is not evidence for either date."
         },
         {
-          "text": "Ask the same question in a new chat without naming a year, and use the year that comes back.",
+          "text": "Ask Claude which of the two years is correct and what led it to change its first answer.",
           "correct": false,
-          "reason": "A fresh chat removes the leading, but the answer is still unchecked."
+          "reason": "Its account of the change is a further answer from the same source, not a check."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/how-ai-gets-its-character"

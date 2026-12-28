@@ -260,32 +260,32 @@
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-description"
     },
     {
-      "id": "output-adaptation-and-format-q013",
-      "scenario": "A membership secretary has 120 sign-up notes typed in free text. They must be loaded into a database whose import screen accepts a comma-separated file with the columns surname, joining date and type, dates written as year-month-day. What should the secretary ask Claude to produce?",
+      "id": "output-adaptation-and-format-q016",
+      "scenario": "A facilities officer is emailing staff about new fire exit routes. Claude's draft shows the routes only as a coloured floor diagram in the message. One colleague reads email with a screen reader, and everyone must know which exit to use from Monday. The officer has checked that the diagram is correct. What should the officer ask Claude to add?",
       "select": 1,
       "options": [
         {
-          "text": "A CSV file with exactly those headers and that date form, one row per note.",
+          "text": "Alternative text on the diagram saying that it shows the new exit route for each work area by colour.",
+          "correct": false,
+          "reason": "This says what the picture is about, but a screen reader still does not learn which route is whose."
+        },
+        {
+          "text": "A table below the diagram giving each exit's door number and the colour of the route leading to it.",
+          "correct": false,
+          "reason": "A colour in a table still has to be traced on the picture, and no work area is named."
+        },
+        {
+          "text": "Written directions for each work area in the email text, naming its exit and the way to it.",
           "correct": true,
-          "reason": "A receiving program needs the structure it states, with nothing added."
+          "reason": "Every reader, with or without a screen reader, can find their own exit and route in words."
         },
         {
-          "text": "A neat table in the chat with those three columns, to copy across into the import screen.",
+          "text": "A larger copy of the diagram as an attached file, with thicker lines and a legend naming each exit.",
           "correct": false,
-          "reason": "A table on screen is not the file the import accepts."
-        },
-        {
-          "text": "A spreadsheet with those columns, dates shown as day and month names, and a totals row.",
-          "correct": false,
-          "reason": "The other date form and the extra row would not fit the import."
-        },
-        {
-          "text": "A numbered list giving each member's surname, joining date and type on one line.",
-          "correct": false,
-          "reason": "Readable for a person, but the import cannot take it."
+          "reason": "It helps people who see it poorly, but the routes are still drawn and not written."
         }
       ],
-      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
     },
     {
       "id": "output-adaptation-and-format-q014",
@@ -313,37 +313,37 @@
           "reason": "Four peaks do not show the shape of the winters."
         }
       ],
-      "source": "https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them"
+      "source": "https://support.claude.com/en/articles/13979539-custom-visuals-in-chat"
     },
     {
       "id": "output-adaptation-and-format-q015",
-      "scenario": "Claude has drafted an answer to a customer about a returned appliance, working from the team's case notes. The draft repeats a staff remark that the customer \"may be trying it on\", explains the internal approval steps and states, near the end, that the customer must send a receipt by Friday. Which two changes are needed before it goes out?",
+      "scenario": "Claude has drafted an email to a customer about a returned appliance, working from the team's case notes. It gives the case reference and what has happened so far, repeats an engineer's first impression that the damage looks like misuse, which is not yet confirmed, and states near the end that the customer must send the receipt by Friday. Which two changes are needed before it goes out?",
       "select": 2,
       "options": [
         {
-          "text": "Remove the staff remark and the internal steps, which were never meant for the customer.",
+          "text": "Take out the engineer's first impression, which the case has not yet established.",
           "correct": true,
-          "reason": "Internal notes can harm trust and do not belong in an external message."
+          "reason": "An unconfirmed view from internal notes could be read as a finding against the customer."
         },
         {
-          "text": "Move the receipt and its Friday deadline to the start, stated plainly as the next step.",
+          "text": "Open with the receipt and its Friday date as what the customer now has to do.",
           "correct": true,
-          "reason": "The action the customer must take should not be buried."
+          "reason": "The one action with a deadline should not be found only at the end."
         },
         {
-          "text": "Put the approval steps in an attachment, so that the customer can see the process is fair.",
+          "text": "Keep the engineer's impression and label it clearly as not yet confirmed.",
           "correct": false,
-          "reason": "Internal procedure is not what the customer needs."
+          "reason": "A label still passes an untested suspicion to the customer."
         },
         {
-          "text": "Turn the answer into a table of dates and actions covering the whole history of the case.",
+          "text": "Remove the case reference and the history, leaving only the request for the receipt.",
           "correct": false,
-          "reason": "A case history obscures the one thing the customer has to do."
+          "reason": "The customer needs to know which case this is and where it stands."
         },
         {
-          "text": "Keep the remark but reword it politely as a note that the claim is being looked at closely.",
+          "text": "Name the staff who will decide the claim, so that the customer can contact them.",
           "correct": false,
-          "reason": "It still passes an unproven suspicion to the customer."
+          "reason": "Who decides internally is not what the customer needs in order to act."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
