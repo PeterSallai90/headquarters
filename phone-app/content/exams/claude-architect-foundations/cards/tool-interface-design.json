@@ -22,7 +22,7 @@
     {
       "id": "tool-interface-design-c004",
       "front": "A tool fires far too often after your system prompt says it MUST be used. Why, and what is the fix?",
-      "back": "Claude Opus 4.5 and 4.6 respond more strongly to the system prompt than earlier models, so wording written to prevent undertriggering can now cause overtriggering. The exam guide's point: keyword-sensitive instructions can create unintended tool associations.\n\nSoften it to plain guidance such as \"Use this tool when...\", and review the prompt for wording that pushes Claude toward a tool regardless of its description.",
+      "back": "Claude Opus 4.5 and 4.6 respond more strongly to the system prompt than earlier models, so wording written to prevent undertriggering can now cause overtriggering. The exam guide's point: particular words in a system prompt can tie Claude to a tool by accident.\n\nSoften it to plain guidance such as \"Use this tool when...\", and review the prompt for wording that pushes Claude toward a tool regardless of its description.",
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
     },
     {

@@ -9,8 +9,8 @@
     },
     {
       "id": "multi-agent-orchestration-c002",
-      "front": "Asked about climate change and the food supply, a research coordinator gives every subagent a topic about wheat. All of them succeed, yet the report is thin. What should change?",
-      "back": "The coordinator's decomposition: what nobody was assigned, nobody looks for. The exam guide calls this overly narrow decomposition.\n\nHave the coordinator survey the breadth of the question first, then assign distinct subtopics that cover it, such as other crops, livestock, fisheries and transport, and check the results for gaps.",
+      "front": "A coordinator is about to split a broad question on ageing populations among its subagents. What should it settle before writing their tasks?",
+      "back": "Which areas the question spans, such as work, health care, pensions and housing, and then which subagent takes which, so that together they cover it.\n\nWhat nobody is assigned, nobody looks for, even if every subagent does well. The exam guide warns of overly narrow decomposition.",
       "source": "https://www.anthropic.com/research/multi-agent-research-system"
     },
     {

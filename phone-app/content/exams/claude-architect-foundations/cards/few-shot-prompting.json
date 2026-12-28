@@ -15,8 +15,8 @@
     },
     {
       "id": "few-shot-prompting-c003",
-      "front": "A review prompt describes the report format in detail, yet findings still come out in different shapes and some suggest no fix. What should you add?",
-      "back": "A few example findings written in exactly the shape you want, for instance location, issue, severity and suggested fix. Examples are one of the most reliable ways to steer format and structure.\n\nMake them differ in content, so Claude copies the shape and not the particular bug.",
+      "front": "You add examples to a ticket triage prompt so that all replies share one layout. How should they be built so that Claude copies the layout and not their content?",
+      "back": "Keep the layout identical in every example, for instance affected product, urgency and next action, but let the tickets differ in topic, length and outcome. Set the examples apart from the instructions in their own XML tags.\n\nExamples that are all alike invite Claude to treat their shared details as part of the pattern.",
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
     },
     {

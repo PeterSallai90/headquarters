@@ -22,7 +22,7 @@
     {
       "id": "workflow-enforcement-and-handoff-c004",
       "front": "An agent passes a billing dispute to a colleague who cannot see the chat. What should its note to the colleague contain?",
-      "back": "Enough to act on without the chat. The exam guide recommends a structured note: the customer's ID, the underlying cause, the refund sum and the next step the agent proposes.\n\nIn Anthropic's own sales handoff, the person also learns why the case was passed on and what the customer has been told.",
+      "back": "Enough to act on without the chat. The exam guide recommends a structured note: the customer's ID, the underlying cause, the refund sum and the next step the agent proposes.\n\nWhere the chat can be sent too, it helps: Anthropic's own sales agent passes on the full conversation and explains why it is escalating.",
       "source": "https://claude.com/resources/articles/how-anthropics-sales-team-rebuilt-inbound-with-claude-managed-agents"
     },
     {

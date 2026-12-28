@@ -22,7 +22,7 @@
     {
       "id": "built-in-tools-c004",
       "front": "A helper is passed on through index files under other names. How do you find every place that uses it?",
-      "back": "Start at its definition, follow each export and re-export, and note every name it is given. Then Grep the codebase for each of those names.\n\nGrep matches text only, so searching for the first name alone misses callers that use another one.",
+      "back": "The exam guide's method: start at its definition, follow each export and re-export, and note every name it is given. Then Grep the codebase for each of those names.\n\nGrep matches text only, so searching for the first name alone misses callers that use another one.",
       "source": "https://code.claude.com/docs/en/tools-reference"
     },
     {

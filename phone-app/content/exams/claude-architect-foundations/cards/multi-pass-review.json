@@ -15,8 +15,8 @@
     },
     {
       "id": "multi-pass-review-c003",
-      "front": "One prompt checks a long set of interlinked API specifications, and some get detailed comments, others thin ones, with clashing verdicts. How should the check be restructured?",
-      "back": "Check each specification, or small group, in its own call for local problems. Then run a further pass that looks only at how they fit together, such as names and types they share. Each call gets full attention on one concern instead of spreading it over everything.",
+      "front": "A review of many linked API specifications already checks each file in its own call. What is a further pass over them together for?",
+      "back": "To catch what no single-file call can see: problems between files, such as one field named differently in two specifications, types that no longer match or rules that contradict each other.\n\nThat pass looks only at how the files fit together, so each call keeps one concern in focus.",
       "source": "https://www.anthropic.com/research/building-effective-agents"
     },
     {

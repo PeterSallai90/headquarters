@@ -21,8 +21,8 @@
     },
     {
       "id": "path-specific-rules-c004",
-      "front": "A release checklist is needed only a few times a year and is tied to no particular files. Does it belong in CLAUDE.md, in a path rule or in a skill?",
-      "back": "In a skill: its body loads only when you invoke it or Claude finds it relevant.\n\nCLAUDE.md loads in every session, so keep it for facts Claude always needs. A path rule fits conventions tied to certain files, and loads when matching files are opened.",
+      "front": "Most sessions never touch your API handlers, yet the handler conventions sit in CLAUDE.md. What do you gain by moving them into a path-scoped rule?",
+      "back": "Context. CLAUDE.md loads in every session, so those lines take up tokens even when they do not matter. A rule in .claude/rules/ with paths such as src/api/**/* loads only when Claude works with matching files, which leaves more room and less noise in all other work.",
       "source": "https://code.claude.com/docs/en/memory"
     },
     {

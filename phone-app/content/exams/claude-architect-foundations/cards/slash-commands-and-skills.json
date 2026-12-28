@@ -3,9 +3,9 @@
   "cards": [
     {
       "id": "slash-commands-and-skills-c001",
-      "front": "Which folder makes a custom command available to everyone who clones the repository, and which keeps it to you?",
-      "back": "For the team: .claude/commands/ in the repository (or a skill in .claude/skills/), committed to version control.\n\nFor you alone: ~/.claude/commands/ or ~/.claude/skills/.\n\nA command file runs as /name. For new work a skill is recommended, since it can bundle scripts and reference files.",
-      "source": "https://code.claude.com/docs/en/claude-directory"
+      "front": "Your daily /standup command works for you, but a colleague working in the same repository does not have it. What is the likely cause and the fix?",
+      "back": "It sits in your personal folder, ~/.claude/commands/ or ~/.claude/skills/, which only you have. For the team, put it in the repository's .claude/commands/ or .claude/skills/ and commit it.\n\nIf you want your own variant of a team skill, give it a different name: a personal skill with the same name runs instead of the project's.",
+      "source": "https://code.claude.com/docs/en/skills"
     },
     {
       "id": "slash-commands-and-skills-c002",
@@ -27,9 +27,9 @@
     },
     {
       "id": "slash-commands-and-skills-c005",
-      "front": "You want your own variant of a team skill without changing what teammates get. How do you set it up?",
-      "back": "Create it in ~/.claude/skills/ under a different name.\n\nWith the same name, your personal skill would run instead of the project's one on your machine, so you would no longer get the team's version under that name.",
-      "source": "https://code.claude.com/docs/en/skills"
+      "front": "A release checklist with many steps is needed only a few times a year. Does it belong in CLAUDE.md or in a skill?",
+      "back": "In a skill: its body loads only when you invoke it or Claude finds it relevant.\n\nCLAUDE.md loads in every session, so keep it for standards and facts Claude always needs, not for occasional procedures.",
+      "source": "https://code.claude.com/docs/en/memory"
     }
   ]
 }

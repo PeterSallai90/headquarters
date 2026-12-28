@@ -27,8 +27,8 @@
     },
     {
       "id": "agent-sdk-hooks-c005",
-      "front": "A hook should act only on refunds above 500 dollars. Can its matcher express that?",
-      "back": "No. For tool hooks the matcher filters by tool name only, not by arguments.\n\nMatch the refund tool, then read the amount from tool_input inside the callback. Return a deny when it is above the limit and an empty object otherwise.",
+      "front": "A hook should act only when an agent exports more than 10,000 customer rows. Can its matcher express that?",
+      "back": "No. For tool hooks the matcher filters by tool name only, not by arguments.\n\nMatch the export tool, then read the requested number of rows from tool_input inside the callback. Return a deny when it is above the limit and an empty object otherwise.",
       "source": "https://code.claude.com/docs/en/agent-sdk/hooks"
     }
   ]

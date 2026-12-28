@@ -27,8 +27,8 @@
     },
     {
       "id": "conversation-context-c005",
-      "front": "A synthesis agent with a small context budget receives long prose and reasoning from its search agents. What should change?",
-      "back": "Change the upstream agents to return compact structured data, such as key facts, citations and relevance scores (the exam guide's advice), in place of full content and reasoning chains. A subagent may explore at length, but only a condensed, distilled result needs to travel on.",
+      "front": "A report writer that combines the work of several research agents keeps running short of room. What should they stop sending it, and what should they send instead?",
+      "back": "Stop sending the whole trail: long page text, accounts of what was tried and step-by-step thinking. Send a short structured result: each finding, where it came from and how relevant it is (the exam guide's advice).\n\nA subagent may explore at length, but only a condensed summary needs to travel back.",
       "source": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
     }
   ]

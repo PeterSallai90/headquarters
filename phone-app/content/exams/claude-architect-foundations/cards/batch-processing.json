@@ -9,8 +9,8 @@
     },
     {
       "id": "batch-processing-c002",
-      "front": "A company runs a weekly dependency audit and a validity check that customers wait for while submitting a form. Which can move to the Message Batches API to save money?",
-      "back": "Only the audit. Nobody is waiting for it, so a result within 24 hours is fine.\n\nThe form check holds up a person, and a batch promises no quick answer, so it stays on the synchronous Messages API.",
+      "front": "A shop wants to cut costs by sending its live chat replies through the Message Batches API. What rules this out?",
+      "back": "A shopper is waiting for each reply. A batch is processed asynchronously: most finish within an hour, but it can take up to 24 hours and requests can expire, so no quick answer is promised.\n\nLive work stays on the synchronous Messages API. Batches suit jobs nobody is waiting on.",
       "source": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
     },
     {

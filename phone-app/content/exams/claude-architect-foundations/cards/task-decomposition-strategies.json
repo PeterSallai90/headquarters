@@ -27,8 +27,8 @@
     },
     {
       "id": "task-decomposition-strategies-c005",
-      "front": "Every pull request is to be checked for the same three things: security, test coverage and style. Why does a fixed prompt chain suit this better than an agent that plans its own steps?",
-      "back": "The subtasks are known in advance, so there is nothing to plan. One call per aspect gives each its full attention, the same checks run every time, and code can verify the result between steps. The price is some latency.\n\nKeep dynamic decomposition for work whose next step depends on what turns up.",
+      "front": "A chain first pulls the figures out of an invoice and then writes a payment note from them. What can your code do between the two calls?",
+      "back": "Check the first result before it is used, a so-called gate: are the required fields there, and do the line items add up to the total. If not, stop, retry or send the invoice to a person, so the error is not carried into the next step.\n\nSuch checks can be written because the chain's steps are fixed in advance.",
       "source": "https://www.anthropic.com/research/building-effective-agents"
     }
   ]
