@@ -4,56 +4,56 @@
   "questions": [
     {
       "id": "provenance-and-uncertainty-q002",
-      "scenario": "A document analysis subagent reads two respected surveys that give adoption rates of 38 and 52 percent for the same year, using different definitions of an adopter. The coordinator decides how sources are reconciled before anything goes to synthesis. The subagent is midway through its analysis. What should it do?",
+      "scenario": "A document analysis subagent reads two respected surveys that give adoption rates of 38 and 52 percent for the same year, using different definitions of an adopter. It is midway through its analysis. The coordinator decides how sources are reconciled before anything goes to synthesis. How should the subagent handle the figures?",
       "select": 1,
       "options": [
         {
-          "text": "Finish the analysis with both rates, marked as conflicting, with source and definition.",
+          "text": "Carry both values forward, each one labelled with where it came from.",
           "correct": true,
-          "reason": "The coordinator gets all it needs to decide; the exam guide advises completing the analysis with conflicts annotated."
+          "reason": "The coordinator gets everything it needs to decide and the analysis can finish; the exam guide advises annotating conflicts. Were an irreversible action waiting on one figure, asking would be right."
         },
         {
-          "text": "Finish with the rate whose definition fits the research question, and note the other one.",
+          "text": "Carry the newer value forward and add a short note about the older one.",
           "correct": false,
-          "reason": "This fits if the subagent is told to reconcile; here that decision is the coordinator's."
+          "reason": "This would fit if the newer figure replaced the older one; these describe one year with different definitions."
         },
         {
-          "text": "Pause and ask the coordinator which definition to use, then finish the analysis with it.",
+          "text": "Stop and ask which of the two values applies before going any further.",
           "correct": false,
-          "reason": "Asking suits work that cannot go on without an answer; both values can be carried forward."
+          "reason": "This would be right if the work could not go on without one value; here both can travel to the coordinator."
         },
         {
-          "text": "Finish with a range from 38 to 52 percent and name both surveys as the basis for it.",
+          "text": "Carry forward a range that covers both values, and name both origins.",
           "correct": false,
-          "reason": "A range suits uncertainty about one measure; these two measure different things."
+          "reason": "A range would fit two estimates of one measure; these measure different things."
         }
       ],
       "source": "https://www.anthropic.com/research/multi-agent-research-system"
     },
     {
-      "id": "provenance-and-uncertainty-q003",
-      "scenario": "Search subagents return each claim with its source address, excerpt and date. A middle agent then condenses these results, because together they far exceed the report agent's context. Spot checks show that the final report credits several figures to the wrong sources. What should change?",
+      "id": "provenance-and-uncertainty-q004",
+      "scenario": "Three search subagents return a few pages of claims with their sources. A condensing agent, added when the report agent had a far smaller context window, rewrites them first. It is already told to keep each source with its claim, yet the report still credits figures to the wrong sources. What should change?",
       "select": 1,
       "options": [
         {
-          "text": "Require the middle agent to keep each claim tied to its source entry when it condenses.",
+          "text": "Give the report agent the search results directly and remove the condensing step.",
           "correct": true,
-          "reason": "The link is lost in condensing, so it must be preserved there; the exam guide advises keeping claim-source mappings."
+          "reason": "The results now fit, so the step that garbles them can go; passing text through fewer agents keeps fidelity."
         },
         {
-          "text": "Give the report agent the original pages behind every claim in place of the condensed text.",
+          "text": "Require the condensing agent to return each claim in a fixed structure with its source.",
           "correct": false,
-          "reason": "This suits a small set of sources; here it would not fit the context."
+          "reason": "This fits when condensing is needed; here it is not, and the instruction to keep sources is already failing."
         },
         {
-          "text": "Run the Citations feature when the report is written, with the condensed text as documents.",
+          "text": "Add an agent after the report that matches each figure in it to one of the sources.",
           "correct": false,
-          "reason": "Its pointers would lead to the condensed text, not to the original sources."
+          "reason": "This suits adding citations to a finished report; it repairs afterwards what the extra step breaks."
         },
         {
-          "text": "Have the search subagents quote longer excerpts and repeat the source address within them.",
+          "text": "Have the search subagents return longer excerpts together with each of their claims.",
           "correct": false,
-          "reason": "The subagents already supply the links; they are lost at the later step."
+          "reason": "Richer evidence helps judge a claim, but it would still pass through the same rewriting."
         }
       ],
       "source": "https://www.anthropic.com/research/multi-agent-research-system"

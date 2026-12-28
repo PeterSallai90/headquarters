@@ -8,22 +8,22 @@
       "select": 1,
       "options": [
         {
-          "text": "Have the synthesis step mark which topics are well supported and which have gaps, and why.",
+          "text": "Have the synthesis step mark which topics are well supported and which are not, and why.",
           "correct": true,
-          "reason": "The failures are known but not shown to readers; the exam guide recommends coverage notes in the output."
+          "reason": "The failures are known to the system but not shown to readers; the exam guide recommends coverage notes in the output."
         },
         {
           "text": "Have the coordinator send the failed search to a fresh subagent before synthesis starts.",
           "correct": false,
-          "reason": "This helps if another route exists; the scenario says no source can replace the records."
+          "reason": "This would help if another route existed; no source can replace the records."
         },
         {
           "text": "Have subagents add the attempted query and possible alternatives to each failure report.",
           "correct": false,
-          "reason": "This helps a coordinator decide on recovery; here nothing is left to try and the reader still is not told."
+          "reason": "This helps a coordinator choose a recovery; here nothing is left to try and the reader is still not told."
         },
         {
-          "text": "Have each finding in the briefing carry its source and date, so buyers see what it rests on.",
+          "text": "Have each finding in the briefing carry the name of its source and the date it was read.",
           "correct": false,
           "reason": "Attribution covers what was found; an unchecked topic has no finding to label."
         }

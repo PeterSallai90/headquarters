@@ -4,28 +4,28 @@
   "questions": [
     {
       "id": "conversation-context-q003",
-      "scenario": "A support assistant keeps a case facts block with order numbers and amounts, and summarizes old turns. Each order lookup returns about forty fields, of which return handling needs five. After a few lookups in one chat, requests grow large and the assistant quotes a dispatch date as the delivery date. What should change first?",
+      "scenario": "A support assistant already keeps a case facts block and summarizes old turns. Its order lookup returns about forty fields, and return handling needs the same five every time. After a few lookups in one live chat, requests grow large and the assistant quotes a dispatch date as the delivery date. What should change first?",
       "select": 1,
       "options": [
         {
-          "text": "Have the lookup pass on only the fields that return handling needs from each order.",
+          "text": "Cut each tool result down to the needed fields before it enters the conversation.",
           "correct": true,
-          "reason": "The bulk and the look-alike dates come from unused fields, so cutting them at the source addresses both."
+          "reason": "The five fields are known in advance, so the unused ones, including look-alike dates, can be dropped at the source."
         },
         {
-          "text": "Add the delivery date of every order looked up to the case facts block kept in the request.",
+          "text": "Keep the key facts in a separate block that is sent along with each later request.",
           "correct": false,
-          "reason": "This helps when a fact is lost to summarizing; here the unused fields would still pile up beside it."
+          "reason": "This protects facts that summarizing would blur and is already in place; the unused fields still pile up."
         },
         {
-          "text": "Summarize older turns sooner, so that earlier lookup results are condensed out of the chat.",
+          "text": "Hand the reading to a subagent that returns just the answer to the current question.",
           "correct": false,
-          "reason": "This fits long old dialogue; here each new result is bulky and summaries can blur dates."
+          "reason": "This would be right if the useful part could only be found by reading; here it is five fixed fields in a live chat."
         },
         {
-          "text": "Put a short summary of key findings first and group the lookup results under clear headings.",
+          "text": "Summarize the older turns, with instructions on what the summary is required to keep.",
           "correct": false,
-          "reason": "This helps with long material that must all be read; most of these fields are not needed at all."
+          "reason": "This would be right if long old dialogue were the bulk; here each new lookup brings the bulk."
         }
       ],
       "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"

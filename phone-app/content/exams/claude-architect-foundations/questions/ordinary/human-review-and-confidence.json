@@ -46,7 +46,7 @@
           "reason": "Sampling by group keeps measuring the rare, costly claims and finds new errors; the exam guide advises it."
         },
         {
-          "text": "Enlarge the mixed test set, so that the overall figure becomes more exact.",
+          "text": "Enlarge the mixed test set several times over and measure the overall figure again.",
           "correct": false,
           "reason": "A sharper average still says little about the small group."
         },

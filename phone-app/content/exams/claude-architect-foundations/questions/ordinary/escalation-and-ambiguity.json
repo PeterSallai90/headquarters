@@ -36,32 +36,32 @@
       "source": "https://platform.claude.com/docs/en/about-claude/use-case-guides/customer-support-chat"
     },
     {
-      "id": "escalation-and-ambiguity-q003",
-      "scenario": "A hotel group's assistant hands a chat to staff when its self-rated confidence falls below a threshold. A review shows it grants late-checkout exceptions it has no right to give, with high confidence, and passes on simple date changes it may make. The team has 200 reviewed chats showing the right handling. What should change?",
+      "id": "escalation-and-ambiguity-q004",
+      "scenario": "A caterer's agent is preparing a food order that cannot be cancelled once sent. The event booking form says 38 guests, and a later message from someone at the client, whose role is not stated, says 52. Staff can reach the organiser today and the order is due in three days. How should the agent handle the figures?",
       "select": 1,
       "options": [
         {
-          "text": "State in the system prompt when to hand over, with examples of both outcomes from those chats.",
+          "text": "Carry both values forward, each one labelled with where it came from.",
+          "correct": false,
+          "reason": "This would be right if someone later reconciled the figures before acting; an order needs one number now."
+        },
+        {
+          "text": "Carry the newer value forward and add a short note about the older one.",
+          "correct": false,
+          "reason": "This would be right if the later message came from the organiser as a change; the sender's role is unknown."
+        },
+        {
+          "text": "Stop and ask which of the two values applies before going any further.",
           "correct": true,
-          "reason": "The errors are about authority, not doubt, so the boundary has to be spelled out; the exam guide advises explicit criteria with examples."
+          "reason": "The action cannot be undone, the answer is within reach and there is time; the exam guide advises asking over picking by guesswork."
         },
         {
-          "text": "Tune the confidence threshold on those chats until its handovers best match the reviewed ones.",
+          "text": "Carry forward a range that covers both values, and name both origins.",
           "correct": false,
-          "reason": "Tuning suits scores that track errors; here the wrong grants come with high confidence."
-        },
-        {
-          "text": "Hand over when the guest's messages show growing frustration, judged again at each turn.",
-          "correct": false,
-          "reason": "Mood does not show whether a request lies within the assistant's authority."
-        },
-        {
-          "text": "Add a second model call that reviews each drafted reply and hands over the ones it doubts.",
-          "correct": false,
-          "reason": "A reviewer given no statement of the authority limits has nothing to judge them by."
+          "reason": "A range can describe an estimate in a report, but an order has to name one quantity."
         }
       ],
-      "source": "https://platform.claude.com/docs/en/about-claude/use-case-guides/customer-support-chat"
+      "source": "https://www.anthropic.com/research/building-effective-agents"
     }
   ]
 }
