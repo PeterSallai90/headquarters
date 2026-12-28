@@ -48,7 +48,7 @@
         {
           "text": "In her own requests or Instructions for Claude, with the shared Project left as it is.",
           "correct": true,
-          "reason": "The wish is personal: her requests and Instructions for Claude, formerly personal preferences, reach only her chats, while shared instructions would apply it to all eight."
+          "reason": "The wish is personal: her requests and Instructions for Claude reach only her chats, while shared instructions would apply it to all eight."
         },
         {
           "text": "In a second copy of the Project, with its own instructions and material for her.",

@@ -10,7 +10,7 @@
     {
       "id": "output-adaptation-and-format-c002",
       "front": "Your totals must be exact. Why ask Claude to use code execution instead of just answering?",
-      "back": "With code execution Claude writes and runs a program that does the calculation on your data.\n\nWithout it, the model produces the number as text, and exact numerical precision is one of its weak spots.",
+      "back": "With code execution Claude writes and runs a program that does the calculation on your data.\n\nWithout it, the model produces the number as text, and exact numerical precision is one of its weak spots.\n\nThe exam guide calls this code-executed analysis and recommends it for results that must be exact.",
       "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/steerability"
     },
     {

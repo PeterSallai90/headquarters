@@ -15,7 +15,7 @@
         {
           "text": "A line in Instructions for Claude asking for a friendly tone, which then applies to all her chats.",
           "correct": false,
-          "reason": "Instructions for Claude, formerly personal preferences, would colour all her other work because of one kind of letter."
+          "reason": "Instructions for Claude would colour all her other work because of one kind of letter."
         },
         {
           "text": "A Skill describing the school's notice style, so that later notices match this one.",

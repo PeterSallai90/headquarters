@@ -46,8 +46,8 @@
     {
       "id": "connector-and-knowledge-management-c008",
       "front": "How does switching a connector off in one conversation differ from disconnecting it?",
-      "back": "Switching it off only keeps it out of that conversation.\n\nDisconnecting withdraws the permission you gave, so Claude can no longer use the service until you connect it again.",
-      "source": "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp"
+      "back": "Switching it off stops Claude using it but leaves it connected: you stay signed in and can switch it on again. Outside a project, it also stays off in your new chats until then.\n\nDisconnecting signs Claude out of the service, so it cannot use it until you connect again.",
+      "source": "https://claude.com/docs/connectors/overview"
     },
     {
       "id": "connector-and-knowledge-management-c009",

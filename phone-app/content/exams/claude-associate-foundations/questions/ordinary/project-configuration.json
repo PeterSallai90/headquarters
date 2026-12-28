@@ -183,7 +183,7 @@
         {
           "text": "Add a short dated note of the agreed rules to their own Instructions for Claude, and extend it as needed.",
           "correct": false,
-          "reason": "Instructions for Claude, formerly profile preferences, apply to one person's account, not to the colleague's chats."
+          "reason": "Instructions for Claude apply to one person's account, not to the colleague's chats."
         },
         {
           "text": "Add a short dated note of the agreed rules to the project's knowledge, and extend it as needed.",

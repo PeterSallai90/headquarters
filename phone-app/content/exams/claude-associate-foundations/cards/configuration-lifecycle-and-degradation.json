@@ -26,10 +26,10 @@
       "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise"
     },
     {
-      "id": "configuration-lifecycle-and-degradation-c005",
-      "front": "How should you maintain a standing instruction file such as CLAUDE.md in Claude Code?",
-      "back": "Update it when conventions or tools change, skim it regularly and delete what is stale or what the team does not follow.\n\nKeep it short. Outdated instructions are worse than none.",
-      "source": "https://support.claude.com/en/articles/14553240-give-claude-context-claude-md-and-better-prompts"
+      "id": "configuration-lifecycle-and-degradation-c015",
+      "front": "You improved a Skill that you had published to your organisation, but colleagues still get the old behaviour. What is needed so that they get the change?",
+      "back": "Your edits stay in your own copy. A published Skill is managed by the organisation, so publish it again.\n\nIf your organisation requires review, the new version is reviewed too, and everyone who uses the Skill stays on the approved version until the update is approved.",
+      "source": "https://support.claude.com/en/articles/12512180-use-skills-in-claude"
     },
     {
       "id": "configuration-lifecycle-and-degradation-c009",
@@ -40,7 +40,7 @@
     {
       "id": "configuration-lifecycle-and-degradation-c010",
       "front": "A colleague shared a Skill with you and later changes it. What happens on your side?",
-      "back": "You get the updated version the next time you use it, without doing anything. So your results can change although you edited nothing. Ask the owner what changed.",
+      "back": "You get the updated version the next time you use it, without doing anything. So your results can change although you edited nothing. Ask the owner what changed. Exception: on Enterprise, a shared Skill that arrived already switched on may switch off after a change until you review it.",
       "source": "https://support.claude.com/en/articles/12512180-use-skills-in-claude"
     },
     {

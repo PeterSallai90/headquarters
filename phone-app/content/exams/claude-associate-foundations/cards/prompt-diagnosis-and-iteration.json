@@ -16,7 +16,7 @@
     {
       "id": "prompt-diagnosis-and-iteration-c006",
       "front": "Which kind of gap is behind each problem: an off-target answer, changes only suggested when you wanted them made, an answer far too long, and unreliable results on a big task?",
-      "back": "Off target: missing context. Say what your goal is and why you ask.\n\nOnly suggestions: ambiguous instruction. Name the action, such as \"Change this\".\n\nToo long: absent constraint. State the limit.\n\nUnreliable on a big task: wrong strategy. Split it into a chain of prompts.",
+      "back": "Off target: missing context. Say what your goal is and why you ask.\n\nOnly suggestions: ambiguous instruction. Name the action, such as \"Change this\".\n\nToo long: absent constraint. State the limit.\n\nUnreliable on a big task: wrong strategy. Split it into a chain of prompts.\n\nThese four kinds of gap are the exam guide's grouping.",
       "source": "https://claude.com/resources/articles/best-practices-for-prompt-engineering"
     },
     {
