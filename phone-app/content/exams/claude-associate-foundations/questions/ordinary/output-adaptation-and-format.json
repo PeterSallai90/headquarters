@@ -261,7 +261,7 @@
     },
     {
       "id": "output-adaptation-and-format-q016",
-      "scenario": "A facilities officer is emailing staff about new fire exit routes. Claude's draft shows the routes only as a coloured floor diagram in the message. One colleague reads email with a screen reader, and everyone must know which exit to use from Monday. The officer has checked that the diagram is correct. What should the officer ask Claude to add?",
+      "scenario": "A facilities officer is emailing staff about new fire exit routes. Claude's draft shows each work area's route only as a coloured floor diagram in the message. One colleague reads email with a screen reader, and everyone must know which exit to use from Monday. The officer has checked that the diagram is correct. What should the officer ask Claude to add?",
       "select": 1,
       "options": [
         {
@@ -280,9 +280,9 @@
           "reason": "Every reader, with or without a screen reader, can find their own exit and route in words."
         },
         {
-          "text": "A larger copy of the diagram as an attached file, with thicker lines and a legend naming each exit.",
+          "text": "Written directions for each exit in the email text, giving its door number and the way to it.",
           "correct": false,
-          "reason": "It helps people who see it poorly, but the routes are still drawn and not written."
+          "reason": "The ways are written out, but staff still cannot tell which exit their work area is to use."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"

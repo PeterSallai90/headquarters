@@ -326,9 +326,9 @@
       "select": 1,
       "options": [
         {
-          "text": "Keep the sentence and send the letter, since the booked visit shows that the check was renewed.",
+          "text": "Send the letter today as it stands, and ask the property manager to confirm afterwards that the visit took place.",
           "correct": false,
-          "reason": "A booking does not show that the check took place or that it was passed."
+          "reason": "The tenant would be told the check is valid before anyone knows that it is."
         },
         {
           "text": "Send the letter today without the gas sentence, and note the file for the next monthly review.",

@@ -359,7 +359,7 @@
       "select": 1,
       "options": [
         {
-          "text": "The officer books a car by the page, doing only what it says and nothing from memory.",
+          "text": "The officer books a car by the page, doing only what it says, while a colleague watches.",
           "correct": false,
           "reason": "Habit is hard to switch off, so a regular user still fills gaps without noticing."
         },
@@ -374,9 +374,9 @@
           "reason": "Useful for a first pass, but it is a guess at where a real person would stumble."
         },
         {
-          "text": "The supplier's trainer, who knows the system best, reads the page and marks any gaps.",
+          "text": "The supplier's trainer, who knows the system best, books a car from the page while the officer watches.",
           "correct": false,
-          "reason": "Expert review finds errors, but an expert also reads past what a beginner needs."
+          "reason": "An expert finds errors, but also gets past gaps that would stop a beginner."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
@@ -453,9 +453,9 @@
           "reason": "The question already holds the hoped-for answer and invites agreement."
         },
         {
-          "text": "Ask Claude to score the rota out of ten and to say which changes would raise that score.",
+          "text": "Ask for an assessment as of a stranger's proposal, and whether it is strong overall.",
           "correct": false,
-          "reason": "The manager's investment is still in view, and no standard is given for the score."
+          "reason": "The neutral framing helps, but nothing asks for night cover or fairness to be tested."
         },
         {
           "text": "Ask for an assessment against night cover and fairness, as of a stranger's proposal.",

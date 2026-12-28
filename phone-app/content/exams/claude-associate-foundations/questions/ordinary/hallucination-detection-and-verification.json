@@ -364,9 +364,9 @@
           "reason": "Comparing mirrored requests shows whether one side gets weaker treatment."
         },
         {
-          "text": "Ask Claude to add one more point against, so that both sides have three points each.",
+          "text": "In a new chat, repeat the same request, and compare depth and hedging across the two answers.",
           "correct": false,
-          "reason": "Equal counts can still hide unequal depth and hedging."
+          "reason": "A repeat shows whether the tilt recurs, not how the other side fares when it is the one asked for."
         },
         {
           "text": "Check each example given for closing against its source and remove any that do not hold.",
