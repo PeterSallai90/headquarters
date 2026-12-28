@@ -200,28 +200,28 @@
     },
     {
       "id": "configuration-lifecycle-and-degradation-q013",
-      "scenario": "A communications officer's Project has written the monthly board update in the same detailed form for a year. This month two directors call it poor: too long and hard to act on. Comparing with earlier months, the officer finds length, structure and accuracy unchanged. The board has two new members who asked for decisions first. What should the officer do?",
+      "scenario": "A communications officer's Project has written the monthly board update in the same detailed form for a year. This month two directors call it poor: too long and hard to act on. Comparing with earlier months, the officer finds length, structure and accuracy unchanged. Two new board members asked for decisions first, and the chair has agreed that the whole board will work that way. What should the officer do?",
       "select": 1,
       "options": [
         {
-          "text": "Check the knowledge files for stale or duplicate reports, and remove whatever is out of date.",
+          "text": "Add a two-page limit to the instructions, keep the present order, and test on last month.",
           "correct": false,
-          "reason": "The output matches earlier months and is accurate, so nothing points to the files."
+          "reason": "A limit shortens the report but leaves the decisions where readers must search for them."
         },
         {
-          "text": "Review and clear the memories that the Project has built up over the year, then regenerate.",
+          "text": "Write a one-page decision digest for the two new members, and keep the report as it is.",
           "correct": false,
-          "reason": "Memory would show as changed content, and the output has not changed."
+          "reason": "The board as a whole now wants decisions first, not only its new members."
         },
         {
-          "text": "Run last month's inputs again to see whether the Project still produces the same kind of draft.",
+          "text": "Add last spring's well-received update to the knowledge, and ask for drafts that match it.",
           "correct": false,
-          "reason": "The comparison has already shown that the drafts are as before."
+          "reason": "The drafts already match the earlier form; that form is what no longer fits."
         },
         {
-          "text": "Rewrite the instructions for what the board now needs, leading with the decisions, and test.",
+          "text": "Change the instructions to open with the decisions needed, cut background, and test.",
           "correct": true,
-          "reason": "Nothing degraded; the readers' requirement changed, so the instruction must change."
+          "reason": "Nothing degraded; the readers' requirement changed, so the instructions must change."
         }
       ],
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"

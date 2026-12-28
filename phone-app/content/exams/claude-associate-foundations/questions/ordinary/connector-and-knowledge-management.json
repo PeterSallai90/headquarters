@@ -267,22 +267,22 @@
         {
           "text": "Ask Claude to read the document with its comments and list the open points, then skim them.",
           "correct": true,
-          "reason": "The Docs connector can read comments and suggestions, so no conversion is needed."
+          "reason": "The connector can read comments and suggestions in Docs, so no conversion is needed."
         },
         {
-          "text": "Copy each comment thread into the chat by hand, since a connector reads only the body text.",
+          "text": "Ask each of the eight colleagues to name the points they still dispute, then merge the replies.",
           "correct": false,
-          "reason": "The Docs connector also reads comments and suggestions."
+          "reason": "Waiting for eight people is unlikely to fit into the hour, and the threads already hold the points."
         },
         {
-          "text": "Accept all suggestions first, so that Claude reads one clean version of the whole text.",
+          "text": "Download the document with its comments, upload that file to a chat and ask for the open points.",
           "correct": false,
-          "reason": "That removes the disagreements the officer is trying to list, and changes others' work."
+          "reason": "This adds steps that the connected document does not need."
         },
         {
-          "text": "Take screenshots of the comment margin and attach them, as images show who disagreed.",
+          "text": "Ask Claude to read the document's text and pick out the passages most likely to be disputed.",
           "correct": false,
-          "reason": "It is slow and needless when the connector reads the threads."
+          "reason": "The disputes are recorded in the comments, so there is no need to guess from the text."
         }
       ],
       "source": "https://support.claude.com/en/articles/10166901-use-google-workspace-connectors"
@@ -331,7 +331,7 @@
           "reason": "The wiki is needed for other topics."
         },
         {
-          "text": "Tell Claude in the team's instructions that fees come from the treasurer's document.",
+          "text": "Tell Claude in the team's Project instructions that fees come from the treasurer's document.",
           "correct": true,
           "reason": "Naming the authoritative source settles which one to use for this topic."
         },
@@ -346,7 +346,7 @@
           "reason": "This repeats work and the copies go out of date."
         }
       ],
-      "source": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities"
+      "source": "https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects"
     }
   ]
 }
