@@ -1,0 +1,62 @@
+{
+  "skill": "plan-mode-or-direct-execution",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "plan-mode-or-direct-execution-q001",
+      "scenario": "A ticketing company has to tell venue partners when seats are released. Outgoing webhooks would need a new delivery worker and a retry store. A polled feed would need cursor handling in the public API. Either route touches many modules, and the team has not chosen. How should the developer begin with Claude Code?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Start in plan mode: let Claude explore, then agree on the approach before it edits.",
+          "correct": true,
+          "reason": "Two designs with different infrastructure are still open and many modules are affected, so exploring and agreeing first avoids costly rework."
+        },
+        {
+          "text": "Ask Claude to make the change directly, naming the file and the check that must pass.",
+          "correct": false,
+          "reason": "No approach is chosen, so direct editing would settle the design without anyone reviewing it."
+        },
+        {
+          "text": "Have an Explore subagent map the related code, then let Claude edit from its summary.",
+          "correct": false,
+          "reason": "Exploring this way keeps the context clean, but the choice between the two designs would still not be agreed before edits."
+        },
+        {
+          "text": "Write out each step of the change in the prompt, then let Claude carry it out unpaused.",
+          "correct": false,
+          "reason": "The steps cannot be written before the design is chosen; this suits a change whose path is already clear."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/costs"
+    },
+    {
+      "id": "plan-mode-or-direct-execution-q002",
+      "scenario": "A library's overdue notices show the wrong due date. A failing test and its stack trace both lead to one function in a large repository the developer does not know well. The date is formatted before the time zone is applied, the fix is a few lines, and only the notice job calls the function. How should the developer proceed?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Start in plan mode: let Claude explore, then agree on the approach before it edits.",
+          "correct": false,
+          "reason": "Planning pays off for larger or riskier changes; here cause, place and effect are already known."
+        },
+        {
+          "text": "Ask Claude to make the change directly, naming the file and the check that must pass.",
+          "correct": true,
+          "reason": "The cause and the single place are known and a test shows success, so planning first would add little."
+        },
+        {
+          "text": "Have an Explore subagent map the related code, then let Claude edit from its summary.",
+          "correct": false,
+          "reason": "A large repository alone does not call for mapping: the trace already leads to the one function and its only caller is known."
+        },
+        {
+          "text": "Write out each step of the change in the prompt, then let Claude carry it out unpaused.",
+          "correct": false,
+          "reason": "Dictating every step is extra work for a few lines, and a failing test already states what must be true."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/prompt-library"
+    }
+  ]
+}

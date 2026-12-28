@@ -1,0 +1,62 @@
+{
+  "skill": "iterative-refinement",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "iterative-refinement-q001",
+      "scenario": "A clinic asks Claude to convert old appointment records into a new layout. The team has described the rules in three paragraphs and rewritten them twice, yet each run treats titles in names and two-digit years differently. The team knows exactly what each output line should look like. What should they try next?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Add a few sample records with the exact output expected, including the awkward cases.",
+          "correct": true,
+          "reason": "The prose is being read in different ways, and worked examples show the intended result, which the team already knows."
+        },
+        {
+          "text": "Ask Claude to interview the team about the conversion until the rules form a full spec.",
+          "correct": false,
+          "reason": "An interview helps when the design is undecided; the team already knows what the output should be."
+        },
+        {
+          "text": "Use plan mode and review how Claude intends to read each rule before it converts anything.",
+          "correct": false,
+          "reason": "An approved plan still rests on prose, so later runs can read the same rules differently."
+        },
+        {
+          "text": "Have Claude restate the rules in its own words and correct that summary before each run.",
+          "correct": false,
+          "reason": "This adds a manual round to every run and still passes the rules on as prose."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "iterative-refinement-q002",
+      "scenario": "A developer must add retry handling for payment webhooks in an inherited service. They have little experience with delivery guarantees and cannot yet say what should happen to a duplicate event or one that keeps failing. A wrong choice would be costly to undo. Which first step with Claude fits best?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Ask Claude to question them about the design until the open points are written into a spec.",
+          "correct": true,
+          "reason": "The domain is new to them and key behaviour is undecided; questions bring up cases they have not considered."
+        },
+        {
+          "text": "Give Claude a few sample webhook events together with the handling expected for each one.",
+          "correct": false,
+          "reason": "Examples work when the expected handling is known, and here that is the open question."
+        },
+        {
+          "text": "Ask Claude to write tests for the retry behaviour first and then code until all of them pass.",
+          "correct": false,
+          "reason": "Tests would fix behaviour that nobody has decided yet; test-first suits a known specification."
+        },
+        {
+          "text": "Have Claude build a small first version and then refine it from the problems seen when it runs.",
+          "correct": false,
+          "reason": "Delivery faults may not show in a trial run, and a wrong design is costly to undo."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/best-practices"
+    }
+  ]
+}
