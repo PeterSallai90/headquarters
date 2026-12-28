@@ -58,7 +58,7 @@
         {
           "text": "Have staff read a sample of chat transcripts every week and put right any wrong answers about fees with the member concerned.",
           "correct": false,
-          "reason": "Monitoring is useful but does not replace telling members that it is AI."
+          "reason": "Sampling is useful, but it catches only some wrong answers, after the fact, and gives a member disputing a charge no route to a person."
         }
       ],
       "source": "https://www.anthropic.com/legal/aup"

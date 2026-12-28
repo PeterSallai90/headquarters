@@ -176,12 +176,12 @@
       "select": 1,
       "options": [
         {
-          "text": "Send your colleague a short dated note of the agreed rules, to paste into each new budget chat.",
+          "text": "Send the other officer a short dated note of the agreed rules, to paste into each new budget chat.",
           "correct": false,
           "reason": "It works only while someone remembers to paste it and keeps every copy current."
         },
         {
-          "text": "Add a short dated note of the agreed rules to your Instructions for Claude, and extend it as needed.",
+          "text": "Add a short dated note of the agreed rules to their own Instructions for Claude, and extend it as needed.",
           "correct": false,
           "reason": "Instructions for Claude, formerly profile preferences, apply to one person's account, not to the colleague's chats."
         },
