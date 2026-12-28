@@ -1,0 +1,62 @@
+{
+  "skill": "path-specific-rules",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "path-specific-rules-q101",
+      "scenario": "A team's rule in .claude/rules/ has paths set to \"deploy/**/*.yaml\" and lists key-naming conventions. In this repository Claude changes those files almost only with sed commands through Bash, and the new keys ignore the conventions. The rule's pattern is correct, and the rule is short. What should you change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Import the text with @ into the CLAUDE.md of each relevant folder.",
+          "correct": false,
+          "reason": "Right for sharing one text between folders. A nested CLAUDE.md loads on reads and edits there, which sed -i does not trigger."
+        },
+        {
+          "text": "Write the text into a rule in .claude/rules/ with a paths field.",
+          "correct": false,
+          "reason": "This is what exists now. The exam guide speaks of editing matching files, but today a shell command such as sed -i does not load the rule."
+        },
+        {
+          "text": "Put the text in a rule in .claude/rules/ without a paths field.",
+          "correct": true,
+          "reason": "A rule without paths loads at launch, so it applies however Claude changes the files; the text is short enough for that."
+        },
+        {
+          "text": "Copy the text into a CLAUDE.md in each relevant folder.",
+          "correct": false,
+          "reason": "Such a file loads when Claude reads or edits in its folder, which sed -i changes do not trigger."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/memory"
+    },
+    {
+      "id": "path-specific-rules-q102",
+      "scenario": "A rule file in .claude/rules/ is meant to load only for Terraform files. Its frontmatter was edited by hand last week. Since then the rule appears in every session, even ones about the website, and no error is shown in the session. What is the most likely cause?",
+      "select": 1,
+      "options": [
+        {
+          "text": "The YAML between the markers no longer parses, so paths is ignored.",
+          "correct": true,
+          "reason": "A rule whose frontmatter fails to parse loads as if it had no paths; claude --debug shows the error."
+        },
+        {
+          "text": "The pattern is too narrow to match any Terraform file in the repository.",
+          "correct": false,
+          "reason": "A pattern that matches nothing keeps the rule from loading, which is the opposite symptom."
+        },
+        {
+          "text": "The rule file was moved into a subfolder of the .claude/rules directory.",
+          "correct": false,
+          "reason": "Rules are discovered recursively, and a subfolder does not remove the paths scoping."
+        },
+        {
+          "text": "A CLAUDE.md file imports another file with the same Terraform text.",
+          "correct": false,
+          "reason": "That could repeat the text, but the question is why the rule itself loads."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/memory"
+    }
+  ]
+}

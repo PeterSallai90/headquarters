@@ -1,0 +1,67 @@
+{
+  "skill": "large-codebase-context",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "large-codebase-context-q201",
+      "scenario": "An agent has mapped the modules of an insurer's claims system and now starts four subagents to examine separate questions. Each spends half its turns discovering the same module layout again. The mapping filled a great deal of context, although its conclusions fit on a page. What should change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Paste the whole mapping transcript into each subagent's prompt.",
+          "correct": false,
+          "reason": "Right if each subagent needed every detail; the conclusions fit on a page and the rest would crowd them out."
+        },
+        {
+          "text": "Answer the four questions in the main conversation instead.",
+          "correct": false,
+          "reason": "Right for small lookups; the main context is already heavily used and would fill further."
+        },
+        {
+          "text": "Give each subagent a narrower question and more turns to work.",
+          "correct": false,
+          "reason": "Right if the questions were too broad; the waste is in rediscovering what is already known."
+        },
+        {
+          "text": "Write the page of conclusions into each subagent's prompt.",
+          "correct": true,
+          "reason": "Subagents start with a clean context, so a short summary of the earlier phase gives them what is known at little cost."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/multi-agent-research-system"
+    },
+    {
+      "id": "large-codebase-context-q202",
+      "scenario": "An agent is mapping an unfamiliar warehouse system with a developer and coordinates the overall plan. Its context must last all day, and it can start subagents whose final answer alone returns to it. Which two pieces of work are the best ones to hand to subagents?",
+      "select": 2,
+      "options": [
+        {
+          "text": "Find every module that writes to the stock table, among 900 files.",
+          "correct": true,
+          "reason": "A broad search produces much output of which only the list matters, so it belongs in a separate context."
+        },
+        {
+          "text": "Change a timeout value in the settings file that is already open.",
+          "correct": false,
+          "reason": "Right to do directly: the change is small and the file is already in context."
+        },
+        {
+          "text": "Trace which services still call a retiring function, and from where.",
+          "correct": true,
+          "reason": "Following calls across services means reading widely, while the answer is short."
+        },
+        {
+          "text": "Choose which of two open findings the developer should look at next.",
+          "correct": false,
+          "reason": "This is the high-level coordination that the main agent keeps, with the developer in the loop."
+        },
+        {
+          "text": "Explain a function that was read into the conversation a moment ago.",
+          "correct": false,
+          "reason": "The text is already at hand; a subagent would have to read it again from nothing."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/sub-agents"
+    }
+  ]
+}

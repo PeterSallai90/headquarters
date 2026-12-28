@@ -14,9 +14,13 @@ private const val ARCHITECT = "claude-architect-foundations"
 private const val ARCHITECT_NAME = "Claude Certified Architect - Foundations"
 
 /**
- * The second exam (#178) as it ships in the app: its definition, its 150 cards and its 60 ordinary questions
- * (#195). The rules for the text of a card are in `CardCountsTest` and those for the text of a question in
- * `OrdinaryQuestionCountsTest`; both run for every exam. The mocks come with #196.
+ * The second exam (#178) as it ships in the app: its definition, its 150 cards, its 60 ordinary questions
+ * (#195) and its two mock exams of 60 questions (#196). The rules for the text of a card are in
+ * `CardCountsTest` and those for the text of a question in `OrdinaryQuestionCountsTest` and
+ * `MockQuestionCountsTest`; all run for every exam. Running a mock is in `ShippedMockExamTest`.
+ *
+ * Questions of one mock may share their options and differ in the right answer (matched pairs): no rule here
+ * or there looks for repeated options, only for repeated scenarios.
  * No message here may show a text of the content.
  */
 class ArchitectContentTest {
@@ -220,15 +224,86 @@ class ArchitectContentTest {
         }
     }
 
-    /** The state after part 2; #196 replaces this test. */
+    private fun mock(number: Int) = exam().questionBank.filter { it.pool == Pool.Mock(number) }
+
+    private val skillIds = blueprint.flatMap { it.third }.map { it.first }
+
     @Test
-    fun `AC6 the second exam has no mock exam yet and says so`() = runTest {
-        assertEquals(emptyList<String>(), exam().questionBank.filter { it.pool != Pool.Ordinary }.map { it.id })
+    fun `AC3c each of the two mocks has 60 questions`() {
+        assertEquals(listOf(60, 60), listOf(1, 2).map { mock(it).size })
+    }
+
+    @Test
+    fun `AC3c the five domains have 16, 11, 12, 12 and 9 questions in each mock`() {
+        for (number in 1..2) {
+            val questions = mock(number)
+            assertEquals(
+                "mock $number",
+                listOf(16, 11, 12, 12, 9),
+                exam().domains.map { domain -> questions.count { it.skill.domain.id == domain.id } },
+            )
+        }
+    }
+
+    @Test
+    fun `AC3c every skill is at least once in each mock`() {
+        for (number in 1..2) {
+            val found = mock(number).map { it.skill.id }.toSet()
+            assertEquals("mock $number", emptyList<String>(), skillIds.filterNot { it in found })
+        }
+    }
+
+    @Test
+    fun `AC3c over both mocks a skill has 4 or 5 questions in domains 1 and 2, 4 in 3 and 4, 3 in 5`() {
+        val count = (mock(1) + mock(2)).groupingBy { it.skill.id }.eachCount()
+        val allowed = listOf(4..5, 4..5, 4..4, 4..4, 3..3)
+        val wrong = blueprint.zip(allowed).flatMap { (domain, range) ->
+            domain.third.map { (skill, _) -> Triple(skill, count[skill] ?: 0, range) }
+        }.filterNot { (_, found, range) -> found in range }
+        assertEquals(emptyList<Triple<String, Int, IntRange>>(), wrong)
+    }
+
+    @Test
+    fun `AC3c at least 9 questions of each mock are select two`() {
+        val two = listOf(1, 2).map { number -> mock(number).count { it.select == 2 } }
+        assertTrue("select two in mock 1 and 2: $two", two.all { it >= 9 })
+    }
+
+    @Test
+    fun `AC3c mock questions stay out of an ordinary quiz until their mock is taken`() = runTest {
         ExamRig(this, Fixture(), 1, ExamContent()).use { rig ->
             rig.act { open() }
+            rig.act { openQuiz(ARCHITECT) }
+            assertEquals(60, rig.quizSetup.available)
+            rig.toHome()
             rig.act { openMock(ARCHITECT) }
-            assertEquals("No mock exam yet.", rig.mockSetup.note)
-            assertTrue(rig.mockSetup.offers.isEmpty())
+            assertEquals(listOf(1), rig.mockSetup.offers.map { it.number })
+            rig.act { startMock(1) }
+            rig.finish()
+            rig.toHome()
+            rig.act { openQuiz(ARCHITECT) }
+            assertEquals("mock 1 is taken, mock 2 is not", 120, rig.quizSetup.available)
+        }
+    }
+
+    @Test
+    fun `AC3c an ordinary quiz of all its questions has no mock question before a mock is taken`() = runTest {
+        val mockIds = (mock(1) + mock(2)).map { it.id }.toSet()
+        assertEquals("no mock questions to keep out", 120, mockIds.size)
+        ExamRig(this, Fixture(), 1, ExamContent()).use { rig ->
+            rig.act { open() }
+            rig.act { openQuiz(ARCHITECT) }
+            rig.number("60")
+            rig.start()
+            val seen = mutableSetOf<String>()
+            while (rig.screen is ExamScreen.Question) {
+                assertTrue("the quiz does not end", seen.size <= 60)
+                seen += rig.question.questionId
+                rig.showAnswer()
+                rig.next()
+            }
+            assertEquals(60, seen.size)
+            assertEquals(emptyList<String>(), seen.filter { it in mockIds })
         }
     }
 

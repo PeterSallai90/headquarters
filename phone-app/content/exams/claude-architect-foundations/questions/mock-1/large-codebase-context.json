@@ -1,0 +1,34 @@
+{
+  "skill": "large-codebase-context",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "large-codebase-context-q101",
+      "scenario": "Two hours into tracing a billing fault with Claude Code, the context is nearly full of search results and file contents. The developer and Claude have ruled out several causes and agreed on the next checks, none of it written down. The developer wants to carry straight on. What should they do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Clear the conversation and describe the fault to Claude afresh.",
+          "correct": false,
+          "reason": "Right when moving to an unrelated task; the ruled-out causes and agreed checks would be lost."
+        },
+        {
+          "text": "Run /compact and name the findings that the summary must keep.",
+          "correct": true,
+          "reason": "It frees room while carrying the conclusions forward, so the work can go on at once."
+        },
+        {
+          "text": "Hand the whole remaining investigation to a new subagent now.",
+          "correct": false,
+          "reason": "Right for a self-contained question; a new subagent starts without what was ruled out, and the main context stays full."
+        },
+        {
+          "text": "Resume the same session by its ID in a freshly opened terminal.",
+          "correct": false,
+          "reason": "Right for picking work up later; the resumed session brings the same full context with it."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/best-practices"
+    }
+  ]
+}

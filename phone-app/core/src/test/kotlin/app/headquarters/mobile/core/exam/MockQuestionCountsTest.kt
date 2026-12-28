@@ -10,12 +10,13 @@ import org.junit.Test
 private const val TOTAL = 140 + 70 * ORDINARY_SETS
 
 /**
- * The questions of the two mock exams (#172) as they ship in the app: what a machine can check. Facts,
+ * The questions of the two mock exams (#172, #196) as they ship in the app: what a machine can check. Facts,
  * originality and reworded repeats are checked by a second agent. The format, a reason per option and
  * the source links are checked by the tests of #167, the ordinary pool by `OrdinaryQuestionCountsTest`.
  *
  * Every rule holds for each mock on its own unless its name says otherwise. The count tests are of the
- * Associate exam; the rules for the text of a question hold for every exam that has the mock (#178).
+ * Associate exam; those of the Architect exam are in `ArchitectContentTest`. The rules for the text and the
+ * number of a question hold for both exams and for any later one that has the mock (#178, #196).
  */
 class MockQuestionCountsTest {
     private val mocks = listOf(1, 2)
@@ -68,12 +69,14 @@ class MockQuestionCountsTest {
         return questions
     }
 
-    /** Mock [number] of each exam that has it; the Associate exam must be one of them. */
+    /** Mock [number] of each exam that has it; both shipped exams must be among them. */
     private fun mockPools(number: Int): Map<String, List<Question>> {
         val pools = ExamContent().load()
             .associate { exam -> exam.id to exam.questionBank.filter { it.pool == Pool.Mock(number) } }
             .filterValues { it.isNotEmpty() }
-        assertTrue("no question in mock $number", "claude-associate-foundations" in pools)
+        for (exam in listOf("claude-associate-foundations", "claude-architect-foundations")) {
+            assertTrue("$exam: no question in mock $number", exam in pools)
+        }
         return pools
     }
 
@@ -121,7 +124,8 @@ class MockQuestionCountsTest {
     fun `AC1 mock 1 questions have the numbers q101 to q199 and mock 2 q201 to q299`() {
         for (number in mocks) {
             val numbered = Regex(".*-q$number(0[1-9]|[1-9][0-9])")
-            assertEquals(emptyList<String>(), mock(number).map { it.id }.filterNot { numbered.matches(it) })
+            val ids = mockPools(number).values.flatten().map { it.id }
+            assertEquals(emptyList<String>(), ids.filterNot { numbered.matches(it) })
         }
     }
 

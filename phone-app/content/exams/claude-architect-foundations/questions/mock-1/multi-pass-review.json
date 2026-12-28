@@ -1,0 +1,62 @@
+{
+  "skill": "multi-pass-review",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "multi-pass-review-q101",
+      "scenario": "A game studio asks the Claude Code session that wrote a save-file migration to review it before merging. The session approves it. A player-data bug later traces to an assumption the session made while writing, which the written requirements contradict. The change was a single file. What should the team change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Add a pass that rates each finding, then route them by rating.",
+          "correct": false,
+          "reason": "Right if reviewers faced more doubtful findings than they could check; here the review produced no finding to rate."
+        },
+        {
+          "text": "Run the same review several times and pool what each one reports.",
+          "correct": false,
+          "reason": "Right if a reviewer caught flaws only now and then; repeating the writer's session repeats its assumption."
+        },
+        {
+          "text": "Have a fresh instance review the diff against the requirements.",
+          "correct": true,
+          "reason": "A reviewer that has not seen how the code was written judges it against the requirements, not against the writer's own reasoning."
+        },
+        {
+          "text": "Add one more pass that reads all of the changed files together.",
+          "correct": false,
+          "reason": "Right for faults that lie between files; this change is one file."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "id": "multi-pass-review-q102",
+      "scenario": "An insurer already has every change reviewed by a separate instance that gets the diff and the requirements and reports all it suspects. About half of the comments turn out wrong, and developers have stopped reading them. The team does not want real defects discarded at the finding stage. What should change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Have a fresh instance review the diff against the requirements.",
+          "correct": false,
+          "reason": "Right if the writer's own session did the review; an independent instance is already in place."
+        },
+        {
+          "text": "Add a pass that rates each finding, then route them by rating.",
+          "correct": true,
+          "reason": "Finding stays broad while a later stage filters and ranks, so sound findings reach developers first; check the cut-off against past outcomes."
+        },
+        {
+          "text": "Add one more pass that reads all of the changed files together.",
+          "correct": false,
+          "reason": "Right for missed problems between files; the trouble is wrong comments, not missed ones."
+        },
+        {
+          "text": "Run the same review several times and pool what each one reports.",
+          "correct": false,
+          "reason": "Right if flaws were caught only now and then; pooling adds still more comments to wade through."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-4-8"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "skill": "error-propagation",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "error-propagation-q201",
+      "scenario": "In Claude Code, a foreground subagent was asked to summarize the labelling rules of nine regions. The call returns its text with a note that a rate limit cut it off; the text covers four regions. The limit has since reset, and the report is not due until tomorrow. What should the main agent do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Write the report from that text and list five regions as gaps.",
+          "correct": false,
+          "reason": "Right if the other regions could not be researched in time; the limit has reset and there is a day left."
+        },
+        {
+          "text": "Keep the returned text and delegate the missing regions again.",
+          "correct": true,
+          "reason": "Partial output is real work but not a finished result, so keep it and cover the rest."
+        },
+        {
+          "text": "Drop the text and give a new subagent all nine regions again.",
+          "correct": false,
+          "reason": "Right if the partial text could not be trusted; a rate limit does not make the four finished regions wrong."
+        },
+        {
+          "text": "Treat the text as the finished result and pass it to synthesis.",
+          "correct": false,
+          "reason": "Right for output that comes back without such a note; this one says the task was not finished."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/sub-agents"
+    }
+  ]
+}

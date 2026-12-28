@@ -1,0 +1,62 @@
+{
+  "skill": "iterative-refinement",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "iterative-refinement-q201",
+      "scenario": "A sports league needs a new routine that pairs referees with matches. The team can list the rules, the awkward cases and the limit of two seconds for a full weekend. Nothing is written yet, and they expect several rounds of improvement before it is good enough. How should they set up the work with Claude?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Write tests for behaviour and speed first, then share failures.",
+          "correct": true,
+          "reason": "Tests for the rules, edge cases and time limit give each round a clear pass or fail, and the failures show what to improve."
+        },
+        {
+          "text": "Give Claude the failing input together with the expected output.",
+          "correct": false,
+          "reason": "Right for one known gap in otherwise working code; here there is no code and there are many behaviours plus a time limit."
+        },
+        {
+          "text": "Ask Claude to interview you and write a specification first.",
+          "correct": false,
+          "reason": "Right if the rules were still unclear; the team can already list them."
+        },
+        {
+          "text": "Ask for a general solution that works beyond the inputs shown.",
+          "correct": false,
+          "reason": "Right when code passes checks by special-casing their inputs; nothing has been written or checked yet."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "id": "iterative-refinement-q202",
+      "scenario": "A script moving a library's member records was tried on a copy. Names read correctly except for members without a middle name, who get two spaces. Asked to handle missing middle names, Claude then left those members out altogether. The librarian has the old membership cards to compare with, and the real move runs once, tonight. What should the developer send Claude next?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Write tests for behaviour and speed first, then share failures.",
+          "correct": false,
+          "reason": "Right for code that will be improved over rounds against several requirements and a speed limit; this is one kind of record in a script that runs once."
+        },
+        {
+          "text": "Give Claude the failing input together with the expected output.",
+          "correct": true,
+          "reason": "One concrete record with the line it should produce shows both that the member is kept and how the name reads."
+        },
+        {
+          "text": "Ask Claude to interview you and write a specification first.",
+          "correct": false,
+          "reason": "Right when the wanted behaviour is undecided; the old cards show what each name should be."
+        },
+        {
+          "text": "Ask for a general solution that works beyond the inputs shown.",
+          "correct": false,
+          "reason": "Right if Claude had hard-coded a shown example; here no example has been shown and one kind of record is mishandled."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/best-practices"
+    }
+  ]
+}

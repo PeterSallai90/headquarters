@@ -60,7 +60,6 @@ test("#195 AC8 the phone app guide no longer says that the Architect exam has it
   const doc = flat(section("Exam practice"));
   assert.doesNotMatch(doc, /only the cards are there/i);
   assert.match(doc, /\b60 (ordinary |quiz |practice )questions\b/i, "the 60 quiz questions are not named");
-  assert.match(doc, /No mock exam yet\./);
 });
 
 test("#195 AC7 the check by hand has a saved round under both headings", () => {
@@ -71,4 +70,22 @@ test("#195 AC7 the check by hand has a saved round under both headings", () => {
   const text = checks.join(" ");
   assert.doesNotMatch(text, /no questions yet/i);
   assert.match(text, /both headings[^.]*saved|saved[^.]*both headings|"Continue"[^.]*both headings/i);
+});
+
+test("#196 AC8 the phone app guide gives the Architect exam its two mock exams of 60 questions", () => {
+  const doc = flat(section("Exam practice"));
+  assert.doesNotMatch(doc, /no mock exam yet/i);
+  assert.doesNotMatch(doc, /mocks? (exams? )?will have/i);
+  assert.match(doc, /\b(two|2) mock exams\b[^.]*\b60\b|\b60\b[^.]*\b(two|2) mock exams\b/i);
+  const mock = flat(section("Exam practice").split("**Mock exam**")[1]?.split(/^\*\*/m)[0] ?? "");
+  for (const need of [/70 questions, 120 minutes/, /\b60 questions\b/, /Architect/]) assert.match(mock, need);
+});
+
+test("#196 AC8 no check by hand expects the Architect exam to have no mock exam", () => {
+  const checks = section("Checks by hand")
+    .split(/^### /m)
+    .map(flat)
+    .filter((c) => c.includes("#178"));
+  assert.ok(checks.length > 0, "no check by hand for #178");
+  assert.doesNotMatch(checks.join(" "), /no mock exam yet/i);
 });

@@ -1,0 +1,62 @@
+{
+  "skill": "agent-sdk-hooks",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "agent-sdk-hooks-q101",
+      "scenario": "A museum's loan agent reads dates from two outside MCP servers. One returns Unix timestamps and the other day/month/year text, and neither server can be changed. A system prompt section explaining both forms is in place, yet the agent still sometimes orders two loans wrongly. Each date must reach Claude in one form. What should you do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Set out the required format, with examples, in the system prompt.",
+          "correct": false,
+          "reason": "Right when an occasional slip is acceptable. It is in place, and every date must arrive in one form."
+        },
+        {
+          "text": "Convert the values in a PostToolUse hook with updatedToolOutput.",
+          "correct": true,
+          "reason": "The hook runs after each call and replaces the result before Claude reads it, so the form is fixed in code."
+        },
+        {
+          "text": "Deny the call in a PreToolUse hook and state the reason to Claude.",
+          "correct": false,
+          "reason": "Right when a call must not happen. These reads are wanted."
+        },
+        {
+          "text": "Rewrite the arguments in a PreToolUse hook with updatedInput.",
+          "correct": false,
+          "reason": "Right when what Claude sends to a tool must change. Here the mixed forms are in what comes back."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/agent-sdk/hooks"
+    },
+    {
+      "id": "agent-sdk-hooks-q102",
+      "scenario": "In a bank's training environment, an agent practises payments through a tool from an outside server. Each call must carry test_mode set to true. The model leaves it out now and then, although the prompt asks for it. The value is fixed, the rest of each call is fine, and a rejected call would stall a live class. What should you do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Deny the call in a PreToolUse hook and state the reason to Claude.",
+          "correct": false,
+          "reason": "Right when Claude must change its plan. It would cost a retry for a value your code already knows."
+        },
+        {
+          "text": "Rewrite the arguments in a PreToolUse hook with updatedInput.",
+          "correct": true,
+          "reason": "Your code sets the fixed value before the tool runs, with no extra turn and no reliance on the model."
+        },
+        {
+          "text": "Set out the required format, with examples, in the system prompt.",
+          "correct": false,
+          "reason": "Right for guidance that may slip. It is in place, and a slip still happens."
+        },
+        {
+          "text": "Convert the values in a PostToolUse hook with updatedToolOutput.",
+          "correct": false,
+          "reason": "Right when results must be reshaped before Claude reads them. By then the payment call has been made."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/agent-sdk/hooks"
+    }
+  ]
+}

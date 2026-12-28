@@ -1,0 +1,67 @@
+{
+  "skill": "built-in-tools",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "built-in-tools-q201",
+      "scenario": "A developer on Windows asks Claude Code why one order failed. The log file is 900 MB, and the order number is known. Claude's Read call on the whole file returns an error saying the file is too large. Which two steps get the relevant lines with little context? (Select two.)",
+      "select": 2,
+      "options": [
+        {
+          "text": "Grep the log for the order number and note the line numbers.",
+          "correct": true,
+          "reason": "A content search pinpoints the lines without loading the file."
+        },
+        {
+          "text": "Read only a range around those lines with offset and limit.",
+          "correct": true,
+          "reason": "Read can return a portion of a large file, which shows what happened before and after the matches."
+        },
+        {
+          "text": "Ask for the whole file in one call by setting allow_large to true.",
+          "correct": false,
+          "reason": "That read is bounded by the room left in the context window; a 900 MB log cannot fit."
+        },
+        {
+          "text": "Find log files that carry the order number in their names with Glob.",
+          "correct": false,
+          "reason": "Right when files are named by order. Glob matches names, and this is one combined log."
+        },
+        {
+          "text": "Read the file page by page from the start until the order appears.",
+          "correct": false,
+          "reason": "It would work eventually but fills the context with unrelated lines."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/tools-reference"
+    },
+    {
+      "id": "built-in-tools-q202",
+      "scenario": "A shared library defines formatAmount. Claude Code must list every place that ends up calling it before its signature changes. A Grep for formatAmount finds only three files: the definition, an index file and a wrapper module. Some code imports the wrapper directly, and the team expects dozens of callers. What should Claude do next?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Note each name it is exported under, then Grep for every one of them.",
+          "correct": true,
+          "reason": "The exam guide recommends this for wrapper modules: callers may use any of the exported names."
+        },
+        {
+          "text": "Glob for files whose names contain format or amount, then read them.",
+          "correct": false,
+          "reason": "Right when file names are the lead. Callers can live in files with any name."
+        },
+        {
+          "text": "Read every source file in turn and note each call that looks related.",
+          "correct": false,
+          "reason": "It would find them but loads far more than needed."
+        },
+        {
+          "text": "Grep for the index file's path to find the files that import it.",
+          "correct": false,
+          "reason": "Right when that index file is the only route. Code that imports the wrapper directly would be missed."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/tools-reference"
+    }
+  ]
+}

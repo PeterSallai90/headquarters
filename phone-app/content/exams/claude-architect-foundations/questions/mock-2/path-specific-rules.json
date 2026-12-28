@@ -1,0 +1,62 @@
+{
+  "skill": "path-specific-rules",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "path-specific-rules-q201",
+      "scenario": "A developer has personal notes on how Terraform should be written. They want the notes in all their repositories, only when Claude works with Terraform files, and never shown to colleagues or committed. Where should the notes go?",
+      "select": 1,
+      "options": [
+        {
+          "text": "In each repository's .claude/rules/ folder with a Terraform paths field.",
+          "correct": false,
+          "reason": "Right for a team convention. It adds committed files and repeats them per repository."
+        },
+        {
+          "text": "In a file under ~/.claude/rules/ with a paths field for Terraform.",
+          "correct": true,
+          "reason": "User-level rules apply to every project on the developer's machine, stay private and can be scoped by path."
+        },
+        {
+          "text": "In their ~/.claude/CLAUDE.md file under a heading for Terraform work.",
+          "correct": false,
+          "reason": "Personal and everywhere, but it loads in every session, not only for Terraform."
+        },
+        {
+          "text": "In a CLAUDE.local.md file at the root of each of their repositories.",
+          "correct": false,
+          "reason": "Private, but loaded in every session there and copied into each repository."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/memory"
+    },
+    {
+      "id": "path-specific-rules-q202",
+      "scenario": "A logistics company runs Claude Code unattended all week. Reviewers suspect that some path-scoped rules are not loading for certain runs, but nobody watches the sessions. They want a record of which instruction files loaded, when and why. What should they set up?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A scheduled run of /context all at the start of every job.",
+          "correct": false,
+          "reason": "It lists what is loaded at that moment, before files have been touched, so later loads are missing."
+        },
+        {
+          "text": "An InstructionsLoaded hook that writes each load to a log.",
+          "correct": true,
+          "reason": "The hook fires as instruction files load, including lazy and path-scoped ones, and the log can be read later."
+        },
+        {
+          "text": "A line in CLAUDE.md asking Claude to list the rules it follows.",
+          "correct": false,
+          "reason": "It gives Claude's account, not a record of what was loaded."
+        },
+        {
+          "text": "A person who opens /memory after each run and checks the list.",
+          "correct": false,
+          "reason": "/memory lists and opens files and needs someone at the keyboard."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/memory"
+    }
+  ]
+}

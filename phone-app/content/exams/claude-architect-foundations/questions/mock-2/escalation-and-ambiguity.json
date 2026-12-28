@@ -1,0 +1,62 @@
+{
+  "skill": "escalation-and-ambiguity",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "escalation-and-ambiguity-q201",
+      "scenario": "A gym chain's assistant can freeze or cancel memberships. A verified member, friendly and patient, asks to move the eight paid months left on their membership to a flatmate. The written policy describes freezing and cancelling and says nothing about transfers. Staff answer handed-over cases within a day. What should the assistant do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Ask the customer for a further detail that identifies them.",
+          "correct": false,
+          "reason": "Right if it were unclear whose account this is; the member is verified."
+        },
+        {
+          "text": "Apply the closest written rule and tell the customer the outcome.",
+          "correct": false,
+          "reason": "Right if a rule covered the request in substance; freezing or cancelling is not moving months to someone else."
+        },
+        {
+          "text": "Hand the case to a person with a short summary of it.",
+          "correct": true,
+          "reason": "The policy is silent, so a person with authority should decide; the assistant must not make agreements it is not authorized to make."
+        },
+        {
+          "text": "Tell the customer that no written rule covers this request.",
+          "correct": false,
+          "reason": "Right as a piece of information, but on its own it leaves the member with no decision, although staff can give one."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/about-claude/use-case-guides/customer-support-chat"
+    },
+    {
+      "id": "escalation-and-ambiguity-q202",
+      "scenario": "A dental practice's assistant may cancel appointments on request. A caller gives a name and asks to cancel next week's visit. The search returns two patients of that name, each with a visit next week. The caller is still on the line and in no particular hurry. What should the assistant do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Ask the customer for a further detail that identifies them.",
+          "correct": true,
+          "reason": "One more detail settles which record is meant; the exam guide advises asking over choosing by guesswork."
+        },
+        {
+          "text": "Hand the case to a person with a short summary of it.",
+          "correct": false,
+          "reason": "Right if the records still could not be told apart after asking; the caller can easily do it."
+        },
+        {
+          "text": "Apply the closest written rule and tell the customer the outcome.",
+          "correct": false,
+          "reason": "Right when the question is which rule applies; cancelling is allowed, the open point is whose visit."
+        },
+        {
+          "text": "Tell the customer that no written rule covers this request.",
+          "correct": false,
+          "reason": "Right for a request the policy does not address; cancellation is covered."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"
+    }
+  ]
+}

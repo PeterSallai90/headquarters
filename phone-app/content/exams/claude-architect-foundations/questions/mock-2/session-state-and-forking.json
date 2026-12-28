@@ -1,0 +1,67 @@
+{
+  "skill": "session-state-and-forking",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "session-state-and-forking-q201",
+      "scenario": "After a long analysis of a pricing service, a team wants two different restructurings tried side by side, each editing and testing the code. Each must start with the whole analysis, which is too detailed to sum up, and neither may see the other's messages or file changes. Which two steps do you take? (Select two.)",
+      "select": 2,
+      "options": [
+        {
+          "text": "Fork the analysis session once for each of the two restructurings.",
+          "correct": true,
+          "reason": "Each fork copies the history into its own session and leaves the original unchanged."
+        },
+        {
+          "text": "Resume the analysis session for both, one request after the other.",
+          "correct": false,
+          "reason": "Right for following up in one line of work. Both designs would share one history."
+        },
+        {
+          "text": "Turn on file checkpointing and rewind the code between the attempts.",
+          "correct": false,
+          "reason": "Right for trying one after the other and undoing. The two must run side by side."
+        },
+        {
+          "text": "Give each attempt its own git worktree of the repository to edit.",
+          "correct": true,
+          "reason": "A fork separates the conversation, not the files, so the files need separating too."
+        },
+        {
+          "text": "Start two new sessions, each with a short summary of the analysis.",
+          "correct": false,
+          "reason": "Right when old results are stale. The analysis is current and too detailed to sum up."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/agent-sdk/sessions"
+    },
+    {
+      "id": "session-state-and-forking-q206",
+      "scenario": "A ferry operator's nightly pipeline runs two claude -p steps on one machine. The first investigates a failing booking test and is started with --allowedTools naming a test script. The second resumes that session by its ID to fix the fault, but its call to the same script is refused. The script wipes a shared database, so only this pipeline may run it without approval. What should the team change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Pass the same --allowedTools entry to the second command as well.",
+          "correct": true,
+          "reason": "Resuming restores the conversation, not tool access flags such as this one, so they are passed again."
+        },
+        {
+          "text": "Add the script to permissions.allow in the project's shared settings.",
+          "correct": false,
+          "reason": "Right when everyone working in the repository may run it unprompted. Here only the pipeline may."
+        },
+        {
+          "text": "Use --continue in the second command in place of the session ID.",
+          "correct": false,
+          "reason": "Right when the latest session in the directory is wanted. It does not bring the flag back either."
+        },
+        {
+          "text": "Add --fork-session to the second command that resumes the session.",
+          "correct": false,
+          "reason": "Right when the first session must stay as it is. The copy runs without the earlier flag too."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/sessions"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "skill": "claude-md-hierarchy",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "claude-md-hierarchy-q101",
+      "scenario": "A monorepo keeps accessibility standards in docs/standards/accessibility.md, maintained by a design group that wants a single copy. Only the web and kiosk packages must follow them, and each package folder has its own CLAUDE.md. Developers start Claude Code at the repository root. Other packages should not load the text. What should you do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Import the text with @ into the CLAUDE.md of each relevant folder.",
+          "correct": true,
+          "reason": "An import pulls the maintained file into the memory of just those packages, so there is one copy to update."
+        },
+        {
+          "text": "Write the text into a rule in .claude/rules/ with a paths field.",
+          "correct": false,
+          "reason": "Right when conventions apply to files scattered outside one folder. Written into the rule, the text becomes a second copy."
+        },
+        {
+          "text": "Put the text in a rule in .claude/rules/ without a paths field.",
+          "correct": false,
+          "reason": "Right for instructions every session needs. All packages would load it."
+        },
+        {
+          "text": "Copy the text into a CLAUDE.md in each relevant folder.",
+          "correct": false,
+          "reason": "Right when a folder has its own conventions. A copy breaks the single-copy requirement."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/memory"
+    },
+    {
+      "id": "claude-md-hierarchy-q102",
+      "scenario": "Early in a long session, a developer tells Claude Code that all new database migrations must be reversible. Hours later, after the conversation has been compacted, Claude writes a migration without a down step. The developer wants the rule to hold in all future sessions and for teammates too. Where should it go?",
+      "select": 1,
+      "options": [
+        {
+          "text": "In the project's root CLAUDE.md file, committed to the repository.",
+          "correct": true,
+          "reason": "That file is re-read and re-injected after compaction and reaches teammates through version control."
+        },
+        {
+          "text": "In the developer's ~/.claude/CLAUDE.md file in the home directory.",
+          "correct": false,
+          "reason": "Right for a personal preference. Teammates would not receive it."
+        },
+        {
+          "text": "In a new message repeating the rule after each compaction.",
+          "correct": false,
+          "reason": "It relies on remembering to repeat it and reaches neither later sessions nor teammates."
+        },
+        {
+          "text": "In the project's CLAUDE.local.md file, listed in .gitignore.",
+          "correct": false,
+          "reason": "It survives for this developer, but it is private and not shared."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/memory"
+    }
+  ]
+}

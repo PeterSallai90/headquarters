@@ -1,0 +1,67 @@
+{
+  "skill": "claude-md-hierarchy",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "claude-md-hierarchy-q201",
+      "scenario": "A bank's platform team manages all developer laptops. It wants every Claude Code session to carry its code-review guidance, which developers cannot exclude, and it wants reading of .env files to be blocked even if Claude decides otherwise. Which two should the team deploy? (Select two.)",
+      "select": 2,
+      "options": [
+        {
+          "text": "A managed CLAUDE.md file holding the review guidance.",
+          "correct": true,
+          "reason": "It applies to all users on the machine and cannot be excluded with claudeMdExcludes."
+        },
+        {
+          "text": "A permissions.deny rule for .env files in managed settings.",
+          "correct": true,
+          "reason": "Settings enforce the block in the client, independently of what Claude decides."
+        },
+        {
+          "text": "A line in the managed CLAUDE.md forbidding any reading of .env files.",
+          "correct": false,
+          "reason": "CLAUDE.md is guidance that Claude usually follows, not an enforced block."
+        },
+        {
+          "text": "A CLAUDE.md in each repository holding the same review guidance.",
+          "correct": false,
+          "reason": "Right for project standards. Developers can edit or exclude these files."
+        },
+        {
+          "text": "A rules file in every developer's ~/.claude/rules/ folder with both points.",
+          "correct": false,
+          "reason": "Right for personal preferences. Developers can change it, and it enforces nothing."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/memory"
+    },
+    {
+      "id": "claude-md-hierarchy-q202",
+      "scenario": "A new developer at a game studio starts Claude Code at the repository root and runs /context all. The file tools/CLAUDE.md is missing from the memory files list, although the other files are there. The developer has not yet asked anything about the tools folder. What is the right conclusion?",
+      "select": 1,
+      "options": [
+        {
+          "text": "The file must be imported from the root CLAUDE.md before it can load.",
+          "correct": false,
+          "reason": "An import would work but loads it in every session; subdirectory files load without one."
+        },
+        {
+          "text": "Nothing is wrong: it loads once Claude works with files in tools.",
+          "correct": true,
+          "reason": "Files in subdirectories load on demand, so they are not in the list at launch."
+        },
+        {
+          "text": "The file must move to .claude/rules, because nested files are ignored.",
+          "correct": false,
+          "reason": "Nested CLAUDE.md files are supported and load on demand."
+        },
+        {
+          "text": "An exclude setting for another team's files must be hiding it.",
+          "correct": false,
+          "reason": "claudeMdExcludes can hide files, but the launch list is expected to lack this one anyway."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/memory"
+    }
+  ]
+}

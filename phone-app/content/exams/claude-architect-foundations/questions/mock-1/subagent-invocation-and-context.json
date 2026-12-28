@@ -1,0 +1,62 @@
+{
+  "skill": "subagent-invocation-and-context",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "subagent-invocation-and-context-q101",
+      "scenario": "A trade body's coordinator tells its research subagent to follow twelve fixed steps to profile a country's market, starting with the national company register. Many countries have no public register, and others publish better data elsewhere. The subagent then returns thin or empty profiles. The quality bar for a profile is well understood. How should the delegation prompt change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Add to the steps a fallback for each missing source that was seen so far.",
+          "correct": false,
+          "reason": "Right for a few known exceptions. The next country can differ in a way that no list foresees."
+        },
+        {
+          "text": "Add two finished profiles as examples of how the steps were carried out.",
+          "correct": false,
+          "reason": "Right for showing the wanted form of the result. They would still tie the subagent to sources that many countries lack."
+        },
+        {
+          "text": "State the goal, the quality bar and the limits, and leave the route open.",
+          "correct": true,
+          "reason": "With a goal and good heuristics, the subagent can adapt its search to what each country offers."
+        },
+        {
+          "text": "Give each of the twelve steps to a separate subagent with its own prompt.",
+          "correct": false,
+          "reason": "Right for long independent jobs. A missing register would still stop the step that needs it."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/multi-agent-research-system"
+    },
+    {
+      "id": "subagent-invocation-and-context-q102",
+      "scenario": "A property manager's coordinator has three subagents review a lease portfolio for insurance, repair duties and break clauses. The reviews do not depend on each other, and each must stay as thorough as today. Logs show one Agent call per turn, each made after the last report arrived, and the whole run takes twelve minutes. What should you change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Give one subagent all three briefs so that the leases are read once.",
+          "correct": false,
+          "reason": "Right when the subjects depend on each other. One agent would work through three independent reviews in turn, in one context."
+        },
+        {
+          "text": "Have the coordinator make all three Agent calls in one single response.",
+          "correct": true,
+          "reason": "Subagents started together run at the same time, so the run takes about as long as the slowest review."
+        },
+        {
+          "text": "Set a faster and cheaper model in the model field of each subagent.",
+          "correct": false,
+          "reason": "Right when a simpler model is good enough. The reviews must stay as thorough, and they would still run in turn."
+        },
+        {
+          "text": "Set maxTurns on each subagent so that no single review can run long.",
+          "correct": false,
+          "reason": "Right for limiting runaway work. It would cut thorough reviews short and leave them in turn."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/agent-sdk/subagents"
+    }
+  ]
+}

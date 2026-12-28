@@ -1,0 +1,62 @@
+{
+  "skill": "claude-code-in-ci-cd",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "claude-code-in-ci-cd-q201",
+      "scenario": "A review step runs claude -p with --bare, because the team does not want the repository's hooks or MCP servers to run in the pipeline. Its reviews ignore the coding conventions that developers' sessions follow, which are written in the project's CLAUDE.md. What is the best change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Pass the conventions file to the run with --append-system-prompt-file.",
+          "correct": true,
+          "reason": "Bare mode skips CLAUDE.md, and this flag hands the text to the run while hooks and MCP servers stay unloaded."
+        },
+        {
+          "text": "Remove the --bare flag from the command in the review step.",
+          "correct": false,
+          "reason": "This would load CLAUDE.md, but also the hooks and MCP servers the team wants kept out."
+        },
+        {
+          "text": "Move the conventions into a REVIEW.md file at the repository root.",
+          "correct": false,
+          "reason": "REVIEW.md tailors Code Review and /code-review; a plain claude -p prompt is neither of these."
+        },
+        {
+          "text": "Pass the project's settings file to the run with --settings.",
+          "correct": false,
+          "reason": "Right for permission rules and other settings; the conventions are not in a settings file."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/headless"
+    },
+    {
+      "id": "claude-code-in-ci-cd-q203",
+      "scenario": "A pipeline step runs claude -p to review each pull request and gets findings in a JSON schema, each with a severity that developers agree with. A script posts them as comments. Merging is already blocked while any pipeline step fails. Last week a change was merged although the review had correctly reported a critical defect in it, and the step showed as passed. The team wants such changes held back. What should it add?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Have the script fail the step when a finding is marked critical.",
+          "correct": true,
+          "reason": "Claude Code exits with code 0 when the run succeeds, whatever the review found. The step has to be failed on the findings themselves."
+        },
+        {
+          "text": "Have the step fail when claude ends with a non-zero exit code.",
+          "correct": false,
+          "reason": "Right for runs that fail, such as after a sign-in error. This run succeeded and returned its findings."
+        },
+        {
+          "text": "Have the script fail the step when no findings object is returned.",
+          "correct": false,
+          "reason": "Right when a run ends without valid structured output. Here the finding arrived with the rest."
+        },
+        {
+          "text": "Have the merge rules require the review step before merging.",
+          "correct": false,
+          "reason": "Right when a failed step does not hold a change back. Here it already does, and this step passed."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/headless"
+    }
+  ]
+}

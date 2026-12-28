@@ -1,0 +1,67 @@
+{
+  "skill": "slash-commands-and-skills",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "slash-commands-and-skills-q101",
+      "scenario": "A team's skill holds only its API conventions: naming, error format and pagination, with no task to carry out. Its frontmatter has context: fork. When Claude invokes it while writing an endpoint, a subagent returns a vague remark and the endpoint ignores the conventions. What should you change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Remove context: fork so the guidelines load into the conversation.",
+          "correct": true,
+          "reason": "A forked skill receives the text as its task; guidelines alone give a subagent nothing to do and never reach the main work."
+        },
+        {
+          "text": "Set background: false so that Claude waits for the subagent.",
+          "correct": false,
+          "reason": "Right when a forked task's result is needed in the same turn. The subagent would still have no task."
+        },
+        {
+          "text": "Set agent: Explore so the forked subagent can read the code first.",
+          "correct": false,
+          "reason": "Right for a research task. The conventions would still stay outside the conversation that writes the endpoint."
+        },
+        {
+          "text": "Add disable-model-invocation: true and type the skill by name.",
+          "correct": false,
+          "reason": "It changes who starts the skill, not where its content runs."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/skills"
+    },
+    {
+      "id": "slash-commands-and-skills-q102",
+      "scenario": "Developers type /triage 4521 to run a team skill whose text says only to triage \"the ticket\". Claude sometimes triages a ticket mentioned earlier in the chat, and sometimes writes the triage without fetching the ticket. The fetch command is gh issue view, and it is already allowed. Which two changes to the skill address this? (Select two.)",
+      "select": 2,
+      "options": [
+        {
+          "text": "Use $ARGUMENTS for the ticket in the skill's text.",
+          "correct": true,
+          "reason": "The number lands in the instruction itself instead of only being appended at the end, so the skill names the intended ticket."
+        },
+        {
+          "text": "Run gh issue view as an injected command line in the skill.",
+          "correct": true,
+          "reason": "The command runs before Claude sees the skill, so the ticket text is always in front of it."
+        },
+        {
+          "text": "Set argument-hint to [ticket-number] in the frontmatter.",
+          "correct": false,
+          "reason": "It shows a hint during autocomplete and puts nothing into the skill text."
+        },
+        {
+          "text": "Set disable-model-invocation: true in the frontmatter.",
+          "correct": false,
+          "reason": "It stops Claude from starting the skill on its own. Developers already type it, so the run stays the same."
+        },
+        {
+          "text": "Add the gh command to allowed-tools in the frontmatter.",
+          "correct": false,
+          "reason": "It removes approval prompts. The command is already allowed."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/skills"
+    }
+  ]
+}

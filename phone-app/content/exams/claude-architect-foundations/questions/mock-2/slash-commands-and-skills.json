@@ -1,0 +1,62 @@
+{
+  "skill": "slash-commands-and-skills",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "slash-commands-and-skills-q201",
+      "scenario": "A law firm's /proofread skill must only comment on a draft. Its allowed-tools lists Read and Grep, yet during one run Claude used Edit, which the user's permission settings allow. Editing outside this skill must keep working. What should you change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "List the calls concerned in the skill's disallowed-tools field.",
+          "correct": true,
+          "reason": "disallowed-tools denies those calls while the skill is active. The exam guide describes allowed-tools as restricting, but today it only pre-approves."
+        },
+        {
+          "text": "List the calls concerned in the skill's allowed-tools field.",
+          "correct": false,
+          "reason": "allowed-tools pre-approves; naming Edit there would grant it, and leaving it out, as now, takes nothing away."
+        },
+        {
+          "text": "Add context: fork to the skill's frontmatter.",
+          "correct": false,
+          "reason": "Right for keeping verbose work out of the conversation. A forked subagent can still edit."
+        },
+        {
+          "text": "Add disable-model-invocation: true to the skill's frontmatter.",
+          "correct": false,
+          "reason": "Right when Claude should not start a skill on its own. It does not limit what the skill's run may do."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/skills"
+    },
+    {
+      "id": "slash-commands-and-skills-q202",
+      "scenario": "A team's /changelog skill runs git log and git diff. Every run stops several times for approval, and developers click yes without reading. They want those two commands to run unprompted during the skill, while other commands behave as before. What should you change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "List the calls concerned in the skill's disallowed-tools field.",
+          "correct": false,
+          "reason": "Right for blocking tools during a skill. It would stop the commands the skill needs."
+        },
+        {
+          "text": "List the calls concerned in the skill's allowed-tools field.",
+          "correct": true,
+          "reason": "allowed-tools lets the listed commands run unprompted while the grant lasts. The exam guide calls it restricting; today other tools stay under the permission settings."
+        },
+        {
+          "text": "Add context: fork to the skill's frontmatter.",
+          "correct": false,
+          "reason": "Right for isolating noisy output. The subagent would still ask for approval."
+        },
+        {
+          "text": "Add disable-model-invocation: true to the skill's frontmatter.",
+          "correct": false,
+          "reason": "Right for keeping a skill manual. It does not affect approval prompts."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/skills"
+    }
+  ]
+}

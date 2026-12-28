@@ -1,0 +1,62 @@
+{
+  "skill": "mcp-error-responses",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "mcp-error-responses-q201",
+      "scenario": "A library consortium's MCP tool searches members by card number. When no member has the number, the tool returns isError with \"lookup failed\". The agent then repeats the same search several times and finally tells the librarian the system is broken, though the database answered correctly. Card numbers are validated before the call. What should the tool do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Return a normal result that states nothing matched the request.",
+          "correct": true,
+          "reason": "The query ran successfully, so an empty match is a valid answer and should not be reported as a failure."
+        },
+        {
+          "text": "Return isError, saying access is denied and a retry will not help.",
+          "correct": false,
+          "reason": "Right when the account may not search. The database accepted and answered the query."
+        },
+        {
+          "text": "Return isError, saying the service is down and to try again shortly.",
+          "correct": false,
+          "reason": "Right for a transient outage. The service answered, so a retry returns the same nothing."
+        },
+        {
+          "text": "Return isError, naming the format that the input must have.",
+          "correct": false,
+          "reason": "Right when bad input reaches the tool. The number is already validated before the call."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/agent-sdk/custom-tools"
+    },
+    {
+      "id": "mcp-error-responses-q202",
+      "scenario": "A dental group's MCP tool fetches patient invoices. Its service account may read only its own branch, and for other branches the billing system answers 403. The tool currently turns that into an empty list, so the agent tells patients they have no invoices. Access rules are fixed by policy. The date input is already checked. What should the tool do for a 403?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Return a normal result that states nothing matched the request.",
+          "correct": false,
+          "reason": "Right when the query ran and found nothing. Here the query was refused, so nothing is known about the invoices."
+        },
+        {
+          "text": "Return isError, saying access is denied and a retry will not help.",
+          "correct": true,
+          "reason": "A permission failure must be distinct from an empty result, and saying that retrying is useless lets the agent hand over or explain."
+        },
+        {
+          "text": "Return isError, saying the service is down and to try again shortly.",
+          "correct": false,
+          "reason": "Right for an outage. The refusal comes from a fixed access rule and will repeat."
+        },
+        {
+          "text": "Return isError, naming the format that the input must have.",
+          "correct": false,
+          "reason": "Right for a validation error. The input is already checked and was not the problem."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/agent-sdk/custom-tools"
+    }
+  ]
+}

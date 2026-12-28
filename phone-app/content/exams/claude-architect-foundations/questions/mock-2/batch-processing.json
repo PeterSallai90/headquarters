@@ -1,0 +1,62 @@
+{
+  "skill": "batch-processing",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "batch-processing-q201",
+      "scenario": "A loss adjuster promises a written summary within 30 hours of receiving a claim file. Files arrive at all hours, nobody reads a summary sooner than promised, and the firm wants the lowest price that keeps the promise. A batch can take up to 24 hours, and a few hours remain useful for handling failures. How should files be sent?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Submit one batch each day with everything that has arrived.",
+          "correct": false,
+          "reason": "Right if the promise were 48 hours or more; a file could wait a day and then take another, well past 30."
+        },
+        {
+          "text": "Submit a batch every four hours with whatever has arrived.",
+          "correct": true,
+          "reason": "At most 4 hours of waiting plus 24 of processing is 28, inside the promise, at half the standard price."
+        },
+        {
+          "text": "Send each item to the Messages API as soon as it arrives.",
+          "correct": false,
+          "reason": "Right if someone were waiting for each answer; this pays full price for work that can wait."
+        },
+        {
+          "text": "Submit one batch each Friday with the whole week's items.",
+          "correct": false,
+          "reason": "Right for a weekly report; files would wait up to seven days."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+    },
+    {
+      "id": "batch-processing-q202",
+      "scenario": "A city archive owes donors a summary of each scanned letter within 60 hours of the scan, and scans arrive all day. Every submission has to be checked and released by hand, so the two staff want as few as the promise allows. A batch may take up to 24 hours, and cost matters. How should scans be sent?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Submit a batch every four hours with whatever has arrived.",
+          "correct": false,
+          "reason": "Right if the promise were about 30 hours; it meets 60 too, but with six times as many releases."
+        },
+        {
+          "text": "Send each item to the Messages API as soon as it arrives.",
+          "correct": false,
+          "reason": "Right if donors waited at a screen; it costs full price and leaves nothing to group."
+        },
+        {
+          "text": "Submit one batch each Friday with the whole week's items.",
+          "correct": false,
+          "reason": "Right if the promise were longer than eight days; a Monday scan would miss 60 hours."
+        },
+        {
+          "text": "Submit one batch each day with everything that has arrived.",
+          "correct": true,
+          "reason": "The longest case is 24 hours of waiting plus 24 of processing, 48 in all, with one release a day."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "skill": "agentic-loops",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "agentic-loops-q101",
+      "scenario": "A garden centre's stock assistant runs on a hand-written Messages API loop. When Claude asks for a stock lookup, the code runs it, stores the answer in the shop's database and then calls the API again. Claude asks for the same lookup many times over, and the logged request bodies are identical from one call to the next. What should the loop do differently?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Keep the answer in your code and return it when the same call comes again.",
+          "correct": false,
+          "reason": "Right for saving repeated work in a backend. Claude would still not see the answer in its history."
+        },
+        {
+          "text": "Add Claude's tool_use turn and the matching tool_result to the messages.",
+          "correct": true,
+          "reason": "Claude can reason only about what the request holds; the result belongs in the history after the call."
+        },
+        {
+          "text": "Write each answer into the system prompt before sending the next request.",
+          "correct": false,
+          "reason": "Right for standing facts about the shop. The history would still show no call and no result for it."
+        },
+        {
+          "text": "Add Claude's tool_use turn and a tool_result marked is_error to the messages.",
+          "correct": false,
+          "reason": "Right when the lookup failed. Here it worked, and Claude would be told that it did not and might well ask again."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    },
+    {
+      "id": "agentic-loops-q102",
+      "scenario": "A freight company's reconciliation agent runs on a hand-written Messages API loop that stops after six tool rounds. Simple invoices need two rounds, disputed ones sometimes twenty, so those end half done. Last spring, a faulty tool also kept one run calling it all night, and that must not happen again. Which two changes do you make? (Select two.)",
+      "select": 2,
+      "options": [
+        {
+          "text": "Continue while stop_reason is \"tool_use\" and leave the loop when it is not.",
+          "correct": true,
+          "reason": "This is Claude's own signal of whether more work is wanted, for short and long cases alike."
+        },
+        {
+          "text": "Raise the fixed limit to the longest case so far and keep it as the main stop.",
+          "correct": false,
+          "reason": "Right if every case had a known length. A longer dispute would be cut again, and the exam guide warns against this as the main stop."
+        },
+        {
+          "text": "Keep a generous limit as a backstop and report clearly when a run hits it.",
+          "correct": true,
+          "reason": "A backstop ends a runaway run, and the report shows that the case is unfinished."
+        },
+        {
+          "text": "Ask Claude to call a finish tool and leave the loop only on that call.",
+          "correct": false,
+          "reason": "Right when the end needs a structured result. A run that answers without that call would not end, and the stop reason already says it."
+        },
+        {
+          "text": "Ask Claude to plan its tool rounds first and stop at the number it gives.",
+          "correct": false,
+          "reason": "Right for showing progress to a user. A dispute's length depends on what the tools return, so the plan can be wrong."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/agent-sdk/agent-loop"
+    },
+    {
+      "id": "agentic-loops-q103",
+      "scenario": "An events company's booking assistant has a hand-written tool loop. The system prompt gives today's date, yet Claude now and then passes a past date to reserve_room. The tool raises an exception, the loop crashes and the planner sees an error page. By then, earlier calls have often reserved other rooms. The planner's request is clear enough for Claude to correct the date. What change keeps the booking going?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Catch the exception and ask the planner to type the booking date again.",
+          "correct": false,
+          "reason": "Right when the request is unclear. Here Claude can correct the date itself."
+        },
+        {
+          "text": "Catch the exception and restart the loop from the planner's first request.",
+          "correct": false,
+          "reason": "Right when the history is unusable. Claude would not learn what failed, and rooms could be reserved twice."
+        },
+        {
+          "text": "Describe the allowed dates in more detail in the tool's description.",
+          "correct": false,
+          "reason": "Worth doing to make bad calls rarer. When one still happens, the loop would crash as before."
+        },
+        {
+          "text": "Catch the exception and return a tool_result with is_error set to true.",
+          "correct": true,
+          "reason": "With the error message as its content, Claude can call the tool again with a corrected date."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    }
+  ]
+}

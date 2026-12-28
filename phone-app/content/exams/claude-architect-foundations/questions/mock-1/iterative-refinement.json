@@ -1,0 +1,62 @@
+{
+  "skill": "iterative-refinement",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "iterative-refinement-q101",
+      "scenario": "Claude wrote the product list of an online garden shop. In the first review a developer finds that some items are skipped between pages, that a new sort order still shows the old cached order and that changing the sort leaves the shopper on page five. All three arise where one function combines sort order, page number and cache. How should the developer pass this on?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Describe all the problems together in one detailed message.",
+          "correct": true,
+          "reason": "The faults sit in the same logic, so a fix for one bears on the others, and Claude needs all of them to design one. The exam guide recommends one message for interacting problems."
+        },
+        {
+          "text": "Raise the problems one at a time, testing after each fix.",
+          "correct": false,
+          "reason": "Right for faults that are independent; here a fix made for one fault alone may have to be reworked for the next."
+        },
+        {
+          "text": "Ask Claude to interview you before it changes anything.",
+          "correct": false,
+          "reason": "Right when the wanted behaviour is still open; the developer can already say what is wrong."
+        },
+        {
+          "text": "Clear the conversation and restate the task with what you learned.",
+          "correct": false,
+          "reason": "Right after corrections have failed more than once; this is the first review of the work."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "id": "iterative-refinement-q102",
+      "scenario": "Claude added three things to a museum's ticketing app. The first review finds a misaligned button in the kiosk stylesheet, a wrong currency symbol in the receipt template and a missing log entry in the refund service. A designer, the finance team and an auditor each sign off their own part, on different days, and each part ships when signed off. How should the developer pass this on?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Describe all the problems together in one detailed message.",
+          "correct": false,
+          "reason": "Right when the faults affect one another; these sit in separate places and each is approved and shipped on its own."
+        },
+        {
+          "text": "Raise the problems one at a time, testing after each fix.",
+          "correct": true,
+          "reason": "The problems are independent, so each can be fixed, checked and released in turn, as the exam guide recommends for independent issues."
+        },
+        {
+          "text": "Ask Claude to interview you before it changes anything.",
+          "correct": false,
+          "reason": "Right when requirements are unclear; each of these faults has an evident correct result."
+        },
+        {
+          "text": "Clear the conversation and restate the task with what you learned.",
+          "correct": false,
+          "reason": "Right after repeated failed corrections; nothing has been corrected yet."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/best-practices"
+    }
+  ]
+}

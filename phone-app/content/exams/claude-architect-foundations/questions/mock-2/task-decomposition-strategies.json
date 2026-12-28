@@ -1,0 +1,62 @@
+{
+  "skill": "task-decomposition-strategies",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "task-decomposition-strategies-q201",
+      "scenario": "An insurer asks an agent to cut the running time of a nightly batch that nobody fully understands. No cause is known, and earlier attempts showed that removing one delay reveals the next in a part nobody had suspected. The code is reachable and can be measured. How should the agent organise the work?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Work through the items one after another in one shared context.",
+          "correct": false,
+          "reason": "Right for a few related items that fit one context. The items here are not known yet."
+        },
+        {
+          "text": "Map the system first, then follow a plan that changes with findings.",
+          "correct": true,
+          "reason": "An open-ended investigation needs subtasks that follow from what is found; the exam guide recommends mapping first."
+        },
+        {
+          "text": "Fix the full list of steps at the start and carry them out in order.",
+          "correct": false,
+          "reason": "Right for predictable multi-step jobs. The next step here depends on what the last one showed."
+        },
+        {
+          "text": "Give each item to its own subagent and run several at the same time.",
+          "correct": false,
+          "reason": "Right for independent items known up front. There are none yet, and each fix reveals the next."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/building-effective-agents"
+    },
+    {
+      "id": "task-decomposition-strategies-q202",
+      "scenario": "A shipping agent must pull the same eight terms from each of forty supplier contracts. No contract refers to another, and together they are far larger than one context window. Done in turn, the job takes most of a day, and the buyer needs the table by noon. How should the work be organised?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Fix the full list of steps at the start and carry them out in order.",
+          "correct": false,
+          "reason": "Right when each step builds on the one before. No contract waits for another, so a fixed order only adds time."
+        },
+        {
+          "text": "Work through the items one after another in one shared context.",
+          "correct": false,
+          "reason": "Right when items depend on one another and fit together. These are independent and too large."
+        },
+        {
+          "text": "Give each item to its own subagent and run several at the same time.",
+          "correct": true,
+          "reason": "Independent parts can run side by side, each with a context of its own, and be combined afterwards."
+        },
+        {
+          "text": "Map the system first, then follow a plan that changes with findings.",
+          "correct": false,
+          "reason": "Right when the work is unknown and unfolds from study. The terms and the contracts are all given."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/building-effective-agents"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "skill": "validation-and-retry-loops",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "validation-and-retry-loops-q101",
+      "scenario": "A wholesaler extracts supplier invoices with a strict schema, and every record passes. The accounts team then finds that now and then a line amount was misread, for instance 71 as 17, while the printed grand total was read correctly. The invoices themselves add up, and no rule in the pipeline has ever rejected a record. What should change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Send each failed output back with the document and the error.",
+          "correct": false,
+          "reason": "Right once a check rejects a record and names the fault; here nothing has failed, so there is no error to send back."
+        },
+        {
+          "text": "Extract a computed total beside the printed one and compare them.",
+          "correct": true,
+          "reason": "A schema does not check meaning, so your code has to; lines that do not add up to the printed total expose a misread. The pattern is the exam guide's advice."
+        },
+        {
+          "text": "Add a conflict flag and keep both of the values the source gives.",
+          "correct": false,
+          "reason": "Right if the invoices contradicted themselves; they add up, and the fault is in the reading."
+        },
+        {
+          "text": "Make the field nullable and send the empty cases to a clerk.",
+          "correct": false,
+          "reason": "Right if amounts were sometimes absent from the invoice; here they are printed and read wrongly."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+    },
+    {
+      "id": "validation-and-retry-loops-q102",
+      "scenario": "A property manager extracts the notice period from each lease into one required field. In some leases the cover sheet states one period and a later clause states another, and Claude picks one without saying so. Staff must settle such cases before any notice goes out. Every record currently passes validation. What should change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Extract a computed total beside the printed one and compare them.",
+          "correct": false,
+          "reason": "Right for sums that can be worked out from line items; a notice period is not added up from anything."
+        },
+        {
+          "text": "Make the field nullable and send the empty cases to a clerk.",
+          "correct": false,
+          "reason": "Right if some leases gave no period at all; these give two."
+        },
+        {
+          "text": "Add a conflict flag and keep both of the values the source gives.",
+          "correct": true,
+          "reason": "The disagreement is in the source, so the record should show it for a person to settle; a boolean for this is the exam guide's pattern, since a schema does not check meaning."
+        },
+        {
+          "text": "Send each failed output back with the document and the error.",
+          "correct": false,
+          "reason": "Right when a check rejects a record and another reading could fix it; nothing fails here, and rereading cannot make the lease agree with itself."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "skill": "explicit-criteria-prompts",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "explicit-criteria-prompts-q203",
+      "scenario": "A hospital's booking service has an automated reviewer on every pull request. Much of what it posts concerns import order, line length and type annotations. Developers agree the remarks are accurate, and their pipeline runs a linter and a type check before any merge. Reports of real defects get buried among them. What should the team change in the review instructions?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Cap how many minor remarks a single review is allowed to post.",
+          "correct": false,
+          "reason": "Right when small remarks are wanted but too many; these repeat what the linter and type check already report."
+        },
+        {
+          "text": "Tell the reviewer to skip what other tools already enforce.",
+          "correct": true,
+          "reason": "The pipeline reports these anyway, so repeating them only hides other findings. The documentation names what CI enforces as something a review should skip."
+        },
+        {
+          "text": "Define each severity level with a concrete code example.",
+          "correct": false,
+          "reason": "Right when the same defect gets different labels; here these remarks need not be posted at all."
+        },
+        {
+          "text": "Require a file and line for every claim about behaviour.",
+          "correct": false,
+          "reason": "Right when findings are unfounded; these remarks are accurate."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/code-review-customize"
+    },
+    {
+      "id": "explicit-criteria-prompts-q202",
+      "scenario": "A team using Claude Code Review wrote strict review rules into its CLAUDE.md, such as flag every public function without a test. The reviews are what they want. In everyday coding sessions, though, developers find Claude applying these rules while they try out ideas, and it slows them down. What should the team do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "State in concrete terms what a finding needs to be reported.",
+          "correct": false,
+          "reason": "Right when reviews report the wrong things; here reviews are as wanted and the rules reach the wrong sessions."
+        },
+        {
+          "text": "Move the review-only rules into a REVIEW.md at the repository root.",
+          "correct": true,
+          "reason": "CLAUDE.md is read as project context in coding sessions too; REVIEW.md is meant for instructions that only change review behaviour."
+        },
+        {
+          "text": "Add examples of acceptable code beside examples of real defects.",
+          "correct": false,
+          "reason": "Right when the reviewer confuses acceptable code with defects; its judgments are not the complaint."
+        },
+        {
+          "text": "Switch off the noisiest category until its criteria are rewritten.",
+          "correct": false,
+          "reason": "Right when a category produces mostly false findings; these findings are wanted in review."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/code-review-customize"
+    }
+  ]
+}

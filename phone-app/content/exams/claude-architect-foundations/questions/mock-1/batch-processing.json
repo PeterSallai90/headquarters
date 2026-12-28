@@ -1,0 +1,67 @@
+{
+  "skill": "batch-processing",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "batch-processing-q101",
+      "scenario": "Each night a property manager audits 2,000 leases. Today Claude calls a lookup tool for the tenant, unit and payment records, always these three, found from the lease number. The records sit on an internal network that Anthropic cannot reach. Results are needed next morning, and the cost must come down. What should the team do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Run each audit on the Messages API with a tool loop overnight.",
+          "correct": false,
+          "reason": "Right if the lookups depended on what Claude found and results were urgent; it pays full price for work that can wait."
+        },
+        {
+          "text": "Submit one further batch for every round of tool calls made.",
+          "correct": false,
+          "reason": "Right if which records are needed could not be known beforehand; here it can, and each extra round may take up to 24 hours."
+        },
+        {
+          "text": "Fetch the records in code and put them into each batch request.",
+          "correct": true,
+          "reason": "The three lookups are known in advance, so no tool round is needed and the whole run gets the batch discount."
+        },
+        {
+          "text": "Offer the records through an MCP server that the batch calls.",
+          "correct": false,
+          "reason": "Right for data that Anthropic's service can reach, since server tools work in batches; this network is closed to it."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+    },
+    {
+      "id": "batch-processing-q102",
+      "scenario": "A museum generated 40,000 catalogue descriptions in one batch. All requests show as succeeded. After a script loaded the results in the order they arrived, many descriptions sit on the wrong object and some end in mid-sentence. Which two changes are needed?",
+      "select": 2,
+      "options": [
+        {
+          "text": "Resubmit each request whose result came back errored or expired.",
+          "correct": false,
+          "reason": "Right for failed requests; none failed here."
+        },
+        {
+          "text": "Match each result to its catalogue object by its custom_id.",
+          "correct": true,
+          "reason": "Results can come back in any order, so position says nothing about which object a description belongs to."
+        },
+        {
+          "text": "Split the run into several batches of a few thousand requests.",
+          "correct": false,
+          "reason": "Right for easier handling of very large sets; order inside each batch is still not guaranteed and cut-off texts stay cut off."
+        },
+        {
+          "text": "Check the stop reason of each result before it is loaded.",
+          "correct": true,
+          "reason": "A request can succeed and still stop at the token limit, which leaves the text unfinished."
+        },
+        {
+          "text": "Add a one-hour cache to the shared cataloguing instructions.",
+          "correct": false,
+          "reason": "Right for lowering cost when requests share text; it changes neither placement nor length."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+    }
+  ]
+}

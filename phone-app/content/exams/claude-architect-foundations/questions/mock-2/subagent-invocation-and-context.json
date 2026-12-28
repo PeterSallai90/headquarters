@@ -1,0 +1,62 @@
+{
+  "skill": "subagent-invocation-and-context",
+  "pool": "mock-2",
+  "questions": [
+    {
+      "id": "subagent-invocation-and-context-q201",
+      "scenario": "A utility's custom subagent spent an hour tracing how an old billing engine rounds charges and returned a three-line conclusion with its agent ID. A day later, in the same session, one more edge case must be checked against the same code paths and the reasoning about them. The main conversation must stay small. What should you do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Start a new subagent and put the known findings in its prompt.",
+          "correct": false,
+          "reason": "Right for an independent second look. The known findings are three lines, so the tracing would be repeated."
+        },
+        {
+          "text": "Have the main agent carry out the further work in its own context.",
+          "correct": false,
+          "reason": "Right for a small check. It would pull the billing code into the conversation that must stay small."
+        },
+        {
+          "text": "Resume the earlier subagent by the agent ID that was returned.",
+          "correct": true,
+          "reason": "A resumed subagent keeps its history, including what it read and how it reasoned, away from the main conversation."
+        },
+        {
+          "text": "Start a fork that inherits the main conversation as it stands.",
+          "correct": false,
+          "reason": "Right when the work needs the main conversation. That holds only the short conclusion, not the hour of reading."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/agent-sdk/subagents"
+    },
+    {
+      "id": "subagent-invocation-and-context-q202",
+      "scenario": "Over ninety minutes, an architect and the main agent have worked out a warehouse layout, with many constraints stated along the way. The architect now wants another arrangement explored under all of them, without the exploration's file reads filling the conversation. Restating the discussion in a prompt would surely lose some. What should you do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Have the main agent carry out the further work in its own context.",
+          "correct": false,
+          "reason": "Right when the reading is small. Its file reads would fill this conversation."
+        },
+        {
+          "text": "Start a new subagent and put the known findings in its prompt.",
+          "correct": false,
+          "reason": "Right when the task can be briefed in a short prompt. The constraints are too many to restate safely."
+        },
+        {
+          "text": "Start a fork that inherits the main conversation as it stands.",
+          "correct": true,
+          "reason": "A fork starts with the whole discussion, and only its final result returns. The exam guide, too, speaks of forking to explore alternatives."
+        },
+        {
+          "text": "Resume the earlier subagent by the agent ID that was returned.",
+          "correct": false,
+          "reason": "Right for continuing a subagent's own earlier work. No subagent has worked on this layout."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/agent-sdk/subagents"
+    }
+  ]
+}

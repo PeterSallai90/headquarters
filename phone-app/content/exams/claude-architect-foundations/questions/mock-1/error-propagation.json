@@ -1,0 +1,62 @@
+{
+  "skill": "error-propagation",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "error-propagation-q101",
+      "scenario": "A due diligence system's coordinator gets a subagent's report: the paid company database refuses access because the subscription lapsed, renewal takes a week, and its report names the official public register as another place recording ownership. The report is due tomorrow, and ownership is one of its main sections. What should the coordinator do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Have the same subagent run the search again after a pause.",
+          "correct": false,
+          "reason": "Right for a fault that passes by itself; a lapsed subscription will still be lapsed after a pause."
+        },
+        {
+          "text": "Delegate the question again, aimed at a different source.",
+          "correct": true,
+          "reason": "The failure report shows that this route is closed, and another source holds the same facts in time."
+        },
+        {
+          "text": "Go on to synthesis and mark this topic as a gap in the report.",
+          "correct": false,
+          "reason": "Right if no other source held the records; the public register does."
+        },
+        {
+          "text": "Stop the run and ask the requester how they want to proceed.",
+          "correct": false,
+          "reason": "Right if going on needed a choice only the requester can make; an equal source is open."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/multi-agent-research-system"
+    },
+    {
+      "id": "error-propagation-q102",
+      "scenario": "A grant research system's coordinator gets a subagent's report: the only register of awarded grants is in a maintenance window that ends in twenty minutes. The subagent's own retries, a few seconds apart, ran out, and it returned what it had tried. The report is due tonight and depends on those figures. What should the coordinator do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Delegate the question again, aimed at a different source.",
+          "correct": false,
+          "reason": "Right if another source held the figures; this register is the only one."
+        },
+        {
+          "text": "Go on to synthesis and mark this topic as a gap in the report.",
+          "correct": false,
+          "reason": "Right if the register stayed down past the deadline; it returns in twenty minutes and there are hours left."
+        },
+        {
+          "text": "Stop the run and ask the requester how they want to proceed.",
+          "correct": false,
+          "reason": "Right if the figures could not be had in time and the report hung on them; a short wait solves it."
+        },
+        {
+          "text": "Have the same subagent run the search again after a pause.",
+          "correct": true,
+          "reason": "The failure has a known end well before the deadline, so a later attempt can succeed where quick retries could not."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/multi-agent-research-system"
+    }
+  ]
+}

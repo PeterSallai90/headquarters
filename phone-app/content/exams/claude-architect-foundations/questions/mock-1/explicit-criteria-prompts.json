@@ -1,0 +1,62 @@
+{
+  "skill": "explicit-criteria-prompts",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "explicit-criteria-prompts-q101",
+      "scenario": "An automated reviewer at a logistics firm reports security, bug and naming findings. Most naming findings are matters of taste that developers reject, and many now ignore the whole review, including real security findings. Writing and testing better naming criteria will take a few weeks. What should the team do first?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Take that category out of the review while its criteria are reworked.",
+          "correct": true,
+          "reason": "Removing the noisy category protects trust in the accurate ones while its criteria are improved, which the exam guide recommends."
+        },
+        {
+          "text": "Define each severity level with a concrete code example.",
+          "correct": false,
+          "reason": "Right when true findings are labelled inconsistently; the naming findings are unwanted whatever level they carry."
+        },
+        {
+          "text": "Require a file and line for every claim about behaviour.",
+          "correct": false,
+          "reason": "Right when findings state things the code does not do; a naming opinion can cite its line and still be rejected."
+        },
+        {
+          "text": "Tell the reviewer to skip what the linter and CI already check.",
+          "correct": false,
+          "reason": "Right when the noise repeats what CI enforces; these are judgments of taste that no tool in the scenario checks."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/code-review-customize"
+    },
+    {
+      "id": "explicit-criteria-prompts-q102",
+      "scenario": "A travel company's automated reviewer finds real defects that developers agree with. Its labels differ, though: an unchecked null in one pull request is marked critical, and the same pattern in another is marked minor. The release process blocks on critical findings, so the difference matters. What should the team change in the review prompt?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Take that category out of the review while its criteria are reworked.",
+          "correct": false,
+          "reason": "Right when a category is mostly false alarms; these findings are real and wanted."
+        },
+        {
+          "text": "Define each severity level with a concrete code example.",
+          "correct": true,
+          "reason": "As the exam guide advises, a code example for each level shows where the boundary lies, so the same pattern gets the same label."
+        },
+        {
+          "text": "Require a file and line for every claim about behaviour.",
+          "correct": false,
+          "reason": "Right when findings are unfounded; developers agree that these defects exist."
+        },
+        {
+          "text": "Tell the reviewer to skip what the linter and CI already check.",
+          "correct": false,
+          "reason": "Right when the review duplicates other checks; the complaint is uneven labels, not unwanted findings."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/code-review-customize"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "skill": "plan-mode-or-direct-execution",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "plan-mode-or-direct-execution-q101",
+      "scenario": "A hotel chain is moving to a new payment library. In plan mode, Claude Code searched the code at length and proposed five steps in a sensible order; the fourth switches refunds over. Last week the team agreed that whatever finance reconciles monthly stays on the old library until spring, and refunds are reconciled monthly. This is Claude's first proposal. What should the developer do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Keep planning and tell Claude what the plan has to change.",
+          "correct": true,
+          "reason": "Step four goes against the team's agreement and the rest holds. At the plan prompt you can stay in plan mode and say what to change, before any file is edited."
+        },
+        {
+          "text": "Approve the plan and check each edit as Claude makes it.",
+          "correct": false,
+          "reason": "Right once the plan holds; here the refund change would have to be caught and refused during editing instead of being corrected once in the plan."
+        },
+        {
+          "text": "Have an Explore subagent search further before you decide.",
+          "correct": false,
+          "reason": "Right if parts of the code had not been looked at; the fault is a conflict with a team agreement, which no search would reveal."
+        },
+        {
+          "text": "Clear the conversation and plan again from a better prompt.",
+          "correct": false,
+          "reason": "Right after repeated corrections that have not taken; this is the first proposal and its fault can be named."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/permission-modes"
+    },
+    {
+      "id": "plan-mode-or-direct-execution-q102",
+      "scenario": "An insurer is replacing its date library. In plan mode, Claude Code searched the code at length and proposed the order of work for about fifty files. A colleague objects that the plan leaves the claims export on the old library. Last month the team agreed that whatever goes to the regulator stays unchanged until the annual filing, and that export goes to the regulator. What should happen now?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Keep planning and tell Claude what the plan has to change.",
+          "correct": false,
+          "reason": "Right if the objection held; leaving the export alone is what the team agreed, so there is nothing to change in the plan."
+        },
+        {
+          "text": "Approve the plan and check each edit as Claude makes it.",
+          "correct": true,
+          "reason": "The plan fits the agreement, so planning has done its job. Approving it ends plan mode, and the edits can be reviewed one by one."
+        },
+        {
+          "text": "Have an Explore subagent search further before you decide.",
+          "correct": false,
+          "reason": "Right if a part of the code had not been examined; the objection is about what the plan leaves out on purpose."
+        },
+        {
+          "text": "Clear the conversation and plan again from a better prompt.",
+          "correct": false,
+          "reason": "Right if the plan had gone wrong through failed corrections; long search output alone is no reason to discard a sound plan."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/permission-modes"
+    }
+  ]
+}

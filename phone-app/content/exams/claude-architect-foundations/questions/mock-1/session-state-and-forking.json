@@ -1,0 +1,62 @@
+{
+  "skill": "session-state-and-forking",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "session-state-and-forking-q101",
+      "scenario": "An agent spent Monday mapping a payroll system of 300 files. On Thursday the work goes on. Since then, a colleague has changed three of those files, all in the export step, and the rest of the analysis still holds. The session is saved on the same machine. How should the work continue?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Resume the session and continue the task with no further notes.",
+          "correct": false,
+          "reason": "Right when nothing has changed since. The agent would rely on old contents of the three files."
+        },
+        {
+          "text": "Resume the session and tell the agent which files have changed.",
+          "correct": true,
+          "reason": "The history is mostly valid, and naming the files lets the agent re-read just those. The exam guide recommends this."
+        },
+        {
+          "text": "Start a new session and give it a summary of the earlier findings.",
+          "correct": false,
+          "reason": "Right when much of what was read is out of date. Here nearly all of it holds, and a summary would drop detail."
+        },
+        {
+          "text": "Fork the session and continue the task in the new copy of it.",
+          "correct": false,
+          "reason": "Right for trying a second direction while keeping the first. A copy holds the same old file contents."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/agent-sdk/sessions"
+    },
+    {
+      "id": "session-state-and-forking-q102",
+      "scenario": "An agent spent a week studying a warehouse system, and the team agreed its design decisions from the findings. Over the holiday, a large merge rewrote most of the modules that the session had read. The decisions still stand, but most file contents and search results in the history are now wrong. How should the work continue?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Resume the session and tell the agent which files have changed.",
+          "correct": false,
+          "reason": "Right when a few files changed. Most of this history is wrong and would compete with what is read now."
+        },
+        {
+          "text": "Fork the session and continue the task in the new copy of it.",
+          "correct": false,
+          "reason": "Right for comparing two directions. The fork copies the same outdated results."
+        },
+        {
+          "text": "Resume the session and continue the task with no further notes.",
+          "correct": false,
+          "reason": "Right when the files are as they were. The agent would build on contents that no longer exist."
+        },
+        {
+          "text": "Start a new session and give it a summary of the earlier findings.",
+          "correct": true,
+          "reason": "A fresh session carries the decisions without the outdated tool results. The exam guide calls this more reliable."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/agent-sdk/sessions"
+    }
+  ]
+}

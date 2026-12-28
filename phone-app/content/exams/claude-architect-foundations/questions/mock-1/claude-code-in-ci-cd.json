@@ -1,0 +1,67 @@
+{
+  "skill": "claude-code-in-ci-cd",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "claude-code-in-ci-cd-q101",
+      "scenario": "A pipeline reviews each pull request with claude -p in a fresh container and posts the findings as comments. After an author pushes fixes, the next run repeats remarks that are already posted, in new words and on shifted lines. The team still wants to know which earlier problems remain unfixed. What should the pipeline do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Give the new run the earlier findings and ask for new or open ones.",
+          "correct": true,
+          "reason": "Claude can then judge which earlier problems remain and report only those and new ones. The exam guide recommends passing prior findings into the re-run."
+        },
+        {
+          "text": "Limit the new run to the commits pushed since the previous review.",
+          "correct": false,
+          "reason": "Right to cut repeats if only new code mattered; an earlier problem in an untouched part would no longer be reported as open."
+        },
+        {
+          "text": "Resume the previous review session by its ID and review again.",
+          "correct": false,
+          "reason": "Right where the earlier transcript is still available; each run here starts in a fresh container."
+        },
+        {
+          "text": "Have the posting script drop findings that repeat a file and line.",
+          "correct": false,
+          "reason": "Right if repeats came back identical; here they are reworded and the lines have moved."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/code-review-pull-requests"
+    },
+    {
+      "id": "claude-code-in-ci-cd-q102",
+      "scenario": "A pipeline step asks claude -p to review a change, and a script turns the reply into inline pull request comments. The script picks the findings out of the text with a regular expression, which fails whenever a finding is worded differently. Once, a run that ended in a sign-in error had its error text posted as a finding. Which two changes address this?",
+      "select": 2,
+      "options": [
+        {
+          "text": "Run it with --output-format json and a --json-schema for the findings.",
+          "correct": true,
+          "reason": "The findings then arrive as data in the structured_output field, in the shape the schema defines."
+        },
+        {
+          "text": "Check is_error and that structured_output is present before posting.",
+          "correct": true,
+          "reason": "A failed run sets is_error, and a run without valid output has no structured_output field, so neither gets posted."
+        },
+        {
+          "text": "Append a system prompt that asks for exactly one finding per line.",
+          "correct": false,
+          "reason": "This steers the layout without enforcing it, and an error message would still be parsed."
+        },
+        {
+          "text": "Switch to stream-json output and join the streamed text before parsing.",
+          "correct": false,
+          "reason": "Streaming delivers the same free text in pieces; right when output must be followed as it arrives."
+        },
+        {
+          "text": "Add a second claude -p run that rewrites the reply into a fixed layout.",
+          "correct": false,
+          "reason": "The rewrite is free text again, and it would also rewrite an error message."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/headless"
+    }
+  ]
+}

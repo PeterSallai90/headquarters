@@ -1,0 +1,67 @@
+{
+  "skill": "human-review-and-confidence",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "human-review-and-confidence-q101",
+      "scenario": "A mortgage lender's reviewers can check 300 extracted items a day. Score cut-offs are already calibrated. An audit shows that many remaining errors come from files whose payslip and application form state different incomes, where Claude still reports high confidence. What should fill the review queue?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A random sample of items drawn from within each type of document.",
+          "correct": false,
+          "reason": "Right for measuring error rates and finding new patterns; it is not aimed at the files known to go wrong."
+        },
+        {
+          "text": "Extracted items ranked by score alone, starting with the lowest.",
+          "correct": false,
+          "reason": "Right if scores reflected every risk; conflicting files score high and would not be reached."
+        },
+        {
+          "text": "Low-scoring items and items from files that contradict themselves.",
+          "correct": true,
+          "reason": "Scarce review goes where errors are likely: low scores, and contradictory sources whatever their score, as the exam guide advises."
+        },
+        {
+          "text": "The items from the loan files with the largest sums involved.",
+          "correct": false,
+          "reason": "Right for limiting money at risk when nothing is known about where errors sit; here the audit shows it."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    },
+    {
+      "id": "human-review-and-confidence-q103",
+      "scenario": "An insurer's claims pipeline has every extracted value checked by a person. The team will drop that check for a field on a kind of form only where the evidence shows that at least 99 values in 100 are right. Five proposals are on the table, each with its evidence. Which two are supported well enough?",
+      "select": 2,
+      "options": [
+        {
+          "text": "Typed forms, all fields: 99.4 percent right across 3,000 checked forms.",
+          "correct": false,
+          "reason": "An overall figure can hide one weak field; the exam guide advises checking accuracy field by field before reducing review."
+        },
+        {
+          "text": "Handwritten forms, policy number: 99.5 percent right on 1,800 checked.",
+          "correct": true,
+          "reason": "This field on this kind of form was measured against checked values, on a large set, and clears the bar; handwriting as such does not rule it out."
+        },
+        {
+          "text": "Emailed forms, claim date: 100 percent right on the 12 checked so far.",
+          "correct": false,
+          "reason": "So few cases cannot show a rate of 99 in 100; one error among them would have put the figure near 92."
+        },
+        {
+          "text": "Typed forms, claim date: 99.6 percent right on 2,500 checked forms.",
+          "correct": true,
+          "reason": "It is measured for the exact field and kind of form in question, on a large set of checked values."
+        },
+        {
+          "text": "Photographed forms, amount: the model scores 99 of 100 values as high.",
+          "correct": false,
+          "reason": "A confidence score is not a measured accuracy; it has to be compared with checked values first, as the exam guide advises."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    }
+  ]
+}

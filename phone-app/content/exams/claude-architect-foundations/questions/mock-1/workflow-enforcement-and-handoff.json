@@ -1,0 +1,100 @@
+{
+  "skill": "workflow-enforcement-and-handoff",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "workflow-enforcement-and-handoff-q101",
+      "scenario": "A furniture rental firm's agent often gets one message with several problems, such as a double charge, a missing table leg and a new delivery address. It deals with the first and closes the chat. All three need the same customer record, but none depends on another's outcome. Which two steps should the agent take? (Select two.)",
+      "select": 2,
+      "options": [
+        {
+          "text": "Route the whole message to the handling built for its main topic.",
+          "correct": false,
+          "reason": "Right when a message has one subject. The other two problems would again be left."
+        },
+        {
+          "text": "List each problem in the message as its own item to be resolved.",
+          "correct": true,
+          "reason": "Separate items make sure that none is dropped. The exam guide recommends this step."
+        },
+        {
+          "text": "Ask the customer to open one conversation for each of the problems.",
+          "correct": false,
+          "reason": "Right only where the system cannot hold more than one case. It moves the work to the customer."
+        },
+        {
+          "text": "Work on the items in parallel from one record, then send one reply.",
+          "correct": true,
+          "reason": "Independent parts can run side by side with the same context and be joined at the end."
+        },
+        {
+          "text": "Hand any message with more than one problem over to a staff member.",
+          "correct": false,
+          "reason": "Right when a problem is beyond the agent's authority. Three routine matters are not."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/building-effective-agents"
+    },
+    {
+      "id": "workflow-enforcement-and-handoff-q102",
+      "scenario": "A hotel group's agent passes billing disputes to a finance clerk who cannot open the chat and has about two minutes per case. Today the handoff says only \"Guest disputes a charge, please look into it\", and the clerk has to phone the guest to start again. Which two parts must the handoff add? (Select two.)",
+      "select": 2,
+      "options": [
+        {
+          "text": "The guest's ID, the booking and the amount of money that is in dispute.",
+          "correct": true,
+          "reason": "The clerk needs these to find the case without asking again."
+        },
+        {
+          "text": "The agent's own rating, from 1 to 10, of how sure it is about the case.",
+          "correct": false,
+          "reason": "Right only as a tested routing signal. It gives the clerk no fact about the dispute."
+        },
+        {
+          "text": "A turn-by-turn account of what the agent asked and was told.",
+          "correct": false,
+          "reason": "Right for reviewing how a chat went. It is too long to act on in two minutes."
+        },
+        {
+          "text": "The likely cause that the agent found and the action that it recommends.",
+          "correct": true,
+          "reason": "With these, the clerk can decide at once; the exam guide recommends such a structured summary."
+        },
+        {
+          "text": "The guest's complaint, copied word for word from the chat.",
+          "correct": false,
+          "reason": "Right when the exact wording matters. It leaves the clerk to find the booking, the cause and the next step."
+        }
+      ],
+      "source": "https://claude.com/resources/articles/how-anthropics-sales-team-rebuilt-inbound-with-claude-managed-agents"
+    },
+    {
+      "id": "workflow-enforcement-and-handoff-q103",
+      "scenario": "A software team runs Claude Code unattended each night to repair failing tests. The prompt says to run the tests and continue until all pass. Several mornings a week, the session has ended with a progress summary while tests still fail. The team wants the harness to enforce the condition with its own test script. What should you add?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A PreToolUse hook that denies file edits until the tests have been run.",
+          "correct": false,
+          "reason": "Right for forcing an order of steps. It does not stop the session from ending early."
+        },
+        {
+          "text": "A PostToolUse hook that runs the tests after each edit of a source file.",
+          "correct": false,
+          "reason": "Right for quick feedback while editing. Claude can still end its turn after a failing result."
+        },
+        {
+          "text": "A Stop hook that runs the script and sends Claude back while it fails.",
+          "correct": true,
+          "reason": "The hook runs when Claude tries to end its turn and can return it to the work; Claude Code limits how often in a row."
+        },
+        {
+          "text": "A goal condition that says the session ends only when all the tests pass.",
+          "correct": false,
+          "reason": "Right when a model's judgment of the conversation is enough. The team wants its own script to decide."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/best-practices"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "skill": "task-decomposition-strategies",
+  "pool": "mock-1",
+  "questions": [
+    {
+      "id": "task-decomposition-strategies-q101",
+      "scenario": "A water utility answers customer messages with one prompt: outage reports, tariff questions and complaints. The three are easy to tell apart. Every change that improves the handling of complaints makes the tariff answers worse, and the other way round. Volume is high and replies must stay quick. How should the work be restructured?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Have a second call judge each result and feed back until it passes.",
+          "correct": false,
+          "reason": "Right when feedback can improve a weak draft. The conflict is in the shared prompt, and replies must be quick."
+        },
+        {
+          "text": "Run the same task several times and let the results vote on each point.",
+          "correct": false,
+          "reason": "Right when several tries raise confidence in a judgment. Each try would use the same conflicting prompt."
+        },
+        {
+          "text": "Sort each input by kind and send it to a prompt made for that kind.",
+          "correct": true,
+          "reason": "Routing lets each kind have its own instructions, so tuning one no longer harms another."
+        },
+        {
+          "text": "Split the task into fixed stages with a code check between them.",
+          "correct": false,
+          "reason": "Right when one job has fixed steps. These are different jobs, not steps of one."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/building-effective-agents"
+    },
+    {
+      "id": "task-decomposition-strategies-q102",
+      "scenario": "A toy maker's single call drafts a safety leaflet from a product file. Five written criteria define a good leaflet. Drafts often miss one, and repeated runs tend to miss the same one. When a reviewer names the gap, the next draft fixes it well. A few extra minutes per leaflet do not matter. What should you add?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Split the task into fixed stages with a code check between them.",
+          "correct": false,
+          "reason": "Right when the job divides into known steps with a mechanical check. A missed criterion needs judgment and a revision."
+        },
+        {
+          "text": "Sort each input by kind and send it to a prompt made for that kind.",
+          "correct": false,
+          "reason": "Right when different kinds of input need different handling. All leaflets are one kind of job."
+        },
+        {
+          "text": "Have a second call judge each result and feed back until it passes.",
+          "correct": true,
+          "reason": "Clear criteria and feedback that measurably helps are the signs that an evaluator loop fits."
+        },
+        {
+          "text": "Run the same task several times and let the results vote on each point.",
+          "correct": false,
+          "reason": "Right when runs differ and agreement is informative. Here they share the same miss."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/building-effective-agents"
+    }
+  ]
+}
