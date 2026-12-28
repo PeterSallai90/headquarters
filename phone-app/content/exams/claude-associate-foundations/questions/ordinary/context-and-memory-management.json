@@ -258,6 +258,90 @@
         }
       ],
       "source": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context"
+    },
+    {
+      "id": "context-and-memory-management-q012",
+      "scenario": "A consultant with memory switched on is about to draft a proposal in a new chat for a client who insists that nothing from other work may shape it. The consultant will need to return to this conversation next week and find it in the chat history. What should they do before sending the first message?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Open an incognito chat, which uses no memory, and save the text before closing it.",
+          "correct": false,
+          "reason": "An incognito chat is not kept in history and cannot be reopened."
+        },
+        {
+          "text": "Pause memory for the whole account and switch it back on after the proposal is sent.",
+          "correct": false,
+          "reason": "It works, but affects every chat when only this one needs it."
+        },
+        {
+          "text": "Turn off memory for this chat in the plus menu and work in it as usual.",
+          "correct": true,
+          "reason": "Claude uses no memory there, and the chat stays in the history."
+        },
+        {
+          "text": "Tell Claude in the first message to ignore anything it remembers from other work.",
+          "correct": false,
+          "reason": "An instruction is weaker than the setting that keeps memory out."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context"
+    },
+    {
+      "id": "context-and-memory-management-q013",
+      "scenario": "A lease administrator has worked with Claude for hours in one chat, with code execution on. Early on they pasted a break clause. Claude has since said it is summarising earlier messages to continue. Now the administrator needs a letter that quotes that clause word for word. What should they do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Ask Claude to quote the clause from earlier in the chat and use what it returns.",
+          "correct": false,
+          "reason": "After summarising, the exact wording may not be what Claude is working from."
+        },
+        {
+          "text": "Start a new chat and ask Claude to search past conversations for the clause.",
+          "correct": false,
+          "reason": "They have the clause to hand, and searching adds an uncertain step."
+        },
+        {
+          "text": "Paste the clause again from the lease and ask for the letter to quote that text.",
+          "correct": true,
+          "reason": "Supplying the source again guarantees the exact words are in front of Claude."
+        },
+        {
+          "text": "Ask Claude to reconstruct the clause and then confirm that it matches the original.",
+          "correct": false,
+          "reason": "Claude's confirmation is no substitute for the text itself."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work"
+    },
+    {
+      "id": "context-and-memory-management-q014",
+      "scenario": "A manager keeps telling Claude, in separate chats on many different tasks, that they write for readers in the UK and want British spelling. Memory is on and they work outside any project. The preference will not change. What is the simplest way to stop repeating it?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Create a Project with the spelling rule in its instructions and do all future work inside it.",
+          "correct": false,
+          "reason": "A single Project for unrelated tasks is more set-up and mixes work."
+        },
+        {
+          "text": "Ask Claude once to remember that they want British spelling in their writing.",
+          "correct": true,
+          "reason": "A lasting preference across tasks is what memory is for, and it can be saved directly."
+        },
+        {
+          "text": "Keep a note with the rule and paste it at the start of each new chat.",
+          "correct": false,
+          "reason": "It works but is exactly the repetition the manager wants to end."
+        },
+        {
+          "text": "Carry on in one long chat for all tasks, so that the preference stays in its context.",
+          "correct": false,
+          "reason": "Unrelated tasks would pile up in one conversation."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context"
     }
   ]
 }

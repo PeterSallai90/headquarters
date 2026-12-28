@@ -342,6 +342,123 @@
         }
       ],
       "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    },
+    {
+      "id": "model-and-effort-selection-q019",
+      "scenario": "On a Thursday afternoon an office manager sees that the weekly usage limit is nearly reached and does not reset until Monday. The work left is rewording meeting invitations and short thank-you notes, each of which they read before sending. They have been using a highly capable model at the highest effort. What should they do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Keep the settings and put all the remaining items into one long request to save messages.",
+          "correct": false,
+          "reason": "The expensive settings remain for work that does not need them."
+        },
+        {
+          "text": "Stop using Claude until Monday, so that any harder request can still be met at full strength.",
+          "correct": false,
+          "reason": "There is no harder request in view, and the routine work is waiting."
+        },
+        {
+          "text": "Switch to a lower effort or a lighter model for these items and go on reading each one.",
+          "correct": true,
+          "reason": "Routine wording needs little effort, and lower effort stretches the allowance."
+        },
+        {
+          "text": "Keep the capable model at highest effort and start a new chat for every single item.",
+          "correct": false,
+          "reason": "New chats trim context but the costly settings still apply."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/8664678-change-the-model-effort-and-thinking-settings"
+    },
+    {
+      "id": "model-and-effort-selection-q020",
+      "scenario": "A training team must write one marking guide for a new certificate, weighing several standards against each other, and then use it to give first-pass feedback on some 900 short answers a month. Tutors review the feedback. Trials show that a faster model applies a clear guide well but writes a weak one. How should the team use the models?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Use the capable model for both, so that the guide and the feedback are judged alike.",
+          "correct": false,
+          "reason": "It pays for capability on 900 routine items that the trials show do not need it."
+        },
+        {
+          "text": "Use the faster model for both, and have tutors repair the guide during their reviews.",
+          "correct": false,
+          "reason": "A weak guide would spread its faults across every piece of feedback."
+        },
+        {
+          "text": "Use the faster model to draft the guide and the capable model to apply it each month.",
+          "correct": false,
+          "reason": "This puts the strength where the volume is, not where the difficulty is."
+        },
+        {
+          "text": "Write the guide with the capable model, then apply it with the faster one.",
+          "correct": true,
+          "reason": "The hard work happens once, and the frequent work goes to the model that handles it."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    },
+    {
+      "id": "model-and-effort-selection-q021",
+      "scenario": "A legal services manager wants to reserve the most capable model, at higher effort, for the work that gains from it and use a faster one elsewhere. All output is read by staff, and four kinds of job come in regularly. Which two jobs are the best candidates for the capable model?",
+      "select": 2,
+      "options": [
+        {
+          "text": "Comparing three linked agreements to find where their liability terms conflict.",
+          "correct": true,
+          "reason": "It needs careful reasoning across documents where a miss matters."
+        },
+        {
+          "text": "Working out how a rule change affects a client with several overlapping exemptions.",
+          "correct": true,
+          "reason": "Many interacting conditions make this a complex reasoning task."
+        },
+        {
+          "text": "Putting the dates and names from new instructions into the standard opening letter.",
+          "correct": false,
+          "reason": "Simple, structured work that a faster model handles well."
+        },
+        {
+          "text": "Sorting each day's incoming emails into five folders by the matter they concern.",
+          "correct": false,
+          "reason": "High-volume, straightforward classification suits a faster model."
+        },
+        {
+          "text": "Shortening an approved two-page notice to one page for the staff newsletter.",
+          "correct": false,
+          "reason": "A plain editing task with a source to compare against."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    },
+    {
+      "id": "model-and-effort-selection-q022",
+      "scenario": "An analyst checks long tender documents with a mid-range model. The prompt has been revised carefully and tested, all files are attached and fit in the context window, and effort is already at the highest level. The model still misses conflicts between clauses that are far apart. The work is infrequent and costly to get wrong. What is the next step?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Try the same test documents on a more capable model and compare what each one finds.",
+          "correct": true,
+          "reason": "Prompt and effort are exhausted, so a stronger model is the lever left to test."
+        },
+        {
+          "text": "Lower the effort level, since very long deliberation can make a model overlook details.",
+          "correct": false,
+          "reason": "Nothing here suggests that less effort would find more conflicts."
+        },
+        {
+          "text": "Rewrite the prompt again in stronger terms, stressing that no conflict may be missed.",
+          "correct": false,
+          "reason": "The prompt is already clear and tested; force adds no ability."
+        },
+        {
+          "text": "Try a faster model, which can be run several times so that the findings can be pooled.",
+          "correct": false,
+          "reason": "A less capable model is unlikely to see what the stronger one misses."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
     }
   ]
 }
