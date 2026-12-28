@@ -34,7 +34,8 @@ test("#167 AC17 the tool writes 1000 cards and 1000 questions that fit the forma
     const r = run(out);
     assert.equal(r.status, 0, r.stderr);
     const exams = JSON.parse(fs.readFileSync(path.join(out, "exams/exams.json"), "utf8")).exams as string[];
-    assert.equal(exams.length, 1);
+    // With more exams shipped, the tool still writes one: the first, the Associate exam (#178).
+    assert.deepEqual(exams, ["claude-associate-foundations"]);
     const root = path.join(out, "exams", exams[0]);
     const exam = JSON.parse(fs.readFileSync(path.join(root, "exam.json"), "utf8"));
     assert.equal(exam.id, exams[0]);

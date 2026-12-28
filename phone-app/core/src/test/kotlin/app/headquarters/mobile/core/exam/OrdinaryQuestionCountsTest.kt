@@ -17,6 +17,9 @@ internal const val ORDINARY_SETS = 4
  * originality are checked by a second agent. The format, a reason per option and the source links are
  * checked by the tests of #167. The mock pools of #172 are not looked at here.
  *
+ * The count tests are of the Associate exam. The rules for the text of a question hold for every exam that
+ * has ordinary questions (#178).
+ *
  * The app shuffles the options, so their place in the file tells nothing. Their length does.
  */
 class OrdinaryQuestionCountsTest {
@@ -62,23 +65,32 @@ class OrdinaryQuestionCountsTest {
 
     private fun ordinary() = exam().questionBank.filter { it.pool == Pool.Ordinary }
 
-    /** The ordinary questions with [select] right options. A rule about none of them would prove nothing. */
-    private fun selecting(select: Int): List<Question> {
-        val questions = ordinary().filter { it.select == select }
-        assertTrue("no ordinary question with select $select", questions.isNotEmpty())
-        return questions
+    /** The ordinary questions of each exam that has some; the Associate exam must be one of them. */
+    private fun pools(): Map<String, List<Question>> {
+        val pools = ExamContent().load()
+            .associate { exam -> exam.id to exam.questionBank.filter { it.pool == Pool.Ordinary } }
+            .filterValues { it.isNotEmpty() }
+        assertTrue("no ordinary question", "claude-associate-foundations" in pools)
+        return pools
     }
+
+    private fun everyOrdinary() = pools().values.flatten()
 
     private fun Question.right() = options.filter { it.correct }.map { it.text.length }
 
     private fun Question.wrong() = options.filterNot { it.correct }.map { it.text.length }
 
-    private fun assertAtMost40Percent(what: String, questions: List<Question>, telling: (Question) -> Boolean) {
-        val found = questions.filter(telling).map { it.id }
-        assertTrue(
-            "$what in ${found.size} of ${questions.size} questions, at most 40 % may: $found",
-            found.size * 100 <= questions.size * 40,
-        )
+    /** For each exam on its own. A rule about no question would prove nothing. */
+    private fun assertAtMost40Percent(what: String, select: Int, telling: (Question) -> Boolean) {
+        for ((exam, pool) in pools()) {
+            val questions = pool.filter { it.select == select }
+            assertTrue("$exam: no ordinary question with select $select", questions.isNotEmpty())
+            val found = questions.filter(telling).map { it.id }
+            assertTrue(
+                "$exam: $what in ${found.size} of ${questions.size} questions, at most 40 % may: $found",
+                found.size * 100 <= questions.size * 40,
+            )
+        }
     }
 
     @Test
@@ -120,8 +132,7 @@ class OrdinaryQuestionCountsTest {
 
     @Test
     fun `AC4 every ordinary scenario has 35 to 110 words`() {
-        val questions = ordinary()
-        assertTrue("no ordinary question", questions.isNotEmpty())
+        val questions = everyOrdinary()
         val outside = questions
             .map { it.id to it.scenario.trim().split(Regex("\\s+")).size }
             .filterNot { (_, words) -> words in 35..110 }
@@ -130,8 +141,7 @@ class OrdinaryQuestionCountsTest {
 
     @Test
     fun `AC4 no giveaway word stands only in the wrong options of an ordinary question`() {
-        val questions = ordinary()
-        assertTrue("no ordinary question", questions.isNotEmpty())
+        val questions = everyOrdinary()
         val found = questions.flatMap { question ->
             giveaways.filter { word ->
                 val whole = Regex("\\b$word\\b", RegexOption.IGNORE_CASE)
@@ -144,33 +154,33 @@ class OrdinaryQuestionCountsTest {
 
     @Test
     fun `AC3 no two ordinary questions have the same scenario`() {
-        // Case, spaces and punctuation do not make a scenario a different one.
-        val questions = ordinary()
-        assertTrue("no ordinary question", questions.isNotEmpty())
-        val same = questions
-            .groupBy { question -> question.scenario.lowercase().filter { it.isLetterOrDigit() } }
-            .values
-            .filter { it.size > 1 }
+        // Case, spaces and punctuation do not make a scenario a different one. Within one exam.
+        val same = pools().values.flatMap { questions ->
+            questions
+                .groupBy { question -> question.scenario.lowercase().filter { it.isLetterOrDigit() } }
+                .values
+                .filter { it.size > 1 }
+        }
         assertEquals(emptyList<List<String>>(), same.map { group -> group.map { it.id } })
     }
 
     @Test
     fun `AC5 with one answer, the right option is the longest in at most 40 percent`() {
-        assertAtMost40Percent("the right option is the longest", selecting(1)) {
+        assertAtMost40Percent("the right option is the longest", 1) {
             it.right().single() > it.wrong().max()
         }
     }
 
     @Test
     fun `AC5 with one answer, the right option is the shortest in at most 40 percent`() {
-        assertAtMost40Percent("the right option is the shortest", selecting(1)) {
+        assertAtMost40Percent("the right option is the shortest", 1) {
             it.right().single() < it.wrong().min()
         }
     }
 
     @Test
     fun `AC5 with two answers, the right options are the two longest in at most 40 percent`() {
-        assertAtMost40Percent("the right options are the two longest", selecting(2)) {
+        assertAtMost40Percent("the right options are the two longest", 2) {
             it.right().min() > it.wrong().max()
         }
     }
@@ -178,9 +188,7 @@ class OrdinaryQuestionCountsTest {
     @Test
     fun `AC5 no right option is much longer than the longest wrong one`() {
         // "Much": more than 15 characters and more than a fifth of the longest wrong option.
-        val questions = ordinary()
-        assertTrue("no ordinary question", questions.isNotEmpty())
-        val tooLong = questions
+        val tooLong = everyOrdinary()
             .map { Triple(it.id, it.right().max(), it.wrong().max()) }
             .filter { (_, right, wrong) -> right - wrong > maxOf(15, wrong / 5) }
         assertEquals(emptyList<Triple<String, Int, Int>>(), tooLong)

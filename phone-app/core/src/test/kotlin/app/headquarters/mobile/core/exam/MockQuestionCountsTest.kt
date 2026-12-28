@@ -14,7 +14,8 @@ private const val TOTAL = 140 + 70 * ORDINARY_SETS
  * originality and reworded repeats are checked by a second agent. The format, a reason per option and
  * the source links are checked by the tests of #167, the ordinary pool by `OrdinaryQuestionCountsTest`.
  *
- * Every rule holds for each mock on its own unless its name says otherwise.
+ * Every rule holds for each mock on its own unless its name says otherwise. The count tests are of the
+ * Associate exam; the rules for the text of a question hold for every exam that has the mock (#178).
  */
 class MockQuestionCountsTest {
     private val mocks = listOf(1, 2)
@@ -67,19 +68,32 @@ class MockQuestionCountsTest {
         return questions
     }
 
+    /** Mock [number] of each exam that has it; the Associate exam must be one of them. */
+    private fun mockPools(number: Int): Map<String, List<Question>> {
+        val pools = ExamContent().load()
+            .associate { exam -> exam.id to exam.questionBank.filter { it.pool == Pool.Mock(number) } }
+            .filterValues { it.isNotEmpty() }
+        assertTrue("no question in mock $number", "claude-associate-foundations" in pools)
+        return pools
+    }
+
+    private fun everyMockQuestion() = mocks.flatMap { mockPools(it).values.flatten() }
+
     private fun Question.right() = options.filter { it.correct }.map { it.text.length }
 
     private fun Question.wrong() = options.filterNot { it.correct }.map { it.text.length }
 
     private fun assertAtMost40Percent(what: String, select: Int, telling: (Question) -> Boolean) {
         for (number in mocks) {
-            val questions = mock(number).filter { it.select == select }
-            assertTrue("no question with select $select in mock $number", questions.isNotEmpty())
-            val found = questions.filter(telling).map { it.id }
-            assertTrue(
-                "mock $number: $what in ${found.size} of ${questions.size} questions, at most 40 % may: $found",
-                found.size * 100 <= questions.size * 40,
-            )
+            for ((exam, pool) in mockPools(number)) {
+                val questions = pool.filter { it.select == select }
+                assertTrue("$exam: no question with select $select in mock $number", questions.isNotEmpty())
+                val found = questions.filter(telling).map { it.id }
+                assertTrue(
+                    "$exam mock $number: $what in ${found.size} of ${questions.size}, at most 40 % may: $found",
+                    found.size * 100 <= questions.size * 40,
+                )
+            }
         }
     }
 
@@ -152,7 +166,7 @@ class MockQuestionCountsTest {
     @Test
     fun `AC4 no right option of a mock question is much longer than the longest wrong one`() {
         // "Much": more than 15 characters and more than a fifth of the longest wrong option.
-        val tooLong = mocks.flatMap { mock(it) }
+        val tooLong = everyMockQuestion()
             .map { Triple(it.id, it.right().max(), it.wrong().max()) }
             .filter { (_, right, wrong) -> right - wrong > maxOf(15, wrong / 5) }
         assertEquals(emptyList<Triple<String, Int, Int>>(), tooLong)
@@ -161,7 +175,7 @@ class MockQuestionCountsTest {
     @Test
     fun `AC4 every mock scenario has 35 to 110 words`() {
         // "About 40 to 100", with a small margin.
-        val outside = mocks.flatMap { mock(it) }
+        val outside = everyMockQuestion()
             .map { it.id to it.scenario.trim().split(Regex("\\s+")).size }
             .filterNot { (_, words) -> words in 35..110 }
         assertEquals(emptyList<Pair<String, Int>>(), outside)
@@ -169,7 +183,7 @@ class MockQuestionCountsTest {
 
     @Test
     fun `AC4 no giveaway word stands only in the wrong options of a mock question`() {
-        val found = mocks.flatMap { mock(it) }.flatMap { question ->
+        val found = everyMockQuestion().flatMap { question ->
             giveaways.filter { word ->
                 val whole = Regex("\\b$word\\b", RegexOption.IGNORE_CASE)
                 val (right, wrong) = question.options.partition { it.correct }
@@ -182,13 +196,15 @@ class MockQuestionCountsTest {
     @Test
     fun `AC4 no scenario stands twice among all questions`() {
         // Case, spaces and punctuation do not make a scenario a different one.
-        val questions = exam().questionBank
-        val same = questions
-            .groupBy { question -> question.scenario.lowercase().filter { it.isLetterOrDigit() } }
-            .values
-            .filter { it.size > 1 }
+        // Within one exam.
+        val same = ExamContent().load().flatMap { exam ->
+            exam.questionBank
+                .groupBy { question -> question.scenario.lowercase().filter { it.isLetterOrDigit() } }
+                .values
+                .filter { it.size > 1 }
+        }
         assertEquals(emptyList<List<String>>(), same.map { group -> group.map { it.id } })
-        assertEquals(TOTAL, questions.size)
+        assertEquals(TOTAL, exam().questionBank.size)
     }
 
     @Test

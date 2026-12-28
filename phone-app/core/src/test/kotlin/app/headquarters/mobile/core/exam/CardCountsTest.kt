@@ -21,6 +21,9 @@ class CardCountsTest {
 
     private fun exam() = ExamContent().load().single { it.id == "claude-associate-foundations" }
 
+    /** The rules for the text of a card hold for every exam (#178); the counts are of the Associate exam. */
+    private fun exams() = ExamContent().load()
+
     private val quoted = Regex("\"[^\"]*\"|“[^”]*”")
 
     /** The numbers of the 105 cards of #168. The gaps are replaced cards, whose ids are not reused. */
@@ -95,13 +98,13 @@ class CardCountsTest {
     @Test
     fun `AC6 no example card of #167 is left`() {
         val examples = Regex(".*-c9[0-9]{2}")
-        assertEquals(emptyList<String>(), exam().cards.map { it.id }.filter { examples.matches(it) })
+        assertEquals(emptyList<String>(), exams().flatMap { it.cards }.map { it.id }.filter { examples.matches(it) })
     }
 
     @Test
     fun `AC3 a back has at most about 80 words`() {
         // "About 80": up to 90 passes.
-        val tooLong = exam().cards
+        val tooLong = exams().flatMap { it.cards }
             .map { card -> card.id to card.back.split(Regex("\\s+")).count { it.isNotEmpty() } }
             .filter { (_, words) -> words > 90 }
         assertEquals(emptyList<Pair<String, Int>>(), tooLong)
@@ -110,7 +113,7 @@ class CardCountsTest {
     @Test
     fun `AC3 a front is one question`() {
         // A question mark inside quoted text belongs to the quote, not to the card.
-        val wrong = exam().cards.filterNot { card ->
+        val wrong = exams().flatMap { it.cards }.filterNot { card ->
             val own = card.front.replace(quoted, "\"\"")
             own.endsWith("?") && own.count { it == '?' } == 1
         }
@@ -120,10 +123,13 @@ class CardCountsTest {
     @Test
     fun `AC3 no two cards have the same front`() {
         // Case, spaces and punctuation do not make a front a different one.
-        val same = exam().cards
-            .groupBy { card -> card.front.lowercase().filter { it.isLetterOrDigit() } }
-            .values
-            .filter { it.size > 1 }
+        // Within one exam.
+        val same = exams().flatMap { exam ->
+            exam.cards
+                .groupBy { card -> card.front.lowercase().filter { it.isLetterOrDigit() } }
+                .values
+                .filter { it.size > 1 }
+        }
         assertEquals(emptyList<List<String>>(), same.map { group -> group.map { it.id } })
     }
 }
