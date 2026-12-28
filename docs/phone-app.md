@@ -91,6 +91,40 @@ Use one of the two ways.
   CI", installs next to your app and has its own empty list. Every CI build has a new signature, so
   uninstall the previous CI app before installing a newer one. Use it only to try something out.
 
+## Update the app from your PC
+
+The app can fetch a newer version of itself from a PC's relay, so you need no cable. Only the PC that
+holds your signing key can make such a version (see above). The first version with this function has to
+be installed by cable or file once more.
+
+**Keep a private copy of the signing key** (`%USERPROFILE%\.android\debug.keystore`), outside the
+repository, for example on a USB stick that stays with you. Without it, no later build can update the
+app on your phone.
+
+**On the PC**
+
+1. Restart the relay once after you got this function: `node tools/channel/autostart.ts install`
+   (see [channel-autostart.md](channel-autostart.md)). Later versions need no restart.
+2. Build the newer version: in `phone-app`, run `.\gradlew.bat assembleDebug`.
+3. Publish it: in the repository folder, run `node tools/channel/publish-app.ts`.
+   How to check: it prints `Published version <version> ...`.
+
+The script copies the app to `<home>\.headquarters\channel\app`, outside the repository (or to the folder
+in `HQ_RELAY_APP`, which the relay needs to have too). It refuses the CI build. Do this on each PC that
+builds the app; a PC that never publishes simply has nothing to offer.
+
+**On the phone**
+
+1. Open "PCs". Below the list you see "Version" with the number you have.
+2. Tap "Check for update". The app asks every PC that is connected and takes the highest version.
+   Nothing is checked or downloaded without your tap.
+3. Tap "Update". The app downloads the file, checks that it arrived undamaged and is a newer version of
+   this app, and hands it to Android. "Cancel" stops the download.
+4. The first time, Android asks to allow installing from this app: switch on "Allow from this source"
+   and go back. If the app closes there, open it and tap "Check for update" and "Update" again.
+5. Confirm in Android's install window. Your PCs, keys and Exam practice results stay. Open the app
+   again.
+
 ## Add a PC
 
 **On the PC** (once per PC)
@@ -469,6 +503,7 @@ answer text.
   the counts per domain) and your reports (per reported item its id, the date and your note). All are in the
   app's private storage, outside any backup. The app sends none of them; reports leave it only when you tap
   "Copy all" or "Share".
+- A downloaded update, only until it is handed to Android or refused.
 
 ## What the status of a PC means
 
@@ -951,3 +986,28 @@ Use your own app. Do not start a mock exam: its questions would no longer be new
    no text is cut off.
 4. Under the Architect heading open "Cards", turn a card and open its source. Expected: 150 cards are offered
    and both saved quizzes are still there afterwards. Discard them and set the font size back.
+
+### 25. Self-update (#117)
+
+Before: install this version once by cable or file, and restart the relay
+(`node tools/channel/autostart.ts install`). For steps 1 to 3 the published version must be higher than
+the one on the phone: build once with a higher PATCH number in `package.json`, and do not commit that
+change.
+
+1. Publish the higher version, then on the phone tap "Check for update" and "Update".
+   Expected: the first time, Android asks for "Allow from this source". After the install, all PCs, keys
+   and Exam practice results are there and "Version" shows the new number. Do it again with a still
+   higher version and tap "Cancel" in Android's window.
+   Expected: "Not installed. You still have version ...", and the old app stays.
+2. Sign the built APK again with a throw-away key (`keytool` and `apksigner`, in a temporary folder; do
+   not touch your `debug.keystore`), publish that file and update.
+   Expected: "Android refused this version: it was signed with another key. Nothing was changed." The app
+   and its PCs stay. Then build and publish the real one again.
+3. Publish the installed version again, then raise only `versionCode` and `versionName` in `app.json` of
+   the published folder by hand, and check and update.
+   Expected: it is offered, then "This file is not a newer version of this app. Nothing was installed."
+4. During a download: tap "Cancel"; switch on airplane mode; switch the screen off and on again. Then
+   switch the PC off and tap "Check for update".
+   Expected: a plain message each time, never a crash, and nothing installs without your tap.
+5. Set the largest font size in Android's settings and turn the phone sideways on "PCs".
+   Expected: every button can be reached by scrolling.
