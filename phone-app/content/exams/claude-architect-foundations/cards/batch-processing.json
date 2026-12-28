@@ -9,8 +9,8 @@
     },
     {
       "id": "batch-processing-c002",
-      "front": "A team wants to move both a pre-merge check and a nightly test generation job to batches to save money. Which one belongs there?",
-      "back": "Only the nightly job. It can wait hours for results, so the discount costs nothing.\n\nThe pre-merge check blocks a developer, and a batch may take up to 24 hours, so it should stay on the synchronous Messages API.",
+      "front": "A company runs a weekly dependency audit and a validity check that customers wait for while submitting a form. Which can move to the Message Batches API to save money?",
+      "back": "Only the audit. Nobody is waiting for it, so a result within 24 hours is fine.\n\nThe form check holds up a person, and a batch promises no quick answer, so it stays on the synchronous Messages API.",
       "source": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
     },
     {
@@ -27,8 +27,8 @@
     },
     {
       "id": "batch-processing-c005",
-      "front": "Results must be ready within 30 hours of a document arriving, and a batch may take 24 hours. How often should you submit batches?",
-      "back": "At least every 6 hours at the very limit, since a document can wait that long before submission and then 24 hours in processing. A shorter window, such as every 4 hours, leaves margin for handling results and resubmitting failures. Trial the prompt on a small sample first.",
+      "front": "Results are promised within 36 hours of a document arriving, and a batch may take up to 24 hours. How often should you submit batches?",
+      "back": "At the very limit every 12 hours, since a document can wait that long for submission and then 24 hours in processing. A shorter window, such as every 8 hours, leaves room to handle results and resubmit failures.\n\nBefore a large run, refine the prompt on a small sample, so fewer documents need a second round (exam guide advice).",
       "source": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
     }
   ]

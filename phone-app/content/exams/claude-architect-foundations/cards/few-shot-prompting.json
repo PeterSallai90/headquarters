@@ -15,9 +15,9 @@
     },
     {
       "id": "few-shot-prompting-c003",
-      "front": "Why is a long list of every edge case a poor substitute for a few well-chosen examples?",
-      "back": "A laundry list tries to spell out every rule and still misses new cases. A small set of diverse, representative examples shows the behavior you expect, so the model can apply the same judgment to inputs none of the examples cover.",
-      "source": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+      "front": "A review prompt describes the report format in detail, yet findings still come out in different shapes and some suggest no fix. What should you add?",
+      "back": "A few example findings written in exactly the shape you want, for instance location, issue, severity and suggested fix. Examples are one of the most reliable ways to steer format and structure.\n\nMake them differ in content, so Claude copies the shape and not the particular bug.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
     },
     {
       "id": "few-shot-prompting-c004",

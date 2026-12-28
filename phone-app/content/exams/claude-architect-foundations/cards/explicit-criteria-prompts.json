@@ -10,7 +10,7 @@
     {
       "id": "explicit-criteria-prompts-c002",
       "front": "Why can adding \"be conservative\" or \"only report high-severity issues\" to a review prompt backfire on recent Claude models?",
-      "back": "Claude may follow it faithfully: it still finds bugs but does not report those it judges below that vague bar, so recall can fall even though precision typically rises.\n\nState concretely what to report and what to skip, for example: report bugs that could cause wrong behavior or a test failure, and omit pure style.\n\nThe exam guide puts it as: such wording fails to improve precision compared with specific categories.",
+      "back": "The page finds that recent models follow such wording faithfully: precision typically rises, but recall can fall, because real bugs judged below the vague bar go unreported.\n\nThe exam guide claims that such wording fails to improve precision the way specific categories do. For both reasons, state concretely what to report and what to skip, for example: report bugs that could cause wrong behavior or a test failure, and omit pure style.",
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-4-8"
     },
     {

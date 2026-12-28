@@ -9,9 +9,9 @@
     },
     {
       "id": "structured-output-with-tool-use-c002",
-      "front": "Several extraction tools exist, one per document type, and the type is unknown. Which tool_choice setting forces structured output while Claude picks the tool?",
-      "back": "tool_choice {\"type\": \"any\"}: Claude must call one of the tools and chooses which. With auto it may answer in plain text.\n\nNote: some recent models reject forced tool use (any and tool) with a 400 error.",
-      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+      "front": "A strict schema is in place, but source documents write dates and amounts in many different styles. How do you get consistent values?",
+      "back": "Put format normalization rules in the prompt next to the schema (exam guide advice): for example, write every date as YYYY-MM-DD, give amounts as plain numbers with a separate currency code, and leave an ambiguous date null.\n\nA schema can require types and some string formats, such as date, but it does not say how to read messy source text.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules"
     },
     {
       "id": "structured-output-with-tool-use-c003",
@@ -21,14 +21,14 @@
     },
     {
       "id": "structured-output-with-tool-use-c004",
-      "front": "The output of an extraction matches the schema exactly. Why can it still be wrong?",
-      "back": "A schema constrains shape and types, not meaning. Line items may not add up to the total, or a date may sit in the wrong field, and both still validate.\n\nCheck meaning with your own code or a review step. The API also does not enforce some keywords, such as string lengths.",
-      "source": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+      "front": "A schema sorts tickets into a fixed list of categories, but some tickets fit none and others are too vague to judge. How should the enum be designed?",
+      "back": "Give both cases an honest answer (exam guide advice). Add \"other\" together with a detail string for tickets outside the list, which also shows what categories are missing, and \"unclear\" for tickets that cannot be judged.\n\nThe output matches the enum exactly, so without these values a ticket is pushed into a wrong category.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules"
     },
     {
       "id": "structured-output-with-tool-use-c005",
       "front": "A source document may lack some values. How should the schema fields be designed so Claude is not pushed to invent them?",
-      "back": "Let the field hold null, for example \"type\": [\"string\", \"null\"], so there is an honest way to say the value is missing. The docs suggest keeping such a property required while allowing null; the exam guide calls such fields optional (nullable).\n\nFor categories, the guide recommends values like \"unclear\", or \"other\" plus a detail string.",
+      "back": "Let the field hold null, for example \"type\": [\"string\", \"null\"], so there is an honest way to say the value is missing. The docs suggest keeping such a property required while allowing null; the exam guide calls such fields optional (nullable).",
       "source": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules"
     }
   ]

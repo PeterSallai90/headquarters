@@ -15,14 +15,14 @@
     },
     {
       "id": "validation-and-retry-loops-c003",
-      "front": "How can an extraction schema let code notice that an invoice total is inconsistent instead of hiding it?",
-      "back": "The exam guide recommends extracting both the stated total and a total calculated from the line items and comparing them in code, plus a boolean such as conflict_detected for contradictory source data. A schema does not check meaning, so such checks are your job.\n\nThe mismatch then goes to review instead of one number silently winning.",
+      "front": "How can a payslip extraction make a wrong total visible instead of passing it on?",
+      "back": "Have Claude extract the printed figure as stated_total and also work out calculated_total from the individual lines, then compare the two in code. A boolean such as conflict_detected can mark source data that contradicts itself. A schema does not check meaning, so this check is yours, and mismatches go to review. The field pattern is the exam guide's advice.",
       "source": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
     },
     {
       "id": "validation-and-retry-loops-c004",
-      "front": "Developers dismiss many findings from an automated reviewer. What field in each finding makes the false positives analyzable?",
-      "back": "The exam guide recommends a field such as detected_pattern that records which code construct triggered the finding. Grouping dismissals by that value shows which triggers are wrong, so you can fix the matching criteria or examples instead of guessing.",
+      "front": "People reject many findings of an automated reviewer. What should each finding record so that you can see which false positives share a cause?",
+      "back": "The code construct that set it off, in a field such as detected_pattern (the exam guide's advice). Count rejections per value: a construct that is nearly always dismissed points to the criterion or example to rewrite, while findings that people usually accept can stay as they are.",
       "source": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
     },
     {
