@@ -364,9 +364,9 @@
           "reason": "Claude cannot know by itself which document governs, and the note shows where the rule was used."
         },
         {
-          "text": "Attach only the circular, and ask Claude to say when a question falls outside what it covers.",
+          "text": "Say that the handbook is the main source and the circular adds to it, and ask for points from the circular to be noted.",
           "correct": false,
-          "reason": "Most questions still depend on the handbook."
+          "reason": "This ranks the handbook first, so a replaced rate can still be quoted."
         },
         {
           "text": "Ask Claude to give both rates whenever the two documents differ, each with its date of issue.",
@@ -420,7 +420,7 @@
           "reason": "One theme gives many versions of a single direction, not directions to choose between."
         },
         {
-          "text": "State the aim, audience and channels, and ask for slogans from several distinct angles.",
+          "text": "State the aim and channels, ask for twenty slogans taken from several distinct angles.",
           "correct": true,
           "reason": "The goal and the real limits guide Claude without tying it to one pattern."
         },

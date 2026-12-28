@@ -298,12 +298,12 @@
           "reason": "Sections say where findings go, not which details must be taken from every contract."
         },
         {
-          "text": "A summary format for each contract, one paragraph per clause type, to build the table from later.",
+          "text": "A summary format for each contract, one paragraph per clause type, noting any clause that is missing.",
           "correct": false,
           "reason": "Free paragraphs can leave out a date or a party, which would mean reading the contract again."
         },
         {
-          "text": "The fields to take from every contract, including how to record that a clause is missing.",
+          "text": "The list of fields to be taken from each contract in turn, and the form each entry takes.",
           "correct": true,
           "reason": "The wanted table fixes what each pass must capture, so no contract has to be reread."
         },
