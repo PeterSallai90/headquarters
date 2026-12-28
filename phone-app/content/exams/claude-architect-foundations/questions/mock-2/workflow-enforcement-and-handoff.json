@@ -4,7 +4,7 @@
   "questions": [
     {
       "id": "workflow-enforcement-and-handoff-q201",
-      "scenario": "A research lab runs an Agent SDK agent in bypassPermissions mode on a throwaway machine. One MCP server it uses also offers a delete_dataset tool that acts on the shared archive. The agent has no reason ever to call it, whatever the arguments, and allowedTools does not list it. The app's canUseTool callback approves whatever reaches it. What is the smallest change that stops such calls?",
+      "scenario": "A research lab runs an Agent SDK agent in bypassPermissions mode on a throwaway machine. One MCP server it uses also offers a delete_dataset tool that acts on the shared archive. The agent has no reason ever to call it, whatever the arguments, and allowedTools does not list it. The app says yes to every approval request it receives. What is the smallest change that stops such calls?",
       "select": 1,
       "options": [
         {

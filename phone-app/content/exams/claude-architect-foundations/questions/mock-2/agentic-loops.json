@@ -41,7 +41,7 @@
           "reason": "Right when the function serves only this assistant. It is shared with the batch job and must stay as it is."
         },
         {
-          "text": "Move to the Agent SDK and decide on refunds in its canUseTool callback.",
+          "text": "Move to the Agent SDK and use its permission system for the refunds.",
           "correct": false,
           "reason": "Right for an agent built on the Agent SDK. This assistant must stay on the Messages API."
         },

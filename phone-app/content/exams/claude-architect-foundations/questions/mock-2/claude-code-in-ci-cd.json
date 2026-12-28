@@ -31,29 +31,29 @@
       "source": "https://code.claude.com/docs/en/headless"
     },
     {
-      "id": "claude-code-in-ci-cd-q202",
-      "scenario": "On a shared build machine, several jobs run at once in the same directory. A job's first claude -p step reads many files to find why a build broke and returns a short summary. Its second step, which writes the fix, starts from nothing and reads everything again. It needs the detail the first step saw. What should the job do?",
+      "id": "claude-code-in-ci-cd-q203",
+      "scenario": "A pipeline step runs claude -p to review each pull request and gets findings in a JSON schema, each with a severity that developers agree with. A script posts them as comments. Merging is already blocked while any pipeline step fails. Last week a change was merged although the review had correctly reported a critical defect in it, and the step showed as passed. The team wants such changes held back. What should it add?",
       "select": 1,
       "options": [
         {
-          "text": "Capture the first step's session ID and pass it to --resume.",
+          "text": "Have the script fail the step when a finding is marked critical.",
           "correct": true,
-          "reason": "The second step continues that exact conversation, with the files already read, whatever other jobs are running."
+          "reason": "Claude Code exits with code 0 when the run succeeds, whatever the review found. The step has to be failed on the findings themselves."
         },
         {
-          "text": "Start the second step with --continue in the same directory.",
+          "text": "Have the step fail when claude ends with a non-zero exit code.",
           "correct": false,
-          "reason": "Right when only one run uses the directory; here the most recent conversation may belong to another job."
+          "reason": "Right for runs that fail, such as after a sign-in error. This run succeeded and returned its findings."
         },
         {
-          "text": "Pass the first step's JSON result into the second step's prompt.",
+          "text": "Have the script fail the step when no findings object is returned.",
           "correct": false,
-          "reason": "Right if the summary were enough; the fix needs detail the summary leaves out."
+          "reason": "Right when a run ends without valid structured output. Here the finding arrived with the rest."
         },
         {
-          "text": "Have the first step write its summary into the project's CLAUDE.md.",
+          "text": "Have the merge rules require the review step before merging.",
           "correct": false,
-          "reason": "CLAUDE.md is for standing project instructions, and parallel jobs would mix their notes in it."
+          "reason": "Right when a failed step does not hold a change back. Here it already does, and this step passed."
         }
       ],
       "source": "https://code.claude.com/docs/en/headless"

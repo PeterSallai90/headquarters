@@ -36,29 +36,29 @@
       "source": "https://code.claude.com/docs/en/agent-sdk/sessions"
     },
     {
-      "id": "session-state-and-forking-q204",
-      "scenario": "A week ago an agent traced how a billing system rounds charges. It found two likely causes of a fault, and the team ruled out a third. The billing code has since been largely rewritten, so the team will start a new session. What should its first prompt hold?",
+      "id": "session-state-and-forking-q205",
+      "scenario": "A parcel service's tool had an Agent SDK session study the sorting code, then forked that session twice, once for each of two retry designs. No file was edited. The tool stored all three session IDs, and the second design was worked on last. The team now picks the first design and wants to refine it with everything said so far about it. How should the tool send the next request?",
       "select": 1,
       "options": [
         {
-          "text": "The findings and decisions so far, with a note to check them in the new code.",
+          "text": "Resume the first design's session by the ID that was stored for it.",
           "correct": true,
-          "reason": "The useful conclusions carry over without the old file contents. The exam guide calls such a fresh start more reliable than stale tool results."
+          "reason": "A fork is a session of its own, so its ID leads to the study and to what was said about that design."
         },
         {
-          "text": "The whole old transcript, with every tool result that the session collected.",
+          "text": "Resume the original study's session by the ID that was stored for it.",
           "correct": false,
-          "reason": "Right when nothing has changed. It brings the outdated code back into the context."
+          "reason": "Right for work that needs only the study. Forking leaves the original unchanged, so it holds nothing said about the design."
         },
         {
-          "text": "The question first asked, without any finding or decision reached since then.",
+          "text": "Fork the original study's session again and ask for the first design.",
           "correct": false,
-          "reason": "Right when earlier findings are worthless. Here the ruled-out cause and the two leads would be traced again."
+          "reason": "Right for a further attempt from the same starting point. The new copy would lack what was said about the first design."
         },
         {
-          "text": "The list of files that the old session read, with a request to read them all again.",
+          "text": "Set the continue option on the call that sends the next request.",
           "correct": false,
-          "reason": "Right for refreshing file contents. It carries no findings, and a rewrite may have moved the logic."
+          "reason": "Right when the most recent session is the one wanted. Here that is the second design."
         }
       ],
       "source": "https://code.claude.com/docs/en/agent-sdk/sessions"
