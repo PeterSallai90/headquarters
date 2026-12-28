@@ -331,7 +331,7 @@
       "select": 1,
       "options": [
         {
-          "text": "Lower the chat period to thirty days, so that the older chats fall due.",
+          "text": "Set the chat retention period to thirty days.",
           "correct": false,
           "reason": "Project chats do not follow the chat period, however short."
         },
@@ -341,12 +341,12 @@
           "reason": "This clears today's backlog but leaves new project chats to build up again."
         },
         {
-          "text": "Ask Anthropic support to purge those chats, quoting the setting that was saved.",
+          "text": "Have project owners archive the idle projects, and keep the chat period as it is.",
           "correct": false,
-          "reason": "The saved setting does not cover project chats, so there is a setting to change."
+          "reason": "Archiving declutters the project list; the projects and their chats are still kept."
         },
         {
-          "text": "Set a ninety-day retention period for projects as well.",
+          "text": "Set the project retention period to ninety days.",
           "correct": true,
           "reason": "Chats in projects follow the project's retention period, which counts from the project's last activity and removes the whole project; the chat period does not reach them."
         }

@@ -191,9 +191,9 @@
           "reason": "Knowledge is what both officers' chats draw on; chats in a project do not share context."
         },
         {
-          "text": "Ask Claude in that chat for a short dated note of the rules, and name the chat so it is found.",
+          "text": "Share a snapshot of that chat with the other officer, so that the agreement and its reasons can be read.",
           "correct": false,
-          "reason": "The chat stays with its author, so the colleague's chats still start without the rules."
+          "reason": "The colleague could read it, but new chats would still start without the agreement."
         }
       ],
       "source": "https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects"

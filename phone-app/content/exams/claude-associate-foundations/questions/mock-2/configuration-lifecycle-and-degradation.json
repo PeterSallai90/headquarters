@@ -8,14 +8,14 @@
       "select": 1,
       "options": [
         {
-          "text": "Which version of the claim letter Skill the second adjuster is actually running.",
+          "text": "Which copy of the claim letter Skill is switched on for the second adjuster.",
           "correct": true,
           "reason": "Updates to a shared Skill reach recipients automatically; a copy she uploaded from a file is not a shared one, so it may still be the old version."
         },
         {
-          "text": "Whether the same claim, run again in a new chat, gives the old wording once more.",
+          "text": "Whether last month's update changed the cancellation wording for all kinds of claim.",
           "correct": false,
-          "reason": "The old wording has appeared on similar claims since the update, so it is not a one-off."
+          "reason": "The claims are similar and the first adjuster gets the new wording, so the update does cover them."
         },
         {
           "text": "Whether her account memory or Instructions for Claude still hold the old wording.",

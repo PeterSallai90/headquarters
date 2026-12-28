@@ -56,7 +56,7 @@
           "reason": "A line in the terms does not tell the member in the chat."
         },
         {
-          "text": "Have staff read a sample of transcripts every week and correct wrong answers about fees with the member.",
+          "text": "Have staff read a sample of chat transcripts every week and put right any wrong answers about fees with the member concerned.",
           "correct": false,
           "reason": "Monitoring is useful but does not replace telling members that it is AI."
         }

@@ -36,22 +36,22 @@
       "select": 1,
       "options": [
         {
-          "text": "Start a new chat and give only the proposal and the call, asking for a newcomer's reading.",
+          "text": "Start a new chat, attach the proposal and the call, and ask for a review.",
           "correct": true,
-          "reason": "The test is what the text says on its own, so the drafting history must stay out."
+          "reason": "The test is what the text says on its own, so the reviewer gets what a real one would and no drafting history."
         },
         {
-          "text": "Ask in the same chat, telling Claude to read the proposal as a new reviewer would.",
+          "text": "Stay in this chat and ask for a review such as someone new to the discussion would give.",
           "correct": false,
           "reason": "The chat still holds the reasons behind the wording, which can fill gaps a reviewer would see."
         },
         {
-          "text": "Start a new chat and paste a checked summary of the decisions with the proposal.",
+          "text": "Start a new chat, attach the proposal, the call and a checked note on the wording, and ask for a review.",
           "correct": false,
-          "reason": "A summary suits continuing the work, but it tells the reader what the text should say."
+          "reason": "A note on the wording suits continuing the work, but it tells the reader what the text should say."
         },
         {
-          "text": "Put the decision record and proposal into Project knowledge and ask for a review there.",
+          "text": "Put the decision record and the proposal into Project knowledge, and ask for a review there.",
           "correct": false,
           "reason": "The review would again draw on background that the real reviewer will not have."
         }
