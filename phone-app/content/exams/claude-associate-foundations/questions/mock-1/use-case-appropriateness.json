@@ -76,12 +76,12 @@
         {
           "text": "A qualified letting officer reviews the recommendation before any decision is made on it.",
           "correct": true,
-          "reason": "Housing decisions are high-risk use, which calls for review by a qualified professional before use."
+          "reason": "Housing is a high-risk use: a qualified person must meaningfully review the recommendation, with authority to change it, before it is used for a decision."
         },
         {
           "text": "Claude gives a confidence figure with each score so that weak ones can be spotted.",
           "correct": false,
-          "reason": "A figure from the model is neither professional review nor disclosure."
+          "reason": "A figure from the model is neither qualified review nor disclosure."
         },
         {
           "text": "The provider keeps the scoring method private so that applicants cannot game it.",

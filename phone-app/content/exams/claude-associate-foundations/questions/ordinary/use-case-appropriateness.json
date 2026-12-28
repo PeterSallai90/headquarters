@@ -41,7 +41,7 @@
           "reason": "A consumer-facing chatbot must disclose that it is AI, and a human name and photo suggest otherwise."
         },
         {
-          "text": "Have the assistant confirm that it is AI whenever a member sincerely asks whether they are talking to a person.",
+          "text": "Tell members that it is AI only if they sincerely ask whether they are talking to a person.",
           "correct": false,
           "reason": "Disclosure is needed from the start, not only on request."
         },
