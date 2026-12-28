@@ -425,7 +425,7 @@
           "reason": "An honest offer is fine as long as it does not obstruct the member's choice."
         },
         {
-          "text": "Remove the cheaper plan as well, so that the assistant never tries to influence the member.",
+          "text": "Remove the cheaper plan as well, so that the assistant makes no attempt to influence the member.",
           "correct": false,
           "reason": "An honest, single offer is ordinary business."
         }

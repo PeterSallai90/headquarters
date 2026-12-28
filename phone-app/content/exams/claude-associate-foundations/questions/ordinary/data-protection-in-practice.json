@@ -463,9 +463,9 @@
           "reason": "The supervisor wants to keep the other preferences."
         },
         {
-          "text": "Tell Claude in a new chat never to mention the colleague's health again.",
+          "text": "Tell Claude in a new chat to leave the colleague's health out of later answers.",
           "correct": false,
-          "reason": "An instruction not to mention it leaves the detail stored."
+          "reason": "Such an instruction leaves the detail stored."
         }
       ],
       "source": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context"
