@@ -382,19 +382,19 @@
           "reason": "This is more than the policy asks: it requires qualified review, not two further markers."
         },
         {
-          "text": "Students are told of the AI use, and a qualified person reviews each fail and borderline grade.",
+          "text": "Students are told of the AI use, and a qualified person meaningfully reviews each fail and borderline grade.",
           "correct": false,
           "reason": "A pass also decides a certificate, so clear passes need the review as well."
         },
         {
-          "text": "A qualified person reviews each grade before use; as names are removed, students need no notice.",
+          "text": "A qualified person meaningfully reviews each grade and can change it first; names are removed, so no notice.",
           "correct": false,
           "reason": "Removing names protects data but does not replace telling students that AI was used."
         },
         {
-          "text": "A qualified person reviews each grade before it is used, and students are told that AI was used.",
+          "text": "A qualified person meaningfully reviews each grade and can change it first, and students are told of AI use.",
           "correct": true,
-          "reason": "Grading that determines certification needs both safeguards."
+          "reason": "Certificate grading is high-risk: a qualified person must meaningfully review each grade, with power to change it, and students must be told AI was used."
         }
       ],
       "source": "https://www.anthropic.com/legal/aup"
@@ -438,22 +438,22 @@
       "select": 1,
       "options": [
         {
-          "text": "Read the publisher's change notes, confirm they list only fixes, and install it for tomorrow.",
+          "text": "Have a colleague confirm from the change notes that it only fixes faults, and then install it.",
           "correct": false,
           "reason": "Change notes are the publisher's summary, not a reading of what the Skill now contains."
         },
         {
-          "text": "Try the new version on last month's tender, compare the output, and install it if it matches.",
+          "text": "Run it on last month's tender, and if the output matches, use it and tell the reviewer next week.",
           "correct": false,
           "reason": "Matching output does not show what else the new instructions or scripts may do."
         },
         {
-          "text": "Use the approved version for tomorrow, and have the new one reviewed before switching.",
+          "text": "Keep the present version for tomorrow, and let the reviewer look at the new one next week.",
           "correct": true,
           "reason": "An update is new content to vet, and the old version does the job meanwhile."
         },
         {
-          "text": "Install it for one colleague only, on this tender, and have it reviewed for everyone afterwards.",
+          "text": "Use the new version for tomorrow's tender only, and let the reviewer look at it next week.",
           "correct": false,
           "reason": "The tender material would still pass through instructions and scripts nobody has reviewed."
         }

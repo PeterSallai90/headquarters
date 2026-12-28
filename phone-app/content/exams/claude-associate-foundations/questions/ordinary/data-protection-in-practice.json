@@ -355,7 +355,7 @@
     },
     {
       "id": "data-protection-in-practice-q017",
-      "scenario": "A project officer wants Claude to chart spending by month from a budget workbook. Policy allows budget figures on the company's Claude account, but not staff pay linked to names. The visible tab holds category totals, with margin notes beside some of them giving named people's bonuses. Two hidden tabs list each employee's name, salary and bank sort code. What should the officer upload?",
+      "scenario": "A project officer wants Claude to chart spending by month from a budget workbook. Policy allows budget figures on the company's Claude account, but not staff pay linked to names. The visible tab holds monthly category totals, with margin notes beside some of them giving named people's bonuses. Two hidden tabs list each employee's name, salary and bank sort code. What should the officer upload?",
       "select": 1,
       "options": [
         {
@@ -438,37 +438,37 @@
       "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/understanding-privacy-and-data"
     },
     {
-      "id": "data-protection-in-practice-q020",
-      "scenario": "A supervisor, on a personal account with memory and sensitive topics on, asked Claude outside any project how to support a colleague, naming the colleague and describing a diagnosis. The advice has been used. The supervisor now wants that detail to stop being held or reused, while keeping other saved preferences. Which two actions are needed? (Select two.)",
+      "id": "data-protection-in-practice-q021",
+      "scenario": "A community centre's board wants to know whether its courses reach residents of all backgrounds. The coordinator has a sign-up list with names, postcodes and courses attended, and nobody has been asked about ethnicity. Policy allows attendance figures on the company's Claude account. The board meets next week and will look at reach again in a year. Which two actions should the coordinator take? (Select two.)",
       "select": 2,
       "options": [
         {
-          "text": "Delete the chat in which the colleague's name and diagnosis were typed.",
+          "text": "Give Claude counts by course and postcode district, to report reach and what the counts cannot show.",
           "correct": true,
-          "reason": "The text stays in the chat, where later searches can find it."
+          "reason": "The counts show part of the picture now, without names and without guessing anything about people."
         },
         {
-          "text": "Turn memory off for the account, which stops any saved detail from being held.",
+          "text": "Have Claude estimate backgrounds from names and postcodes, and report only each group's totals.",
           "correct": false,
-          "reason": "Turning memory off is not deletion, and it gives up the other preferences for now."
+          "reason": "Guessing a sensitive trait is unreliable and uses the data for something nobody was told of, even if only totals leave."
         },
         {
-          "text": "Find and delete the memory entry about the colleague in the memory settings.",
+          "text": "Ask people to state their background, if they wish, on an unnamed slip at next term's sign-up.",
           "correct": true,
-          "reason": "Deleting a chat does not remove memory entries made from it."
+          "reason": "People say for themselves, and counting the groups needs no names."
         },
         {
-          "text": "Reset memory, which clears the colleague's detail along with everything else saved.",
+          "text": "Ask tutors to note the background of each regular they know, and total the notes without names.",
           "correct": false,
-          "reason": "The supervisor wants to keep the other preferences."
+          "reason": "These are unasked guesses about people who can be identified."
         },
         {
-          "text": "Tell Claude in a new chat to leave the colleague's health out of later answers.",
+          "text": "Ask everyone on the list for their background, if they wish, and record each reply beside the name.",
           "correct": false,
-          "reason": "Such an instruction leaves the detail stored."
+          "reason": "A count needs no link between a person and a sensitive answer."
         }
       ],
-      "source": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context"
+      "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/understanding-privacy-and-data"
     }
   ]
 }

@@ -448,22 +448,22 @@
       "select": 1,
       "options": [
         {
-          "text": "Check that the plan's data terms still exclude training on this material, then connect it.",
+          "text": "Confirm with IT that the plan's data terms still exclude training on this material, then connect it.",
           "correct": false,
           "reason": "Data terms are one condition; they do not show that named records were approved."
         },
         {
-          "text": "Connect it, and instruct Claude to leave names out of everything it reads and drafts.",
+          "text": "Connect it with an instruction to leave names out of all drafts, and tell the policy owner.",
           "correct": false,
           "reason": "The names would still reach Claude, which the approval of anonymised notes did not cover."
         },
         {
-          "text": "Take the connection to the policy owner, as it opens named records that pasting left out.",
+          "text": "Put the connection to the policy owner, and wait for a clear answer before connecting it.",
           "correct": true,
           "reason": "A new route to identifiable data goes beyond what was approved."
         },
         {
-          "text": "Connect it read-only for one worker's own cases, and keep a log of each record opened.",
+          "text": "Connect it read-only for one worker's cases, log each record opened, and tell the policy owner.",
           "correct": false,
           "reason": "Narrow and logged access to named records is still a use nobody has approved."
         }
