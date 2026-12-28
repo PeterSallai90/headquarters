@@ -352,6 +352,123 @@
         }
       ],
       "source": "https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them"
+    },
+    {
+      "id": "capability-selection-q019",
+      "scenario": "After a workshop, a team assistant has one clear photo of a flip chart with about twenty handwritten points under three headings. Arrows move some points to another heading, and a few are crossed out. The points are to be emailed to those who attended, grouped as the chart ended up. The assistant can read the writing and will compare the result. What is the most suitable approach?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Attach the photo, ask for a word-for-word transcript and then move the points yourself in the email.",
+          "correct": false,
+          "reason": "Claude can try the moves from the image too, and the result gets compared anyway, so this adds work."
+        },
+        {
+          "text": "Save the photo to Drive, connect Drive and ask Claude to find it there and type out the points.",
+          "correct": false,
+          "reason": "A connector adds set-up for one photo that is already to hand."
+        },
+        {
+          "text": "Attach the photo to a chat, say what the email needs and ask for the list to be drafted.",
+          "correct": true,
+          "reason": "Claude can try the arrows and deletions from the image, and the assistant compares the result."
+        },
+        {
+          "text": "Ask an attendee for their own notes and have Claude group those under the three headings.",
+          "correct": false,
+          "reason": "Personal notes are not the chart, so points and their final places may differ."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/8241126-upload-files-to-claude"
+    },
+    {
+      "id": "capability-selection-q020",
+      "scenario": "A strategy officer on a train wants a cited overview of how other regions fund community transport, combining public sources with the team's own papers. Those are spread through many Google Drive folders, and the officer does not know which ones matter. The Drive connector is set up. The overview is wanted tomorrow afternoon, and the officer will be at a desk in the morning. How should they go about it?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Start Research on the phone now, with the Drive connector switched on and the team papers asked for.",
+          "correct": false,
+          "reason": "Research started in the mobile app searches the web only and gives no sign that Drive was skipped."
+        },
+        {
+          "text": "At the desk, use an ordinary chat with web search and attach the team papers that look most relevant.",
+          "correct": false,
+          "reason": "The officer does not know which papers matter, so relevant ones could easily be missed."
+        },
+        {
+          "text": "At the desk, start Research on the web or desktop app with the Drive connector switched on.",
+          "correct": true,
+          "reason": "There Research can use connected tools as well as the web, and the deadline allows it."
+        },
+        {
+          "text": "Start Research on the phone now, after attaching the two team papers the officer remembers.",
+          "correct": false,
+          "reason": "Two remembered papers do not stand for what is spread through many folders."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/11088861-use-research-on-claude"
+    },
+    {
+      "id": "capability-selection-q021",
+      "scenario": "A conference organiser receives stallholder bookings as emails in Gmail, each stating a stall size and whether power is needed. On Friday they must give the venue exact counts of each size and of power requests. There are over a hundred messages, and a few bookers have sent a later change. Which two capabilities should they combine?",
+      "select": 2,
+      "options": [
+        {
+          "text": "The Gmail connector, so that Claude can find and read the booking messages.",
+          "correct": true,
+          "reason": "The bookings, including later changes, are in the mailbox."
+        },
+        {
+          "text": "Code execution, to tally the extracted bookings and apply the later changes.",
+          "correct": true,
+          "reason": "Exact counts across many records are best computed."
+        },
+        {
+          "text": "Web search, to check the usual stall sizes and power needs at similar events.",
+          "correct": false,
+          "reason": "The counts depend only on what these bookers asked for."
+        },
+        {
+          "text": "Memory, so that Claude keeps a running total of bookings as they talk about them.",
+          "correct": false,
+          "reason": "Memory is not a reliable store for exact records."
+        },
+        {
+          "text": "Research, to investigate the question across sources and write a cited report.",
+          "correct": false,
+          "reason": "No open investigation is needed, only reading and counting."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/10166901-use-google-workspace-connectors"
+    },
+    {
+      "id": "capability-selection-q022",
+      "scenario": "A team of six tracks its open jobs in Asana, and everyone has an Asana account. The manager wants one page they can all open during the week, showing overdue jobs by person as things stand at that moment. The team is on a Claude plan that allows artifacts to use connected apps. What should the manager ask Claude to build?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A spreadsheet of the current overdue jobs, sent round to the team each Monday.",
+          "correct": false,
+          "reason": "It is out of date as soon as jobs change."
+        },
+        {
+          "text": "An artifact connected to Asana, which each colleague uses with their own connection.",
+          "correct": true,
+          "reason": "It reads the jobs when opened, under each viewer's own access."
+        },
+        {
+          "text": "A shared Project holding an export from Asana, refreshed by the manager when asked.",
+          "correct": false,
+          "reason": "The answers are only as current as the last export."
+        },
+        {
+          "text": "A slide with a chart of overdue jobs, rebuilt from a fresh export before each meeting.",
+          "correct": false,
+          "reason": "The page is wanted during the week, not only as a snapshot for meetings."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them"
     }
   ]
 }

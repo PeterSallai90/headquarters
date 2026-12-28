@@ -342,6 +342,123 @@
         }
       ],
       "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    },
+    {
+      "id": "model-and-effort-selection-q023",
+      "scenario": "An office manager is close to the weekly usage limit, which resets on Monday, and must finish some notices before then. One of them states the standard parcel price, which the carrier changed this week and publishes on a single web page. The manager has selected a light model to save the allowance. How should the manager get the price?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Select Research on the light model, ask only for that one price and open the page it cites.",
+          "correct": false,
+          "reason": "Research runs on its own model whatever is selected, and can use up the limit faster than a chat."
+        },
+        {
+          "text": "Ask the light model with web search off, and check its figure against last month's invoice.",
+          "correct": false,
+          "reason": "The price changed this week, so neither the model's knowledge nor an older invoice can show it."
+        },
+        {
+          "text": "Turn on web search in an ordinary chat on the light model and open the price page it cites.",
+          "correct": true,
+          "reason": "One published page answers the question, and seeing that page settles it at little cost."
+        },
+        {
+          "text": "Draft the other notices first and run Research on the price once the limit resets on Monday.",
+          "correct": false,
+          "reason": "The notice has to be finished before then, and one price does not need Research at all."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/11088861-use-research-on-claude"
+    },
+    {
+      "id": "model-and-effort-selection-q020",
+      "scenario": "A training team must write one marking guide for a new certificate, weighing several standards against each other, and then use it to give first-pass feedback on some 900 short answers a month. Tutors review the feedback. Trials show that a faster model applies a clear guide well but writes a weak one. How should the team use the models?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Write the guide with the capable model and use it for the first month's feedback before switching.",
+          "correct": false,
+          "reason": "The trials already show that the faster model applies a clear guide well."
+        },
+        {
+          "text": "Write the guide with the capable model, then share the answers equally between the two models.",
+          "correct": false,
+          "reason": "Half of the routine items would pay for capability that they do not need."
+        },
+        {
+          "text": "Use the faster model at its highest effort for both, and let tutors improve the guide as they review.",
+          "correct": false,
+          "reason": "A weak guide would spread its faults across the feedback before tutors had repaired it."
+        },
+        {
+          "text": "Write the guide with the capable model, then have the faster model apply it to the answers.",
+          "correct": true,
+          "reason": "The hard work happens once, and the frequent work goes to a model that handles it well."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    },
+    {
+      "id": "model-and-effort-selection-q021",
+      "scenario": "A legal services manager wants to reserve the most capable model, at higher effort, for the work that gains from it and use a faster one elsewhere. All output is read by staff, and four kinds of job come in regularly. Which two jobs are the best candidates for the capable model?",
+      "select": 2,
+      "options": [
+        {
+          "text": "Comparing three linked agreements to find where their liability terms conflict.",
+          "correct": true,
+          "reason": "It needs careful reasoning across documents where a miss matters."
+        },
+        {
+          "text": "Working out how a rule change affects a client with several overlapping exemptions.",
+          "correct": true,
+          "reason": "Many interacting conditions make this a complex reasoning task."
+        },
+        {
+          "text": "Putting the dates and names from new instructions into the standard opening letter.",
+          "correct": false,
+          "reason": "Simple, structured work that a faster model handles well."
+        },
+        {
+          "text": "Sorting each day's incoming emails into five folders by the matter they concern.",
+          "correct": false,
+          "reason": "High-volume, straightforward classification suits a faster model."
+        },
+        {
+          "text": "Shortening an approved two-page notice to one page for the staff newsletter.",
+          "correct": false,
+          "reason": "A plain editing task with a source to compare against."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    },
+    {
+      "id": "model-and-effort-selection-q022",
+      "scenario": "An analyst checks long tender documents with a mid-range model. The prompt has been revised carefully and tested, all files are attached and fit in the context window, and effort is already at the highest level. The model still misses conflicts between clauses that are far apart. The work is infrequent and costly to get wrong. What is the next step?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Try the same test documents on a more capable model and compare what each one finds.",
+          "correct": true,
+          "reason": "Prompt and effort are exhausted, so a stronger model is the lever left to test."
+        },
+        {
+          "text": "Lower the effort level and rerun the test documents, in case long deliberation loses details.",
+          "correct": false,
+          "reason": "Nothing here suggests that less effort would find more conflicts."
+        },
+        {
+          "text": "Rewrite the prompt in stronger terms and compare the results on the same test documents.",
+          "correct": false,
+          "reason": "The prompt is already clear and tested; force adds no ability."
+        },
+        {
+          "text": "Try a faster model, which can be run several times so that the findings can be pooled.",
+          "correct": false,
+          "reason": "A less capable model is unlikely to see what the stronger one misses."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
     }
   ]
 }

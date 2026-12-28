@@ -258,6 +258,95 @@
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-description"
+    },
+    {
+      "id": "output-adaptation-and-format-q016",
+      "scenario": "A facilities officer is emailing staff about new fire exit routes. Claude's draft shows each work area's route only as a coloured floor diagram in the message. One colleague reads email with a screen reader, and everyone must know which exit to use from Monday. The officer has checked that the diagram is correct. What should the officer ask Claude to add?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Alternative text on the diagram saying that it shows the new exit route for each work area by colour.",
+          "correct": false,
+          "reason": "This says what the picture is about, but a screen reader still does not learn which route is whose."
+        },
+        {
+          "text": "A table below the diagram giving each exit's door number and the colour of the route leading to it.",
+          "correct": false,
+          "reason": "A colour in a table still has to be traced on the picture, and no work area is named."
+        },
+        {
+          "text": "Written directions for each work area in the email text, naming its exit and the way to it.",
+          "correct": true,
+          "reason": "Every reader, with or without a screen reader, can find their own exit and route in words."
+        },
+        {
+          "text": "Written directions for each exit in the email text, giving its door number and the way to it.",
+          "correct": false,
+          "reason": "The ways are written out, but staff still cannot tell which exit their work area is to use."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
+    },
+    {
+      "id": "output-adaptation-and-format-q014",
+      "scenario": "A customer services manager has four years of monthly complaint counts. At a meeting, the team will ask one thing: do complaints climb every winter? The manager has Claude prepare one item to show on screen. The exact number in any single month will not matter. Which form answers the question best?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A table with a row for each year and a column for each month, with winter months shaded.",
+          "correct": false,
+          "reason": "Every number is there, but the pattern has to be read cell by cell."
+        },
+        {
+          "text": "A bar chart of the total number of complaints in each of the four years.",
+          "correct": false,
+          "reason": "Yearly totals hide what happens within a year."
+        },
+        {
+          "text": "A line chart across the months, with one line for each of the four years.",
+          "correct": true,
+          "reason": "A repeated seasonal rise shows at a glance when the years lie over each other."
+        },
+        {
+          "text": "A short paragraph naming the highest month in each year and its count.",
+          "correct": false,
+          "reason": "Four peaks do not show the shape of the winters."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/13979539-custom-visuals-in-chat"
+    },
+    {
+      "id": "output-adaptation-and-format-q015",
+      "scenario": "Claude has drafted an email to a customer about a returned appliance, working from the team's case notes. It gives the case reference and what has happened so far, repeats an engineer's first impression that the damage looks like misuse, which is not yet confirmed, and states near the end that the customer must send the receipt by Friday. Which two changes are needed before it goes out?",
+      "select": 2,
+      "options": [
+        {
+          "text": "Take out the engineer's first impression, which the case has not yet established.",
+          "correct": true,
+          "reason": "An unconfirmed view from internal notes could be read as a finding against the customer."
+        },
+        {
+          "text": "Open with the receipt and its Friday date as what the customer now has to do.",
+          "correct": true,
+          "reason": "The one action with a deadline should not be found only at the end."
+        },
+        {
+          "text": "Keep the engineer's impression and label it clearly as not yet confirmed.",
+          "correct": false,
+          "reason": "A label still passes an untested suspicion to the customer."
+        },
+        {
+          "text": "Remove the case reference and the history, leaving only the request for the receipt.",
+          "correct": false,
+          "reason": "The customer needs to know which case this is and where it stands."
+        },
+        {
+          "text": "Name the staff who will decide the claim, so that the customer can contact them.",
+          "correct": false,
+          "reason": "Who decides internally is not what the customer needs in order to act."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
     }
   ]
 }

@@ -258,6 +258,95 @@
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    },
+    {
+      "id": "review-depth-and-escalation-q015",
+      "scenario": "A department head is asked to sign a budget justification that a colleague prepared with Claude. The colleague says it was checked. It contains staffing figures, a claim about a legal duty and several paragraphs of background. The signature makes the head answerable to the finance committee. What should the head do before signing?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Ask the colleague to talk through the paper, and sign if the explanations hold together.",
+          "correct": false,
+          "reason": "A convincing account does not show that figures or legal claims match their sources."
+        },
+        {
+          "text": "Ask what was checked and against what, then verify the key points that this left out.",
+          "correct": true,
+          "reason": "Accountability needs knowledge of what the check covered, not only that one happened."
+        },
+        {
+          "text": "Check the legal claim with the legal team, and accept the figures that the colleague knows.",
+          "correct": false,
+          "reason": "Nothing yet shows that the figures were compared with a source."
+        },
+        {
+          "text": "Ask Claude in a new chat to compare the paper with the source files, and sign if it agrees.",
+          "correct": false,
+          "reason": "A further AI pass may help, but it does not tell the head what a person has verified."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    },
+    {
+      "id": "review-depth-and-escalation-q016",
+      "scenario": "A programme manager has one hour before presenting a forty-page options report that Claude drafted from team material. The board will decide whether to fund a new depot. The report has cost figures, a statement about a planning rule, an executive summary, a history of the service and a glossary. Which two parts should get the manager's time first?",
+      "select": 2,
+      "options": [
+        {
+          "text": "The cost figures that separate the options, traced back to the team's own sources.",
+          "correct": true,
+          "reason": "The funding decision turns on them and an error would be costly."
+        },
+        {
+          "text": "The planning rule statement, confirmed from the official source or a planning specialist.",
+          "correct": true,
+          "reason": "A wrong rule could make an option impossible after it is funded."
+        },
+        {
+          "text": "The executive summary, polished for tone, since it is what members are sure to read.",
+          "correct": false,
+          "reason": "Good tone does not help if the figures and the rule behind it are wrong."
+        },
+        {
+          "text": "The service history, read in full, because members who know it will notice mistakes.",
+          "correct": false,
+          "reason": "Embarrassing if wrong, but the decision does not turn on it."
+        },
+        {
+          "text": "The whole report from page one, at an even pace, so that no section goes unread.",
+          "correct": false,
+          "reason": "One hour spread evenly leaves too little for what matters most."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    },
+    {
+      "id": "review-depth-and-escalation-q017",
+      "scenario": "A lettings assistant has Claude draft a tenant welcome letter from the property file. While checking it, the assistant sees that the letter says the gas safety check is valid, but the certificate in the file expired two months ago. A later email says that an engineer's visit was booked. The letter is due out today, and a property manager handles safety matters. What should the assistant do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Send the letter today as it stands, and ask the property manager to confirm afterwards that the visit took place.",
+          "correct": false,
+          "reason": "The tenant would be told the check is valid before anyone knows that it is."
+        },
+        {
+          "text": "Send the letter today without the gas sentence, and note the file for the next monthly review.",
+          "correct": false,
+          "reason": "A possibly lapsed safety check would then wait weeks for someone who can act."
+        },
+        {
+          "text": "Tell the property manager today that no current certificate is on file, and hold the claim.",
+          "correct": true,
+          "reason": "The claim is not supported, and the person responsible for safety has to find out and act."
+        },
+        {
+          "text": "Contact the engineer to fix a new visit, and write in the letter that a check is being arranged.",
+          "correct": false,
+          "reason": "It skips the person who handles safety and may state something that is not so."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
     }
   ]
 }

@@ -352,6 +352,123 @@
         }
       ],
       "source": "https://academy.claude.com/tutorials/claude-for-nonprofits-data-handling-and-your-ai-use-policy"
+    },
+    {
+      "id": "data-protection-in-practice-q017",
+      "scenario": "A project officer wants Claude to chart spending by month from a budget workbook. Policy allows budget figures on the company's Claude account, but not staff pay linked to names. The visible tab holds monthly category totals, with margin notes beside some of them giving named people's bonuses. Two hidden tabs list each employee's name, salary and bank sort code. What should the officer upload?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A new file holding just the monthly category totals that the charts are to be drawn from.",
+          "correct": true,
+          "reason": "The task needs no staff data, and notes and hidden tabs travel with the workbook."
+        },
+        {
+          "text": "A copy of the workbook with both hidden tabs deleted and the visible tab left as it is.",
+          "correct": false,
+          "reason": "The notes on the visible tab still link named people to their pay."
+        },
+        {
+          "text": "A copy with every name on every tab replaced by a staff number, and all else kept.",
+          "correct": false,
+          "reason": "Staff numbers still point to people, and pay and sort codes would be uploaded without need."
+        },
+        {
+          "text": "A screenshot of the visible tab, which leaves the hidden tabs and their contents behind.",
+          "correct": false,
+          "reason": "The picture still shows the notes that give named people's bonuses."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/understanding-privacy-and-data"
+    },
+    {
+      "id": "data-protection-in-practice-q018",
+      "scenario": "A manager's Project holds letter templates, a style guide and one file with notes on a named employee's sickness absence and warning, added for a single letter. A new team leader needs the templates and style guide. The leader has no role in that employee's case, and the manager plans to give view rights only. What should the manager do first?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Replace the employee's name in the notes with initials, then add the team leader with view rights.",
+          "correct": false,
+          "reason": "In a small team the case would still be recognisable, and the leader needs none of it."
+        },
+        {
+          "text": "Tell the employee that the team leader will have access, and add the leader if nobody objects.",
+          "correct": false,
+          "reason": "Silence or consent does not create a need for the leader to see the case."
+        },
+        {
+          "text": "Take the employee's notes out of the Project, then add the team leader with view rights.",
+          "correct": true,
+          "reason": "The leader has no need to see the case, and view rights include the project knowledge."
+        },
+        {
+          "text": "Add the team leader with view rights now, and remove the notes as soon as the case has closed.",
+          "correct": false,
+          "reason": "The leader could read the notes for as long as the case stays open."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/9519189-manage-project-visibility-and-sharing"
+    },
+    {
+      "id": "data-protection-in-practice-q019",
+      "scenario": "A developer used a generator to create 200 invented customers, with names, addresses, birth dates and account numbers, none taken from any real record. The developer wants Claude to check a mail-merge formula against them. Company policy bars real customer data from AI tools. The formula must handle long names and missing flat numbers. What should the developer do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Replace the names and account numbers with codes before upload, keeping the other fields.",
+          "correct": false,
+          "reason": "There is no person to protect, and coding names would stop the long-name test."
+        },
+        {
+          "text": "Upload the generated records as they are and test the formula on the awkward cases.",
+          "correct": true,
+          "reason": "Invented records describe no person, so the policy on real customer data is not engaged."
+        },
+        {
+          "text": "Ask the data protection lead to approve the file, since it has the form of personal data.",
+          "correct": false,
+          "reason": "The form alone does not make invented records customer data."
+        },
+        {
+          "text": "Share only the column headings with Claude and test the awkward cases by hand afterwards.",
+          "correct": false,
+          "reason": "This gives up the test without protecting anyone."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/understanding-privacy-and-data"
+    },
+    {
+      "id": "data-protection-in-practice-q021",
+      "scenario": "A community centre's board wants to know whether its courses reach residents of all backgrounds. The coordinator has a sign-up list with names, postcodes and courses attended, and nobody has been asked about ethnicity. Policy allows attendance figures on the company's Claude account. The board meets next week and will look at reach again in a year. Which two actions should the coordinator take? (Select two.)",
+      "select": 2,
+      "options": [
+        {
+          "text": "Give Claude counts by course and postcode district, to report reach and what the counts cannot show.",
+          "correct": true,
+          "reason": "The counts show part of the picture now, without names and without guessing anything about people."
+        },
+        {
+          "text": "Have Claude estimate backgrounds from names and postcodes, and report only each group's totals.",
+          "correct": false,
+          "reason": "Guessing a sensitive trait is unreliable and uses the data for something nobody was told of, even if only totals leave."
+        },
+        {
+          "text": "Ask people to state their background, if they wish, on an unnamed slip at next term's sign-up.",
+          "correct": true,
+          "reason": "People say for themselves, and counting the groups needs no names."
+        },
+        {
+          "text": "Ask tutors to note the background of each regular they know, and total the notes without names.",
+          "correct": false,
+          "reason": "These are unasked guesses about people who can be identified."
+        },
+        {
+          "text": "Ask everyone on the list for their background, if they wish, and record each reply beside the name.",
+          "correct": false,
+          "reason": "A count needs no link between a person and a sensitive answer."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/understanding-privacy-and-data"
     }
   ]
 }

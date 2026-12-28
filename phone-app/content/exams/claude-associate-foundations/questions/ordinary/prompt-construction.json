@@ -347,6 +347,123 @@
         }
       ],
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "prompt-construction-q018",
+      "scenario": "A benefits officer attaches last year's staff travel handbook and a two-page circular from March that changed some of its rates. The handbook is still needed for everything the circular does not touch. The officer wants Claude to draft answers to colleagues' questions. A first try quoted an old mileage rate. What should the officer add to the request?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Ask Claude to use whichever document gives more detail on the point, and to name it in the answer.",
+          "correct": false,
+          "reason": "The handbook is probably the more detailed one, so the old rate could win again."
+        },
+        {
+          "text": "Say that the circular overrides the handbook where they differ, and ask for such points to be noted.",
+          "correct": true,
+          "reason": "Claude cannot know by itself which document governs, and the note shows where the rule was used."
+        },
+        {
+          "text": "Say that the handbook is the main source and the circular adds to it, and ask for points from the circular to be noted.",
+          "correct": false,
+          "reason": "This ranks the handbook first, so a replaced rate can still be quoted."
+        },
+        {
+          "text": "Ask Claude to give both rates whenever the two documents differ, each with its date of issue.",
+          "correct": false,
+          "reason": "Colleagues need the rate that applies, and the officer already knows which one does."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "prompt-construction-q019",
+      "scenario": "A project lead wants an update on a delayed system changeover for the steering group. The members approved the plan and received last week's status report, which explains the background and the cause of the delay. They have five minutes for this item. Claude's first draft spends half its length retelling that history. What should the lead change in the request?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Ask for a draft half as long, with the same headings, so that each section shrinks in proportion.",
+          "correct": false,
+          "reason": "The history would shrink but still take up half of the item."
+        },
+        {
+          "text": "Ask Claude to move the history to an annex and to open the update with a short summary of it.",
+          "correct": false,
+          "reason": "The members have the history already, so neither an annex nor its summary is needed."
+        },
+        {
+          "text": "State what the members already know and have, and ask only for what is new since then.",
+          "correct": true,
+          "reason": "Claude does not know what these readers have seen unless it is told."
+        },
+        {
+          "text": "Ask for the next steps to come first, with the background kept to a short section below them.",
+          "correct": false,
+          "reason": "A better order, but the retelling these readers do not need would remain."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "prompt-construction-q020",
+      "scenario": "A campaigns assistant needs ideas for this year's volunteer recruitment posters and social posts. The slogans from the past three years are close variations of one another, and the manager is tired of that style. Nobody has yet settled what should replace it, and the manager wants to see clearly different directions before choosing. Which request is likely to serve best?",
+      "select": 1,
+      "options": [
+        {
+          "text": "State the aim and channels, give two sample slogans in a fresh style and ask for twenty more.",
+          "correct": false,
+          "reason": "Claude tends to follow examples closely, so the set would cluster around those two."
+        },
+        {
+          "text": "State the aim and channels, name one new theme to build on and ask for twenty slogans on it.",
+          "correct": false,
+          "reason": "One theme gives many versions of a single direction, not directions to choose between."
+        },
+        {
+          "text": "State the aim and channels, ask for twenty slogans taken from several distinct angles.",
+          "correct": true,
+          "reason": "The goal and the real limits guide Claude without tying it to one pattern."
+        },
+        {
+          "text": "State the aim and channels, ask for one complete campaign and then refine it in further turns.",
+          "correct": false,
+          "reason": "Refining one early idea narrows the work before any alternatives have been seen."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "prompt-construction-q021",
+      "scenario": "A policy officer pastes an 80-page evaluation report below one question: what does it show about take-up in rural areas? The answers come back general and could apply to any such programme, although the report has several detailed passages on this, spread across chapters. The officer must cite them in a briefing. Which two changes should the officer make?",
+      "select": 2,
+      "options": [
+        {
+          "text": "Put the report first and the question after it, so that the request follows the long material.",
+          "correct": true,
+          "reason": "With long documents, a query placed at the end tends to get better answers."
+        },
+        {
+          "text": "Ask Claude to pull out the passages on rural take-up first, and then to answer from those.",
+          "correct": true,
+          "reason": "Quoting first focuses the answer on the relevant parts and gives text to cite."
+        },
+        {
+          "text": "Repeat the question before the report and between its chapters, so that it stays in view.",
+          "correct": false,
+          "reason": "This breaks up the source without making Claude work from the relevant passages."
+        },
+        {
+          "text": "Give Claude the role of a rural policy expert and ask it to draw on what is typical for such work.",
+          "correct": false,
+          "reason": "Typical findings are what the answers already give, and they cannot be cited from the report."
+        },
+        {
+          "text": "Ask for a summary of every chapter first, and then put the question to those summaries.",
+          "correct": false,
+          "reason": "Summaries of whole chapters can drop the details that have to be cited."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
     }
   ]
 }

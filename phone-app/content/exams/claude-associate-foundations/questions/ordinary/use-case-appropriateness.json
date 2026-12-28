@@ -342,6 +342,123 @@
         }
       ],
       "source": "https://www.anthropic.com/legal/aup"
+    },
+    {
+      "id": "use-case-appropriateness-q015",
+      "scenario": "A tutor at a training provider wants Claude to comment on students' short written answers to a weekly practice quiz. The comments help students revise; no mark is recorded and nothing depends on it. Names are removed, and the students are told the feedback is AI-generated. The tutor skims a few each week. How should this use be classed?",
+      "select": 1,
+      "options": [
+        {
+          "text": "High-risk: a qualified person must review each comment before a student receives it.",
+          "correct": false,
+          "reason": "Nothing here grades for admission, graduation or certification."
+        },
+        {
+          "text": "Appropriate as set up: it is practice feedback that decides nothing about a student.",
+          "correct": true,
+          "reason": "The high-risk education case concerns grading that determines such outcomes."
+        },
+        {
+          "text": "Inappropriate: judging students' work is a decision that AI should not take part in.",
+          "correct": false,
+          "reason": "Practice comments are not a decision about a student."
+        },
+        {
+          "text": "Appropriate only if students can opt for the tutor to write every comment instead.",
+          "correct": false,
+          "reason": "No rule requires this for low-stakes practice feedback that is openly AI-generated."
+        }
+      ],
+      "source": "https://www.anthropic.com/legal/aup"
+    },
+    {
+      "id": "use-case-appropriateness-q016",
+      "scenario": "A tutor at a training provider wants Claude to grade students' short written answers in the final assessment that decides who receives a trade certificate. Names are removed, and the marking guide is detailed. Claude's grades matched the tutor's closely on last year's papers. Students are told how they can appeal. What is the least that the Usage Policy requires before this goes ahead?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Students are told of the AI use, and two qualified people mark each answer without seeing Claude's grade.",
+          "correct": false,
+          "reason": "This is more than the policy asks: it requires qualified review, not two further markers."
+        },
+        {
+          "text": "Students are told of the AI use, and a qualified person meaningfully reviews each fail and borderline grade.",
+          "correct": false,
+          "reason": "A pass also decides a certificate, so clear passes need the review as well."
+        },
+        {
+          "text": "A qualified person meaningfully reviews each grade and can change it first; names are removed, so no notice.",
+          "correct": false,
+          "reason": "Removing names protects data but does not replace telling students that AI was used."
+        },
+        {
+          "text": "A qualified person meaningfully reviews each grade and can change it first, and students are told of AI use.",
+          "correct": true,
+          "reason": "Certificate grading is high-risk: a qualified person must meaningfully review each grade, with power to change it, and students must be told AI was used."
+        }
+      ],
+      "source": "https://www.anthropic.com/legal/aup"
+    },
+    {
+      "id": "use-case-appropriateness-q017",
+      "scenario": "A gym's chat assistant, clearly labelled as AI, handles membership cancellations. The marketing lead asks for it to say that the member's trainer may lose work if they leave, and that today's discount expires at midnight. Neither is true. The lead also wants one genuine offer of a cheaper plan. What should be changed to make this acceptable? (Select two.)",
+      "select": 2,
+      "options": [
+        {
+          "text": "Remove the claims about the trainer and the midnight deadline, which are invented pressure.",
+          "correct": true,
+          "reason": "False statements used to steer a decision are deceptive and manipulative."
+        },
+        {
+          "text": "Keep both messages but show them only to members who have been with the gym over a year.",
+          "correct": false,
+          "reason": "Who sees a false claim does not make it acceptable."
+        },
+        {
+          "text": "Keep the messages and add a line saying that the assistant's statements may contain errors.",
+          "correct": false,
+          "reason": "A disclaimer does not excuse statements known to be untrue."
+        },
+        {
+          "text": "Mention the real cheaper plan once, and complete the cancellation if the member still wants it.",
+          "correct": true,
+          "reason": "An honest offer is fine as long as it does not obstruct the member's choice."
+        },
+        {
+          "text": "Remove the cheaper plan as well, so that the assistant makes no attempt to influence the member.",
+          "correct": false,
+          "reason": "An honest, single offer is ordinary business."
+        }
+      ],
+      "source": "https://www.anthropic.com/legal/aup"
+    },
+    {
+      "id": "use-case-appropriateness-q018",
+      "scenario": "A team uses a Skill from an outside consultancy to format tender documents. A reviewer read and approved it in March and is away until next week. The consultancy has now published a new version with welcome fixes, and a colleague wants to use it for tomorrow's tender. The old version still works, apart from a minor layout flaw. What is the right call?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Have a colleague confirm from the change notes that it only fixes faults, and then install it.",
+          "correct": false,
+          "reason": "Change notes are the publisher's summary, not a reading of what the Skill now contains."
+        },
+        {
+          "text": "Run it on last month's tender, and if the output matches, use it and tell the reviewer next week.",
+          "correct": false,
+          "reason": "Matching output does not show what else the new instructions or scripts may do."
+        },
+        {
+          "text": "Keep the present version for tomorrow, and let the reviewer look at the new one next week.",
+          "correct": true,
+          "reason": "An update is new content to vet, and the old version does the job meanwhile."
+        },
+        {
+          "text": "Use the new version for tomorrow's tender only, and let the reviewer look at it next week.",
+          "correct": false,
+          "reason": "The tender material would still pass through instructions and scripts nobody has reviewed."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise"
     }
   ]
 }

@@ -258,6 +258,90 @@
         }
       ],
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "task-decomposition-and-sequencing-q013",
+      "scenario": "A team leader runs three short prompts to prepare a discussion sheet for their own team: sort last month's suggestions into themes, pick examples for each, then lay out one page. Each step takes seconds and can be rerun. The leader reads the whole page against the suggestions before using it. A colleague urges a review after every step. How should the chain be run?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Stop after the themes to approve them, since both later steps build on that first result.",
+          "correct": false,
+          "reason": "Sensible when later steps are costly, but here rerunning them takes seconds."
+        },
+        {
+          "text": "Run the three steps straight through and review the finished page against the suggestions.",
+          "correct": true,
+          "reason": "Rework is cheap and the full final check catches what an earlier check would."
+        },
+        {
+          "text": "Stop after each step and note what was changed, so that the prompts improve month by month.",
+          "correct": false,
+          "reason": "It adds three reviews to a task whose end result is already checked in full."
+        },
+        {
+          "text": "Merge the three prompts into one request and ask Claude to report on each step as it goes.",
+          "correct": false,
+          "reason": "The chain works and nothing calls for changing it; the question is only where to check."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/building-effective-agents"
+    },
+    {
+      "id": "task-decomposition-and-sequencing-q014",
+      "scenario": "A procurement analyst will have Claude go through sixty supplier contracts, one at a time, over several days. The legal team wants a single table showing, for each contract, who may end or renew it, by what date, and how prices are reviewed. Going back over the contracts would cost another day. What should the analyst settle first?",
+      "select": 1,
+      "options": [
+        {
+          "text": "The layout of the final report, agreed with the legal team, with a section for each clause type.",
+          "correct": false,
+          "reason": "Sections say where findings go, not which details must be taken from every contract."
+        },
+        {
+          "text": "A summary format for each contract, one paragraph per clause type, noting any clause that is missing.",
+          "correct": false,
+          "reason": "Free paragraphs can leave out a date or a party, which would mean reading the contract again."
+        },
+        {
+          "text": "The list of fields to be taken from each contract in turn, and the form each entry takes.",
+          "correct": true,
+          "reason": "The wanted table fixes what each pass must capture, so no contract has to be reread."
+        },
+        {
+          "text": "The order of reading, so that the contracts due for renewal soonest are dealt with first.",
+          "correct": false,
+          "reason": "The order may help with urgency, but it does not prevent a second reading."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "task-decomposition-and-sequencing-q015",
+      "scenario": "A regional manager has a four-step plan with Claude: study customer feedback, choose improvements to evening opening, cost them, then write the proposal. Step one shows that nearly all complaints concern weekend parking, and almost none concern opening hours. The director asked for whatever would most improve customers' experience, left the choice to the manager, and is away until after the deadline. What should happen next?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Rework the later steps around weekend parking, and state in the proposal why the focus changed.",
+          "correct": true,
+          "reason": "The first result overturns the premise of the later steps, and the manager may make that choice."
+        },
+        {
+          "text": "Cost evening opening and weekend parking side by side, so that the director can choose on return.",
+          "correct": false,
+          "reason": "The brief left the choice to the manager, and the feedback already points clearly to one."
+        },
+        {
+          "text": "Finish the steps on evening opening as planned, and propose parking as a second project.",
+          "correct": false,
+          "reason": "It puts the effort and the proposal into what the evidence says matters little."
+        },
+        {
+          "text": "Rerun step one with a request to look more closely for comments about evening opening.",
+          "correct": false,
+          "reason": "Searching for support for the plan does not change what the feedback shows."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/building-effective-agents"
     }
   ]
 }

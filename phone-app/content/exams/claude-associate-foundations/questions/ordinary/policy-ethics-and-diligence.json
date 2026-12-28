@@ -352,6 +352,123 @@
         }
       ],
       "source": "https://academy.claude.com/tutorials/claude-for-nonprofits-data-handling-and-your-ai-use-policy"
+    },
+    {
+      "id": "policy-ethics-and-diligence-q018",
+      "scenario": "A charity's AI policy allows staff to draft newsletters and summarise public reports with the company's Claude account. The account now offers a newer model, under the same plan and data terms. A careful officer asks whether a fresh approval request is needed before using it for next week's newsletter. The policy names tasks and data, not models. What is the best answer?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Yes: a new model may behave differently, so each approved task needs new written approval.",
+          "correct": false,
+          "reason": "The policy approves tasks and data, and neither has changed."
+        },
+        {
+          "text": "No: use it for the approved tasks, and check the draft as you would any other.",
+          "correct": true,
+          "reason": "The approval still covers the work, and ordinary review catches differences in output."
+        },
+        {
+          "text": "Yes: send the policy owner a sample draft from it, and wait for written approval first.",
+          "correct": false,
+          "reason": "The policy asks for no approval of this kind, and the task and data are unchanged."
+        },
+        {
+          "text": "No, but stay on the older model for charity work until colleagues have tried the newer.",
+          "correct": false,
+          "reason": "Nothing requires this, and ordinary checking of the draft already covers the change."
+        }
+      ],
+      "source": "https://academy.claude.com/tutorials/claude-for-nonprofits-data-handling-and-your-ai-use-policy"
+    },
+    {
+      "id": "policy-ethics-and-diligence-q019",
+      "scenario": "A support manager set a target of closing forty enquiries a day with AI-drafted replies, and publishes a daily league table. The policy requires staff to read and correct each draft, and the drafts highlight every date and fee. Audits show wrong dates and fees going out, mostly from the top of the table, although those staff passed the review training and can explain the rule. What should the manager change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Lower the target to thirty a day, and keep the daily table so that progress stays visible.",
+          "correct": false,
+          "reason": "A table that ranks by speed goes on rewarding those who skip the check."
+        },
+        {
+          "text": "Drop the public table, and keep the target of forty as each person's private daily goal.",
+          "correct": false,
+          "reason": "The pressure to close forty remains, and with it the reason to skim drafts."
+        },
+        {
+          "text": "Replace the daily target and table with measures that also count whether replies are right.",
+          "correct": true,
+          "reason": "The pattern points to the incentive: speed is rewarded and checking costs speed."
+        },
+        {
+          "text": "Have each wrong reply found in an audit sent back to its author to correct the same day.",
+          "correct": false,
+          "reason": "This repairs some errors afterwards and leaves the reason for them in place."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    },
+    {
+      "id": "policy-ethics-and-diligence-q020",
+      "scenario": "A manager favours moving the office and asks Claude for an appraisal of both options for trustees, presented as balanced. The prompts asked only for reasons to move, and the draft reads well. The trustees will vote on it and do not know the manager's view. All the figures in it are correct. What should the manager do? (Select two.)",
+      "select": 2,
+      "options": [
+        {
+          "text": "Ask Claude for the strongest case for staying, check it and set it beside the case to move.",
+          "correct": true,
+          "reason": "Correct figures do not make a one-sided selection balanced."
+        },
+        {
+          "text": "Keep the draft and add a note that Claude helped write it, so trustees can judge it.",
+          "correct": false,
+          "reason": "A note about AI does not tell trustees that only one side was sought."
+        },
+        {
+          "text": "Recheck every figure against its source and attach the sources as an annex to the paper.",
+          "correct": false,
+          "reason": "The figures are correct; what is missing is the other side."
+        },
+        {
+          "text": "Tell the trustees in the paper that its author favours moving, so they can weigh it.",
+          "correct": true,
+          "reason": "The vote relies on knowing where the appraisal comes from."
+        },
+        {
+          "text": "Retitle the paper as the case for moving and leave the arguments for staying to others.",
+          "correct": false,
+          "reason": "The trustees asked for an appraisal of both options."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    },
+    {
+      "id": "policy-ethics-and-diligence-q021",
+      "scenario": "A charity's AI policy approves staff pasting anonymised case notes into the company Claude account to draft summaries. A team now wants to connect the case management system itself, so Claude can read records directly. The account plan offers the connector, and the team says the purpose is the same as before. What should happen first?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Confirm with IT that the plan's data terms still exclude training on this material, then connect it.",
+          "correct": false,
+          "reason": "Data terms are one condition; they do not show that named records were approved."
+        },
+        {
+          "text": "Connect it with an instruction to leave names out of all drafts, and tell the policy owner.",
+          "correct": false,
+          "reason": "The names would still reach Claude, which the approval of anonymised notes did not cover."
+        },
+        {
+          "text": "Put the connection to the policy owner, and wait for a clear answer before connecting it.",
+          "correct": true,
+          "reason": "A new route to identifiable data goes beyond what was approved."
+        },
+        {
+          "text": "Connect it read-only for one worker's cases, log each record opened, and tell the policy owner.",
+          "correct": false,
+          "reason": "Narrow and logged access to named records is still a use nobody has approved."
+        }
+      ],
+      "source": "https://academy.claude.com/tutorials/claude-for-nonprofits-data-handling-and-your-ai-use-policy"
     }
   ]
 }

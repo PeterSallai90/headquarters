@@ -169,6 +169,62 @@
         }
       ],
       "source": "https://support.claude.com/en/articles/11473015-retrieval-augmented-generation-rag-for-projects"
+    },
+    {
+      "id": "project-configuration-q009",
+      "scenario": "Two officers share a Project for a grant programme. One agreed with the funder, during a long chat there, which costs count and why. The other officer now starts budget chats in the same Project, and Claude knows nothing of the agreement. More decisions like this will follow during the year. What should the first officer do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Send your colleague a short dated note of the agreed rules, to paste into each new budget chat.",
+          "correct": false,
+          "reason": "It works only while someone remembers to paste it and keeps every copy current."
+        },
+        {
+          "text": "Add a short dated note of the agreed rules to your profile preferences, and extend it as needed.",
+          "correct": false,
+          "reason": "Profile preferences apply to one person's account, not to the colleague's chats."
+        },
+        {
+          "text": "Add a short dated note of the agreed rules to the project's knowledge, and extend it as needed.",
+          "correct": true,
+          "reason": "Knowledge is what both officers' chats draw on; chats in a project do not share context."
+        },
+        {
+          "text": "Ask Claude in that chat for a short dated note of the rules, and name the chat so it is found.",
+          "correct": false,
+          "reason": "The chat stays with its author, so the colleague's chats still start without the rules."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects"
+    },
+    {
+      "id": "project-configuration-q010",
+      "scenario": "A training lead shared a Project with nine colleagues, with edit rights for the lead only. The lead suspects the instructions cause some awkward drafts and wants real examples before changing them, but does not do the colleagues' work and cannot guess what they ask. The colleagues work in their own chats in the Project and are glad to help. How should the lead get the examples?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Try the likeliest requests yourself in the Project, and study the drafts that come back.",
+          "correct": false,
+          "reason": "The lead cannot guess what colleagues ask, so this would not show their problem."
+        },
+        {
+          "text": "Ask an organisation owner to export the colleagues' chats, and pick out the weak drafts.",
+          "correct": false,
+          "reason": "An organisation export reaches far wider than needed when colleagues are glad to help."
+        },
+        {
+          "text": "Add an instruction that Claude records each awkward draft in the knowledge for review.",
+          "correct": false,
+          "reason": "This recovers no past drafts, and chats cannot be relied on to file them for the lead."
+        },
+        {
+          "text": "Ask the colleagues to share a few chats, or to paste the requests and drafts that went wrong.",
+          "correct": true,
+          "reason": "Their chats are private to them, and they are willing to show the examples."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/9519189-manage-project-visibility-and-sharing"
     }
   ]
 }

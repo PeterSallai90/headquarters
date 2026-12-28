@@ -263,6 +263,90 @@
         }
       ],
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "persistent-instruction-design-q014",
+      "scenario": "A tenancy team's Project drafts letters while an officer waits at the screen. Notice periods differ by tenancy type, and officers often forget to say which applies. Claude then picks the commonest type, and two wrong letters nearly went out. An officer can look the type up in seconds. What should the instructions say?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Draft with the commonest type, and say at the top that this was assumed and needs checking.",
+          "correct": false,
+          "reason": "The officer is present; a note under time pressure is easier to miss than a question."
+        },
+        {
+          "text": "Draft one version for each tenancy type, and let the officer delete the ones that do not fit.",
+          "correct": false,
+          "reason": "It adds reading and a chance of keeping the wrong one."
+        },
+        {
+          "text": "If the tenancy type is missing, ask for it before drafting anything that depends on it.",
+          "correct": true,
+          "reason": "The fact changes the letter, and the person who knows it can answer at once."
+        },
+        {
+          "text": "Leave a marked blank wherever the notice period goes, and carry on with the rest of the letter.",
+          "correct": false,
+          "reason": "The type affects more than a blank, and a quick question settles it now."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "persistent-instruction-design-q015",
+      "scenario": "A tenancy team runs a Project step overnight that drafts several hundred renewal letters with nobody watching; officers review them next morning. There are nine tenancy types, each with its own notice period, and some records do not give the type. A letter that is missing altogether could slip past the sending date. What should the instructions say for such records?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Draft with the commonest type, and say at the top that this was assumed and needs checking.",
+          "correct": true,
+          "reason": "Nobody can answer overnight; a marked assumption keeps the letter and directs the review."
+        },
+        {
+          "text": "Draft one version for each tenancy type, and let the officer delete the ones that do not fit.",
+          "correct": false,
+          "reason": "Nine drafts for each affected record multiply the review and invite sending the wrong one."
+        },
+        {
+          "text": "If the tenancy type is missing, ask for it before drafting anything that depends on it.",
+          "correct": false,
+          "reason": "No one is there to answer, so the letters would not exist in the morning."
+        },
+        {
+          "text": "Infer the type from the rent and address where possible, and write the letter as usual.",
+          "correct": false,
+          "reason": "An unmarked guess looks like a checked fact to the reviewer."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "persistent-instruction-design-q016",
+      "scenario": "A gallery's Project has drafted visitor replies well for three months. A new supervisor wants to add twelve rules covering unusual cases, such as a visitor writing in verse or asking about filming a wedding; none has ever arisen. Staff read every reply before sending, and the instructions are a clear half page. What is the best advice?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Add all twelve now, so that replies stay consistent on the day one of these cases arrives.",
+          "correct": false,
+          "reason": "Extra rules are read in every chat and can pull ordinary replies off course."
+        },
+        {
+          "text": "Move the twelve rules into a knowledge file, and tell Claude to consult it before each reply.",
+          "correct": false,
+          "reason": "It relocates rules for problems that do not exist and adds a step to every reply."
+        },
+        {
+          "text": "Leave the instructions as they are, and add a rule when a real reply shows that one is needed.",
+          "correct": true,
+          "reason": "They work, staff see every reply, and no failure calls for a change."
+        },
+        {
+          "text": "Add the two or three likeliest cases now, and keep the others in a note for later review.",
+          "correct": false,
+          "reason": "Even the likeliest has never arisen, and staff would catch a poor reply."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
     }
   ]
 }
