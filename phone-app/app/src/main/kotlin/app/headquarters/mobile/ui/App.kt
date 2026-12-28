@@ -15,6 +15,7 @@ import app.headquarters.mobile.core.AppModel
 import app.headquarters.mobile.core.MessagesModel
 import app.headquarters.mobile.core.Screen
 import app.headquarters.mobile.core.SessionsModel
+import app.headquarters.mobile.core.UpdateModel
 import app.headquarters.mobile.core.WriteModel
 import app.headquarters.mobile.core.exam.ExamModel
 import kotlinx.coroutines.Dispatchers
@@ -31,6 +32,7 @@ fun App(
     sessions: SessionsModel,
     places: Places,
     exam: ExamModel,
+    update: UpdateModel,
 ) {
     // Immediate: a text field must see what was typed without a frame's delay.
     val state by model.state.collectAsState(Dispatchers.Main.immediate)
@@ -48,7 +50,7 @@ fun App(
             when {
                 editor != null -> PcScreen(editor, state.pcs.find { it.id == editor.id }, model)
                 screen == Screen.Exam -> ExamScreen(exam, onBack = messages::back)
-                screen == Screen.Pcs -> PcList(state, model, onBack = messages::back)
+                screen == Screen.Pcs -> PcList(state, model, update, onBack = messages::back)
                 screen == Screen.NewMessage && form != null -> NewMessageScreen(form, write.busy, messages, writes)
                 screen == Screen.Sessions -> SessionsScreen(session, messages, sessions)
                 // Its form follows the choice of the screen at once; until then nothing is shown.
