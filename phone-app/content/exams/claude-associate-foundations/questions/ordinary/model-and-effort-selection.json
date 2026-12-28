@@ -225,6 +225,123 @@
         }
       ],
       "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    },
+    {
+      "id": "model-and-effort-selection-q017",
+      "scenario": "A team tries a newer model on past meeting packs with its old prompt. Figures and points are right, but the replies leave out the list of next steps that the current model added unasked. The team relies on that list, dislikes the uneven style of its old replies and has not yet decided on the switch. What should it do next?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Add two of the current model's replies as examples, then run the packs again.",
+          "correct": false,
+          "reason": "Examples would pull the newer model towards the uneven style as well as the list."
+        },
+        {
+          "text": "Ask for the list of next steps in the prompt, then run the same packs again.",
+          "correct": true,
+          "reason": "The list was never requested, so the prompt should say so before the newer model is judged."
+        },
+        {
+          "text": "Raise the newer model's effort level, then run the same packs through it again.",
+          "correct": false,
+          "reason": "More effort costs time and usage and still does not say that a list is wanted."
+        },
+        {
+          "text": "Run many more past packs with the old prompt, then count how often it is missing.",
+          "correct": false,
+          "reason": "This measures a gap whose cause is already clear."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "model-and-effort-selection-q014",
+      "scenario": "A support team drafts routine replies with a capable model and wants to know whether a faster, cheaper one would do. Most enquiries are simple, a few turn on refund exceptions, and a staff member reads each draft before it is sent. Which TWO pieces of evidence would best support moving?",
+      "select": 2,
+      "options": [
+        {
+          "text": "The faster model passes the team's criteria on a sample that includes refund cases.",
+          "correct": true,
+          "reason": "The test covers the hard cases as well as the common ones."
+        },
+        {
+          "text": "Its drafts have about the same length and tone as the capable model's drafts.",
+          "correct": false,
+          "reason": "Similar style says little about whether the content is right."
+        },
+        {
+          "text": "It handled the first five simple enquiries of a morning trial without a fault.",
+          "correct": false,
+          "reason": "A few easy cases do not show how it copes with exceptions."
+        },
+        {
+          "text": "In a trial period, staff correct its drafts no more often than before.",
+          "correct": true,
+          "reason": "This shows the cost of its slips in the real process."
+        },
+        {
+          "text": "It is the newest of the faster models that the team's plan now offers.",
+          "correct": false,
+          "reason": "Being new is not evidence about this task."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    },
+    {
+      "id": "model-and-effort-selection-q015",
+      "scenario": "A procurement officer is about to try something new: having Claude compare obligations across linked supplier agreements and spot clashes. Nobody knows yet whether AI can do it well enough. There are only a handful of sets to do this quarter, and speed hardly matters. How should she start?",
+      "select": 1,
+      "options": [
+        {
+          "text": "With a mid-range model, moving up or down once she has seen the first set.",
+          "correct": false,
+          "reason": "A weak first result would leave open whether the task or the model was the limit."
+        },
+        {
+          "text": "With a highly capable model, trying a cheaper one once the results pass.",
+          "correct": true,
+          "reason": "The task is complex and untested, so first learn whether it works, then save."
+        },
+        {
+          "text": "With the fastest model, moving up if its answers look weak to her.",
+          "correct": false,
+          "reason": "Missed clashes need not look weak, and speed matters little here."
+        },
+        {
+          "text": "With two fast models on each set, keeping the clashes that both report.",
+          "correct": false,
+          "reason": "Both can miss the same hard clash, and a real one found by only one would be dropped."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
+    },
+    {
+      "id": "model-and-effort-selection-q018",
+      "scenario": "A manager wants one simple rule on model choice for her team. Their work is emails and notes in which any item may turn out easy or tricky, so kinds cannot be listed ahead. Each person knows the matter and reads every draft before using it. Some use the most capable model for everything and run out by midweek. What should the rule be?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Start each job on a faster model, and move up when a draft falls short.",
+          "correct": true,
+          "reason": "Readers who know the matter can see a weak draft, so the stronger model is used only where it is needed."
+        },
+        {
+          "text": "Use a faster model by default, and a capable one for kinds of work she names.",
+          "correct": false,
+          "reason": "This suits work that sorts into kinds, and hers cannot be listed ahead."
+        },
+        {
+          "text": "Use a mid-range model for every job, so that nobody has to choose at all.",
+          "correct": false,
+          "reason": "This may still be more than easy items need and less than tricky ones need."
+        },
+        {
+          "text": "Give each person a weekly share of the capable model to use as they see fit.",
+          "correct": false,
+          "reason": "A cap limits usage but says nothing about which items call for the stronger model."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
     }
   ]
 }

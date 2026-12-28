@@ -169,6 +169,95 @@
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    },
+    {
+      "id": "review-depth-and-escalation-q010",
+      "scenario": "A personnel officer had Claude build a holiday entitlement calculator from this year's policy, which HR has just confirmed. Two hundred staff will use it on their own to plan leave. It gave the right result for her own details. Staff include part-timers and people who joined mid-year. What should happen before she releases it?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Let one team plan with it for a month and collect the results they question.",
+          "correct": false,
+          "reason": "Staff cannot always tell that a result is wrong, and they would be planning on it."
+        },
+        {
+          "text": "Run cases worked out by hand for part-timers, joiners and other unusual staff.",
+          "correct": true,
+          "reason": "Her own case is only one kind, and many people will act on what it shows."
+        },
+        {
+          "text": "Run every member of staff through it and look for results that seem odd.",
+          "correct": false,
+          "reason": "Without worked answers a plausible but wrong figure does not stand out."
+        },
+        {
+          "text": "Ask HR to read through the formulas and say whether they look sensible.",
+          "correct": false,
+          "reason": "Reading formulas is weaker than seeing results for cases with known answers."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    },
+    {
+      "id": "review-depth-and-escalation-q011",
+      "scenario": "A charity's press officer has Claude draft a release announcing a grant. It includes a quotation in the chair's name that Claude wrote, and a grant amount that the officer typed from memory. Journalists may print both as they stand. Which TWO steps must happen before it is sent?",
+      "select": 2,
+      "options": [
+        {
+          "text": "The chair reads the quotation and agrees to those words going out under that name.",
+          "correct": true,
+          "reason": "Words put in a person's name need that person's agreement."
+        },
+        {
+          "text": "A second Claude chat reads the release and marks claims that sound doubtful.",
+          "correct": false,
+          "reason": "It has neither the award letter nor the chair's view."
+        },
+        {
+          "text": "The amount is compared with the award letter from the funder.",
+          "correct": true,
+          "reason": "A figure from memory is unverified until set against the record."
+        },
+        {
+          "text": "A colleague who knows the local press checks the headline and the length.",
+          "correct": false,
+          "reason": "This helps coverage but leaves both risky items unchecked."
+        },
+        {
+          "text": "A closing line tells readers that AI helped to draft the announcement.",
+          "correct": false,
+          "reason": "Disclosure does not make the quotation agreed or the amount right."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    },
+    {
+      "id": "review-depth-and-escalation-q014",
+      "scenario": "A project officer has Claude draft a two-page options paper that her manager wants by noon, to comment on the argument before anything is decided or passed on. The whole case turns on last quarter's visitor count. Claude used a number from an old email, and the colleague who holds the current records is away until tomorrow. What should the officer do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Hold the paper until the colleague is back, so that every number in it is checked.",
+          "correct": false,
+          "reason": "Noon is when comments are wanted, and nothing is decided from this draft."
+        },
+        {
+          "text": "Send the paper by noon with the figure marked unconfirmed and a note on checking it.",
+          "correct": true,
+          "reason": "The manager can judge the argument now, and knows the number still has to be checked."
+        },
+        {
+          "text": "Send the paper by noon without the figure, and add it after checking it tomorrow.",
+          "correct": false,
+          "reason": "The case turns on the count, so the manager could not judge the argument without it."
+        },
+        {
+          "text": "Send the paper by noon with the figure as it stands, and check it before it goes on.",
+          "correct": false,
+          "reason": "The manager would take an old number for a current one and build comments on it."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
     }
   ]
 }

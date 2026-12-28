@@ -230,6 +230,123 @@
         }
       ],
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "prompt-construction-q017",
+      "scenario": "An office manager must hand a new starter a first-month checklist this afternoon. The one she wrote last year ran to four pages, and the person gave up on it. She has a few minutes to read a draft and no time to cut it down, and Claude knows nothing about the office beyond what she types. What should her request say?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Say what the job involves, and ask for short items, grouped week by week.",
+          "correct": false,
+          "reason": "Short items can still be a great many, so the list may again be too long to use."
+        },
+        {
+          "text": "Say what the job involves, that you will do the cutting, and ask for all that could belong.",
+          "correct": false,
+          "reason": "A wide draft needs time to prune it, which she does not have."
+        },
+        {
+          "text": "Paste last year's list, and ask what should be added to it for this new starter.",
+          "correct": false,
+          "reason": "The old list was already too long, and adding to it makes that worse."
+        },
+        {
+          "text": "Say what the job involves, that it must fit one page, and ask for what matters.",
+          "correct": true,
+          "reason": "Claude gets the job to choose from and a limit, so the draft needs no cutting."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "prompt-construction-q016",
+      "scenario": "A community centre coordinator must send the printer an autumn open day flyer today, to be printed and handed out from tomorrow with no later changes. The date is fixed. The speaker and the room will not be confirmed until next week, and the talk is the main reason people come. What should she ask Claude to write for those two details?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Clearly marked blanks for the speaker and the room, to be filled in next week.",
+          "correct": false,
+          "reason": "Blanks suit a draft that will still be edited, but this one is printed as it stands."
+        },
+        {
+          "text": "A line saying that both will be announced, and telling readers where to look.",
+          "correct": true,
+          "reason": "Readers learn that a talk is coming and where to find the rest, and nothing unconfirmed is printed."
+        },
+        {
+          "text": "A likely speaker and room, each followed by the words \"still to be confirmed\".",
+          "correct": false,
+          "reason": "A believable name in print can be taken as settled even with that note beside it."
+        },
+        {
+          "text": "A flyer about the open day as a whole, with no mention of the talk or a room.",
+          "correct": false,
+          "reason": "This leaves out the main reason people come."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    },
+    {
+      "id": "prompt-construction-q013",
+      "scenario": "A call centre team leader asks Claude for interview questions for a new hire. The last two people hired left within weeks because they could not cope with angry callers, and each panel interview lasts thirty minutes. Claude knows neither fact. She wants a usable first draft. Which TWO things will do most for it?",
+      "select": 2,
+      "options": [
+        {
+          "text": "What went wrong with the last hires, and the moments the new person must handle.",
+          "correct": true,
+          "reason": "This tells Claude what the questions have to find out, which it cannot guess."
+        },
+        {
+          "text": "A role for Claude as a seasoned recruiter who has run many call centre panels.",
+          "correct": false,
+          "reason": "A role shapes the angle and tone but says nothing about why these hires failed."
+        },
+        {
+          "text": "That the panel has thirty minutes and needs to score the answers it hears.",
+          "correct": true,
+          "reason": "This fixes how many questions fit and what each must give the panel."
+        },
+        {
+          "text": "The company's history and value statement, so that the questions match its culture.",
+          "correct": false,
+          "reason": "Useful background for some drafts, but it does not touch the problem she described."
+        },
+        {
+          "text": "Ten interview questions from a careers website, as examples to build on.",
+          "correct": false,
+          "reason": "General samples pull the draft towards general questions."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "prompt-construction-q015",
+      "scenario": "A site coordinator asks Claude for a second message to tenants about lift repairs. A first notice last week gave the reason, the dates, the access help on offer and a contact number. Since then the finishing date and the access help have changed. Tenants need to know which parts still stand, without rereading it all. Claude knows nothing about the first notice. What should she ask?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Attach the notice tenants got, give the new details, and ask for a reissue with changes in bold.",
+          "correct": false,
+          "reason": "This suits people who missed the notice, but it asks these tenants to read it all again."
+        },
+        {
+          "text": "Attach the notice tenants got, give the new details, and ask for a note on what changed and stands.",
+          "correct": true,
+          "reason": "Claude can only tell what has changed and what still stands if it sees what tenants were told."
+        },
+        {
+          "text": "Give the new date and new access help, and ask for a short note with just those two.",
+          "correct": false,
+          "reason": "Without the first notice Claude cannot say which other points still stand."
+        },
+        {
+          "text": "Give the new details and ask for a notice that makes sense without the first one.",
+          "correct": false,
+          "reason": "This suits new readers and repeats in full what these tenants already have."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
     }
   ]
 }

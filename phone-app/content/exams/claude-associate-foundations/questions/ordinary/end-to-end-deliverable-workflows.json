@@ -174,6 +174,90 @@
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    },
+    {
+      "id": "end-to-end-deliverable-workflows-q010",
+      "scenario": "A regional planner's proposal for a new depot goes to the board tomorrow. It compares three sites and recommends one, which beat the runner-up only narrowly. This morning Finance lowered the assumed yearly rent for the runner-up. Cost tables, payback periods, ranking and recommendation were all worked out from the rents, and she has spreadsheet and draft in one chat. What should she ask Claude to do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Rework that site's cost table and payback period, and update each sentence in the text that quotes either of them.",
+          "correct": false,
+          "reason": "This treats the change as local, although the ranking and recommendation rest on these figures."
+        },
+        {
+          "text": "Rework that site's figures, then test the ranking and recommendation against them and redraft what changes.",
+          "correct": true,
+          "reason": "With a narrow lead, a lower rent may change which site comes first, and every later part follows from that."
+        },
+        {
+          "text": "Rebuild the figures for all three sites from the source files, so that the whole comparison rests on a fresh basis.",
+          "correct": false,
+          "reason": "Only one rent changed, so rebuilding the other two adds work and risk the day before."
+        },
+        {
+          "text": "Set out the new rent and its likely effect in a covering note, so that the board can weigh it against the ranking.",
+          "correct": false,
+          "reason": "The board would receive a ranking that she knows may be wrong, and would have to redo it."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    },
+    {
+      "id": "end-to-end-deliverable-workflows-q011",
+      "scenario": "A regional planner's proposal for a new depot goes to the board tomorrow. It recommends one of three sites; the third is last by a wide margin on cost and payback. This morning Finance raised the assumed yearly rent for that third site. Each site's figures are worked out from its own rent alone, and nothing else has changed. She has spreadsheet and draft in one chat. What should she ask Claude to do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Update that site's figures and the lines that quote them, and leave the ranking as it stands.",
+          "correct": true,
+          "reason": "A higher rent can only push the last site further down, so nothing else depends on the change."
+        },
+        {
+          "text": "Redo the comparison of the three sites from the new figures and draft the recommendation again.",
+          "correct": false,
+          "reason": "The last site has only become dearer, so the comparison cannot come out differently."
+        },
+        {
+          "text": "Keep the reviewed tables and add a footnote giving the new rent and saying the choice holds.",
+          "correct": false,
+          "reason": "The tables would still show a figure she knows is wrong, although correcting it is easy."
+        },
+        {
+          "text": "Rebuild all three sites' figures from the source files and then compare them with the draft.",
+          "correct": false,
+          "reason": "The other two sites have not changed, so this adds work the day before."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
+    },
+    {
+      "id": "end-to-end-deliverable-workflows-q013",
+      "scenario": "A board approved a site strategy yesterday, after changing two of its options and several figures in the meeting. The planner has entered the changes in the final document and saved it on her computer. Now staff need a two-page version by Friday. Her long chat with Claude holds the research, earlier drafts and the discarded options, and she would like to work quickly. How should she produce the staff version?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Ask in the long chat for a staff version, since Claude already knows the reasoning behind each choice.",
+          "correct": false,
+          "reason": "That chat also holds superseded figures and dropped options, which can find their way into the summary."
+        },
+        {
+          "text": "Take the summary at the front of the board paper, remove the confidential points and send that.",
+          "correct": false,
+          "reason": "It was written before the meeting changed the options and figures, and for a different reader."
+        },
+        {
+          "text": "Give Claude the research findings and the minutes of the meeting, and ask for a summary for staff.",
+          "correct": false,
+          "reason": "It would have to reassemble the strategy, although an approved text of it already exists."
+        },
+        {
+          "text": "Attach the approved document and ask for two pages for staff drawn from that text alone.",
+          "correct": true,
+          "reason": "The approved text is the source that holds what was decided, and the earlier material is kept out."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
     }
   ]
 }

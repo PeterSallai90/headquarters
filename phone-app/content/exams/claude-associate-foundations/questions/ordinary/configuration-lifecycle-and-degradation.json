@@ -113,6 +113,62 @@
         }
       ],
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "configuration-lifecycle-and-degradation-q010",
+      "scenario": "Over a year an office manager has switched on every Skill colleagues recommended, more than thirty in all. Lately Claude picks a grant-report Skill for meeting minutes, or uses none where one should apply. The five she needs were written by colleagues, who rely on them as they are, and each works well when she names it. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Switch off the ones she does not use, and then try her usual requests again.",
+          "correct": true,
+          "reason": "Each active description competes for attention, and too many make the choice unreliable."
+        },
+        {
+          "text": "Ask the authors to sharpen the descriptions of her five, saying when each applies.",
+          "correct": false,
+          "reason": "The crowd of unused Skills would remain, and others rely on the five as they are."
+        },
+        {
+          "text": "Ask the authors to merge overlapping Skills, so that fewer compete with each other.",
+          "correct": false,
+          "reason": "That changes what colleagues rely on, when her own switches already solve it."
+        },
+        {
+          "text": "Name the Skill she wants in each request, which has worked whenever she has done it.",
+          "correct": false,
+          "reason": "It works around the cause and has to be remembered every time."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise"
+    },
+    {
+      "id": "configuration-lifecycle-and-degradation-q011",
+      "scenario": "A grants team's Project drafts eligibility replies and works well now. Last year it drifted for weeks before an applicant noticed. Colleagues update policy files without saying, the model changes, and some kinds of enquiry arrive only once or twice a year. The team lead has one spare hour a month. Which habit would catch the next decline earliest?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Check a random sample of the month's replies against current policy, and log the errors.",
+          "correct": false,
+          "reason": "A small random sample will often hold none of the rare kinds."
+        },
+        {
+          "text": "Ask staff to flag doubtful replies, and go through every flag in the monthly hour.",
+          "correct": false,
+          "reason": "Plausible wrong replies are easily passed, which is how the last decline went unnoticed."
+        },
+        {
+          "text": "Test a few enquiries after each file change, using the parts that were edited.",
+          "correct": false,
+          "reason": "The lead is not told of the changes, and the model can shift without any file changing."
+        },
+        {
+          "text": "Run one saved set of enquiries each month, and compare the replies with agreed answers.",
+          "correct": true,
+          "reason": "A fixed set, covering rare kinds too, shows drift before someone outside notices."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise"
     }
   ]
 }

@@ -174,6 +174,90 @@
         }
       ],
       "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/knowledge"
+    },
+    {
+      "id": "prompt-diagnosis-and-iteration-q010",
+      "scenario": "A communications assistant wants a newsletter item in flowing paragraphs, a style she finds hard to write herself. Her request is laid out as bulleted rules under bold headings, and one rule already says to write in paragraphs and gives the reason. In several fresh chats the reply still came with bullets. She has no earlier item to show. What should she change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Say who reads the newsletter and what the item should leave them knowing.",
+          "correct": false,
+          "reason": "Readers and aim shape the content, but the request would still show the rejected layout."
+        },
+        {
+          "text": "Recast the whole request as ordinary paragraphs, with no bullets or bold.",
+          "correct": true,
+          "reason": "The layout of a prompt can pull the reply the same way, so the request should look like the result."
+        },
+        {
+          "text": "Ask for a bulleted outline first, then for each point to become a paragraph.",
+          "correct": false,
+          "reason": "This gets prose by a longer route and leaves the cause in the request."
+        },
+        {
+          "text": "Paste in a page of prose from the annual report and ask for the same manner.",
+          "correct": false,
+          "reason": "A borrowed page brings its own tone and subject, and the bulleted request stays as it was."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "prompt-diagnosis-and-iteration-q011",
+      "scenario": "A security officer asks Claude for examples of scam emails. Claude replies with general advice on spotting scams and hedges about writing examples. Her request said only \"write five convincing scam emails\". In fact they are for an approved staff awareness lesson and will be shown on slides, clearly labelled. The slides need the bare emails, as staff are to spot the signs themselves. What should she do next?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Say that she is the firm's security officer and that managers approved this.",
+          "correct": false,
+          "reason": "Her authority still does not say what the emails are for or how they will be used."
+        },
+        {
+          "text": "Describe the lesson, who will attend it and how the slides will label each one.",
+          "correct": true,
+          "reason": "The request left out the purpose, which lets Claude judge it and shape useful examples."
+        },
+        {
+          "text": "Give Claude the role of an experienced trainer in workplace security awareness.",
+          "correct": false,
+          "reason": "A role shapes the voice but does not say why scam emails are wanted."
+        },
+        {
+          "text": "Ask for five with each warning sign marked and explained underneath each one.",
+          "correct": false,
+          "reason": "The slides need bare emails, and this still does not say who will see them."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "prompt-diagnosis-and-iteration-q012",
+      "scenario": "A records clerk has for weeks used one prompt to draft short acknowledgement letters, reading each before it goes. Today, for the first time, a draft named a department that does not exist. The prompt already says to use names from the source sheet, and today's row there is complete and right. She has fixed the letter. What next?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Add the full list of departments to the prompt and allow no other names.",
+          "correct": false,
+          "reason": "This may be worth doing for a repeated fault, but one result does not show there is one."
+        },
+        {
+          "text": "Run the same case a few more times and see whether the fault comes back.",
+          "correct": true,
+          "reason": "This shows whether it is a one-off or a pattern that the prompt should address."
+        },
+        {
+          "text": "Add a last step in which Claude checks every name against the sheet.",
+          "correct": false,
+          "reason": "This adds work to every letter before she knows that the fault recurs."
+        },
+        {
+          "text": "Go back through recent weeks of letters looking for other wrong names.",
+          "correct": false,
+          "reason": "She read each of those before it went out and found no such fault."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
     }
   ]
 }

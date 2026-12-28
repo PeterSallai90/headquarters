@@ -174,6 +174,95 @@
         }
       ],
       "source": "https://www.anthropic.com/research/building-effective-agents"
+    },
+    {
+      "id": "repeatable-workflow-design-q009",
+      "scenario": "An operations officer wants to set up a monthly stock report that Claude helps produce. Every month the work is the same: clean the export, work out turnover by category, compare with last month and write a one-page summary, in that order. Mistakes made early have spoiled the summary before. Which design suits this work?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Put all four steps into one detailed request, and check the finished summary.",
+          "correct": false,
+          "reason": "An early mistake would be carried into the summary before anyone looks at it."
+        },
+        {
+          "text": "Let Claude plan the steps from each month's export, and approve the plan first.",
+          "correct": false,
+          "reason": "The path is already known and the same, so planning it afresh only adds variation."
+        },
+        {
+          "text": "Run the four steps one by one, looking over each result before the next begins.",
+          "correct": true,
+          "reason": "The subtasks are known and fixed, so a set sequence is predictable and catches early errors."
+        },
+        {
+          "text": "Run all four steps, then have a second run review the summary against the export.",
+          "correct": false,
+          "reason": "The review comes after an early error has already shaped every later step."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/building-effective-agents"
+    },
+    {
+      "id": "repeatable-workflow-design-q010",
+      "scenario": "An operations officer wants Claude's help in tracing why particular stock counts do not match the books. Each case runs differently: one needs delivery notes, another transfer logs or returns, and what to open next depends on what the last record showed. The records are all read-only, and she reviews the finding. Which design suits this work?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Sort cases into three common types, and run a fixed set of records for each type.",
+          "correct": false,
+          "reason": "Even within one type, what to open next depends on what the last record showed."
+        },
+        {
+          "text": "Set the aim, sources and a stopping point, and let Claude pick each next record.",
+          "correct": true,
+          "reason": "The steps cannot be predicted, and read-only access with her review keeps the freedom contained."
+        },
+        {
+          "text": "Have Claude write a full search plan for each case, and follow it once approved.",
+          "correct": false,
+          "reason": "A plan made before any record is read cannot know where the trail will lead."
+        },
+        {
+          "text": "Open notes, transfer logs and returns for every case, then have Claude explain the gap.",
+          "correct": false,
+          "reason": "A fixed sweep opens records that do not matter and stops where a case needs to go further."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/building-effective-agents"
+    },
+    {
+      "id": "repeatable-workflow-design-q011",
+      "scenario": "A shared Skill drafts replies to guest reviews for a small hotel chain. It gives one fixed sentence for each paragraph. Reviews vary widely, several good ways of answering exist, and managers say the replies sound stiff and often miss what the guest wrote. Each reply is read by a manager before posting. Which two changes to the Skill fit best?",
+      "select": 2,
+      "options": [
+        {
+          "text": "Add a fixed sentence for each further kind of complaint, so that every review finds matching wording.",
+          "correct": false,
+          "reason": "More fixed text cannot cover all cases and keeps the replies stiff."
+        },
+        {
+          "text": "Turn the Skill into a script that picks sentences by keywords, so that results are predictable.",
+          "correct": false,
+          "reason": "Scripts suit fragile operations where an exact sequence matters, not varied letters."
+        },
+        {
+          "text": "Add a few different examples of good replies to different kinds of review.",
+          "correct": true,
+          "reason": "Varied examples show the wanted quality without tying Claude to one wording."
+        },
+        {
+          "text": "Require the reply to repeat the guest's main sentence before the standard text, to show it was read.",
+          "correct": false,
+          "reason": "Quoting back does not make the fixed text answer the point."
+        },
+        {
+          "text": "Replace the fixed sentences with the aims, tone and limits of a good reply.",
+          "correct": true,
+          "reason": "Where many approaches work and context decides, looser guidance fits."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices"
     }
   ]
 }

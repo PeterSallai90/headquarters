@@ -174,6 +174,90 @@
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-delegation"
+    },
+    {
+      "id": "task-decomposition-and-sequencing-q011",
+      "scenario": "A community officer is preparing a street festival pack with Claude: programme, volunteer rota, budget and stall plan. The council will say in ten days whether the street is closed, and only the stall plan changes with the answer. The pack is due in three weeks, and volunteers must be asked this week. How should she order the work?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Wait for the council's answer, then build all four parts on firm ground.",
+          "correct": false,
+          "reason": "This suits a pack where everything hangs on the answer, but here it would hold back the rota for nothing."
+        },
+        {
+          "text": "Build the three parts that hold either way now, and the stall plan later.",
+          "correct": true,
+          "reason": "Only one part depends on the answer, so the rest can go ahead and the volunteers can be asked in time."
+        },
+        {
+          "text": "Draft all four now for a closed street, and mark what to revise if refused.",
+          "correct": false,
+          "reason": "This builds a stall plan on a guess that is settled well before the pack is due."
+        },
+        {
+          "text": "Draft two full packs, one for each answer, and keep the one that applies.",
+          "correct": false,
+          "reason": "Three of the four parts would be the same, so the second pack is wasted work."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/building-effective-agents"
+    },
+    {
+      "id": "task-decomposition-and-sequencing-q009",
+      "scenario": "A researcher has twelve long interview transcripts and wants themes, each with a count and a supporting quote. One request with all twelve, numbered and tagged, asked for quotes first and put the question last, yet the themes came mostly from a few interviews. Accuracy matters more to her than speed. What should she change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Agree a list of themes from the three richest interviews, then count them in all twelve.",
+          "correct": false,
+          "reason": "Themes found only in the other nine would never make the list."
+        },
+        {
+          "text": "Note the themes and quotes of each transcript on its own, then combine the twelve notes.",
+          "correct": true,
+          "reason": "Each interview gets full attention, and the counts rest on a record for every one."
+        },
+        {
+          "text": "Ask for a first set of themes, then ask which interviews it drew on least and revise.",
+          "correct": false,
+          "reason": "The revision is still one crowded pass, and Claude's own account of its use is not a record."
+        },
+        {
+          "text": "Split the request in two, first quotes from all twelve, then themes built from the quotes.",
+          "correct": false,
+          "reason": "The first step still reads all twelve at once, which is where interviews were passed over."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/building-effective-agents"
+    },
+    {
+      "id": "task-decomposition-and-sequencing-q012",
+      "scenario": "A tender officer runs three prompts in turn: one pulls figures from each bid, one compares them and one writes the recommendation. Today it calls a bidder the cheapest who is not. She has read the saved outputs: the figures match the bids, and the comparison opens with a correct price ranking. What should she do next?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Add a fourth step that checks the recommendation's claims against the comparison.",
+          "correct": false,
+          "reason": "A check may catch the error, but the step that makes it would stay as it is."
+        },
+        {
+          "text": "Revise the third prompt, then rerun only that step on the saved comparison.",
+          "correct": true,
+          "reason": "The fault first appears there, and the saved input lets her test the repair on the same case."
+        },
+        {
+          "text": "Revise the second prompt so that it states the cheapest bidder in a sentence too.",
+          "correct": false,
+          "reason": "The second step already gives the ranking correctly and at the top."
+        },
+        {
+          "text": "Run the whole chain again from the bids and see whether the claim comes back.",
+          "correct": false,
+          "reason": "The first two outputs are right, so rerunning them tells her nothing about the third."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
     }
   ]
 }

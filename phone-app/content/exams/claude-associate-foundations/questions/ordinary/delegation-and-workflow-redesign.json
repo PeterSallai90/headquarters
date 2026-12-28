@@ -230,6 +230,123 @@
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-delegation"
+    },
+    {
+      "id": "delegation-and-workflow-redesign-q011",
+      "scenario": "A purchasing team wants Claude to draft purchase requests faster. Writing one takes about fifteen minutes; it then waits four days, on average, for one director who signs every request, pens included. She reads each in under a minute, is on site one day a week, and nobody else holds her level of authority, though team leads run budgets. Requesters complain about slow orders. What should the manager change first?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Have Claude draft each request from a short form, so that it reaches the director complete and clear.",
+          "correct": false,
+          "reason": "This saves minutes of writing on a process that loses days."
+        },
+        {
+          "text": "Have Claude put a short summary on each waiting request, so that the director can sign them in one sitting.",
+          "correct": false,
+          "reason": "She already reads each quickly; the requests wait because she is away."
+        },
+        {
+          "text": "Agree with the director a limit below which team leads sign, so that only larger requests reach her.",
+          "correct": true,
+          "reason": "The time goes in waiting for one person, and most small requests need not wait for her."
+        },
+        {
+          "text": "Have Claude send the director a daily list of open requests, ordered by how urgent each one has become.",
+          "correct": false,
+          "reason": "A reminder does not make her present on more days, so the queue remains."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/workflow-augmentation"
+    },
+    {
+      "id": "delegation-and-workflow-redesign-q012",
+      "scenario": "A clerk has routed invoices to budget holders for nine years and will stay in the team. The written rule routes by department code, but she sends some suppliers elsewhere for reasons written nowhere, some only at year end. Budgets were reorganised this spring, so older routing no longer shows where things go. Her manager wants to hand routing to Claude next quarter. What should the manager do first?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Run Claude beside her on next month's invoices, and correct it wherever the two differ.",
+          "correct": false,
+          "reason": "One month would miss the exceptions that arise only at other times, such as year end."
+        },
+        {
+          "text": "Go through the suppliers she treats differently with her, and write down when and why.",
+          "correct": true,
+          "reason": "The goal and the real work must be understood before handover, and these rules exist only in her practice."
+        },
+        {
+          "text": "Give Claude last year's routed invoices as examples, so that it can pick up the exceptions.",
+          "correct": false,
+          "reason": "Since the reorganisation, last year's routing points to budgets that no longer apply."
+        },
+        {
+          "text": "Ask each budget holder to list their suppliers, and give Claude the lists with the rule.",
+          "correct": false,
+          "reason": "Budget holders see what reaches them, not why she sends it there or what she holds back."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-delegation"
+    },
+    {
+      "id": "delegation-and-workflow-redesign-q013",
+      "scenario": "For two months a translator has let Claude draft short legal notices, four or five sentences each, into her mother tongue. Her instructions already hold her glossary and past translations. Correcting a draft until she can sign it still takes longer than translating from the start, and the times have not moved for six weeks. Her longer marketing texts go much faster with Claude. What is sensible?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Translate the notices herself from now on, and keep Claude for the marketing texts.",
+          "correct": true,
+          "reason": "Delegation is decided task by task, and for the notices it costs more time than it gives."
+        },
+        {
+          "text": "Keep Claude on the notices, and have it draft them one sentence at a time for review.",
+          "correct": false,
+          "reason": "The texts are already very short, and correcting sentence by sentence does not remove the faults."
+        },
+        {
+          "text": "Keep Claude on the notices for two more months, and time them again before deciding.",
+          "correct": false,
+          "reason": "The times have been stable for six weeks, so she already has her answer."
+        },
+        {
+          "text": "Keep Claude on the notices, and add more of her past translations to the instructions.",
+          "correct": false,
+          "reason": "Examples are already there, and the times have stopped improving."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-delegation"
+    },
+    {
+      "id": "delegation-and-workflow-redesign-q014",
+      "scenario": "A sales team has had Claude build the monthly demand forecast for a year, and it has been reasonably accurate. When a director asked why next month's figure jumped, nobody could say how it is calculated, and the one person who used to do it by hand has left. The team wants to keep saving time. Which two steps fit best?",
+      "select": 2,
+      "options": [
+        {
+          "text": "Return to building the forecast by hand every month, so that the team again understands every number in it.",
+          "correct": false,
+          "reason": "That gives up the saving, although understanding can be rebuilt without it."
+        },
+        {
+          "text": "Have a named team member learn the method well enough to explain and challenge each month's figure.",
+          "correct": true,
+          "reason": "Delegation needs knowledge of the field, and the team has lost it for a figure it answers for."
+        },
+        {
+          "text": "Ask Claude to add a confident one-line explanation to each forecast that staff can repeat to the director.",
+          "correct": false,
+          "reason": "A repeated line is not understanding, and nobody could tell whether it is right."
+        },
+        {
+          "text": "Write down the data used, the assumptions and the steps, and keep this with each forecast.",
+          "correct": true,
+          "reason": "The result can then be explained and redone, with or without the same people."
+        },
+        {
+          "text": "Run the forecast twice in separate chats each month and report it only when both figures agree.",
+          "correct": false,
+          "reason": "Agreement does not tell anyone why the figure moved."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-delegation"
     }
   ]
 }

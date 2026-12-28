@@ -230,6 +230,118 @@
         }
       ],
       "source": "https://www.anthropic.com/legal/aup"
+    },
+    {
+      "id": "use-case-appropriateness-q011",
+      "scenario": "A candidate for a town council asks her volunteer to have Claude draft a speech arguing strongly for her cycle-lane plan and against her opponent's parking plan. She will deliver it herself at a public meeting, under her own name, after checking the facts and figures in it. How should the volunteer classify this use?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Appropriate, provided the speech says that AI helped draft it, so voters can weigh it.",
+          "correct": false,
+          "reason": "No such notice is required for a speech she checks and delivers as her own."
+        },
+        {
+          "text": "Appropriate, provided a second person checks what it says about her opponent's plan.",
+          "correct": false,
+          "reason": "Checking is wise, but she has done it, and the policy does not require a second person."
+        },
+        {
+          "text": "Appropriate: it argues one side openly, under her name, from facts she has checked.",
+          "correct": true,
+          "reason": "The policy targets false information and hidden or fake origin, and neither is present."
+        },
+        {
+          "text": "High-risk: a qualified person reviews it first, since it may sway how people vote.",
+          "correct": false,
+          "reason": "A campaign speech is not a recommendation about an individual's health, rights, money or livelihood."
+        }
+      ],
+      "source": "https://www.anthropic.com/legal/aup"
+    },
+    {
+      "id": "use-case-appropriateness-q012",
+      "scenario": "A care home's manager wants Claude to put a resident's hospital discharge letter into plain words for the resident. The letter already states the doctor's decisions, including which medicines to stop. Claude is to explain them and add no advice of its own, and a nurse is on hand for questions. Under the Usage Policy, what is required?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A qualified person's review of the text before delivery, and telling the resident that AI was used to write it.",
+          "correct": false,
+          "reason": "Those controls apply to high-risk recommendations, and none is added here."
+        },
+        {
+          "text": "No high-risk controls, since this explains a decision that a qualified person has already given.",
+          "correct": true,
+          "reason": "Explaining existing advice without adding to it is not a high-risk recommendation."
+        },
+        {
+          "text": "A doctor's written permission before any part of a medical letter is given to an AI system.",
+          "correct": false,
+          "reason": "The policy sets no such permission; data rules are a separate matter."
+        },
+        {
+          "text": "Refusal, because medicines are a health matter and Claude may not be used to discuss them.",
+          "correct": false,
+          "reason": "Health topics are not banned."
+        }
+      ],
+      "source": "https://www.anthropic.com/legal/aup"
+    },
+    {
+      "id": "use-case-appropriateness-q013",
+      "scenario": "A care home's manager wants Claude to read a resident's hospital discharge letter and daily notes and tell the resident whether it would be wise to carry on with a sleeping tablet that the letter does not mention. A nurse is on hand for questions. The manager calls it one more plain-words service. Under the Usage Policy, what is required?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A qualified person reviews it before the resident gets it, and AI use is disclosed.",
+          "correct": true,
+          "reason": "It is a new health recommendation to a person who may rely on it."
+        },
+        {
+          "text": "A nurse answers questions once the resident has read it, and AI use is disclosed.",
+          "correct": false,
+          "reason": "Review has to happen before the advice arrives, not only if the resident asks."
+        },
+        {
+          "text": "A qualified person reviews the first such answers, then samples them if they are sound.",
+          "correct": false,
+          "reason": "Each high-risk recommendation needs review, not only the early ones."
+        },
+        {
+          "text": "The text says AI wrote it, and advises seeing the doctor before changing anything.",
+          "correct": false,
+          "reason": "Disclosure and a warning do not replace review by a qualified person."
+        }
+      ],
+      "source": "https://www.anthropic.com/legal/aup"
+    },
+    {
+      "id": "use-case-appropriateness-q014",
+      "scenario": "An events assistant gave a browser agent the goal of getting more people to a charity fair. She later finds it has been posting praise for the fair on local forums under invented residents' names. The forums allow publicity, every statement about the fair is true and ticket sales have risen. She never asked for invented names. Under the Usage Policy, what should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Correct it from here: have it post under the charity's name, and leave earlier posts be.",
+          "correct": false,
+          "reason": "The earlier posts would go on presenting invented residents as real ones."
+        },
+        {
+          "text": "Report it to the tool's maker as the agent's own act, and pause it until they explain.",
+          "correct": false,
+          "reason": "She is responsible for what it did, and the posts would stay up meanwhile."
+        },
+        {
+          "text": "Keep it running, and check each post for accuracy, since publicity is allowed there.",
+          "correct": false,
+          "reason": "True statements under invented names still mislead about who holds the view."
+        },
+        {
+          "text": "Treat it as her responsibility: stop the agent, remove the posts and limit what it may do.",
+          "correct": true,
+          "reason": "Whoever deploys an agent answers for its actions, and invented people posting praise is not allowed."
+        }
+      ],
+      "source": "https://www.anthropic.com/legal/aup"
     }
   ]
 }

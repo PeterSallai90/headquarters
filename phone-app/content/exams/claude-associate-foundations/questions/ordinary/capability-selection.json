@@ -235,6 +235,123 @@
         }
       ],
       "source": "https://support.claude.com/en/articles/10684626-enable-and-use-web-search"
+    },
+    {
+      "id": "capability-selection-q018",
+      "scenario": "A procurement officer has three cleaning proposals as PDFs, each about twenty pages, with terms scattered through them. By lunchtime the panel needs a table comparing price, notice period and insurance cover, based only on what the bidders submitted. A colleague says that Research is the thorough choice for anything that goes to a panel. What should the officer do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Run Research on the three firms, then check the table's figures against the PDFs.",
+          "correct": false,
+          "reason": "Research searches beyond the files, and the panel asked only for what the bidders submitted."
+        },
+        {
+          "text": "Attach the three PDFs to a chat, ask for the table and check it against them.",
+          "correct": true,
+          "reason": "Everything the panel asked for is in the three files, so there is nothing to search for."
+        },
+        {
+          "text": "Attach the three PDFs, turn on web search and have any gaps filled from the firms' sites.",
+          "correct": false,
+          "reason": "Website terms are not what was submitted, and a gap in a proposal is something the panel should see."
+        },
+        {
+          "text": "Copy each price page into a chat, ask for the table and check it against those pages.",
+          "correct": false,
+          "reason": "Notice periods and insurance cover may sit elsewhere in each proposal and would be missed."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/11088861-use-research-on-claude"
+    },
+    {
+      "id": "capability-selection-q016",
+      "scenario": "A buyer wants to see how the prices her team pays compare with what a supplier advertises today. The team's prices are in a Google Drive document that colleagues update through the day. The supplier lists its prices on a public web page. She needs the comparison once, for a meeting this afternoon. Which two capabilities does the task need?",
+      "select": 2,
+      "options": [
+        {
+          "text": "A Google Drive connector, to read the team's document as it stands now.",
+          "correct": true,
+          "reason": "The document changes during the day, so Claude should read the current one."
+        },
+        {
+          "text": "Web search, to read the prices on the supplier's public page today.",
+          "correct": true,
+          "reason": "Today's advertised prices are current information that Claude cannot know from training."
+        },
+        {
+          "text": "A Project holding an uploaded copy of the team's price document.",
+          "correct": false,
+          "reason": "An uploaded copy goes out of date, and a single comparison needs no workspace."
+        },
+        {
+          "text": "Research, to report on suppliers and prices across the whole market.",
+          "correct": false,
+          "reason": "The supplier and its page are already known, so there is nothing to survey."
+        },
+        {
+          "text": "A Gmail connector, to find the last quotation that the supplier sent.",
+          "correct": false,
+          "reason": "She wants what the supplier advertises today, not what it once quoted to the team."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities"
+    },
+    {
+      "id": "capability-selection-q014",
+      "scenario": "A freelance trainer writes a one-off course for a different client every few weeks. Each uses that client's own documents, which must not be mixed with another's, and nothing is reused between courses. She has memory and the search of past chats switched off. A friend says she should organise all of it in Claude Projects. What is the simplest suitable set-up?",
+      "select": 1,
+      "options": [
+        {
+          "text": "One Project for all courses, holding every client's documents as knowledge.",
+          "correct": false,
+          "reason": "Every chat there could draw on another client's material."
+        },
+        {
+          "text": "A new Project for each client, with instructions written before any drafting.",
+          "correct": false,
+          "reason": "It keeps clients apart, but the set-up buys nothing for work that is not repeated."
+        },
+        {
+          "text": "One long chat for all courses, so that Claude picks up her teaching style.",
+          "correct": false,
+          "reason": "Clients' documents would sit together in one conversation."
+        },
+        {
+          "text": "A separate new chat for each course, with only that client's documents attached.",
+          "correct": true,
+          "reason": "Each job stays separate and there is nothing to carry over."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/9517075-what-are-projects"
+    },
+    {
+      "id": "capability-selection-q017",
+      "scenario": "A museum officer is planning a visit booking form. At tonight's meeting her committee only has to agree which questions it will ask and in what order. Nobody will try the form until a supplier builds it next spring, and members like to write their changes on paper. What should she ask Claude to make?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A working form as an artifact that members can click through and try out.",
+          "correct": false,
+          "reason": "This suits trying the form, which nobody will do at this meeting."
+        },
+        {
+          "text": "A numbered list of the questions in order, with room for members to mark up.",
+          "correct": true,
+          "reason": "It shows exactly what has to be agreed and takes changes on paper."
+        },
+        {
+          "text": "A flowchart of the booking steps with every question and choice marked on.",
+          "correct": false,
+          "reason": "No choices or branches are up for decision, only the questions and their order."
+        },
+        {
+          "text": "A spreadsheet of the fields with their types and which ones are required.",
+          "correct": false,
+          "reason": "That detail serves the supplier later and crowds what the committee must agree."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them"
     }
   ]
 }

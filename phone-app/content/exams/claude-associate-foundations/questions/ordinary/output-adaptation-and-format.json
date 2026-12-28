@@ -169,6 +169,95 @@
         }
       ],
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "output-adaptation-and-format-q012",
+      "scenario": "A depot clerk asks Claude to prepare the sheet that drivers glance at each morning before leaving. It lists eighteen routes, each with a loading bay, a departure time and a contact number. Routes are shared out afresh daily, so a driver knows only his start time and reads his route from the sheet. Which layout suits it?",
+      "select": 1,
+      "options": [
+        {
+          "text": "One table in departure time order, with the route, bay and contact beside each.",
+          "correct": true,
+          "reason": "A driver goes straight to his start time and reads the other values across."
+        },
+        {
+          "text": "One table in route number order, with the bay, time and contact beside each.",
+          "correct": false,
+          "reason": "This suits drivers who know their route, and these do not until they have read the sheet."
+        },
+        {
+          "text": "A separate table for each loading bay, listing its routes, times and contacts.",
+          "correct": false,
+          "reason": "A driver does not know his bay, so he would have to search every table."
+        },
+        {
+          "text": "A separate table for each contact person, listing the routes that they look after.",
+          "correct": false,
+          "reason": "A driver does not know his contact either, so this hides the start time he has."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-description"
+    },
+    {
+      "id": "output-adaptation-and-format-q011",
+      "scenario": "A depot manager has eighteen months of departure records. The directors asked one thing: how many departures were late in the six months before the new rota and in the six months after. His page for them answers several such questions and has two lines of room for this one. What should he ask Claude to produce?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A line chart of late departures by month, covering all eighteen months.",
+          "correct": false,
+          "reason": "A chart shows a trend that nobody asked about and does not fit in two lines."
+        },
+        {
+          "text": "A sentence that gives both totals and the change from one to the other.",
+          "correct": true,
+          "reason": "The question is about two numbers, and a sentence states them in the space there is."
+        },
+        {
+          "text": "A small table with a row for each of the twelve months in the two periods.",
+          "correct": false,
+          "reason": "Readers would have to add up the months to get the two numbers they asked for."
+        },
+        {
+          "text": "A bar chart that sets the period before the rota beside the period after.",
+          "correct": false,
+          "reason": "Two numbers need no picture, and a chart takes more room than the page has."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-description"
+    },
+    {
+      "id": "output-adaptation-and-format-q010",
+      "scenario": "A warehouse safety lead has Claude prepare a one-page notice that a colleague will then translate into three languages for agency staff. The draft is accurate, but it uses idioms, long sentences with several conditions and three different words for the same trolley. Which TWO changes should he ask for?",
+      "select": 2,
+      "options": [
+        {
+          "text": "Short sentences that each give one instruction in plain, literal words.",
+          "correct": true,
+          "reason": "Literal single instructions are less likely to be misread or mistranslated."
+        },
+        {
+          "text": "A reason after every instruction, so that readers accept why it matters.",
+          "correct": false,
+          "reason": "More text per rule lengthens the page and adds to what must be translated."
+        },
+        {
+          "text": "One word for each thing all the way through, such as only \"trolley\".",
+          "correct": true,
+          "reason": "Readers and translator then need not guess whether three words mean three things."
+        },
+        {
+          "text": "A two-column table that sets each hazard beside the action to take.",
+          "correct": false,
+          "reason": "A layout can help, but it leaves the idioms and the shifting words in place."
+        },
+        {
+          "text": "The site's own nicknames for areas, which make it feel familiar to staff.",
+          "correct": false,
+          "reason": "Nicknames translate badly and agency staff may not know them."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-description"
     }
   ]
 }

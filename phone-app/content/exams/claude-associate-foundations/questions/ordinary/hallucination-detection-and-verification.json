@@ -235,6 +235,123 @@
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
+    },
+    {
+      "id": "hallucination-detection-and-verification-q011",
+      "scenario": "A planning officer pastes a link to a short report on the company intranet into an ordinary chat with no connectors switched on. Claude returns a confident page with figures and conclusions, and she has the report open in another window. She must tell her manager today what the report concludes. What should she do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Compare each figure in the summary with the report, then correct any that differ.",
+          "correct": false,
+          "reason": "The conclusions and wording would still come from a text Claude never saw."
+        },
+        {
+          "text": "Paste in the report's text and ask again, setting the first summary aside.",
+          "correct": true,
+          "reason": "A private intranet page was out of reach, so the first summary was not based on it."
+        },
+        {
+          "text": "Turn on web search and send the link again, then compare the two summaries.",
+          "correct": false,
+          "reason": "Web search reaches public pages, not a page on the company intranet."
+        },
+        {
+          "text": "Ask Claude to quote the report's words behind each point, then check them.",
+          "correct": false,
+          "reason": "Quotes cannot come from a page it could not reach."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/8525154-claude-is-providing-incorrect-or-misleading-responses-what-s-going-on"
+    },
+    {
+      "id": "hallucination-detection-and-verification-q012",
+      "scenario": "A trade association officer asks Claude, with web search, for a figure on remote working in her sector. The answer cites four news sites, and each says the figure comes \"from a recent survey\". She plans to quote it in a position paper to government. What should she do before quoting it?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Find a second survey by another body that reports a figure close to it.",
+          "correct": false,
+          "reason": "A similar number elsewhere does not show what this survey asked or whom."
+        },
+        {
+          "text": "Find the survey behind the articles and read what was asked, and of whom.",
+          "correct": true,
+          "reason": "Only the original shows whether the figure means what the news pieces say."
+        },
+        {
+          "text": "Open all four articles and confirm that each prints the figure the same way.",
+          "correct": false,
+          "reason": "Four articles can repeat one source, so their agreement adds little."
+        },
+        {
+          "text": "Quote it as a press figure, naming the news sites so readers can judge.",
+          "correct": false,
+          "reason": "Saying it came from the press leaves its basis unchecked in a paper to government."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/8525154-claude-is-providing-incorrect-or-misleading-responses-what-s-going-on"
+    },
+    {
+      "id": "hallucination-detection-and-verification-q016",
+      "scenario": "A service manager has Claude summarise a quarterly report before spending money on a new phone menu for other sites. The summary says that the menu cut complaints. She has compared this with the report, which says just that in the same words, and both complaint figures are right. What should she check before relying on it?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Whether anything else changed in those months that could explain the fall.",
+          "correct": true,
+          "reason": "A summary can be faithful to a claim that is itself weak, and her spending rests on that claim."
+        },
+        {
+          "text": "Whether the report draws the same link in any of its other sections as well.",
+          "correct": false,
+          "reason": "A claim repeated within one report is no better supported."
+        },
+        {
+          "text": "Whether the two figures and their dates are copied exactly as printed.",
+          "correct": false,
+          "reason": "They are already known to be right, and the open point is what caused the fall."
+        },
+        {
+          "text": "Whether Claude, asked again in a new chat, also links the fall to the menu.",
+          "correct": false,
+          "reason": "A second summary would report what the same report says."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
+    },
+    {
+      "id": "hallucination-detection-and-verification-q015",
+      "scenario": "A sales administrator has Claude write a one-page summary of a regional sales spreadsheet for the directors. The opening paragraph says that sales rose in all three regions, but the table further down the same page shows one region falling. She has the spreadsheet and has not yet sent the page. Which two steps should she take?",
+      "select": 2,
+      "options": [
+        {
+          "text": "Work out that region's change from the spreadsheet and correct whichever part is wrong.",
+          "correct": true,
+          "reason": "The page contradicts itself, and only the source data can settle which part is right."
+        },
+        {
+          "text": "Check the other statements and figures on the page against the spreadsheet as well.",
+          "correct": true,
+          "reason": "One unsupported claim is a reason to doubt what has not yet been compared."
+        },
+        {
+          "text": "Have Claude rewrite the opening paragraph from the table, so that the two agree.",
+          "correct": false,
+          "reason": "Agreement with the table proves nothing while the table itself is unchecked."
+        },
+        {
+          "text": "Ask for a second summary in a new chat and keep the version that both of them give.",
+          "correct": false,
+          "reason": "Two summaries can share a mistake, and neither is the data."
+        },
+        {
+          "text": "Ask Claude to explain how it reached each version and keep the better explained one.",
+          "correct": false,
+          "reason": "A fluent explanation is not a check against the spreadsheet."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
     }
   ]
 }
