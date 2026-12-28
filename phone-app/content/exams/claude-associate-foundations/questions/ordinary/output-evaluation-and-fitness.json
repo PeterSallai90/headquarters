@@ -352,6 +352,123 @@
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
+    },
+    {
+      "id": "output-evaluation-and-fitness-q017",
+      "scenario": "A facilities officer has Claude write instructions for booking a pool car in the new system, for staff who have never seen it. Every step matches the supplier's manual, the spelling is clean and the length is right. The officer has used the system daily for a month. The page goes on the intranet on Monday. Which check says most about whether it is fit for purpose?",
+      "select": 1,
+      "options": [
+        {
+          "text": "The officer follows the page from start to finish in the system and confirms that each step works.",
+          "correct": false,
+          "reason": "A month of daily use lets the officer fill gaps a newcomer cannot."
+        },
+        {
+          "text": "A colleague who has not used the system books a car with only the page, while the officer watches.",
+          "correct": true,
+          "reason": "The page must work for newcomers, and only a newcomer shows where it does not."
+        },
+        {
+          "text": "Claude compares the page with the manual once more and lists any step that differs or is missing.",
+          "correct": false,
+          "reason": "The match with the manual is already established."
+        },
+        {
+          "text": "A second experienced user reads the page and marks anything unclear or out of order.",
+          "correct": false,
+          "reason": "Better than nothing, but experience hides the same gaps."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
+    },
+    {
+      "id": "output-evaluation-and-fitness-q018",
+      "scenario": "An events officer's three-page venue briefing, drafted with Claude, has been approved word for word by a manager. Before sending it, the officer sees that one line names the wrong meeting room; the rest is correct and the manager is now away. The right room is on the booking confirmation at hand. What is the sensible way to fix it?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Tell Claude the right room and ask for the whole briefing again with that one point changed.",
+          "correct": false,
+          "reason": "A new version may differ elsewhere from the approved wording."
+        },
+        {
+          "text": "Hold the briefing until the manager returns and can approve the corrected version.",
+          "correct": false,
+          "reason": "The booking confirmation settles the fact, so waiting adds nothing for this slip."
+        },
+        {
+          "text": "Change the room name by hand in the document and check that line against the confirmation.",
+          "correct": true,
+          "reason": "A one-word factual slip is quickest and safest to correct by hand."
+        },
+        {
+          "text": "Ask Claude to check all three pages for other errors and to produce a clean final version.",
+          "correct": false,
+          "reason": "The rest is correct, and a regenerated text would no longer be the approved one."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
+    },
+    {
+      "id": "output-evaluation-and-fitness-q019",
+      "scenario": "An operations analyst has Claude draw a chart, with code, of monthly missed collections for the council. The line shows a steep rise since spring, and the figures labelled on it match the source file for the months checked. Several records in the file have no date. The chart will support a request for another vehicle. Which two things should the analyst check?",
+      "select": 2,
+      "options": [
+        {
+          "text": "Where the vertical axis starts, and whether the rise still looks steep when read from zero.",
+          "correct": true,
+          "reason": "A shortened axis can make a small change look large."
+        },
+        {
+          "text": "What the code did with undated records and any others it left out of the monthly counts.",
+          "correct": true,
+          "reason": "Excluded rows can change the monthly figures and the trend."
+        },
+        {
+          "text": "Whether the line colour and labels follow the council's house style for committee papers.",
+          "correct": false,
+          "reason": "Worth doing, but it does not affect whether the chart supports the request fairly."
+        },
+        {
+          "text": "Whether the code runs without errors and produces the same picture a second time.",
+          "correct": false,
+          "reason": "The same code gives the same result, including any flaw in it."
+        },
+        {
+          "text": "Whether a bar chart or a line is the form that the committee members usually prefer.",
+          "correct": false,
+          "reason": "A matter of preference that leaves scale and missing data unexamined."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment"
+    },
+    {
+      "id": "output-evaluation-and-fitness-q020",
+      "scenario": "A service manager writes, \"I've worked hard on this rota redesign and I think it is strong. What do you think?\" Claude praises it and suggests two small edits. Staff will live with the rota for a year, and the manager knows that night cover was a sore point last time. What is the best way to get a useful assessment?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Ask Claude whether it really means the praise or was being polite about the effort.",
+          "correct": false,
+          "reason": "It asks for reassurance about the same judgement, without a new basis for it."
+        },
+        {
+          "text": "Ask Claude for three more small edits, since the first two show it has read the plan closely.",
+          "correct": false,
+          "reason": "More polishing does not test whether the plan holds up."
+        },
+        {
+          "text": "Run the same message again in a new chat and see whether the praise is repeated.",
+          "correct": false,
+          "reason": "The same framing invites the same kind of answer."
+        },
+        {
+          "text": "Ask for an assessment against night cover and fairness, as if reviewing a stranger's proposal.",
+          "correct": true,
+          "reason": "Neutral framing and named criteria reduce the pull towards agreeing."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/how-ai-gets-its-character"
     }
   ]
 }

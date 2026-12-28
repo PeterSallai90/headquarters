@@ -352,6 +352,123 @@
         }
       ],
       "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    },
+    {
+      "id": "hallucination-detection-and-verification-q017",
+      "scenario": "A council communications officer asks Claude for the arguments on closing a high street to cars, to brief both sides before a public meeting. The answer gives three developed points for closing, with examples, and two brief, hedged points against. Local opinion is evenly split. What is the most useful way to test whether the treatment is one-sided?",
+      "select": 1,
+      "options": [
+        {
+          "text": "In a new chat, ask for the case for keeping the street open, and compare depth and hedging.",
+          "correct": true,
+          "reason": "Comparing mirrored requests shows whether one side gets weaker treatment."
+        },
+        {
+          "text": "Ask Claude to add one more point against, so that both sides have three points each.",
+          "correct": false,
+          "reason": "Equal counts can still hide unequal depth and hedging."
+        },
+        {
+          "text": "Check each example given for closing against its source and remove any that do not hold.",
+          "correct": false,
+          "reason": "Needed before use, but it does not show how fairly the other side was treated."
+        },
+        {
+          "text": "Ask Claude to state at the top that the briefing is balanced and takes no position.",
+          "correct": false,
+          "reason": "A statement of balance changes nothing about the content."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/how-ai-gets-its-character"
+    },
+    {
+      "id": "hallucination-detection-and-verification-q018",
+      "scenario": "A press officer asks Claude to draft a release about a new recycling service, using only an attached project brief and a survey report. The draft reads well but includes a claim about carbon savings that the officer does not remember from either. It goes to journalists tomorrow. Which two steps should the officer take?",
+      "select": 2,
+      "options": [
+        {
+          "text": "Ask Claude to give, for each claim, the sentence in the documents that supports it, or none.",
+          "correct": true,
+          "reason": "Claim-by-claim quotes show which statements have nothing behind them."
+        },
+        {
+          "text": "Find the quoted sentences in the documents and cut any claim that they do not bear out.",
+          "correct": true,
+          "reason": "A quote can be misread or wrong, so it has to be seen in the source."
+        },
+        {
+          "text": "Ask Claude whether the carbon figure is accurate and how confident it is that it is right.",
+          "correct": false,
+          "reason": "Claude's own confidence is not evidence for the claim."
+        },
+        {
+          "text": "Ask Claude to soften doubtful claims with words such as around, up to or is expected to.",
+          "correct": false,
+          "reason": "Hedged wording still puts an unsupported claim before journalists."
+        },
+        {
+          "text": "Regenerate the release and keep only the claims that appear in both of the versions.",
+          "correct": false,
+          "reason": "A claim can recur without being in either document."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    },
+    {
+      "id": "hallucination-detection-and-verification-q019",
+      "scenario": "A receptionist wants to know whether the town library is open this Saturday, to drop off some books on the way past. Claude, with web search, says it is open until one and links the library's own opening hours page. The receptionist opens the page: it is current and shows the same. A colleague says a single source is never enough. What should the receptionist do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Phone the library to confirm, since web pages are not always updated when hours change.",
+          "correct": false,
+          "reason": "Sensible for a wasted long trip or an event for others, not for a drop-off on the way."
+        },
+        {
+          "text": "Search a second site that lists library hours and go only if both of them agree.",
+          "correct": false,
+          "reason": "A listing site is weaker than the library's own current page."
+        },
+        {
+          "text": "Rely on the library's own page and go, as the source has been seen and very little is at stake.",
+          "correct": true,
+          "reason": "The authoritative source has been checked, and an error would cost very little."
+        },
+        {
+          "text": "Ask Claude to run the search again and compare the two answers before setting off.",
+          "correct": false,
+          "reason": "A repeat answer adds nothing to the page already read."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    },
+    {
+      "id": "hallucination-detection-and-verification-q020",
+      "scenario": "A records assistant asks Claude when a data retention rule changed, and Claude says 2021. The assistant replies, \"I'm fairly sure it was 2019.\" Claude agrees, apologises and rewrites its answer around 2019, adding details about that year's change. The date will go into staff guidance. How should the assistant treat the new answer?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Use 2019, since Claude accepted the correction and could now explain the change in detail.",
+          "correct": false,
+          "reason": "Agreement and added detail can both follow from the user's suggestion."
+        },
+        {
+          "text": "Use 2021, since a first answer given without any leading is more reliable than a later one.",
+          "correct": false,
+          "reason": "Neither answer has been checked, whichever came first."
+        },
+        {
+          "text": "Treat both dates as open and look up the change in the official text of the rule.",
+          "correct": true,
+          "reason": "Claude giving way to the assistant is not evidence for either date."
+        },
+        {
+          "text": "Ask the same question in a new chat without naming a year, and use the year that comes back.",
+          "correct": false,
+          "reason": "A fresh chat removes the leading, but the answer is still unchecked."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/how-ai-gets-its-character"
     }
   ]
 }

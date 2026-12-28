@@ -258,6 +258,95 @@
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-description"
+    },
+    {
+      "id": "output-adaptation-and-format-q013",
+      "scenario": "A membership secretary has 120 sign-up notes typed in free text. They must be loaded into a database whose import screen accepts a comma-separated file with the columns surname, joining date and type, dates written as year-month-day. What should the secretary ask Claude to produce?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A CSV file with exactly those headers and that date form, one row per note.",
+          "correct": true,
+          "reason": "A receiving program needs the structure it states, with nothing added."
+        },
+        {
+          "text": "A neat table in the chat with those three columns, to copy across into the import screen.",
+          "correct": false,
+          "reason": "A table on screen is not the file the import accepts."
+        },
+        {
+          "text": "A spreadsheet with those columns, dates shown as day and month names, and a totals row.",
+          "correct": false,
+          "reason": "The other date form and the extra row would not fit the import."
+        },
+        {
+          "text": "A numbered list giving each member's surname, joining date and type on one line.",
+          "correct": false,
+          "reason": "Readable for a person, but the import cannot take it."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "output-adaptation-and-format-q014",
+      "scenario": "A customer services manager has four years of monthly complaint counts. At a meeting, the team will ask one thing: do complaints climb every winter? The manager has Claude prepare one item to show on screen. The exact number in any single month will not matter. Which form answers the question best?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A table with a row for each year and a column for each month, with winter months shaded.",
+          "correct": false,
+          "reason": "Every number is there, but the pattern has to be read cell by cell."
+        },
+        {
+          "text": "A bar chart of the total number of complaints in each of the four years.",
+          "correct": false,
+          "reason": "Yearly totals hide what happens within a year."
+        },
+        {
+          "text": "A line chart across the months, with one line for each of the four years.",
+          "correct": true,
+          "reason": "A repeated seasonal rise shows at a glance when the years lie over each other."
+        },
+        {
+          "text": "A short paragraph naming the highest month in each year and its count.",
+          "correct": false,
+          "reason": "Four peaks do not show the shape of the winters."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them"
+    },
+    {
+      "id": "output-adaptation-and-format-q015",
+      "scenario": "Claude has drafted an answer to a customer about a returned appliance, working from the team's case notes. The draft repeats a staff remark that the customer \"may be trying it on\", explains the internal approval steps and states, near the end, that the customer must send a receipt by Friday. Which two changes are needed before it goes out?",
+      "select": 2,
+      "options": [
+        {
+          "text": "Remove the staff remark and the internal steps, which were never meant for the customer.",
+          "correct": true,
+          "reason": "Internal notes can harm trust and do not belong in an external message."
+        },
+        {
+          "text": "Move the receipt and its Friday deadline to the start, stated plainly as the next step.",
+          "correct": true,
+          "reason": "The action the customer must take should not be buried."
+        },
+        {
+          "text": "Put the approval steps in an attachment, so that the customer can see the process is fair.",
+          "correct": false,
+          "reason": "Internal procedure is not what the customer needs."
+        },
+        {
+          "text": "Turn the answer into a table of dates and actions covering the whole history of the case.",
+          "correct": false,
+          "reason": "A case history obscures the one thing the customer has to do."
+        },
+        {
+          "text": "Keep the remark but reword it politely as a note that the claim is being looked at closely.",
+          "correct": false,
+          "reason": "It still passes an unproven suspicion to the customer."
+        }
+      ],
+      "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
     }
   ]
 }
