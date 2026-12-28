@@ -3,8 +3,8 @@
   "cards": [
     {
       "id": "error-propagation-c001",
-      "front": "A subagent's search fails and it returns only \"search unavailable\". Why is that a poor error report for the coordinator?",
-      "back": "It gives the coordinator nothing to decide with: retry, change the query, use another source or go on with a gap. An error should say what went wrong and what to try next. The exam guide lists failure type, attempted query, partial results and alternatives.",
+      "front": "A subagent's database query fails and it reports only \"lookup failed\". Why does that leave the coordinator stuck?",
+      "back": "It cannot tell whether to retry, reword the query, turn to another source or continue with a gap. A useful report says what kind of failure it was, what was being tried, what had already been retrieved and which other routes are open, the items the exam guide names. A specific error can be acted on.",
       "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
     },
     {

@@ -15,7 +15,7 @@
     },
     {
       "id": "conversation-context-c003",
-      "front": "An order lookup returns over 40 fields but only a few matter. Why and how should the tool output be trimmed?",
+      "front": "A flight status tool returns the airline's full record, although the agent needs only the gate and departure time. Why and how should the result be trimmed?",
       "back": "Every extra field uses context tokens in this and later turns and makes the relevant data harder to pick out. Return only the fields needed for the next step, for example by filtering in the tool itself, with stable identifiers for follow-up lookups.",
       "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
     },
@@ -27,9 +27,9 @@
     },
     {
       "id": "conversation-context-c005",
-      "front": "In a long agent loop, what does the API's tool result clearing do, and what stays in your application?",
-      "back": "The strategy clear_tool_uses_20250919 replaces the oldest tool results with a placeholder once the context passes a threshold; you can keep recent ones or exclude tools. The edit happens server-side, so your application still holds the full, unmodified history.",
-      "source": "https://platform.claude.com/docs/en/build-with-claude/context-editing"
+      "front": "A synthesis agent with a small context budget receives long prose and reasoning from its search agents. What should change?",
+      "back": "Change the upstream agents to return compact structured data, such as key facts, citations and relevance scores (the exam guide's advice), in place of full content and reasoning chains. A subagent may explore at length, but only a condensed, distilled result needs to travel on.",
+      "source": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
     }
   ]
 }

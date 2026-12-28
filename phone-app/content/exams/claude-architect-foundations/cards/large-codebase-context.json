@@ -3,7 +3,7 @@
   "cards": [
     {
       "id": "large-codebase-context-c001",
-      "front": "Late in a long exploration session, Claude starts describing \"typical patterns\" instead of the classes it found earlier. What is happening and what helps?",
+      "front": "Hours into exploring a codebase, Claude answers with how such systems are usually built instead of naming the classes it had found. What is happening and what helps?",
       "back": "The context has filled and recall degrades as it grows. Keep key findings in a notes file (a \"scratchpad\" in the exam guide) and read it back for later questions, compact or start fresh with that summary, and delegate verbose exploration.",
       "source": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
     },
@@ -15,9 +15,9 @@
     },
     {
       "id": "large-codebase-context-c003",
-      "front": "An exploration phase is done and new subagents will investigate the next one. What should happen before they are spawned?",
-      "back": "Summarize the key findings of the finished phase, store what must last outside the context, and put the relevant summary into each new subagent's prompt. Fresh subagents start with clean contexts, so continuity depends on a careful handoff.",
-      "source": "https://www.anthropic.com/research/multi-agent-research-system"
+      "front": "While mapping an unfamiliar codebase, which work should the main agent hand to subagents, and what should it keep?",
+      "back": "Hand off specific questions whose answers take a lot of reading, such as which modules write to the orders table or who still calls a deprecated function. The verbose output stays in the subagent and a summary returns. The main agent keeps the overall picture: how the answers fit together and what to investigate next.",
+      "source": "https://code.claude.com/docs/en/sub-agents"
     },
     {
       "id": "large-codebase-context-c004",

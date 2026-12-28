@@ -3,33 +3,33 @@
   "cards": [
     {
       "id": "escalation-and-ambiguity-c001",
-      "front": "A support agent gets a request that the written policy does not cover, such as matching a competitor's price. What should it do?",
+      "front": "A customer who was in hospital asks for a longer return window, and the written policy says nothing about such cases. What should the support agent do?",
       "back": "Escalate rather than improvise a yes or no, however simple the request looks: that is the exam guide's answer when policy is silent or ambiguous. The documented guardrail behind it: the agent should not make promises or agreements it is not authorized to make.",
       "source": "https://platform.claude.com/docs/en/about-claude/use-case-guides/customer-support-chat"
     },
     {
       "id": "escalation-and-ambiguity-c002",
-      "front": "A customer explicitly asks for a human, although the agent could solve the problem itself. What does good escalation design do?",
-      "back": "Hand over right away, without first investigating, and so respect the explicit request. If the customer is only frustrated about a solvable issue, acknowledge it and offer the fix, then escalate if they repeat the wish for a person. (Exam guide advice.)",
+      "front": "A customer writes that they want to talk to a person about a problem the agent could fix itself. How should the agent respond?",
+      "back": "Pass them on at once, without investigating first. It is different when someone is merely annoyed about an easy issue and has not asked for a person: recognize the annoyance, offer the fix, and hand over if they then ask for a human. (Exam guide advice.)",
       "source": "https://www.anthropic.com/constitution"
     },
     {
       "id": "escalation-and-ambiguity-c003",
-      "front": "A tool search for a customer returns three matching accounts. What should the agent do?",
-      "back": "Ask for another identifier, such as an email address or order number (the exam guide's advice). Picking the likeliest or most recent match could expose or change the wrong person's data. Put the rule in the system prompt: a model may infer a value rather than ask.",
+      "front": "Searching by name turns up three customer accounts. How should the agent find out which one is meant?",
+      "back": "By asking the customer for something that tells them apart, such as an email address or order number (the exam guide's advice). Guessing by recency or likeness risks showing or changing a stranger's data. State this in the system prompt, because a model may fill in a value rather than ask.",
       "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"
     },
     {
       "id": "escalation-and-ambiguity-c004",
       "front": "Why are customer sentiment and the model's self-rated confidence weak triggers for escalation?",
-      "back": "Neither shows whether the case is beyond the agent; the exam guide calls both unreliable proxies. An angry customer may have a trivial problem, a calm one may need authority the agent lacks. Self-ratings can be poorly calibrated on unfamiliar tasks. Use explicit criteria with examples.",
+      "back": "Mood and self-rating do not measure what matters: whether the agent can and may resolve the case. A furious customer may only need a password reset, while a polite request may need an exception the agent cannot grant. A model can also be sure and wrong, especially on unfamiliar tasks. The exam guide calls both unreliable proxies; write explicit criteria with examples instead.",
       "source": "https://www.anthropic.com/research/language-models-mostly-know-what-they-know"
     },
     {
       "id": "escalation-and-ambiguity-c005",
-      "front": "What is the trade-off when deciding how readily an agent should stop to ask for clarification?",
-      "back": "Asking too little means acting on wrong assumptions about intent; asking at every question gives up the value of autonomy. Let the agent research what it can find out itself, and pause for matters of preference or intent that only the person can settle.",
-      "source": "https://www.anthropic.com/research/trustworthy-agents"
+      "front": "An agent has tried the sensible approaches to a customer's problem and is no longer getting any closer. What should it do?",
+      "back": "Stop repeating attempts and escalate, saying what it tried and what blocks it. The exam guide counts being unable to make meaningful progress as an escalation trigger of its own. Agents can pause for human feedback at blockers, and a stopping condition keeps a stuck loop from running on.",
+      "source": "https://www.anthropic.com/research/building-effective-agents"
     }
   ]
 }
