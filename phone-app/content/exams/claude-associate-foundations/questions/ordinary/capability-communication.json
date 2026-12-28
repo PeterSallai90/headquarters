@@ -256,84 +256,84 @@
     },
     {
       "id": "capability-communication-q012",
-      "scenario": "A department head wants to tell the board that Claude will cut report writing from four hours to ten minutes. In a short trial, Claude did produce a full draft in a few minutes, but officers then spent time checking figures against the source system and rewriting the judgments. The board will set next year's staffing on this claim. What should the department head report?",
+      "scenario": "A department head wants to tell the board that Claude will cut report writing from four hours to ten minutes. In a short trial that timed every stage, Claude did produce a full draft in minutes, but officers then spent time checking figures against the source system and rewriting the judgments. The board will set next year's staffing on this claim. What should the department head report?",
       "select": 1,
       "options": [
         {
-          "text": "Report the drafting time, and note separately that staff remain accountable for every report.",
+          "text": "Report the fastest officer's time to an approved report, and describe how that officer worked.",
           "correct": false,
-          "reason": "The note does not tell the board how much time the whole task takes."
+          "reason": "Staffing rests on what officers usually need, not on the best single result."
         },
         {
-          "text": "Report the drafting time from the trial, and promise a whole-task figure in three months.",
+          "text": "Report the time to an approved report that the trial's early trend suggests for next year.",
           "correct": false,
-          "reason": "The board is deciding staffing now, and the drafting time alone would mislead it."
+          "reason": "A short trial gives no sound basis for projecting a year ahead."
         },
         {
-          "text": "Report a saving of half, which is a cautious figure that leaves room for checking and rework.",
+          "text": "Report the measured drafting time, and say that checking should shrink as officers gain practice.",
           "correct": false,
-          "reason": "A round guess is not what the trial measured."
+          "reason": "The hoped-for gain is not measured, and drafting is only part of the task."
         },
         {
-          "text": "Report measured time from start to approved report, including checking and rewriting.",
+          "text": "Report the average time to an approved report in the trial, and say how short the trial was.",
           "correct": true,
-          "reason": "The claim used for staffing must cover the work people still do."
+          "reason": "The claim used for staffing must cover all the work, with its limits stated."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-for-nonprofits/workflow-augmentation"
     },
     {
       "id": "capability-communication-q013",
-      "scenario": "Before promising a client a new workflow, a consultant asks Claude whether the company's Claude plan can read a particular kind of file and keep it available across a shared project. Claude answers confidently that it can. The consultant's manager, who knows little about AI, asks whether that settles it. What should the consultant say?",
+      "scenario": "Before promising a client a new workflow, a consultant asks Claude whether the company's Claude plan can read the client's large, unusually laid out files and keep them available across a shared project. Claude answers confidently that it can. The consultant's manager, who knows little about AI, asks whether that settles it. What should the consultant say?",
       "select": 1,
       "options": [
         {
-          "text": "No: product features change, so check the current documentation and try it on such a file.",
+          "text": "No: check the current documentation for the plan, and try it in a shared project with such a file.",
           "correct": true,
-          "reason": "A model's statement about its product may be out of date or wrong, and both checks are cheap."
+          "reason": "A model's statement about its product may be wrong, and both checks are cheap."
         },
         {
-          "text": "Yes: Claude is the product being asked about, so it knows its own features best.",
+          "text": "No: find it in the current documentation for the plan, which is then enough to promise it.",
           "correct": false,
-          "reason": "A model's knowledge has a cutoff and need not match the current product or plan."
+          "reason": "Documentation gives the general limits, not whether this unusual file is read well."
         },
         {
-          "text": "No: promise only features that the consultant has used before, and leave this one out.",
+          "text": "No: try such a file in an ordinary chat first, which shows what the plan can really do.",
           "correct": false,
-          "reason": "This drops a feature that may well exist, when a short check would settle it."
+          "reason": "One chat does not show whether the file stays available across a shared project."
         },
         {
-          "text": "Partly: rely on it for reading the file, a long-standing ability, and check only the sharing.",
+          "text": "Partly: a test can confirm the reading at once, so only the sharing needs the documentation.",
           "correct": false,
-          "reason": "Which file types and plans are covered can change too, so both parts need checking."
+          "reason": "Each part needs both: what the plan covers and how this file is actually handled."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-capabilities-and-limitations/knowledge"
     },
     {
       "id": "capability-communication-q014",
-      "scenario": "A council trial had Claude sort 500 residents' messages into service queues. It was right in 94 of every 100 overall, but in only about half of the messages that reported two problems at once, which are one in twelve. A director with no AI background asks for one sentence for the committee. Which answer serves the committee best?",
+      "scenario": "A council trial had Claude sort 500 residents' messages into service queues. It was right in 94 of every 100 overall, but in only about half of the messages reporting two problems at once, which are one in twelve and marked as such by the web form. A message in the wrong queue can sit unnoticed for weeks. A director with no AI background asks for one sentence for the committee. Which serves it best?",
       "select": 1,
       "options": [
         {
-          "text": "It sorted 94 per cent correctly in the trial, which is a strong result for this kind of task.",
+          "text": "It sorts 94 in 100 correctly; any that reach the wrong queue can be passed on by that service.",
           "correct": false,
-          "reason": "The single figure hides the group where residents are likely to be misrouted."
+          "reason": "A wrong queue may not notice for weeks, so this leaves residents waiting."
         },
         {
-          "text": "It sorts most messages well, but fails about half of two-problem ones, which staff need to check.",
+          "text": "It sorts 94 in 100 correctly but only half of two-problem ones, so staff should read those.",
           "correct": true,
-          "reason": "The committee learns both the usefulness and the specific weakness that needs oversight."
+          "reason": "The committee learns the usefulness, the weak group and a check aimed at it."
         },
         {
-          "text": "It is not yet reliable enough for residents' messages, since some kinds are wrong half the time.",
+          "text": "It sorts 94 in 100 correctly; staff should check a random tenth each week to catch drift.",
           "correct": false,
-          "reason": "This understates a tool that works well on most of the messages."
+          "reason": "A random tenth would miss most of the two-problem messages that go wrong."
         },
         {
-          "text": "It is right for 94 in 100 messages, so staff need only check a small random sample of them.",
+          "text": "It sorts about 98 in 100 single-problem messages correctly, and those are most of the post.",
           "correct": false,
-          "reason": "A random sample would miss most of the two-problem messages that go wrong."
+          "reason": "This is true but leaves out the group that fails, which is what needs oversight."
         }
       ],
       "source": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"

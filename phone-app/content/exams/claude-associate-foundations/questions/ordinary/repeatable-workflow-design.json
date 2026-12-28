@@ -266,28 +266,28 @@
     },
     {
       "id": "repeatable-workflow-design-q012",
-      "scenario": "A records officer has written a prompt that pulls the parties, dates and renewal terms from a contract, and it worked well on the two contracts the officer tried. Now 600 contracts, scanned over fifteen years from many suppliers, are to be processed, and the results will feed a reminder calendar. Checking all 600 afterwards would take weeks. What should happen before the full run?",
+      "scenario": "A records officer has written a prompt that pulls the parties, dates and renewal terms from a contract, and it worked well on the two contracts the officer tried. Now 600 scanned contracts are to be processed: they come from many suppliers, none with more than a tenth, span fifteen years and are filed by supplier. All of them feed a reminder calendar, and checking all 600 would take weeks. What should happen before the full run?",
       "select": 1,
       "options": [
         {
-          "text": "Run all 600, then check a random sample of the results and correct whatever it shows.",
+          "text": "Run the forty most recently signed contracts, check them against the originals and adjust.",
           "correct": false,
-          "reason": "A fault found after the run means repeating or repairing hundreds of results."
+          "reason": "Recent contracts would not show how the older scans and layouts are handled."
         },
         {
-          "text": "Run the two tried contracts again several times and confirm that the answers stay the same.",
+          "text": "Run the first fifty in filing order, check each one, adjust, and then release the rest.",
           "correct": false,
-          "reason": "Stability on two similar inputs says nothing about the other kinds."
+          "reason": "Files kept by supplier put only one or a few suppliers into the first fifty."
         },
         {
-          "text": "Run a few dozen chosen to differ in age, supplier and scan quality, check them and adjust.",
+          "text": "Run forty picked to differ in age, supplier and scan quality, check them and adjust.",
           "correct": true,
-          "reason": "A varied trial exposes the cases the two contracts did not cover, while changes are still cheap."
+          "reason": "A varied trial exposes cases the two contracts did not cover, while changes are still cheap."
         },
         {
-          "text": "Ask Claude to review the prompt for gaps and apply its suggestions before the run starts.",
+          "text": "Run forty from the supplier with the most contracts, check them closely and adjust.",
           "correct": false,
-          "reason": "Advice on the wording is no test against the real documents."
+          "reason": "One supplier, however large, says little about the layouts of all the others."
         }
       ],
       "source": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
