@@ -420,7 +420,7 @@
       "select": 1,
       "options": [
         {
-          "text": "Phone the library to confirm, since web pages are not always updated when hours change.",
+          "text": "Phone the library to confirm, since web pages sometimes lag behind a change of hours.",
           "correct": false,
           "reason": "Sensible for a wasted long trip or an event for others, not for a drop-off on the way."
         },
