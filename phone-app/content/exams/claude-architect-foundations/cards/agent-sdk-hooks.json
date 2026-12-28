@@ -9,7 +9,7 @@
     },
     {
       "id": "agent-sdk-hooks-c002",
-      "front": "MCP tools return dates as Unix timestamps and as ISO 8601 text. How can a hook give Claude one format?",
+      "front": "One MCP server reports prices in cents, another as text such as \"12.50 EUR\". How can a hook hand Claude a single format?",
       "back": "Use a PostToolUse hook that converts the result and returns it in updatedToolOutput, which replaces the output before Claude sees it.\n\nadditionalContext is different: it only appends information and leaves the original data in place.",
       "source": "https://code.claude.com/docs/en/agent-sdk/hooks"
     },
@@ -21,8 +21,8 @@
     },
     {
       "id": "agent-sdk-hooks-c004",
-      "front": "Why is a PostToolUse hook the wrong place to stop a forbidden payment?",
-      "back": "The tool has already run when PostToolUse fires, so the payment has happened. The hook can only react to the result.\n\nBlock the call beforehand with a PreToolUse hook that returns permissionDecision \"deny\".",
+      "front": "Every outgoing email must copy in an audit address, and you want to fix the call instead of rejecting it. How can a PreToolUse hook do that?",
+      "back": "Return updatedInput inside hookSpecificOutput. It replaces the whole input, so keep the unchanged fields and alter only what you must.\n\nAdd permissionDecision \"allow\" to auto-approve the rewritten call, or \"ask\" to show it to the user. Without a decision, the changed call goes through the normal permission checks.",
       "source": "https://code.claude.com/docs/en/agent-sdk/hooks"
     },
     {

@@ -3,8 +3,8 @@
   "cards": [
     {
       "id": "tool-interface-design-c001",
-      "front": "An agent often picks the wrong one of two similar tools. What should you improve first, and what should it say?",
-      "back": "The tool descriptions: they are by far the most important factor in tool performance.\n\nSay what the tool does, when to use it and when not, what each parameter means, what it returns and what it does not. Aim for at least 3 to 4 sentences.",
+      "front": "A parcel-tracking tool keeps being called with order numbers instead of carrier tracking codes. What should its description spell out?",
+      "back": "What the input means and which format it takes, for example with a sample code, plus the limits: it does not accept order numbers, and which tool does.\n\nThe exam guide also lists example queries and edge cases. Detailed descriptions are by far the most important factor in tool performance.",
       "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
     },
     {
@@ -22,7 +22,7 @@
     {
       "id": "tool-interface-design-c004",
       "front": "A tool fires far too often after your system prompt says it MUST be used. Why, and what is the fix?",
-      "back": "Current models respond strongly to the system prompt, so aggressive wording written to prevent undertriggering can now cause overtriggering. The exam guide's point: keyword-sensitive instructions can create unintended tool associations.\n\nSoften it to plain guidance such as \"Use this tool when...\", and review the prompt for wording that pushes Claude toward a tool regardless of its description.",
+      "back": "Claude Opus 4.5 and 4.6 respond more strongly to the system prompt than earlier models, so wording written to prevent undertriggering can now cause overtriggering. The exam guide's point: keyword-sensitive instructions can create unintended tool associations.\n\nSoften it to plain guidance such as \"Use this tool when...\", and review the prompt for wording that pushes Claude toward a tool regardless of its description.",
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
     },
     {

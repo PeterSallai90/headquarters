@@ -15,14 +15,14 @@
     },
     {
       "id": "path-specific-rules-c003",
-      "front": "Test files sit next to their code all over the repository. Why is a path rule better than subdirectory CLAUDE.md files?",
-      "back": "One rule file with a glob such as **/*.test.tsx covers every test file wherever it is.\n\nA subdirectory CLAUDE.md is tied to its folder, so you would need copies in many places, and each would also apply to non-test work there.",
+      "front": "SQL migration files sit in service folders all over a monorepo. Why is a path rule a better home for their conventions than CLAUDE.md files in those folders?",
+      "back": "One rule file with a glob such as **/*.sql covers every migration wherever it is.\n\nA subdirectory CLAUDE.md is tied to its folder, so you would need a copy in each one, and each copy would also apply to other work done there.",
       "source": "https://code.claude.com/docs/en/memory"
     },
     {
       "id": "path-specific-rules-c004",
-      "front": "Why move conventions from CLAUDE.md into path-scoped rules?",
-      "back": "CLAUDE.md loads in every session. A path-scoped rule loads only when Claude works with matching files, so unrelated tasks carry less noise and use fewer tokens.\n\nShorter instruction files are also followed more reliably.",
+      "front": "A release checklist is needed only a few times a year and is tied to no particular files. Does it belong in CLAUDE.md, in a path rule or in a skill?",
+      "back": "In a skill: its body loads only when you invoke it or Claude finds it relevant.\n\nCLAUDE.md loads in every session, so keep it for facts Claude always needs. A path rule fits conventions tied to certain files, and loads when matching files are opened.",
       "source": "https://code.claude.com/docs/en/memory"
     },
     {

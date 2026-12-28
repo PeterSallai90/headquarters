@@ -15,8 +15,8 @@
     },
     {
       "id": "session-state-and-forking-c003",
-      "front": "From one codebase analysis you want to try two refactoring approaches without mixing their histories. What do you use in the Agent SDK?",
-      "back": "Resume the analysis session with fork_session (Python) or forkSession (TypeScript) set to true, once for each approach.\n\nEach fork starts with a copy of the history and gets its own session ID. The original stays unchanged.",
+      "front": "After Claude has analyzed your codebase, you want to explore two database designs from that point without mixing their histories. What does the Agent SDK offer?",
+      "back": "Forking. Resume the analysis session with fork_session (Python) or forkSession (TypeScript) set to true, once for each design.\n\nEach fork starts with a copy of the history and gets its own session ID. The original stays unchanged.",
       "source": "https://code.claude.com/docs/en/agent-sdk/sessions"
     },
     {
@@ -27,8 +27,8 @@
     },
     {
       "id": "session-state-and-forking-c005",
-      "front": "Files changed since an agent analyzed them. Resume the old session or start a new one?",
-      "back": "A session keeps the conversation, including old tool results, not the current state of the files.\n\nThe exam guide recommends: if most context still holds, resume and name the changed files to be read again; if the tool results are stale, start fresh with a summary of findings and decisions, which it calls more reliable.",
+      "front": "Yesterday an agent studied your code, and a teammate has merged changes since. Should it carry on in that session or begin a new one?",
+      "back": "Resuming brings back the conversation, old file contents included, not today's files.\n\nThe exam guide's advice: if most of it still holds, resume and name the changed files so they are read again. If much is out of date, start fresh with a summary of findings and decisions, which it calls more reliable.",
       "source": "https://code.claude.com/docs/en/agent-sdk/sessions"
     }
   ]

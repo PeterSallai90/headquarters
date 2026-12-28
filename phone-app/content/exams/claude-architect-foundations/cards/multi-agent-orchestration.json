@@ -9,9 +9,9 @@
     },
     {
       "id": "multi-agent-orchestration-c002",
-      "front": "What does a coordinator gain from the isolated context of its subagents?",
-      "back": "Each subagent works in its own conversation. Its file reads, searches and intermediate results stay there; only its final message returns.\n\nThe coordinator's context grows by a summary, not by the whole exploration. The other side: the subagent does not see the coordinator's history.",
-      "source": "https://code.claude.com/docs/en/agent-sdk/subagents"
+      "front": "Asked about climate change and the food supply, a research coordinator gives every subagent a topic about wheat. All of them succeed, yet the report is thin. What should change?",
+      "back": "The coordinator's decomposition: what nobody was assigned, nobody looks for. The exam guide calls this overly narrow decomposition.\n\nHave the coordinator survey the breadth of the question first, then assign distinct subtopics that cover it, such as other crops, livestock, fisheries and transport, and check the results for gaps.",
+      "source": "https://www.anthropic.com/research/multi-agent-research-system"
     },
     {
       "id": "multi-agent-orchestration-c003",

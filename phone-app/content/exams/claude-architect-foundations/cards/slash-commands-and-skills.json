@@ -3,8 +3,8 @@
   "cards": [
     {
       "id": "slash-commands-and-skills-c001",
-      "front": "Where do you put a custom command so that the whole team gets it, and where for yourself only?",
-      "back": "Team: .claude/commands/ in the repository (or a skill in .claude/skills/), committed to version control.\n\nYourself: ~/.claude/commands/ or ~/.claude/skills/.\n\nA command file runs as /name. For new work a skill is recommended, since it can bundle scripts and reference files.",
+      "front": "Which folder makes a custom command available to everyone who clones the repository, and which keeps it to you?",
+      "back": "For the team: .claude/commands/ in the repository (or a skill in .claude/skills/), committed to version control.\n\nFor you alone: ~/.claude/commands/ or ~/.claude/skills/.\n\nA command file runs as /name. For new work a skill is recommended, since it can bundle scripts and reference files.",
       "source": "https://code.claude.com/docs/en/claude-directory"
     },
     {

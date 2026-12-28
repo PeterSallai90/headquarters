@@ -21,14 +21,14 @@
     },
     {
       "id": "tool-distribution-and-choice-c004",
-      "front": "When is it right to give a subagent a tool that belongs to another agent's role, and how do you limit it?",
-      "back": "The exam guide's advice: when a simple need from that other role comes up very often, add one narrow tool for just that, such as verify_fact for a synthesis agent. Complex cases still go through the coordinator.\n\nDo not hand over the other role's full tool set. In the Agent SDK, list only what the subagent needs in the tools field of its definition.",
+      "front": "A report-writing subagent often has to look up an exchange rate, which is the data agent's job. May it get a tool for that, and within what limit?",
+      "back": "The exam guide's advice: yes, when the need is simple and frequent. Add one narrow tool, such as lookup_rate, and keep harder data work going through the coordinator.\n\nDo not hand over the data agent's full tool set. In the Agent SDK, list only what the subagent needs in the tools field of its definition.",
       "source": "https://code.claude.com/docs/en/agent-sdk/subagents"
     },
     {
       "id": "tool-distribution-and-choice-c005",
-      "front": "A subagent with a generic fetch tool keeps using it for things outside its job. Which change to the tool helps?",
-      "back": "The exam guide recommends replacing it with a constrained tool, for example load_document instead of fetch_url, which checks that the address really points to a document.\n\nThe principle holds more widely: each tool needs a distinct purpose, and in Anthropic's research system agents were told to prefer specialized tools over generic ones.",
+      "front": "A billing subagent has a general run_sql tool and keeps querying tables that are not its business. Which change to the tool helps?",
+      "back": "The exam guide recommends a constrained tool in its place, for example get_invoice, which takes only an invoice ID and checks it.\n\nThe principle holds more widely: each tool needs a distinct purpose, and in Anthropic's research system agents were told to prefer specialized tools over generic ones.",
       "source": "https://www.anthropic.com/research/multi-agent-research-system"
     }
   ]

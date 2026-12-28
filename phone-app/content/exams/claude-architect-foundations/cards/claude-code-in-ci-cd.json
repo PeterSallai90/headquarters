@@ -3,7 +3,7 @@
   "cards": [
     {
       "id": "claude-code-in-ci-cd-c001",
-      "front": "A CI job that calls claude hangs waiting for input. Which flag fixes this?",
+      "front": "A nightly script should have Claude summarise the day's commits with nobody at the keyboard. Which flag makes that work?",
       "back": "-p (or --print) runs Claude Code non-interactively: it processes the prompt, prints the result and exits.\n\nDecide what tools may do as well, for example with --allowedTools or a permission mode, because nobody can answer a prompt. Adding --bare would also skip CLAUDE.md.",
       "source": "https://code.claude.com/docs/en/headless"
     },
@@ -21,14 +21,14 @@
     },
     {
       "id": "claude-code-in-ci-cd-c004",
-      "front": "Tests generated in CI repeat existing ones and add little value. What context should the run have?",
-      "back": "The existing test files, so it can follow their patterns and see what is already covered.\n\nThe exam guide also recommends documenting testing standards, what makes a test worthwhile and the available fixtures in CLAUDE.md.",
+      "front": "Claude writes tests in your pipeline, but many of them check what the suite already checks. What is the run missing?",
+      "back": "Sight of the tests you have. Give it the existing test files, so it can match their style and see what is still uncovered.\n\nThe exam guide also advises writing into CLAUDE.md how your team tests, which tests are worth having and which fixtures exist.",
       "source": "https://code.claude.com/docs/en/common-workflows"
     },
     {
       "id": "claude-code-in-ci-cd-c005",
-      "front": "A CI review runs again after new commits. How do you avoid repeating the same comments?",
-      "back": "The exam guide recommends putting the earlier findings into the new run's context and telling Claude to report only new issues and those still not fixed.\n\nIn the managed Code Review service, a later review that starts on its own, such as after a push, focuses on what changed since the last one.",
+      "front": "After a fix is pushed, the automated review posts last round's remarks all over again. What should the next run be given?",
+      "back": "The exam guide's advice: hand it the earlier findings and ask only for what is new or still unfixed.\n\nAnthropic's managed Code Review service behaves in a similar spirit: a later review that starts on its own, such as after a push, concentrates on what changed since the last one.",
       "source": "https://code.claude.com/docs/en/code-review-pull-requests"
     }
   ]

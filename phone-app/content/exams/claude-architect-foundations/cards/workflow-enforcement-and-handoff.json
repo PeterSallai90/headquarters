@@ -3,26 +3,26 @@
   "cards": [
     {
       "id": "workflow-enforcement-and-handoff-c001",
-      "front": "A support agent must never call process_refund before get_customer has returned a verified ID. How do you enforce this order in code?",
-      "back": "With a prerequisite gate: a PreToolUse hook on process_refund that returns permissionDecision \"deny\" while no verified customer ID has been recorded.\n\nPut a reason in permissionDecisionReason, so Claude learns that it must verify the customer first.",
+      "front": "A release agent must never call deploy_release before run_tests has reported success. How do you enforce that order in code?",
+      "back": "With a prerequisite gate: a PreToolUse hook on deploy_release that returns permissionDecision \"deny\" while no successful test run has been recorded.\n\nPut the reason in permissionDecisionReason, so Claude learns that it has to run the tests first.",
       "source": "https://code.claude.com/docs/en/agent-sdk/hooks"
     },
     {
       "id": "workflow-enforcement-and-handoff-c002",
-      "front": "Why is a system prompt instruction such as \"always verify identity first\" not enough for a rule that has no exceptions?",
-      "back": "Claude reads the instruction and decides what to do with it. It usually follows it, but nothing guarantees that.\n\nA rule that must always hold belongs in something the harness executes, such as a hook or a deny rule. Keep prompts for guidance that needs judgment.",
+      "front": "Why is a prompt line such as \"always take a backup before a migration\" not enough for a rule that has no exceptions?",
+      "back": "Claude reads the line and decides what to do with it. It usually follows it, but nothing guarantees that.\n\nWhatever must hold every time belongs in something the harness executes, such as a hook or a deny rule. Leave prompts the guidance that needs judgment.",
       "source": "https://code.claude.com/docs/en/best-practices"
     },
     {
       "id": "workflow-enforcement-and-handoff-c003",
-      "front": "One customer message raises three separate problems. How can the work be structured before replying?",
-      "back": "The exam guide recommends treating each problem as its own item, looking into the independent ones side by side with the same customer context, and merging the findings into one reply.\n\nThe pattern behind it is sectioning: independent subtasks run in parallel, each with focused attention, and their outputs are combined.",
+      "front": "A caller complains of a late delivery, a double charge and a locked account all at once. How can an agent organise the work before it answers?",
+      "back": "The exam guide's advice: split the message into one item per problem, work on the independent ones at the same time with the same customer details at hand, and answer once with everything joined up.\n\nThis is the sectioning pattern: independent subtasks in parallel, each with its own focus, outputs combined at the end.",
       "source": "https://www.anthropic.com/research/building-effective-agents"
     },
     {
       "id": "workflow-enforcement-and-handoff-c004",
-      "front": "A support agent escalates mid-case to a person who cannot see the conversation transcript. What should the handoff contain?",
-      "back": "The exam guide recommends a structured summary that stands on its own: customer ID, root cause, refund amount and recommended action.\n\nIn Anthropic's own sales handoff, the person also learns why the case was passed on and what the customer has been told, so they can continue without starting over.",
+      "front": "An agent passes a billing dispute to a colleague who cannot see the chat. What should its note to the colleague contain?",
+      "back": "Enough to act on without the chat. The exam guide recommends a structured note: the customer's ID, the underlying cause, the refund sum and the next step the agent proposes.\n\nIn Anthropic's own sales handoff, the person also learns why the case was passed on and what the customer has been told.",
       "source": "https://claude.com/resources/articles/how-anthropics-sales-team-rebuilt-inbound-with-claude-managed-agents"
     },
     {

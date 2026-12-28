@@ -9,8 +9,8 @@
     },
     {
       "id": "plan-mode-or-direct-execution-c002",
-      "front": "A stack trace points to one missing date check in one function. Plan mode or direct execution?",
-      "back": "Direct execution. The change is small, well understood and clearly scoped, so a planning round adds little.\n\nKeep plan mode for larger or riskier changes, where you want to see the affected files before anything is edited.",
+      "front": "A log shows that one setting name is misspelled in the single script that reads it. Is this a job for plan mode?",
+      "back": "No, make the change directly. It is small, well understood and clearly bounded, so planning first adds little.\n\nPlan mode pays off for larger or riskier changes, where you want to see which files are affected before anything is edited.",
       "source": "https://code.claude.com/docs/en/prompt-library"
     },
     {
@@ -27,8 +27,8 @@
     },
     {
       "id": "plan-mode-or-direct-execution-c005",
-      "front": "How do plan mode and direct execution work together on a library migration?",
-      "back": "Use plan mode to investigate and agree on the approach. Approving the plan leaves plan mode, and Claude then carries it out in the permission mode you chose.\n\nIf the plan is not right yet, keep planning and say what to change.",
+      "front": "You are moving a service to a different logging library. Where does plan mode end and direct work begin?",
+      "back": "At your approval. In plan mode Claude studies the code and you settle the approach together. Approving the plan leaves plan mode, and Claude does the work in the permission mode you picked.\n\nIf the plan is not right yet, stay in planning and say what to change.",
       "source": "https://code.claude.com/docs/en/permission-modes"
     }
   ]

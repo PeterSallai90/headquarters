@@ -9,8 +9,8 @@
     },
     {
       "id": "built-in-tools-c002",
-      "front": "An Edit fails because old_string occurs several times in the file. What are your options?",
-      "back": "Include more surrounding text so that it matches exactly once, or set replace_all to true if every occurrence should change.\n\nThe exam guide also names a fallback: Read the whole file and Write it back with the change.",
+      "front": "Claude must change only one of several identical lines in a config file, and the Edit call is rejected. What can it do?",
+      "back": "Widen old_string with neighbouring lines until it matches one place only. replace_all is for when every copy should change.\n\nThe exam guide also names a fallback: Read the whole file and Write it back with the change.",
       "source": "https://code.claude.com/docs/en/tools-reference"
     },
     {
@@ -21,8 +21,8 @@
     },
     {
       "id": "built-in-tools-c004",
-      "front": "A function is re-exported by wrapper modules under other names. How do you find all its callers?",
-      "back": "First find where it is exported or re-exported and note every name it goes by. Then Grep the codebase for each of those names.\n\nGrep matches text only, so one search for the original name misses callers that use an alias.",
+      "front": "A helper is passed on through index files under other names. How do you find every place that uses it?",
+      "back": "Start at its definition, follow each export and re-export, and note every name it is given. Then Grep the codebase for each of those names.\n\nGrep matches text only, so searching for the first name alone misses callers that use another one.",
       "source": "https://code.claude.com/docs/en/tools-reference"
     },
     {
