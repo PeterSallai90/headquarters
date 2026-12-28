@@ -273,9 +273,9 @@ available for this choice."
 | "Claude Certified Associate - Foundations" | 6 | 70 questions, 120 minutes | 18 minutes |
 | "Claude Certified Architect - Foundations" | 5 | 60 questions, 120 minutes | 20 minutes |
 
-The Architect exam has 150 cards, 5 for each of its 30 skills, and 60 quiz questions, 2 for each skill. It has
-no mock exam yet: there, "Mock exam" says "No mock exam yet.". "Cards", "Quiz", "Repeat my mistakes" and
-"History" work as for the Associate exam.
+The Architect exam has 150 cards, 5 for each of its 30 skills, 60 quiz questions, 2 for each skill, and 2 mock
+exams of 60 questions each. "Cards", "Quiz", "Mock exam", "Repeat my mistakes" and "History" work as for the
+Associate exam.
 
 **Open it:** on the first screen tap "Exam practice", then, under the heading of the exam (the Associate exam
 is first; scroll down for the Architect exam), "Cards", "Quiz", "Mock exam", "Repeat my mistakes" or "History".
@@ -350,8 +350,8 @@ does not end the quiz (see "Continue after closing" below).
 A mock exam is a fixed set of questions that ordinary quizzes leave out, so that they are new to you.
 
 1. Tap "Mock exam". The screen names the mock that comes next (1, then 2) and says "70 questions, 120
-   minutes, no feedback until the end". There is nothing to set. The Architect exam has no mock exam yet (its
-   mocks will have 60 questions each).
+   minutes, no feedback until the end" for the Associate exam, or "60 questions, 120 minutes, no feedback until
+   the end" for the Architect exam. There is nothing to set.
 2. Tap "Start". It runs like an Exam mode quiz with these questions in random order, from all domains, and
    with 120 minutes. The clock is the same as under "Time limit" below.
 3. The result shows the total, each domain and the weak skills, and "Review" explains every question.
@@ -944,7 +944,8 @@ Use your own app. Do not start a mock exam: its questions would no longer be new
 2. Under the Associate heading open "Quiz", tap "Start", then close the app (swipe it away) and open "Exam
    practice" again. Do the same under the Architect heading, without tapping "Discard" first.
    Expected: both headings have their own saved quiz with "Continue" and "Discard". Under the Architect heading
-   "Mock exam" says "No mock exam yet.".
+   tapping "Mock exam" shows "Mock exam 1", "60 questions, 120 minutes, no feedback until the end" and "Start".
+   Do not tap "Start" there; go back.
 3. Set the largest font size in Android's settings, then turn the phone sideways.
    Expected: every button under both headings, also "Continue" and "Discard", can be reached by scrolling, and
    no text is cut off.
