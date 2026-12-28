@@ -260,19 +260,19 @@
       "select": 1,
       "options": [
         {
-          "text": "Report the fastest officer's time to an approved report, and describe how that officer worked.",
+          "text": "Report the fastest officer's time to an approved report, and say how short the trial was.",
           "correct": false,
           "reason": "Staffing rests on what officers usually need, not on the best single result."
         },
         {
-          "text": "Report the time to an approved report that the trial's early trend suggests for next year.",
+          "text": "Report next year's likely time to an approved report from the trend, and say how short the trial was.",
           "correct": false,
           "reason": "A short trial gives no sound basis for projecting a year ahead."
         },
         {
-          "text": "Report the measured drafting time, and say that checking should shrink as officers gain practice.",
+          "text": "Report the average time to a full draft in the trial, and say how short the trial was.",
           "correct": false,
-          "reason": "The hoped-for gain is not measured, and drafting is only part of the task."
+          "reason": "Drafting is only part of the task, so this overstates the saving even with the caveat."
         },
         {
           "text": "Report the average time to an approved report in the trial, and say how short the trial was.",
@@ -288,22 +288,22 @@
       "select": 1,
       "options": [
         {
-          "text": "No: check the current documentation for the plan, and try it in a shared project with such a file.",
+          "text": "No: check the current documentation for the plan, and also try such a file in a shared project.",
           "correct": true,
           "reason": "A model's statement about its product may be wrong, and both checks are cheap."
         },
         {
-          "text": "No: find it in the current documentation for the plan, which is then enough to promise it.",
+          "text": "No: find it in the current documentation for the plan, and quote that passage to the client.",
           "correct": false,
           "reason": "Documentation gives the general limits, not whether this unusual file is read well."
         },
         {
-          "text": "No: try such a file in an ordinary chat first, which shows what the plan can really do.",
+          "text": "No: try such a file in an ordinary chat first, and show the client what Claude makes of it.",
           "correct": false,
           "reason": "One chat does not show whether the file stays available across a shared project."
         },
         {
-          "text": "Partly: a test can confirm the reading at once, so only the sharing needs the documentation.",
+          "text": "Partly: try such a file in a chat for the reading, and check the documentation for the sharing.",
           "correct": false,
           "reason": "Each part needs both: what the plan covers and how this file is actually handled."
         }
@@ -316,24 +316,24 @@
       "select": 1,
       "options": [
         {
-          "text": "It sorts 94 in 100 correctly; any that reach the wrong queue can be passed on by that service.",
+          "text": "It sorts 94 in 100 correctly; services should pass on any message that reaches the wrong queue.",
           "correct": false,
           "reason": "A wrong queue may not notice for weeks, so this leaves residents waiting."
         },
         {
-          "text": "It sorts 94 in 100 correctly but only half of two-problem ones, so staff should read those.",
+          "text": "It sorts 94 in 100 correctly; staff should read those the web form marks as two problems.",
           "correct": true,
           "reason": "The committee learns the usefulness, the weak group and a check aimed at it."
         },
         {
-          "text": "It sorts 94 in 100 correctly; staff should check a random tenth each week to catch drift.",
+          "text": "It sorts 94 in 100 correctly; staff should read a random tenth each week to catch errors.",
           "correct": false,
           "reason": "A random tenth would miss most of the two-problem messages that go wrong."
         },
         {
-          "text": "It sorts about 98 in 100 single-problem messages correctly, and those are most of the post.",
+          "text": "It sorts only about half of two-problem messages correctly, so staff should sort all the post for now.",
           "correct": false,
-          "reason": "This is true but leaves out the group that fails, which is what needs oversight."
+          "reason": "The form marks the weak group, so staff can cover it without giving up the rest."
         }
       ],
       "source": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"

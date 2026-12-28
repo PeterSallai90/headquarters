@@ -265,22 +265,22 @@
       "select": 1,
       "options": [
         {
-          "text": "Have Claude rank the actions by strength of evidence, and present the five strongest.",
+          "text": "Have Claude rank the actions by strength of evidence, and list what falls below the top five.",
           "correct": false,
           "reason": "Five well-supported actions may still need far more than six hours a week."
         },
         {
-          "text": "Give Claude the six hours and the budget, and have it rank the actions and list what drops.",
+          "text": "Give Claude the limits the team works under, and have it rank the actions and list what drops.",
           "correct": true,
           "reason": "The draft was built without the capacity limit, so it has to be given and the cut made visible."
         },
         {
-          "text": "Have Claude phase the eleven actions over three years, starting a few of them each quarter.",
+          "text": "Have Claude phase the actions over three years, and list what waits until the later years.",
           "correct": false,
           "reason": "Actions that repeat weekly pile up, so phasing only delays the overload."
         },
         {
-          "text": "Have Claude mark the actions that cost no money, and present those as this year's plan.",
+          "text": "Have Claude keep the actions that cost no money, and list what drops from this year's plan.",
           "correct": false,
           "reason": "Actions without cost still take the youth worker's hours."
         }
@@ -293,22 +293,22 @@
       "select": 1,
       "options": [
         {
-          "text": "Raise the report's gas cost totals by the further tenth, and restate which option is cheaper.",
+          "text": "Raise the report's gas cost totals by the further tenth, and report both the old and new results.",
           "correct": false,
           "reason": "Fixed charges and the backup boiler mean the totals do not move in simple proportion."
         },
         {
-          "text": "Have Claude rerun the calculation with the higher rise applied to gas and electricity alike.",
+          "text": "Have Claude rerun the calculation with the higher rise for gas and electricity, and report both.",
           "correct": false,
           "reason": "The member changed gas only and the other inputs stand."
         },
         {
-          "text": "Have Claude change that one rate in the same calculation, rerun it and report both results.",
+          "text": "Have Claude change only the gas rate in the same calculation, rerun it and report both results.",
           "correct": true,
           "reason": "The method and data stand, so one changed input answers the question directly."
         },
         {
-          "text": "Ask Claude in that chat how a faster rise would shift the ranking, and pass on its reasoning.",
+          "text": "Ask Claude in that chat how a faster rise shifts the ranking, and report that beside the result.",
           "correct": false,
           "reason": "Reasoning from the conclusions is no substitute for a calculation that is ready to run."
         }
