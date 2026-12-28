@@ -4,56 +4,56 @@
   "questions": [
     {
       "id": "iterative-refinement-q001",
-      "scenario": "A clinic asks Claude to convert old appointment records into a new layout. The team has described the rules in three paragraphs and rewritten them twice, yet each run treats titles in names and two-digit years differently. The team knows exactly what each output line should look like. What should they try next?",
+      "scenario": "A clinic has Claude itself rewrite old appointment records into a new layout in each run; no conversion program is being written. The team has described the rules in three paragraphs and rewritten them twice, yet each run treats titles in names and two-digit years differently. The team knows exactly what each output line should look like. What should they try next?",
       "select": 1,
       "options": [
         {
-          "text": "Add a few sample records with the exact output expected, including the awkward cases.",
+          "text": "Give Claude several sample inputs, each with the expected output.",
           "correct": true,
           "reason": "The prose is being read in different ways, and worked examples show the intended result, which the team already knows."
         },
         {
-          "text": "Ask Claude to interview the team about the conversion until the rules form a full spec.",
+          "text": "Ask Claude to interview you and turn your answers into a spec.",
           "correct": false,
-          "reason": "An interview helps when the design is undecided; the team already knows what the output should be."
+          "reason": "Right if the team did not yet know what the output should be; it does, and a spec would again be prose."
         },
         {
-          "text": "Use plan mode and review how Claude intends to read each rule before it converts anything.",
+          "text": "Write the tests first and share each failure with Claude in turn.",
           "correct": false,
-          "reason": "An approved plan still rests on prose, so later runs can read the same rules differently."
+          "reason": "Right if Claude were building a converter that tests could run against; here it rewrites the records itself."
         },
         {
-          "text": "Have Claude restate the rules in its own words and correct that summary before each run.",
+          "text": "Start in plan mode and approve Claude's proposal before it acts.",
           "correct": false,
-          "reason": "This adds a manual round to every run and still passes the rules on as prose."
+          "reason": "Right for a change whose approach needs agreement; an approved proposal is prose that the next run may read differently."
         }
       ],
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
     },
     {
       "id": "iterative-refinement-q002",
-      "scenario": "A developer must add retry handling for payment webhooks in an inherited service. They have little experience with delivery guarantees and cannot yet say what should happen to a duplicate event or one that keeps failing. A wrong choice would be costly to undo. Which first step with Claude fits best?",
+      "scenario": "A developer must add retry handling for payment webhooks in an inherited service. They have little experience with delivery guarantees, cannot yet say what should happen to a duplicate event or one that keeps failing, and could not judge a finished design without first thinking through such cases. A wrong choice would be costly to undo. Which first step with Claude fits best?",
       "select": 1,
       "options": [
         {
-          "text": "Ask Claude to question them about the design until the open points are written into a spec.",
+          "text": "Ask Claude to interview you and turn your answers into a spec.",
           "correct": true,
           "reason": "The domain is new to them and key behaviour is undecided; questions bring up cases they have not considered."
         },
         {
-          "text": "Give Claude a few sample webhook events together with the handling expected for each one.",
+          "text": "Give Claude several sample inputs, each with the expected output.",
           "correct": false,
-          "reason": "Examples work when the expected handling is known, and here that is the open question."
+          "reason": "Right once the expected handling of each event is known; here that is the open question."
         },
         {
-          "text": "Ask Claude to write tests for the retry behaviour first and then code until all of them pass.",
+          "text": "Write the tests first and share each failure with Claude in turn.",
           "correct": false,
-          "reason": "Tests would fix behaviour that nobody has decided yet; test-first suits a known specification."
+          "reason": "Right with a known specification; nobody can yet say what these tests should expect."
         },
         {
-          "text": "Have Claude build a small first version and then refine it from the problems seen when it runs.",
+          "text": "Start in plan mode and approve Claude's proposal before it acts.",
           "correct": false,
-          "reason": "Delivery faults may not show in a trial run, and a wrong design is costly to undo."
+          "reason": "Right for a developer able to judge a proposed design; this one first needs the cases drawn out."
         }
       ],
       "source": "https://code.claude.com/docs/en/best-practices"

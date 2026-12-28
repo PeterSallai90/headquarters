@@ -4,28 +4,28 @@
   "questions": [
     {
       "id": "plan-mode-or-direct-execution-q001",
-      "scenario": "A ticketing company has to tell venue partners when seats are released. Outgoing webhooks would need a new delivery worker and a retry store. A polled feed would need cursor handling in the public API. Either route touches many modules, and the team has not chosen. How should the developer begin with Claude Code?",
+      "scenario": "A ticketing company has to tell venue partners when seats are released, and what partners must learn, and how fast, is written down and agreed. Outgoing webhooks would need a new delivery worker and a retry store; a polled feed would need cursor handling in the public API. Either route touches many modules, and nobody has yet compared them against the code. How should the developer begin with Claude Code?",
       "select": 1,
       "options": [
         {
-          "text": "Start in plan mode: let Claude explore, then agree on the approach before it edits.",
+          "text": "Start in plan mode and approve Claude's approach before any edit.",
           "correct": true,
-          "reason": "Two designs with different infrastructure are still open and many modules are affected, so exploring and agreeing first avoids costly rework."
+          "reason": "Two designs with different infrastructure are open and many modules are affected, so exploring and agreeing before edits avoids costly rework."
         },
         {
-          "text": "Ask Claude to make the change directly, naming the file and the check that must pass.",
+          "text": "Ask Claude for the change directly, naming files and the check.",
           "correct": false,
-          "reason": "No approach is chosen, so direct editing would settle the design without anyone reviewing it."
+          "reason": "Right once one route is chosen and the files and check are known; here editing would settle the design unreviewed."
         },
         {
-          "text": "Have an Explore subagent map the related code, then let Claude edit from its summary.",
+          "text": "Have Claude interview the team and write a specification first.",
           "correct": false,
-          "reason": "Exploring this way keeps the context clean, but the choice between the two designs would still not be agreed before edits."
+          "reason": "Right if the requirements were still unclear; here they are agreed, and the open choice depends on the code."
         },
         {
-          "text": "Write out each step of the change in the prompt, then let Claude carry it out unpaused.",
+          "text": "Send an Explore subagent to map the code, then ask for the change.",
           "correct": false,
-          "reason": "The steps cannot be written before the design is chosen; this suits a change whose path is already clear."
+          "reason": "Right if the design were settled and only the search were large; here no route has been chosen or approved."
         }
       ],
       "source": "https://code.claude.com/docs/en/costs"
@@ -36,27 +36,27 @@
       "select": 1,
       "options": [
         {
-          "text": "Start in plan mode: let Claude explore, then agree on the approach before it edits.",
+          "text": "Start in plan mode and approve Claude's approach before any edit.",
           "correct": false,
-          "reason": "Planning pays off for larger or riskier changes; here cause, place and effect are already known."
+          "reason": "Right if several approaches were open or many files affected; an unfamiliar repository matters little when cause and place are known."
         },
         {
-          "text": "Ask Claude to make the change directly, naming the file and the check that must pass.",
+          "text": "Ask Claude for the change directly, naming files and the check.",
           "correct": true,
-          "reason": "The cause and the single place are known and a test shows success, so planning first would add little."
+          "reason": "The cause and the single place are known and a test shows success; plan mode is meant for complex work, which this is not."
         },
         {
-          "text": "Have an Explore subagent map the related code, then let Claude edit from its summary.",
+          "text": "Have Claude interview the team and write a specification first.",
           "correct": false,
-          "reason": "A large repository alone does not call for mapping: the trace already leads to the one function and its only caller is known."
+          "reason": "Right if the intended behaviour were undecided; the failing test already states what the notice should show."
         },
         {
-          "text": "Write out each step of the change in the prompt, then let Claude carry it out unpaused.",
+          "text": "Send an Explore subagent to map the code, then ask for the change.",
           "correct": false,
-          "reason": "Dictating every step is extra work for a few lines, and a failing test already states what must be true."
+          "reason": "Right if finding the cause took a large search; the trace already leads to the one function and its only caller is known."
         }
       ],
-      "source": "https://code.claude.com/docs/en/prompt-library"
+      "source": "https://code.claude.com/docs/en/costs"
     }
   ]
 }

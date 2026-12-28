@@ -4,35 +4,35 @@
   "questions": [
     {
       "id": "claude-code-in-ci-cd-q001",
-      "scenario": "A nightly pipeline runs claude -p to fix lint errors and then run the project's test command. The job ends with the fixes made but the tests not run, because that command needed an approval nobody could give. The runner holds deployment credentials, so permissions must stay tight. What is the best change?",
+      "scenario": "A nightly pipeline runs claude -p to fix lint errors and then run the project's test command. The job ends with the fixes made but the tests not run, because that command needed an approval nobody could give. The runner holds deployment credentials. The job needs the same few actions every night, and nothing beyond them may run. What is the best change?",
       "select": 1,
       "options": [
         {
-          "text": "Use dontAsk mode and allow only the test command, file reads and the edits the job needs.",
+          "text": "Run the job in dontAsk mode with an allow list of its actions.",
           "correct": true,
-          "reason": "Listed calls run without a prompt and anything else is denied, which fits an unattended runner with sensitive credentials."
+          "reason": "Listed calls run without a prompt and a call that would prompt is denied, which fits a fixed set of actions on a sensitive runner."
         },
         {
-          "text": "Bypass the permission checks, because the pipeline starts from a fresh checkout every night.",
+          "text": "Run the job in auto mode, with its classifier reviewing each action.",
           "correct": false,
-          "reason": "A fresh checkout does not protect the deployment credentials; bypassing checks is meant for isolated environments."
+          "reason": "Right for work whose actions cannot be listed ahead; here they are known and nothing else may run."
         },
         {
-          "text": "State in CLAUDE.md that the test command is approved, so that Claude is allowed to run it.",
+          "text": "Run the job in acceptEdits mode, with the repository as workspace.",
           "correct": false,
-          "reason": "CLAUDE.md is context for the model and does not grant permissions."
+          "reason": "This approves file edits, but the test command would still need an allow rule of its own."
         },
         {
-          "text": "Add the --bare flag, so that the run skips local configuration that may be causing the prompt.",
+          "text": "Pass --permission-prompts none to the scheduled claude -p call.",
           "correct": false,
-          "reason": "Bare mode limits what is loaded; the command would still need to be allowed."
+          "reason": "It denies what would prompt, which is useful unattended, but the test command would be denied and still not run."
         }
       ],
       "source": "https://code.claude.com/docs/en/permission-modes"
     },
     {
       "id": "claude-code-in-ci-cd-q002",
-      "scenario": "A pipeline step asks Claude to write unit tests for each changed file. It pipes in that source file and gives Claude no file tools. The tests often repeat cases the suite already covers and build their own database fakes, although the team has shared fixtures. Reviewers delete most of them. Which two changes address this?",
+      "scenario": "A pipeline step runs claude -p to write unit tests for each changed file. It pipes in that source file and gives Claude no file tools. The tests often repeat cases the suite already covers and build their own database fakes, although the team has shared fixtures. Reviewers delete most of them. Which two changes address this?",
       "select": 2,
       "options": [
         {
@@ -43,7 +43,7 @@
         {
           "text": "Describe the testing standards and shared fixtures in the project's CLAUDE.md file.",
           "correct": true,
-          "reason": "CLAUDE.md gives each CI run the project conventions, including which fixtures to use."
+          "reason": "A claude -p run without --bare loads CLAUDE.md, so each run gets the project conventions, including which fixtures to use."
         },
         {
           "text": "Ask for more tests for each file, so that reviewers can keep the useful ones.",
@@ -61,7 +61,7 @@
           "reason": "A schema fixes the shape of the answer, not the missing knowledge about the suite."
         }
       ],
-      "source": "https://code.claude.com/docs/en/github-actions"
+      "source": "https://code.claude.com/docs/en/headless"
     }
   ]
 }
