@@ -258,6 +258,95 @@
         }
       ],
       "source": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities"
+    },
+    {
+      "id": "connector-and-knowledge-management-q012",
+      "scenario": "A policy officer is preparing for a meeting about a Google Doc in which eight colleagues have left dozens of comments and suggested edits. The officer has the Drive and Google Docs connectors on, may use them for this document, and wants a list of the points still in dispute. The meeting is in an hour. What is the simplest sound way?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Ask Claude to read the document with its comments and list the open points, then skim them.",
+          "correct": true,
+          "reason": "The Docs connector can read comments and suggestions, so no conversion is needed."
+        },
+        {
+          "text": "Copy each comment thread into the chat by hand, since a connector reads only the body text.",
+          "correct": false,
+          "reason": "The Docs connector also reads comments and suggestions."
+        },
+        {
+          "text": "Accept all suggestions first, so that Claude reads one clean version of the whole text.",
+          "correct": false,
+          "reason": "That removes the disagreements the officer is trying to list, and changes others' work."
+        },
+        {
+          "text": "Take screenshots of the comment margin and attach them, as images show who disagreed.",
+          "correct": false,
+          "reason": "It is slow and needless when the connector reads the threads."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/10166901-use-google-workspace-connectors"
+    },
+    {
+      "id": "connector-and-knowledge-management-q013",
+      "scenario": "An office coordinator asks Claude, with the Drive connector, to tidy a shared folder by moving last year's superseded price sheets into an archive folder. Colleagues created nearly all of these files. The coordinator has full editing rights to the folder in Google Drive. Claude identifies the right files, but the moves fail. What should the coordinator do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Disconnect and reconnect Drive with the same account, so that the editing rights are picked up.",
+          "correct": false,
+          "reason": "The limit does not depend on the coordinator's rights, so reconnecting changes nothing."
+        },
+        {
+          "text": "Move the files in Google Drive by hand, working from the list that Claude identified.",
+          "correct": true,
+          "reason": "The connector can only change files it created, so these moves belong in Drive itself."
+        },
+        {
+          "text": "Ask each colleague to connect Claude and request the move of the files that they created.",
+          "correct": false,
+          "reason": "The connector cannot move files it did not create, whoever owns them."
+        },
+        {
+          "text": "Have Claude upload new copies of the current sheets to the archive and keep the old ones.",
+          "correct": false,
+          "reason": "Copies of current sheets leave the superseded ones where they are and add duplicates."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/10166901-use-google-workspace-connectors"
+    },
+    {
+      "id": "connector-and-knowledge-management-q014",
+      "scenario": "A volunteer team connects both its wiki and its Drive folder to Claude. Answers about room booking fees are sometimes right and sometimes a year old: the wiki still has the old table, while the current one is a Drive document kept by the treasurer. Both sources are needed for other topics. What should the team do? (Select two.)",
+      "select": 2,
+      "options": [
+        {
+          "text": "Replace the old table on the wiki with a note that points to the treasurer's document.",
+          "correct": true,
+          "reason": "With the stale copy gone, the two sources can no longer disagree on fees."
+        },
+        {
+          "text": "Disconnect the wiki, so that fee answers can only come from the treasurer's document.",
+          "correct": false,
+          "reason": "The wiki is needed for other topics."
+        },
+        {
+          "text": "Tell Claude in the team's instructions that fees come from the treasurer's document.",
+          "correct": true,
+          "reason": "Naming the authoritative source settles which one to use for this topic."
+        },
+        {
+          "text": "Ask members to add the current year to each question about fees, so the right table is found.",
+          "correct": false,
+          "reason": "The year in a question does not remove the outdated table or mark which one counts."
+        },
+        {
+          "text": "Upload a copy of the treasurer's table to each member's chat when a fee question comes up.",
+          "correct": false,
+          "reason": "This repeats work and the copies go out of date."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities"
     }
   ]
 }

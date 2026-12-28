@@ -169,6 +169,62 @@
         }
       ],
       "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise"
+    },
+    {
+      "id": "configuration-lifecycle-and-degradation-q012",
+      "scenario": "A sports club's Project has a Google Doc of training times added from Drive to its knowledge. For a new season the secretary made a copy of the Doc, and everyone now edits the copy. Weeks later Claude still gives last season's times. The secretary has checked that the copy is correct. What explains and fixes it?",
+      "select": 1,
+      "options": [
+        {
+          "text": "The Project keeps a snapshot from the day of adding; add the same document again to refresh it.",
+          "correct": false,
+          "reason": "A Google Doc in a project syncs; the old one is simply no longer being edited."
+        },
+        {
+          "text": "The Project still follows the old document; remove it and add the new copy to the knowledge.",
+          "correct": true,
+          "reason": "Sync follows the document that was linked, not a copy made from it."
+        },
+        {
+          "text": "Memory holds the old times; delete the memory entries about training and ask the question again.",
+          "correct": false,
+          "reason": "The times come from the linked document, which still states them."
+        },
+        {
+          "text": "The instructions are too weak; tell Claude to use only the latest training times it can find.",
+          "correct": false,
+          "reason": "Claude cannot prefer a document that is not in the Project."
+        }
+      ],
+      "source": "https://support.claude.com/en/articles/10166901-use-google-workspace-connectors"
+    },
+    {
+      "id": "configuration-lifecycle-and-degradation-q013",
+      "scenario": "A communications officer's Project has written the monthly board update in the same detailed form for a year. This month two directors call it poor: too long and hard to act on. Comparing with earlier months, the officer finds length, structure and accuracy unchanged. The board has two new members who asked for decisions first. What should the officer do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Check the knowledge files for stale or duplicate reports, and remove whatever is out of date.",
+          "correct": false,
+          "reason": "The output matches earlier months and is accurate, so nothing points to the files."
+        },
+        {
+          "text": "Review and clear the memories that the Project has built up over the year, then regenerate.",
+          "correct": false,
+          "reason": "Memory would show as changed content, and the output has not changed."
+        },
+        {
+          "text": "Run last month's inputs again to see whether the Project still produces the same kind of draft.",
+          "correct": false,
+          "reason": "The comparison has already shown that the drafts are as before."
+        },
+        {
+          "text": "Rewrite the instructions for what the board now needs, leading with the decisions, and test.",
+          "correct": true,
+          "reason": "Nothing degraded; the readers' requirement changed, so the instruction must change."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
     }
   ]
 }
