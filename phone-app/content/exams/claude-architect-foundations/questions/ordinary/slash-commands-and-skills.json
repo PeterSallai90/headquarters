@@ -1,0 +1,62 @@
+{
+  "skill": "slash-commands-and-skills",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "slash-commands-and-skills-q001",
+      "scenario": "A newsletter team keeps a project skill that sends the current draft to all subscribers. An editor runs it with /send-issue. Last week Claude ran it on its own after the editor wrote that the draft looked ready. The team wants sending to stay a deliberate human step. What should they change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Set user-invocable: false in the skill's frontmatter to limit who can start it.",
+          "correct": false,
+          "reason": "That does the opposite: it hides the command from people while Claude can still use it."
+        },
+        {
+          "text": "Set disable-model-invocation: true in the skill's frontmatter and keep the command.",
+          "correct": true,
+          "reason": "Claude can then not start the skill itself, while the editor can still type /send-issue."
+        },
+        {
+          "text": "Remove the allowed-tools line, so that the skill holds no tool rights of its own.",
+          "correct": false,
+          "reason": "allowed-tools only pre-approves tools; without it Claude can still invoke the skill."
+        },
+        {
+          "text": "Say in the skill's description that it is meant for use on the editor's request.",
+          "correct": false,
+          "reason": "A description guides the model's choice and does not prevent an invocation."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/skills"
+    },
+    {
+      "id": "slash-commands-and-skills-q002",
+      "scenario": "A surveying firm made a skill that states how coordinates are written in its reports. It was given context: fork to keep the main conversation small. When Claude uses it while drafting, a subagent returns nothing useful and the draft ignores the conventions. The skill is twelve lines long. What should you do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Set agent: general-purpose, so that the forked subagent has all the usual tools.",
+          "correct": false,
+          "reason": "The subagent lacks a task, not tools, so it still has nothing to do."
+        },
+        {
+          "text": "Add allowed-tools for Read, so that the subagent can open the draft report.",
+          "correct": false,
+          "reason": "Pre-approving a tool does not give the subagent a task or bring the rules back."
+        },
+        {
+          "text": "Add an argument-hint, so that the draft's file name is passed to the skill.",
+          "correct": false,
+          "reason": "A hint only shows during autocomplete and does not turn guidelines into a task."
+        },
+        {
+          "text": "Remove context: fork, so that the conventions join the drafting conversation.",
+          "correct": true,
+          "reason": "Forking suits skills with an explicit task; guidelines need to be where the work happens."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/skills"
+    }
+  ]
+}

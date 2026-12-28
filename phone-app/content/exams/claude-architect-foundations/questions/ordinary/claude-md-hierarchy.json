@@ -1,0 +1,67 @@
+{
+  "skill": "claude-md-hierarchy",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "claude-md-hierarchy-q001",
+      "scenario": "A developer in a large monorepo works in one product folder. Claude Code also picks up a CLAUDE.md from a parent folder that another team owns, and its conventions conflict with the developer's work. The other team needs the file as it is, and colleagues should not be affected. What should the developer do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Add a line to the product's CLAUDE.md saying that the parent file does not apply.",
+          "correct": false,
+          "reason": "Both files still load, and conflicting instructions may be picked either way."
+        },
+        {
+          "text": "Narrow the parent file by moving its rules into path rules for the other team.",
+          "correct": false,
+          "reason": "That edits another team's file and changes how it works for them."
+        },
+        {
+          "text": "List that file under claudeMdExcludes in their local settings for the project.",
+          "correct": true,
+          "reason": "The setting skips chosen CLAUDE.md files, and local settings affect this developer alone."
+        },
+        {
+          "text": "List that file under claudeMdExcludes in the project settings that are committed.",
+          "correct": false,
+          "reason": "A shared setting would skip the file for colleagues too."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/memory"
+    },
+    {
+      "id": "claude-md-hierarchy-q002",
+      "scenario": "A telecom team's project CLAUDE.md has grown to 600 lines. It holds coding standards, rules for the billing module only, and a 40-step release procedure used monthly. Most sessions never touch billing, and Claude now overlooks some of the standards. Which two changes would help most? (Select two.)",
+      "select": 2,
+      "options": [
+        {
+          "text": "Split the file into three files and pull them into CLAUDE.md with @import lines.",
+          "correct": false,
+          "reason": "Imported files load together with CLAUDE.md, so the context stays as large."
+        },
+        {
+          "text": "Mark each standard with IMPORTANT, so that it stands out from the other text.",
+          "correct": false,
+          "reason": "Emphasis on everything does not shorten a file in which lines get lost."
+        },
+        {
+          "text": "Move the billing rules into a rule file with paths that match that module.",
+          "correct": true,
+          "reason": "A path rule loads when matching files are worked with, not in other sessions."
+        },
+        {
+          "text": "Turn the release procedure into a skill that is loaded when a release is run.",
+          "correct": true,
+          "reason": "A skill's body loads when used, so a monthly procedure no longer takes space daily."
+        },
+        {
+          "text": "Ask each developer to keep the standards in their user-level CLAUDE.md as well.",
+          "correct": false,
+          "reason": "This duplicates text in context and the copies drift apart between people."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/memory"
+    }
+  ]
+}

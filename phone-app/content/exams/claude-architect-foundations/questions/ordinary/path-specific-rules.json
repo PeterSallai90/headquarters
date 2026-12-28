@@ -1,0 +1,62 @@
+{
+  "skill": "path-specific-rules",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "path-specific-rules-q001",
+      "scenario": "A hotel software team has a rule in .claude/rules/ with paths set to \"src/api/*.ts\". Claude follows it for src/api/rooms.ts but not for src/api/v2/billing/invoices.ts, even after reading that file in the same session. The team meant the rule to cover all TypeScript under src/api. What should the team change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Set the pattern to \"src/api/**/*.ts\", so that subfolders are matched too.",
+          "correct": true,
+          "reason": "A single star stays within one folder; ** reaches files at any depth below it."
+        },
+        {
+          "text": "Set the pattern to \"*.ts\", so that TypeScript files at any depth are matched.",
+          "correct": false,
+          "reason": "That reaches the nested files but also every TypeScript file outside src/api."
+        },
+        {
+          "text": "Remove the paths field, so that the rule is loaded at the start of each session.",
+          "correct": false,
+          "reason": "It would then load for work that has nothing to do with the API."
+        },
+        {
+          "text": "Add a second pattern, \"src/api/*/*.ts\", so that files one folder down match.",
+          "correct": false,
+          "reason": "That reaches src/api/v2 but not the deeper billing folder or later ones."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/memory"
+    },
+    {
+      "id": "path-specific-rules-q002",
+      "scenario": "A publisher's repository has a rule with paths \"**/*.md\" requiring British spelling. The team now wants British spelling in everything Claude writes there, including code comments and commit messages. Claude often works on code without opening a Markdown file. The rule is three lines long. What should the team do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Add patterns for each code extension in the repository to the rule's paths list.",
+          "correct": false,
+          "reason": "Commit messages belong to no file, and new extensions would need adding."
+        },
+        {
+          "text": "Turn the rule into a skill that Claude can load when it is about to write text.",
+          "correct": false,
+          "reason": "A skill loads when judged relevant, which is less certain for a standard meant for all work."
+        },
+        {
+          "text": "Remove the paths field, so that the rule loads in each session of the project.",
+          "correct": true,
+          "reason": "Rules without paths load at launch, and three lines cost little context."
+        },
+        {
+          "text": "Ask developers to open the README at the start of each coding session.",
+          "correct": false,
+          "reason": "This works around the scope by hand and fails when someone forgets."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/memory"
+    }
+  ]
+}
