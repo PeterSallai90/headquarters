@@ -1,0 +1,35 @@
+{
+  "skill": "batch-processing",
+  "cards": [
+    {
+      "id": "batch-processing-c001",
+      "front": "What cost and timing trade-off does the Message Batches API offer?",
+      "back": "All usage costs 50% of standard API prices. Processing is asynchronous: most batches finish within an hour, but you should plan for up to 24 hours, after which unfinished requests expire. There is no faster response guarantee.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+    },
+    {
+      "id": "batch-processing-c002",
+      "front": "A team wants to move both a pre-merge check and a nightly test generation job to batches to save money. Which one belongs there?",
+      "back": "Only the nightly job. It can wait hours for results, so the discount costs nothing.\n\nThe pre-merge check blocks a developer, and a batch may take up to 24 hours, so it should stay on the synchronous Messages API.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+    },
+    {
+      "id": "batch-processing-c003",
+      "front": "Why can a single batched request not run an agentic loop with your own tools?",
+      "back": "Each batched request produces one response, and results come back asynchronously. If that response asks for one of your tools, your code cannot run it and return the result within the same request; you must send a new request with the tool result.\n\nServer tools, which Anthropic runs, can be used in batches.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+    },
+    {
+      "id": "batch-processing-c004",
+      "front": "How do you match batch results to requests and resend only the failures?",
+      "back": "Give every request a unique custom_id. Results can arrive in any order, so match on custom_id, never on position. Collect the errored and expired ones, fix the cause (for example split an oversized document) and submit just those in a new batch.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+    },
+    {
+      "id": "batch-processing-c005",
+      "front": "Results must be ready within 30 hours of a document arriving, and a batch may take 24 hours. How often should you submit batches?",
+      "back": "At least every 6 hours at the very limit, since a document can wait that long before submission and then 24 hours in processing. A shorter window, such as every 4 hours, leaves margin for handling results and resubmitting failures. Trial the prompt on a small sample first.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+    }
+  ]
+}

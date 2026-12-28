@@ -1,0 +1,35 @@
+{
+  "skill": "multi-pass-review",
+  "cards": [
+    {
+      "id": "multi-pass-review-c001",
+      "front": "Why is asking the same session that wrote the code to review it weaker than using a separate reviewer?",
+      "back": "The writing session still holds its own reasoning and assumptions, so it tends to accept its earlier choices. A reviewer with a fresh context that has not seen how the code was written judges the diff and requirements on their own.",
+      "source": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "id": "multi-pass-review-c002",
+      "front": "What does the /code-review command in Claude Code do to keep the review independent of your conversation?",
+      "back": "In a terminal session it runs the review as a background subagent with its own context window, so the reviewer does not carry your conversation and the review does not fill it. The findings come back to your conversation when it finishes.",
+      "source": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "id": "multi-pass-review-c003",
+      "front": "A review of a large pull request in one pass misses bugs and contradicts itself. How should it be restructured?",
+      "back": "Split it into focused passes: one per file or group for local issues, then a separate integration pass for how data flows across files. Each call gets full attention on one concern instead of spreading it over everything.",
+      "source": "https://www.anthropic.com/research/building-effective-agents"
+    },
+    {
+      "id": "multi-pass-review-c004",
+      "front": "In a two-stage review, what should the finding stage be told to do about low-confidence issues?",
+      "back": "Report them all, each with a confidence level and estimated severity. Its job is coverage. A separate verification or ranking stage then filters, which avoids dropping real bugs at the moment of discovery.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-4-8"
+    },
+    {
+      "id": "multi-pass-review-c005",
+      "front": "How does a verification step differ from raising the confidence bar in the reviewing prompt?",
+      "back": "Verification takes each candidate finding and checks it against the actual code, removing false positives with evidence. Claude Code Review does this after several agents search, then deduplicates and ranks by severity. A raised bar only makes the finder stay silent about more things.",
+      "source": "https://code.claude.com/docs/en/code-review"
+    }
+  ]
+}

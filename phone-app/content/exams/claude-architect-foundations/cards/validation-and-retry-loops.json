@@ -1,0 +1,35 @@
+{
+  "skill": "validation-and-retry-loops",
+  "cards": [
+    {
+      "id": "validation-and-retry-loops-c001",
+      "front": "An extraction fails validation. What should the retry request contain so Claude can correct it?",
+      "back": "The original document, the failed extraction and the specific validation errors, such as which field broke which rule. A bare \"try again\" gives nothing to correct against.\n\nCap the number of retries so a case that cannot succeed does not loop.",
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    },
+    {
+      "id": "validation-and-retry-loops-c002",
+      "front": "When is retrying a failed extraction unlikely to help, however good the error message is?",
+      "back": "When the information is not in what Claude was given, for example it sits in an external document that was never provided. Retries can fix format or structure mistakes, but not absent facts; pushing harder invites invented values.\n\nAllow null or an explicit \"not found\" and route the case onward.",
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    },
+    {
+      "id": "validation-and-retry-loops-c003",
+      "front": "How can an extraction schema let code notice that an invoice total is inconsistent instead of hiding it?",
+      "back": "Extract both the stated total and a total calculated from the line items, then compare them in code. A boolean such as conflict_detected can flag contradictory source data.\n\nThe mismatch then goes to review rather than one number silently winning.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+    },
+    {
+      "id": "validation-and-retry-loops-c004",
+      "front": "Developers dismiss many findings from an automated reviewer. What field in each finding makes the false positives analyzable?",
+      "back": "A field such as detected_pattern that records which code construct or rule triggered the finding. Grouping dismissals by that value shows which triggers are wrong, so you can fix the matching criteria or examples instead of guessing.",
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    },
+    {
+      "id": "validation-and-retry-loops-c005",
+      "front": "What is the difference between a schema error and a semantic error, and which one does strict structured output remove?",
+      "back": "A schema error breaks the shape: invalid JSON, a missing field or a wrong type. Strict structured output removes these when the response completes normally.\n\nA semantic error is well-formed but wrong, such as a swapped field. It needs validation and a feedback loop. A refusal or token limit can still cut a response short.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+    }
+  ]
+}
