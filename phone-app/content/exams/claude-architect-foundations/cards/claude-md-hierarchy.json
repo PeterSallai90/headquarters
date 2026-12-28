@@ -1,0 +1,35 @@
+{
+  "skill": "claude-md-hierarchy",
+  "cards": [
+    {
+      "id": "claude-md-hierarchy-c001",
+      "front": "A new teammate clones the repository, but Claude ignores a convention that works for you. What is the likely cause?",
+      "back": "The instruction is in your user file, ~/.claude/CLAUDE.md, which applies only to you and is not shared through version control.\n\nMove it to the project's CLAUDE.md (root or .claude/CLAUDE.md) and commit it.",
+      "source": "https://code.claude.com/docs/en/memory"
+    },
+    {
+      "id": "claude-md-hierarchy-c002",
+      "front": "How do user, project and subdirectory CLAUDE.md files combine?",
+      "back": "They are added together; one does not override another. Files from the working directory and above load at launch, closer ones read last. A subdirectory's file loads when Claude works with files there.\n\nConflicting rules may be picked arbitrarily, so remove contradictions.",
+      "source": "https://code.claude.com/docs/en/memory"
+    },
+    {
+      "id": "claude-md-hierarchy-c003",
+      "front": "What does an @path line in CLAUDE.md do, and does it save context?",
+      "back": "It imports another file, for example a standards file for one package. A relative path resolves from the importing file, and imports can nest up to four hops.\n\nIt does not save context: imported files load together with the CLAUDE.md. It only helps organisation.",
+      "source": "https://code.claude.com/docs/en/memory"
+    },
+    {
+      "id": "claude-md-hierarchy-c004",
+      "front": "A project's CLAUDE.md has grown long and mixes testing, API and deployment rules. How can you restructure it?",
+      "back": "Move each topic into its own Markdown file in .claude/rules/, such as testing.md or api-design.md. Files are found recursively.\n\nRules without paths frontmatter still load at launch; add paths to load a rule only for matching files.",
+      "source": "https://code.claude.com/docs/en/memory"
+    },
+    {
+      "id": "claude-md-hierarchy-c005",
+      "front": "Claude behaves differently between sessions. How do you check which instruction files were loaded?",
+      "back": "Run /context all and look under Memory files.\n\n/memory lists your CLAUDE.md and other memory file locations and opens them for editing.\n\nA subdirectory file is missing from the list until Claude works there.",
+      "source": "https://code.claude.com/docs/en/memory"
+    }
+  ]
+}

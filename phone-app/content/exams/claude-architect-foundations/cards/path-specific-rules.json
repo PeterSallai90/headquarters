@@ -1,0 +1,35 @@
+{
+  "skill": "path-specific-rules",
+  "cards": [
+    {
+      "id": "path-specific-rules-c001",
+      "front": "How do you make a rule file in .claude/rules/ apply only to Terraform files?",
+      "back": "Add YAML frontmatter with a paths field holding a glob:\n\n---\npaths:\n  - \"terraform/**/*\"\n---\n\nThe rule then loads only when Claude works with matching files.",
+      "source": "https://code.claude.com/docs/en/memory"
+    },
+    {
+      "id": "path-specific-rules-c002",
+      "front": "When exactly does a path-scoped rule load, and which kind of change can miss it?",
+      "back": "When Claude uses Read, Write or Edit on a matching file, or views it with a Bash command that counts as a read, such as cat.\n\nA change made by a shell command such as sed -i does not load it. Rules that must always apply should have no paths field.",
+      "source": "https://code.claude.com/docs/en/memory"
+    },
+    {
+      "id": "path-specific-rules-c003",
+      "front": "Test files sit next to their code all over the repository. Why is a path rule better than subdirectory CLAUDE.md files?",
+      "back": "One rule file with a glob such as **/*.test.tsx covers every test file wherever it is.\n\nA subdirectory CLAUDE.md is tied to its folder, so you would need copies in many places, and each would also apply to non-test work there.",
+      "source": "https://code.claude.com/docs/en/memory"
+    },
+    {
+      "id": "path-specific-rules-c004",
+      "front": "Why move conventions from CLAUDE.md into path-scoped rules?",
+      "back": "CLAUDE.md loads in every session. A path-scoped rule loads only when Claude works with matching files, so unrelated tasks carry less noise and use fewer tokens.\n\nShorter instruction files are also followed more reliably.",
+      "source": "https://code.claude.com/docs/en/memory"
+    },
+    {
+      "id": "path-specific-rules-c005",
+      "front": "In a rule's paths field, how do *.md, /*.md and src/**/* differ?",
+      "back": "*.md matches Markdown files anywhere under the base directory.\n\n/*.md matches only those directly in the base directory.\n\nsrc/**/* matches all files under the base directory's src folder.\n\nFor project rules, the base is the folder that contains .claude.",
+      "source": "https://code.claude.com/docs/en/memory"
+    }
+  ]
+}

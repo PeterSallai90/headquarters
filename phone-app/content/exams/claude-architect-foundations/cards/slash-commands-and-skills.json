@@ -1,0 +1,35 @@
+{
+  "skill": "slash-commands-and-skills",
+  "cards": [
+    {
+      "id": "slash-commands-and-skills-c001",
+      "front": "Where do you put a custom command so that the whole team gets it, and where for yourself only?",
+      "back": "Team: .claude/commands/ in the repository (or a skill in .claude/skills/), committed to version control.\n\nYourself: ~/.claude/commands/ or ~/.claude/skills/.\n\nA command file runs as /name. For new work a skill is recommended, since it can bundle scripts and reference files.",
+      "source": "https://code.claude.com/docs/en/claude-directory"
+    },
+    {
+      "id": "slash-commands-and-skills-c002",
+      "front": "A skill reads many files and fills the conversation with its output. Which frontmatter setting fixes this?",
+      "back": "context: fork. The skill runs in a separate subagent and only its result returns to your conversation.\n\nThe subagent does not see the conversation history, so the skill text must state the whole task. The agent field picks the subagent type.",
+      "source": "https://code.claude.com/docs/en/skills"
+    },
+    {
+      "id": "slash-commands-and-skills-c003",
+      "front": "In skill frontmatter, what is the difference between allowed-tools and disallowed-tools?",
+      "back": "allowed-tools pre-approves the listed tools, so Claude can use them without asking. It does not take other tools away.\n\ndisallowed-tools blocks the listed tools while the skill is active. Use it, or permission deny rules, to prevent destructive actions.",
+      "source": "https://code.claude.com/docs/en/skills"
+    },
+    {
+      "id": "slash-commands-and-skills-c004",
+      "front": "A skill needs an issue number. How do you hint this to the user and use the value inside the skill?",
+      "back": "Set argument-hint in the frontmatter, for example [issue-number]; it shows during autocomplete.\n\nIn the skill text, $ARGUMENTS stands for everything typed after the name, and $0, $1 for single arguments by position.",
+      "source": "https://code.claude.com/docs/en/skills"
+    },
+    {
+      "id": "slash-commands-and-skills-c005",
+      "front": "You want your own variant of a team skill without changing what teammates get. How do you set it up?",
+      "back": "Create it in ~/.claude/skills/ under a different name.\n\nWith the same name, your personal skill would run instead of the project's one on your machine, so you would no longer get the team's version under that name.",
+      "source": "https://code.claude.com/docs/en/skills"
+    }
+  ]
+}

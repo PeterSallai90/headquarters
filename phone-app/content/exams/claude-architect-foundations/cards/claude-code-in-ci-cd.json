@@ -1,0 +1,35 @@
+{
+  "skill": "claude-code-in-ci-cd",
+  "cards": [
+    {
+      "id": "claude-code-in-ci-cd-c001",
+      "front": "A CI job that calls claude hangs waiting for input. Which flag fixes this?",
+      "back": "-p (or --print) runs Claude Code non-interactively: it processes the prompt, prints the result and exits.\n\nDecide what tools may do as well, for example with --allowedTools or a permission mode, because nobody can answer a prompt. Adding --bare would also skip CLAUDE.md.",
+      "source": "https://code.claude.com/docs/en/headless"
+    },
+    {
+      "id": "claude-code-in-ci-cd-c002",
+      "front": "How do you get findings from claude -p in a fixed shape that a script can post as PR comments?",
+      "back": "Use --output-format json together with --json-schema and your schema.\n\nThe result then has a structured_output field matching the schema. Check that the field is present: a run can end without valid structured output.",
+      "source": "https://code.claude.com/docs/en/headless"
+    },
+    {
+      "id": "claude-code-in-ci-cd-c003",
+      "front": "Why should code be reviewed by another Claude session than the one that wrote it?",
+      "back": "The writing session has its own history and reasoning in context. A fresh session or subagent has not watched the code being written, so it acts as an independent reviewer.\n\nGive it the diff and the criteria to check against.",
+      "source": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "id": "claude-code-in-ci-cd-c004",
+      "front": "Tests generated in CI repeat existing ones and add little value. What context should the run have?",
+      "back": "The existing test files, so it can follow their patterns and see what is already covered, and, as good practice, notes in CLAUDE.md on testing standards, worthwhile tests and available fixtures.",
+      "source": "https://code.claude.com/docs/en/common-workflows"
+    },
+    {
+      "id": "claude-code-in-ci-cd-c005",
+      "front": "A CI review runs again after new commits. How do you avoid repeating the same comments?",
+      "back": "Put the earlier findings into the new run's context and tell Claude to report only new issues and those still not fixed.\n\nThe managed Code Review service likewise focuses a later review on what changed and takes earlier findings into account.",
+      "source": "https://code.claude.com/docs/en/code-review-pull-requests"
+    }
+  ]
+}

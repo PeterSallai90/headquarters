@@ -1,0 +1,35 @@
+{
+  "skill": "iterative-refinement",
+  "cards": [
+    {
+      "id": "iterative-refinement-c001",
+      "front": "A transformation described in prose keeps coming out differently. What is the most effective next step?",
+      "back": "Show concrete examples of input and the expected output, ideally covering different cases, such as a normal one and an edge case.\n\nExamples are one of the most reliable ways to steer format and structure and to improve consistency.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "iterative-refinement-c002",
+      "front": "In test-driven iteration with Claude, what do you write first and what do you feed back?",
+      "back": "First write tests for the expected behaviour, edge cases and any performance limits. Then let Claude implement and run them.\n\nThe failing output is the feedback for each next round, so Claude has a check to run instead of guessing when it is done.",
+      "source": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "id": "iterative-refinement-c003",
+      "front": "What is the interview pattern, and when is it worth using?",
+      "back": "Ask Claude to question you before it builds anything, then write the answers into a spec.\n\nUse it when you have not thought the design through or the domain is new: the questions surface points such as limits, failure cases and what is out of scope.",
+      "source": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "id": "iterative-refinement-c004",
+      "front": "A migration script mishandles null values. How should you report this to Claude?",
+      "back": "Give a concrete test case: the input row with the null and the output you expect.\n\nThat states the edge case exactly and gives Claude something it can run to confirm the fix, instead of the vague \"handle nulls properly\".",
+      "source": "https://code.claude.com/docs/en/costs"
+    },
+    {
+      "id": "iterative-refinement-c005",
+      "front": "Claude still gets something wrong after two corrections. What should you do instead of a third?",
+      "back": "Start over with /clear and one better prompt that includes what you learned.\n\nThe old conversation now holds failed attempts that Claude keeps re-reading, which gets in the way.",
+      "source": "https://code.claude.com/docs/en/best-practices"
+    }
+  ]
+}
