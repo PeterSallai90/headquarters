@@ -12,6 +12,7 @@ import app.headquarters.mobile.core.PcStore
 import app.headquarters.mobile.core.RelayWriter
 import app.headquarters.mobile.core.SessionsModel
 import app.headquarters.mobile.core.StatusChecker
+import app.headquarters.mobile.core.UpdateModel
 import app.headquarters.mobile.core.WriteModel
 import app.headquarters.mobile.core.exam.ExamContent
 import app.headquarters.mobile.core.exam.ExamModel
@@ -39,6 +40,7 @@ object AppGraph {
         val sessions: SessionsModel,
         val places: Places,
         val exam: ExamModel,
+        val update: UpdateModel,
     )
 
     private var parts: Parts? = null
@@ -97,6 +99,15 @@ object AppGraph {
             now = System::currentTimeMillis,
             zone = ZoneId.systemDefault(),
         )
-        return Parts(model, messages, writes, sessions, Places(), exam)
+        // In the no-backup folder too: a downloaded update, only until Android has it (#117).
+        val update = UpdateModel(
+            store,
+            box,
+            checker,
+            AndroidPackages(context) { screen.get() },
+            File(context.noBackupFilesDir, "app-update"),
+            scope,
+        )
+        return Parts(model, messages, writes, sessions, Places(), exam, update)
     }
 }

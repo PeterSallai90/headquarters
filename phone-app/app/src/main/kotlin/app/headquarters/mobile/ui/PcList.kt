@@ -27,9 +27,10 @@ import app.headquarters.mobile.R
 import app.headquarters.mobile.core.AppModel
 import app.headquarters.mobile.core.AppState
 import app.headquarters.mobile.core.PcRow
+import app.headquarters.mobile.core.UpdateModel
 
 @Composable
-fun PcList(state: AppState, model: AppModel, onBack: () -> Unit) {
+fun PcList(state: AppState, model: AppModel, update: UpdateModel, onBack: () -> Unit) {
     BackHandler(onBack = onBack)
     // Each time the list is shown.
     LaunchedEffect(Unit) { model.open() }
@@ -45,21 +46,28 @@ fun PcList(state: AppState, model: AppModel, onBack: () -> Unit) {
             )
             TextButton(onClick = onBack) { Text("Messages") }
         }
-        state.message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        state.emptyText?.let { Text(it) }
+        // One list for everything below the title: with a large font or sideways all of it can be reached.
         LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
+            val gap = Modifier.padding(top = 12.dp)
+            state.message?.let { item { Text(it, color = MaterialTheme.colorScheme.error, modifier = gap) } }
+            state.emptyText?.let { item { Text(it, modifier = gap) } }
             items(state.pcs, key = { it.id.value }) { row ->
                 Entry(row) { model.editPc(row.id) }
                 HorizontalDivider()
             }
-        }
-        if (state.pcs.isNotEmpty()) {
-            OutlinedButton(onClick = model::checkConnection, modifier = Modifier.fillMaxWidth()) {
-                Text("Check connection")
+            if (state.pcs.isNotEmpty()) {
+                item {
+                    OutlinedButton(onClick = model::checkConnection, modifier = gap.fillMaxWidth()) {
+                        Text("Check connection")
+                    }
+                }
             }
-        }
-        Button(onClick = model::addPc, modifier = Modifier.fillMaxWidth()) {
-            Text("Add PC")
+            item {
+                Button(onClick = model::addPc, modifier = gap.fillMaxWidth()) {
+                    Text("Add PC")
+                }
+            }
+            item { UpdateSection(update, gap) }
         }
     }
 }

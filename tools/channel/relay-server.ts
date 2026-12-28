@@ -10,6 +10,8 @@ import http from "node:http";
 import type { AddressInfo } from "node:net";
 import os from "node:os";
 import path from "node:path";
+import { pipeline } from "node:stream/promises";
+import { defaultAppFolder, openPublished, refuseAppFolderInsideRepo } from "./app-release.ts";
 import { defaultMachineFile, loadOrCreateMachine } from "./machine.ts";
 import { refuseInsideRepo } from "./outside-repo.ts";
 import { createReader, heartbeatMs, presenceDir, staleMs } from "./presence.ts";
@@ -38,6 +40,8 @@ Settings (environment variables; a variable that is set but empty or invalid exi
   HQ_RELAY_LOCKOUT_SECONDS  length of the lockout, 1..86400, default 600
   HQ_RELAY_STARTER          starter settings, default <home>/.headquarters/channel/starter.json (never in the
                             repository); read on every request
+  HQ_RELAY_APP              folder of the published phone app, default <home>/.headquarters/channel/app
+                            (never in the repository); filled by publish-app.ts, read on every request
   HQ_RELAY_STARTING_SECONDS, HQ_RELAY_LAUNCH_SECONDS
                             starter times in whole seconds, default 180 and 30; for tests only
   HQ_CHANNEL_STORE          the message store (see relay.ts), default <home>/.headquarters/channel/store.jsonl
@@ -76,6 +80,11 @@ Endpoints (JSON in and out, UTF-8; other paths 404, wrong method 405)
   POST /stop     {"id"}                           end a session the starter started. 200 {"id"}
   POST /start-fresh {"id"}                        end it and start one with the same project, account and
                                                   model. 201 {"id","state":"starting","stopped":true}
+  GET  /app                                       the published phone app: {"app":{"applicationId",
+                                                  "versionCode","versionName","size","sha256"}}
+  GET  /app/apk                                   the APK file of /app, at most 2 downloads at once
+App (publish with: node tools/channel/publish-app.ts): 404 while nothing is published, 500 when the published
+files cannot be used, 503 while 2 downloads run. A download that moves no data for 60 seconds is closed.
 Starter (set-up and launcher: docs/channel-starter.md): one session per account. "state" is starting, listening,
 busy (it listened before) or started, not listening (180 seconds without a listener). /start: 400 project not
 listed, account not on this PC or model not valid; 409 already listening, already starting, or "after wrap-up
@@ -113,6 +122,8 @@ const MAX_QUEUE = 32;
 const CHILD_TIMEOUT_MS = 70_000;
 const CHILD_OUT_CAP = 65_536;
 const WATCH_MS = 250;
+const MAX_DOWNLOADS = 2;
+const DOWNLOAD_IDLE_MS = 60_000;
 const ID_RE = /^[A-Za-z0-9-]{1,64}$/;
 const KEY_RE = /^[\x21-\x7e]{16,256}$/;
 const CLI = path.join(import.meta.dirname, "relay.ts");
@@ -250,6 +261,7 @@ export interface RelayOptions {
   starterFile?: string; // without it the starter is not configured, so no caller reads the home folder by accident
   startingSeconds?: number;
   launchSeconds?: number;
+  appFolder?: string; // the published phone app; without it /app and /app/apk answer 404
 }
 
 export function createRelay(opts: RelayOptions) {
@@ -262,6 +274,8 @@ export function createRelay(opts: RelayOptions) {
   if (!(stale > 0 && stale <= 86_400_000)) throw new Error("invalid stale limit");
   const presence = createReader(stale); // it remembers the beats it saw, so there is one per relay
   const bindHost = host === "localhost" ? "127.0.0.1" : host;
+  const { appFolder } = opts;
+  if (appFolder !== undefined) refuseAppFolderInsideRepo(appFolder);
   const keys = loadKeys(keysFile);
   const machine = loadOrCreateMachine(opts.machineFile); // after the keys: no keys, no machine file
   const readDigest = sha(keys.readKey);
@@ -544,6 +558,50 @@ export function createRelay(opts: RelayOptions) {
     res.end(JSON.stringify(reset ? { cursor, messages, reset: true } : { cursor, messages }));
   }
 
+  // ---- the published phone app (#117, ADR 0014 rules 36 to 41) ----
+  const UNUSABLE = "the published app cannot be used";
+  async function published() {
+    const p = appFolder === undefined ? "none" : await openPublished(appFolder);
+    if (p === "none") throw new Reject(404);
+    if (p === "broken") throw new Reject(500, UNUSABLE);
+    return p;
+  }
+
+  async function getApp(req: http.IncomingMessage, res: http.ServerResponse): Promise<void> {
+    const { app, apk } = await published();
+    await apk.close();
+    send(req, res, 200, { app });
+  }
+
+  let downloads = 0;
+  async function getApk(req: http.IncomingMessage, res: http.ServerResponse): Promise<void> {
+    if (downloads >= MAX_DOWNLOADS) throw new Reject(503);
+    downloads += 1;
+    let handle: fs.promises.FileHandle | undefined;
+    try {
+      const { app, apk } = await published();
+      handle = apk;
+      if (res.destroyed) return;
+      res.writeHead(200, {
+        ...baseHeaders,
+        "Content-Type": "application/vnd.android.package-archive",
+        "Content-Length": String(app.size),
+      });
+      res.setTimeout(DOWNLOAD_IDLE_MS, () => req.socket.destroy());
+      const stream = apk.createReadStream({ start: 0, end: app.size - 1 });
+      try {
+        await pipeline(stream, res);
+        // a file that got shorter: the phone must not wait for the rest
+        if (stream.bytesRead !== app.size) req.socket.destroy();
+      } catch {
+        req.socket.destroy(); // the header is out: no second answer
+      }
+    } finally {
+      downloads -= 1;
+      await handle?.close().catch(() => {});
+    }
+  }
+
   // ---- routes ----
   const ROUTES: Record<string, string> = {
     "/messages": "GET",
@@ -557,6 +615,8 @@ export function createRelay(opts: RelayOptions) {
     "/start": "POST",
     "/stop": "POST",
     "/start-fresh": "POST",
+    "/app": "GET",
+    "/app/apk": "GET",
   };
 
   function getPresence(req: http.IncomingMessage, res: http.ServerResponse): void {
@@ -704,6 +764,8 @@ export function createRelay(opts: RelayOptions) {
     if (route === "/presence") return getPresence(req, res);
     if (route === "/info") return send(req, res, 200, { machine });
     if (route === "/starter") return send(req, res, 200, starter.list());
+    if (route === "/app") return getApp(req, res);
+    if (route === "/app/apk") return getApk(req, res);
     const body = parseJsonObject(await readBody(req));
     if (route === "/message") return postMessage(req, res, body);
     if (route === "/answer") return postAnswer(req, res, body);
@@ -810,6 +872,9 @@ async function main(argv: string[]): Promise<void> {
   if (starterEnv === "") usageError("HQ_RELAY_STARTER is set but empty");
   const starterFile = starterEnv ?? defaultStarterFile();
 
+  const appEnv = envValue("HQ_RELAY_APP");
+  if (appEnv === "") usageError("HQ_RELAY_APP is set but empty");
+
   if (checkStarterMode) {
     const r = readStarterSettings(starterFile, CLI);
     if (!r.settings) {
@@ -871,6 +936,7 @@ async function main(argv: string[]): Promise<void> {
       lockoutSeconds: Number(lockText),
       staleSeconds: staleMs() / 1000,
       starterFile,
+      appFolder: appEnv ?? defaultAppFolder(),
       startingSeconds,
       launchSeconds,
     });

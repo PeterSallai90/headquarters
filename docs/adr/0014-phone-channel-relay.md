@@ -1,6 +1,6 @@
 # ADR 0014: Phone channel relay (HTTP)
 
-- Status: Proposed in the pull request of #112; accepted with it. Amended in #129, #118, #120, #128 and #140 (last sections).
+- Status: Proposed in the pull request of #112; accepted with it. Amended in #129, #118, #120, #128, #140 and #117 (last sections).
 - Date: 2026-12-21
 - Issues: #112 (HTTP relay), epic #109; builds on #110 (`tools/channel/relay.ts`), used by #113
   (`tailscale serve` check) and the phone app (#114)
@@ -319,3 +319,56 @@ B in all three.
 - The clock used in tests (`NIGHT_GUARD_NOW`) also works for `listen`, where it moves on from the start of the
   listener. It changes only the night rule, not the age of messages.
 - The drift check also covers `tools/channel/shutdown.ts` and the main guard of `tools/night-guard/night-guard.ts`.
+
+## Amendment (#117): the published app
+
+### Context
+
+The phone app updates itself from the PC that builds it (ADR 0016, section 8). The relay has to offer one large
+file (about 30 MB) and say which version it is. Publishing can happen while a phone downloads, and on Windows an
+open file cannot always be replaced.
+
+### Options
+
+| Question | Option | For | Against |
+|---|---|---|---|
+| What the relay reads | A. The build folder of the repository | No publish step | Every build, also a CI build, is offered at once; the file changes during a download. |
+| | B. A folder of its own in the channel folder, filled by a publish script | Only what the owner published; works without a checkout of that state | One more command. |
+| File name | A. One fixed name | Simple | Replacing fails or mixes versions while a phone downloads. |
+| | B. The file name is its SHA-256 | A new version never touches the old file; no name has to be stored or trusted | Old files need cleaning up. |
+| Checking the hash | A. The relay, on every request | Finds a damaged file early | Reads the whole file each time; the phone must check anyway. |
+| | B. The phone, after the download | Covers the way to the phone as well | A damaged file is found only after the download. |
+
+### Decision
+
+B in all three.
+
+36. The folder `app` in the channel folder (`HQ_RELAY_APP` names another folder, refused inside the repository)
+    holds `app.json` and `<sha256>.apk`. `app.json`: `{"v":1,"applicationId","versionCode","versionName","size",
+    "sha256","published"}`. `published` is for people; no code reads it. Unknown fields are ignored and never
+    sent. `v` is raised only when the meaning of an existing field changes; another `v` is not usable.
+37. Only `tools/channel/publish-app.ts` writes there. It copies the file under a temporary name, computes size and
+    hash from the bytes it copied, renames it, replaces `app.json` by temporary file and rename, and then
+    removes older `.apk` and `.tmp` files; one that is still being read stays until the next publish.
+38. The script takes the application ID and version from `output-metadata.json`, which the Android build writes next
+    to the APK, and refuses every application ID other than `app.headquarters.mobile`, so also the CI build.
+    It does not read the APK itself. The phone does (ADR 0016, section 8).
+39. `GET /app` answers `{"app":{"applicationId","versionCode","versionName","size","sha256"}}` and `GET /app/apk`
+    the bytes of that file. Both need the read key and count for the lockout like every read. Nothing from
+    the request reaches a path: the file name is built from the checked hash in `app.json`.
+40. Both read `app.json` on every request. No `app.json`: 404. Not valid, file missing, not a regular file, other size
+    than stated, or over 200 MB (209,715,200 bytes): 500 with one fixed text.
+41. The file is opened and checked through one handle, then streamed. At most 2 downloads run at once (else 503); one
+    that moves no data for 60 s is closed. An error after the first byte closes the connection, so the
+    phone never takes a part for the whole.
+
+### Consequences
+
+- An older relay process answers 404 to both until it is restarted. After that, publishing needs no restart.
+- Whoever holds the read key can download the app. It contains no key, address or message.
+- A process of the same Windows user can replace the published file. Android then refuses it, because the
+  signature is not the one of the installed app, unless that process also uses the signing key: `debug.keystore` lies
+  in the same user profile (ADR 0016, section 5). Even then nothing installs without the owner's taps.
+- If a new version is published between the phone's check and its download, the hash differs, the phone deletes the
+  download and the owner checks again.
+- The drift check also covers `tools/channel/app-release.ts` and `tools/channel/publish-app.ts`.

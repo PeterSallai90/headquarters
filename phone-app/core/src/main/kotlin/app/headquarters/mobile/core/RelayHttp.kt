@@ -1,6 +1,8 @@
 package app.headquarters.mobile.core
 
 import java.io.EOFException
+import java.io.File
+import java.io.FileOutputStream
 import java.io.FilterInputStream
 import java.io.IOException
 import java.io.InputStream
@@ -8,6 +10,7 @@ import java.io.InterruptedIOException
 import java.net.Proxy
 import java.net.SocketException
 import java.net.UnknownHostException
+import java.security.MessageDigest
 import java.security.cert.CertificateException
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
@@ -65,7 +68,7 @@ internal class RelayHttp(
     private val writeMillis: Long = 30_000,
     val startMillis: Long = 50_000,
     val startFreshMillis: Long = 75_000,
-) : RelayReads, RelayWrites, RelayCheck {
+) : RelayReads, RelayWrites, RelayCheck, UpdateSource {
     private val client: OkHttpClient by lazy {
         val builder = OkHttpClient.Builder()
             // One request is one request: nothing is followed or repeated.
@@ -121,6 +124,9 @@ internal class RelayHttp(
     /** The relay holds a waiting `/events` for up to 25 s. */
     private val poll = Limit(LONG_MILLIS, POLL_SILENCE_MILLIS)
 
+    /** The file of an update: large, but it must keep moving. */
+    private val file = Limit(DOWNLOAD_MILLIS, DOWNLOAD_SILENCE_MILLIS)
+
     private val longClients = ConcurrentHashMap<Limit, OkHttpClient>()
 
     /** A client with other limits shares everything else with [client]. */
@@ -164,6 +170,91 @@ internal class RelayHttp(
 
     override suspend fun starter(address: String, key: Secret): ReadAnswer<Starter> =
         read(address, key, "starter", emptyList(), short) { ReadAnswer.Ok(starterOf(it)) }
+
+    override suspend fun app(address: String, key: Secret): ReadAnswer<PublishedApp> =
+        read(address, key, "app", emptyList(), short) { answer ->
+            publishedOf(answer["app"] as? JsonObject)?.let { ReadAnswer.Ok(it) } ?: notARelay()
+        }
+
+    /** The answer is data: every field is checked. */
+    private fun publishedOf(app: JsonObject?): PublishedApp? {
+        if (app == null) return null
+        fun number(name: String, max: Long): Long? = (app[name] as? JsonPrimitive)
+            ?.takeUnless { it.isString }?.content?.toLongOrNull()?.takeIf { it in 1..max }
+        val id = app["applicationId"].string() ?: return null
+        val code = number("versionCode", MAX_VERSION_CODE) ?: return null
+        val name = app["versionName"].string()?.takeIf { VERSION_NAME.matches(it) } ?: return null
+        val size = number("size", MAX_APP_BYTES) ?: return null
+        val sha256 = app["sha256"].string()?.takeIf { SHA256.matches(it) } ?: return null
+        return PublishedApp(id, code, name, size, sha256)
+    }
+
+    override suspend fun apk(
+        address: String,
+        key: Secret,
+        size: Long,
+        to: File,
+        progress: (Long) -> Unit,
+    ): Download {
+        val request = request(address, "app/apk", key) ?: return Download.Failed(RelayStatus.NotARelay)
+        // After a cancel the thread that writes deletes its own file: every download has its own name.
+        return exchange<Download>(request.get().build(), { Download.Failed(it) }, file, { to.delete() }) { response ->
+            when (response.code) {
+                200 -> store(response, size, to, progress)
+                401 -> Download.Failed(RelayStatus.KeyRejected)
+                404, 500 -> Download.Gone
+                429 -> Download.Failed(locked(response))
+                503 -> Download.Busy
+                else -> Download.Failed(RelayStatus.NotARelay)
+            }
+        }
+    }
+
+    /** Streams the body into [to] and hashes it on the way; at most [size] + 1 bytes are taken. */
+    private fun store(response: Response, size: Long, to: File, progress: (Long) -> Unit): Download {
+        val length = response.body.contentLength()
+        if (length >= 0 && length != size) return Download.Done(length, "")
+        val digest = MessageDigest.getInstance("SHA-256")
+        var total = 0L
+        val out = try {
+            FileOutputStream(to)
+        } catch (e: IOException) {
+            return Download.NotStored
+        }
+        var complete = false
+        try {
+            val input = response.body.byteStream()
+            val buffer = ByteArray(DOWNLOAD_BUFFER)
+            while (total <= size) {
+                val read = try {
+                    input.read(buffer, 0, minOf(buffer.size.toLong(), size + 1 - total).toInt())
+                } catch (e: IOException) {
+                    return Download.Failed(RelayStatus.Offline)
+                }
+                if (read < 0) break
+                try {
+                    out.write(buffer, 0, read)
+                } catch (e: IOException) {
+                    return Download.NotStored
+                }
+                digest.update(buffer, 0, read)
+                total += read
+                progress(total)
+            }
+            try {
+                out.close()
+            } catch (e: IOException) {
+                return Download.NotStored
+            }
+            complete = true
+        } finally {
+            if (!complete) {
+                runCatching { out.close() }
+                to.delete()
+            }
+        }
+        return Download.Done(total, digest.digest().joinToString("") { "%02x".format(it) })
+    }
 
     private fun listenerOf(json: JsonObject): Listener? {
         val name = json["session"].string() ?: return null
@@ -294,7 +385,7 @@ internal class RelayHttp(
     ): Request.Builder? = runCatching {
         val url = address.toHttpUrl()
         require(url.isHttps)
-        val target = url.newBuilder().addPathSegment(path)
+        val target = url.newBuilder().addPathSegments(path)
         query.forEach { (name, value) -> target.addQueryParameter(name, value) }
         Request.Builder()
             .url(target.build())
@@ -309,6 +400,7 @@ internal class RelayHttp(
         request: Request,
         failed: (RelayStatus) -> T,
         limit: Limit = short,
+        discard: () -> Unit = {},
         answered: (Response) -> T,
     ): T = withTimeoutOrNull(limit.totalMillis) {
         suspendCancellableCoroutine { continuation ->
@@ -326,7 +418,8 @@ internal class RelayHttp(
                         } catch (e: Exception) {
                             failed(statusOf(e))
                         }
-                        continuation.resume(result)
+                        // Given up meanwhile: nobody takes the result.
+                        if (continuation.isActive) continuation.resume(result) else discard()
                     }
                 },
             )
@@ -413,6 +506,13 @@ internal class RelayHttp(
         const val BODY_LIMIT = 65_536
         const val PARALLEL = 256
         const val UNKNOWN_LOCK_MINUTES = 10
+        const val DOWNLOAD_MILLIS = 30 * 60_000L
+        const val DOWNLOAD_SILENCE_MILLIS = 30_000L
+        const val DOWNLOAD_BUFFER = 65_536
+        const val MAX_APP_BYTES = 209_715_200L
+        const val MAX_VERSION_CODE = 2_100_000_000L
+        val VERSION_NAME = Regex("""[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}""")
+        val SHA256 = Regex("[0-9a-f]{64}")
         const val ANSWER_LIMIT = 16L * 1024 * 1024
         const val LONG_MILLIS = 60_000L
         const val POLL_SILENCE_MILLIS = 35_000L

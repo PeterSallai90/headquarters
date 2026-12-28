@@ -129,9 +129,13 @@ function manifestProblems(manifest: string, rules: string): string[] {
   const m = manifest.replace(/<!--[\s\S]*?-->/g, "");
   const out: string[] = [];
   const permissions = [...m.matchAll(/<uses-permission[^>]*android:name="([^"]+)"/g)].map((x) => x[1]).sort();
-  if (permissions.join() !== "android.permission.INTERNET,android.permission.USE_BIOMETRIC") {
-    out.push("permissions");
-  }
+  const wanted = ["INTERNET", "REQUEST_INSTALL_PACKAGES", "USE_BIOMETRIC"].map((p) => `android.permission.${p}`);
+  if (permissions.join() !== wanted.join()) out.push("permissions");
+  // #117: the receiver for the result of an install cannot be reached from outside.
+  const install = (m.match(/<receiver\b[^>]*>/g) ?? []).filter((t) =>
+    /android:name="(\.|app\.headquarters\.mobile\.)InstallReceiver"/.test(t),
+  );
+  if (install.length !== 1 || !/android:exported="false"/.test(install[0])) out.push("install receiver");
   if (!/android:allowBackup="false"/.test(m)) out.push("allowBackup");
   if (!/android:usesCleartextTraffic="false"/.test(m)) out.push("clear text");
   if (!/android:dataExtractionRules="@xml\/data_extraction_rules"/.test(m)) out.push("extraction rules");
@@ -151,7 +155,7 @@ function manifestProblems(manifest: string, rules: string): string[] {
 const manifest = () => read("phone-app/app/src/main/AndroidManifest.xml");
 const rules = () => read("phone-app/app/src/main/res/xml/data_extraction_rules.xml");
 
-test("AC8 allowBackup is off, nothing is extracted, two permissions, one exported activity", () => {
+test("AC8 allowBackup is off, nothing is extracted, three permissions, one exported activity", () => {
   assert.deepEqual(manifestProblems(manifest(), rules()), []);
 });
 
@@ -161,6 +165,10 @@ test("AC8 the manifest check rejects each bad change", () => {
     ['usesCleartextTraffic="false"', 'usesCleartextTraffic="true"'],
     ["<application", '<uses-permission android:name="android.permission.CAMERA" />\n<application'],
     ["<application", '<application android:networkSecurityConfig="@xml/x"'],
+    [
+      "<application",
+      '<uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />\n<application',
+    ],
     ["</application>", '<service android:name=".S" android:exported="true" />\n</application>'],
   ];
   for (const [from, to] of changes) {
@@ -855,4 +863,61 @@ test("#173 AC12 the documentation describes the mock exam and Repeat my mistakes
   ]) {
     assert.match(doc, need);
   }
+});
+
+// ---- #117: self-update ----
+
+const BACKGROUND =
+  /\bWorkManager\b|\bandroidx\.work\b|\bJobScheduler\b|\bAlarmManager\b|UPDATE_PACKAGES_WITHOUT_USER_ACTION/;
+
+test("#117 criterion 4: nothing can check or install in the background", () => {
+  const files = [...allSources(), { file: "AndroidManifest.xml", text: manifest() }];
+  for (const s of files) assert.doesNotMatch(s.text, BACKGROUND, s.file);
+  for (const bad of ["import androidx.work.WorkManager", "AlarmManager"]) assert.match(bad, BACKGROUND);
+});
+
+test("#117 criterion 4: Android is asked to show its own window for each install", () => {
+  assert.match(appText(), /USER_ACTION_REQUIRED/);
+});
+
+test("#117 the screen and the model have the texts of the requirements", () => {
+  const text = allSources()
+    .map((s) => s.text)
+    .join("\n");
+  for (const label of ["Check for update", "Update", "Cancel"]) {
+    assert.ok(text.includes(`"${label}"`), `no text "${label}" in the sources`);
+  }
+});
+
+test("#117 criterion 9: the documentation describes publishing, the permission and the signing key", () => {
+  const doc = read(DOC).replace(/\s+/g, " ");
+  for (const need of [
+    "publish-app.ts",
+    "Check for update",
+    "Allow from this source",
+    "debug.keystore",
+    "private copy",
+    "### 25.",
+  ]) {
+    assert.ok(doc.includes(need), `${DOC} does not mention "${need}"`);
+  }
+  assert.ok(read("docs/channel-autostart.md").includes("HQ_RELAY_APP"), "HQ_RELAY_APP is not listed");
+});
+
+const KEY_OR_APK = /\.(apk|aab|jks|keystore|p12|pfx)$/i;
+
+test("#117 criterion 9: no key or APK is in the repository, and an APK is ignored anywhere", () => {
+  const tracked = git("ls-files", "-z").split("\0");
+  assert.deepEqual(
+    tracked.filter((f) => KEY_OR_APK.test(f)),
+    [],
+  );
+  for (const f of ["app.apk", "tools/channel/x.apk", "phone-app/x.apk", "phone-app/app/x.apk"]) {
+    assert.doesNotThrow(() => git("check-ignore", "-q", "--no-index", f), `not ignored: ${f}`);
+  }
+});
+
+test("#117 criterion 9: the decisions are written down", () => {
+  assert.match(read("docs/adr/0014-phone-channel-relay.md"), /#117/);
+  assert.match(read("docs/adr/0016-android-app-stack.md"), /REQUEST_INSTALL_PACKAGES/);
 });

@@ -19,13 +19,17 @@ class MainActivity : ComponentActivity() {
         window.decorView.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
         AppGraph.attach(this)
         parts = AppGraph.parts(this)
-        setContent { App(parts.model, parts.messages, parts.writes, parts.sessions, parts.places, parts.exam) }
+        setContent {
+            App(parts.model, parts.messages, parts.writes, parts.sessions, parts.places, parts.exam, parts.update)
+        }
     }
 
     /** The messages are read while the app is visible, and only then. */
     override fun onStart() {
         super.onStart()
         parts.messages.show()
+        // Android gets a downloaded update only while the app is visible.
+        parts.update.show()
     }
 
     override fun onStop() {
@@ -34,7 +38,10 @@ class MainActivity : ComponentActivity() {
         parts.writes.leave()
         parts.sessions.leave()
         // Turning the phone does not stop the reading.
-        if (!isChangingConfigurations) parts.messages.hide()
+        if (!isChangingConfigurations) {
+            parts.messages.hide()
+            parts.update.hide()
+        }
         super.onStop()
     }
 
