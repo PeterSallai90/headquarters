@@ -397,37 +397,37 @@
           "reason": "Claude does not know what these readers have seen unless it is told."
         },
         {
-          "text": "Attach last week's report and ask Claude to keep every statement consistent with what it says.",
+          "text": "Ask for the next steps to come first, with the background kept to a short section below them.",
           "correct": false,
-          "reason": "Useful for consistency, but it gives no reason to leave the background out."
+          "reason": "A better order, but the retelling these readers do not need would remain."
         }
       ],
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
     },
     {
       "id": "prompt-construction-q020",
-      "scenario": "A campaigns assistant needs unusual ideas for this year's volunteer recruitment. The slogans from the past three years are all close variations of one another, and the manager says the team is tired of that style. Nothing has to match earlier campaigns, though the budget allows only posters and social posts. Which request is likely to serve best?",
+      "scenario": "A campaigns assistant needs ideas for this year's volunteer recruitment posters and social posts. The slogans from the past three years are close variations of one another, and the manager is tired of that style. Nobody has yet settled what should replace it, and the manager wants to see clearly different directions before choosing. Which request is likely to serve best?",
       "select": 1,
       "options": [
         {
-          "text": "Paste the past slogans as examples of the quality wanted, and ask for twenty new ones at that level.",
+          "text": "State the aim and channels, give two sample slogans in a fresh style and ask for twenty more.",
           "correct": false,
-          "reason": "Claude tends to follow examples closely, which would repeat the tired style."
+          "reason": "Claude tends to follow examples closely, so the set would cluster around those two."
         },
         {
-          "text": "Give a detailed outline of tone, length, structure and wording, so that no idea misses the mark.",
+          "text": "State the aim and channels, name one new theme to build on and ask for twenty slogans on it.",
           "correct": false,
-          "reason": "So tight a description leaves little room for the unusual ideas asked for."
+          "reason": "One theme gives many versions of a single direction, not directions to choose between."
         },
         {
-          "text": "Paste the best of the past slogans and ask for fresh variations that improve on it step by step.",
-          "correct": false,
-          "reason": "Variations on an old slogan stay close to the style the team wants to leave."
-        },
-        {
-          "text": "Give the aim, audience and channel limit, leave the old slogans out and ask for varied angles.",
+          "text": "State the aim, audience and channels, and ask for slogans from several distinct angles.",
           "correct": true,
-          "reason": "The goal and the real limit guide Claude without pulling it back to the old pattern."
+          "reason": "The goal and the real limits guide Claude without tying it to one pattern."
+        },
+        {
+          "text": "State the aim and channels, ask for one complete campaign and then refine it in further turns.",
+          "correct": false,
+          "reason": "Refining one early idea narrows the work before any alternatives have been seen."
         }
       ],
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"

@@ -317,28 +317,28 @@
     },
     {
       "id": "prompt-diagnosis-and-iteration-q015",
-      "scenario": "An administrator pastes a clumsy paragraph from the visitor guide and writes, \"Can you suggest how this could be improved?\" Claude returns six useful observations but no new paragraph. The administrator has ten minutes, wants text to paste into the guide and has no wish to learn the reasons. What is the most fitting next step?",
+      "scenario": "An administrator pastes a clumsy paragraph from the visitor guide and writes, \"Can you suggest how this could be improved?\" Claude returns six useful observations, all of which the administrator agrees with, but no new paragraph. There are ten minutes to get better text into the guide. What is the most fitting next step?",
       "select": 1,
       "options": [
         {
-          "text": "In the same chat, ask Claude to rewrite the paragraph and return only the new version.",
+          "text": "Rewrite the paragraph by hand from the six observations, then ask Claude to check the result.",
+          "correct": false,
+          "reason": "This spends the short time on writing that Claude can do straight away."
+        },
+        {
+          "text": "Open a new chat, paste only the original paragraph and ask Claude to make it better.",
+          "correct": false,
+          "reason": "The six agreed observations would be lost and have to be found again."
+        },
+        {
+          "text": "Ask Claude to mark where in the paragraph each observation applies, and then edit those places.",
+          "correct": false,
+          "reason": "It is another round of advice and leaves the writing to the administrator."
+        },
+        {
+          "text": "In the same chat, ask Claude to rewrite the paragraph applying them and return only that.",
           "correct": true,
           "reason": "The first request asked for suggestions; asking for the change itself gets it."
-        },
-        {
-          "text": "Start a new chat that gives Claude the role of an editor and states the guide's audience and tone.",
-          "correct": false,
-          "reason": "More than is needed: the only gap is what Claude was asked to do."
-        },
-        {
-          "text": "Ask Claude which of its six observations matter most, then apply those by hand.",
-          "correct": false,
-          "reason": "This costs time and still leaves the writing to the administrator."
-        },
-        {
-          "text": "Ask for three examples of good visitor guide paragraphs to use as models when rewriting.",
-          "correct": false,
-          "reason": "It adds a learning step when finished text is wanted."
         }
       ],
       "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
