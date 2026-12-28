@@ -4,56 +4,56 @@
   "questions": [
     {
       "id": "session-state-and-forking-q001",
-      "scenario": "A shipyard's pipeline runs two Agent SDK jobs on separate short-lived containers. The first studies a hull inspection report and the second, hours later, writes the repair plan. The second calls resume with the first job's session ID and starts without any of the analysis. No shared storage for transcripts is available. What is the best design?",
+      "scenario": "A shipyard's pipeline runs two Agent SDK jobs on separate short-lived containers. The first studies a hull inspection report, and the second, hours later, writes the repair plan. No shared storage for transcripts is available, only the usual passing of small build artifacts between jobs. How should the second job get the analysis?",
       "select": 1,
       "options": [
         {
-          "text": "Have the second job set continue to true in place of passing the session ID.",
-          "correct": false,
-          "reason": "continue picks the most recent session on disk, and a new container has none from the first job."
-        },
-        {
-          "text": "Save the findings and decisions as a job artifact and put them in the second prompt.",
+          "text": "Start a new session with the saved findings written into its prompt.",
           "correct": true,
-          "reason": "Session files are local to the machine, so passing the results into a fresh session works without them."
+          "reason": "Session files are local to the machine, so findings passed as an artifact into a fresh session work without them."
         },
         {
-          "text": "Have the first job fork its session so that the second job receives its own copy.",
+          "text": "Store the session ID and pass it as resume with the next request.",
           "correct": false,
-          "reason": "A fork is also stored on the first container, which the second job cannot read."
+          "reason": "Right when the transcript is on the same machine. A new container has no file for that ID."
         },
         {
-          "text": "Give the session a readable name in the first job and resume by that name in the second.",
+          "text": "Set continue to true on the call that sends the next request.",
           "correct": false,
-          "reason": "A name does not move the transcript to the other container."
+          "reason": "Right to carry on the latest session on one machine. The new container has no earlier session."
+        },
+        {
+          "text": "Resume the stored session ID with fork_session set to true.",
+          "correct": false,
+          "reason": "Right for trying another approach from a stored session. There is no stored session here to fork."
         }
       ],
       "source": "https://code.claude.com/docs/en/agent-sdk/sessions"
     },
     {
       "id": "session-state-and-forking-q002",
-      "scenario": "A tutoring company runs one Agent SDK service for many pupils from a single project directory. Each follow-up question is sent with continue set to true. Pupils report answers that refer to other pupils' homework whenever several are online. Each pupil must get back their own earlier conversation. What should the service do?",
+      "scenario": "A tutoring company runs one Agent SDK service for many pupils from one project directory on one server. Pupils report answers that mention other pupils' homework when several are online. Each pupil's conversation must stay one thread that every new question extends. What should the service do?",
       "select": 1,
       "options": [
         {
-          "text": "Store each pupil's session ID and pass it as resume with their next question.",
+          "text": "Start a new session with the saved findings written into its prompt.",
+          "correct": false,
+          "reason": "Right when the transcript is unavailable or stale. Here it is on the server and the thread should continue."
+        },
+        {
+          "text": "Store the session ID and pass it as resume with the next request.",
           "correct": true,
-          "reason": "continue takes the most recent session in the directory; resume selects the one you name by ID."
+          "reason": "Resume selects the session named by its ID, so each pupil extends their own history."
         },
         {
-          "text": "Fork the most recent session for each pupil before sending their question.",
+          "text": "Set continue to true on the call that sends the next request.",
           "correct": false,
-          "reason": "A fork of the latest session still starts with whichever pupil's history is newest."
+          "reason": "Right for one conversation per directory. It picks the most recent session, whoever it belongs to."
         },
         {
-          "text": "Add the pupil's name to each prompt and tell Claude to ignore other names.",
+          "text": "Resume the stored session ID with fork_session set to true.",
           "correct": false,
-          "reason": "The other history is still loaded, and private homework can still surface."
-        },
-        {
-          "text": "Start a new session for each question, with no history of earlier answers.",
-          "correct": false,
-          "reason": "This stops the mixing, but pupils lose their own earlier conversation."
+          "reason": "Right for branching off to try something else. Each fork starts a new session and not the same thread."
         }
       ],
       "source": "https://code.claude.com/docs/en/agent-sdk/sessions"

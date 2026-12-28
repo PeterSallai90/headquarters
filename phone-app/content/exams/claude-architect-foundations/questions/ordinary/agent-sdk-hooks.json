@@ -4,28 +4,28 @@
   "questions": [
     {
       "id": "agent-sdk-hooks-q001",
-      "scenario": "A charity's Agent SDK app registers a PreToolUse hook with the matcher \"send_donor_email\", meant to block messages to donors who opted out. The tool comes from an MCP server registered as \"crm\", and the hook's log shows that it has not fired once, though emails were sent. What is the cause?",
+      "scenario": "A charity's Agent SDK app lists a CRM server's email tool in allowedTools. A PreToolUse hook with the matcher \"send_donor_email\" should block messages to donors who opted out, while other donors are still emailed. The server is registered as \"crm\", and the hook log shows that it has not fired once. What should you change?",
       "select": 1,
       "options": [
         {
-          "text": "PreToolUse hooks run for built-in tools, so MCP tools need a PostToolUse hook.",
-          "correct": false,
-          "reason": "PreToolUse also covers MCP tools, and a check after sending would come too late."
-        },
-        {
-          "text": "The tool is listed in allowedTools, so the call is approved before any hook can run.",
-          "correct": false,
-          "reason": "Hooks run before permission rules are applied, also for calls that are approved in advance."
-        },
-        {
-          "text": "The tool's full name is mcp__crm__send_donor_email, which this matcher does not match.",
+          "text": "Set the hook matcher to the full name mcp__crm__send_donor_email.",
           "correct": true,
-          "reason": "A matcher made of plain characters is compared as an exact string, and MCP tools carry the server prefix."
+          "reason": "A matcher of plain characters is compared as an exact string, and MCP tool names carry the server prefix."
         },
         {
-          "text": "The matcher should be the server prefix mcp__crm, which covers all of its tools.",
+          "text": "Move the same check from a PreToolUse hook to a PostToolUse hook.",
           "correct": false,
-          "reason": "A bare server prefix is also compared as an exact string and matches no tool."
+          "reason": "Right for reacting to results. After the call, the email has already gone."
+        },
+        {
+          "text": "Move the same check into the canUseTool callback of the application.",
+          "correct": false,
+          "reason": "Right for calls that need approval. A tool in allowedTools does not reach this callback."
+        },
+        {
+          "text": "Add the email tool to disallowedTools in the options of the app.",
+          "correct": false,
+          "reason": "Right if no donor may be emailed. Other donors still have to receive their messages."
         }
       ],
       "source": "https://code.claude.com/docs/en/hooks"
@@ -36,29 +36,29 @@
       "select": 2,
       "options": [
         {
-          "text": "Check the requested row count in a PreToolUse hook and deny oversized exports.",
+          "text": "Check the requested row count in a PreToolUse hook and deny the call.",
           "correct": true,
           "reason": "The hook runs before the export and can read the arguments, so nothing is sent."
         },
         {
-          "text": "Keep the PostToolUse hook and have it replace the tool output with a refusal.",
+          "text": "Replace the export tool's output from within the PostToolUse hook.",
           "correct": false,
-          "reason": "Changing what Claude sees does not undo an export that has already happened."
+          "reason": "Right for reshaping results that Claude reads. The export has already happened by then."
         },
         {
-          "text": "Narrow the hook's matcher so that it fires only for exports above 5,000 rows.",
+          "text": "Add the export tool to disallowedTools in the options of the agent.",
           "correct": false,
-          "reason": "Matchers filter by tool name, so the row count has to be read inside the callback."
+          "reason": "Right if exports are forbidden. Smaller exports are still allowed here."
         },
         {
-          "text": "Give the denial a permissionDecisionReason that points to the approval request.",
+          "text": "Set a permissionDecisionReason that points to the approval request.",
           "correct": true,
-          "reason": "This field is what tells the model why the call was blocked, so it can change course."
+          "reason": "This field tells the model why the call was blocked, so it can change course."
         },
         {
-          "text": "Describe the approval request in a systemMessage that the hook returns with the denial.",
+          "text": "Return a systemMessage from the hook that names the approval request.",
           "correct": false,
-          "reason": "systemMessage shows the user a message; the model learns the reason from the decision reason."
+          "reason": "Right for telling the user what happened. The model learns the reason from the decision reason."
         }
       ],
       "source": "https://code.claude.com/docs/en/agent-sdk/hooks"

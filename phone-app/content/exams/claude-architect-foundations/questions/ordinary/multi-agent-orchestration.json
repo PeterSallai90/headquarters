@@ -4,56 +4,56 @@
   "questions": [
     {
       "id": "multi-agent-orchestration-q001",
-      "scenario": "A software firm that runs a booking system must rename a core data field and change how it is stored. The database layer, the API and the screens all depend on decisions made while editing the others. An architect proposes a coordinator with one subagent per layer, working in parallel. What should you recommend?",
+      "scenario": "A software firm that runs a booking system must rename a core data field and change how it is stored. The database layer, the API and the screens all depend on decisions made while editing the others. An architect asks how to organise the agents for this change. What should you recommend?",
       "select": 1,
       "options": [
         {
-          "text": "Keep the three subagents, and give each a precise written boundary and an output format.",
-          "correct": false,
-          "reason": "Clear boundaries help with separable work. These layers share decisions that are made as the work goes on."
-        },
-        {
-          "text": "Let one agent make the change, holding the three layers in a single context.",
+          "text": "Let one agent carry out the whole task in a single context.",
           "correct": true,
-          "reason": "The work has many dependencies and needs shared context, which is a poor fit for separate subagents today."
+          "reason": "The parts depend on each other and need shared context, which is a poor fit for separate subagents."
         },
         {
-          "text": "Keep the three subagents, and have them record each decision in a shared notes file.",
+          "text": "Give each part to a parallel subagent with written boundaries.",
           "correct": false,
-          "reason": "Notes arrive after the fact, and parallel workers would still act on different assumptions."
+          "reason": "Right for separable lines of work. Here each layer depends on choices made in the others."
         },
         {
-          "text": "Run the layers one after another, each in a fresh subagent that gets the earlier diff.",
+          "text": "Have the subagents save results to files and return references.",
           "correct": false,
-          "reason": "A diff shows what changed, not why, and later layers could not revisit earlier choices."
+          "reason": "Right when large outputs are lost on the way through a coordinator; the difficulty here is shared decisions."
+        },
+        {
+          "text": "Run the parts in turn, each in a new subagent given the last result.",
+          "correct": false,
+          "reason": "Right when a stage needs only the previous result. Later layers here need the reasons and may reopen earlier choices."
         }
       ],
       "source": "https://www.anthropic.com/research/multi-agent-research-system"
     },
     {
       "id": "multi-agent-orchestration-q002",
-      "scenario": "An insurer's coordinator sends three subagents to pull claim tables from large policy files. Each returns its table as text, and the coordinator copies them into the prompt of a report subagent. Rows go missing or change along the way, and the coordinator's context fills quickly. Which design change addresses both problems?",
+      "scenario": "An insurer's coordinator sends three subagents to pull claim tables from policy files that are together far too large for one context. Each returns its table as text, which the coordinator copies to a report step. Rows go missing or change on the way, and the coordinator's context fills. Which design change should you make?",
       "select": 1,
       "options": [
         {
-          "text": "Tell the coordinator in its system prompt to repeat every table row exactly as received.",
+          "text": "Let one agent carry out the whole task in a single context.",
           "correct": false,
-          "reason": "The tables still pass through the coordinator's context, and copying long tables remains error-prone."
+          "reason": "Right when the parts share decisions. These files are too large to be held together."
         },
         {
-          "text": "Have each extraction subagent shorten its table to the rows it judges most relevant.",
+          "text": "Give each part to a parallel subagent with written boundaries.",
           "correct": false,
-          "reason": "This saves context by dropping data, and the report needs the rows that would be left out."
+          "reason": "Right when subagents overlap or leave gaps. Here each already finds its table and the loss is in the handover."
         },
         {
-          "text": "Have the subagents return each table as JSON, which the coordinator passes on.",
-          "correct": false,
-          "reason": "A fixed shape helps, yet every row still passes through the coordinator and fills its context."
-        },
-        {
-          "text": "Have the subagents save tables to files and return the file references with a short summary.",
+          "text": "Have the subagents save results to files and return references.",
           "correct": true,
-          "reason": "Outputs stored outside the conversation reach the report subagent unaltered, and only small references pass through the coordinator."
+          "reason": "Outputs stored outside the conversation reach the report step unaltered, and only small references pass through the coordinator."
+        },
+        {
+          "text": "Run the parts in turn, each in a new subagent given the last result.",
+          "correct": false,
+          "reason": "Right when each stage builds on the one before. These extractions are independent and the tables would be recopied."
         }
       ],
       "source": "https://www.anthropic.com/research/multi-agent-research-system"
