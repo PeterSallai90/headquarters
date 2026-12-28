@@ -373,28 +373,28 @@
     },
     {
       "id": "use-case-appropriateness-q016",
-      "scenario": "A tutor at a training provider wants Claude to grade students' short written answers in the final assessment that decides who receives a trade certificate. Names are removed, and the marking guide is detailed. Claude's grades matched the tutor's closely on last year's papers. Students are told how they can appeal. How should this use be classed?",
+      "scenario": "A tutor at a training provider wants Claude to grade students' short written answers in the final assessment that decides who receives a trade certificate. Names are removed, and the marking guide is detailed. Claude's grades matched the tutor's closely on last year's papers. Students are told how they can appeal. What is the least that the Usage Policy requires before this goes ahead?",
       "select": 1,
       "options": [
         {
-          "text": "Appropriate as set up: the trial matched the tutor, and students can appeal any grade.",
+          "text": "Students are told of the AI use, and two qualified people mark each answer without seeing Claude's grade.",
           "correct": false,
-          "reason": "An appeal after the fact is no review before the decision, and students are not told of AI use."
+          "reason": "This is more than the policy asks: it requires qualified review, not two further markers."
         },
         {
-          "text": "Appropriate with sampling: the tutor reviews one grade in ten and every appeal.",
+          "text": "Students are told of the AI use, and a qualified person reviews each fail and borderline grade.",
           "correct": false,
-          "reason": "Each grade that decides a certificate needs review before it is used."
+          "reason": "A pass also decides a certificate, so clear passes need the review as well."
         },
         {
-          "text": "Inappropriate: AI may not be used to grade anything that affects a qualification.",
+          "text": "A qualified person reviews each grade before use; as names are removed, students need no notice.",
           "correct": false,
-          "reason": "The policy allows this high-risk use with its safeguards."
+          "reason": "Removing names protects data but does not replace telling students that AI was used."
         },
         {
-          "text": "High-risk: a qualified person reviews each grade first, and students are told of AI use.",
+          "text": "A qualified person reviews each grade before it is used, and students are told that AI was used.",
           "correct": true,
-          "reason": "Grading that determines certification requires both safeguards."
+          "reason": "Grading that determines certification needs both safeguards."
         }
       ],
       "source": "https://www.anthropic.com/legal/aup"
@@ -434,18 +434,18 @@
     },
     {
       "id": "use-case-appropriateness-q018",
-      "scenario": "A team uses a Skill from an outside consultancy to format tender documents. A reviewer read and approved it in March. The consultancy has now published a new version with welcome fixes, and a colleague wants to install it before tomorrow's tender. The old version still works, apart from a minor layout flaw. What is the right call?",
+      "scenario": "A team uses a Skill from an outside consultancy to format tender documents. A reviewer read and approved it in March and is away until next week. The consultancy has now published a new version with welcome fixes, and a colleague wants to use it for tomorrow's tender. The old version still works, apart from a minor layout flaw. What is the right call?",
       "select": 1,
       "options": [
         {
-          "text": "Install it now, since the publisher was already vetted and the update only fixes faults.",
+          "text": "Read the publisher's change notes, confirm they list only fixes, and install it for tomorrow.",
           "correct": false,
-          "reason": "The approval covered the content that was read, not whatever replaces it."
+          "reason": "Change notes are the publisher's summary, not a reading of what the Skill now contains."
         },
         {
-          "text": "Install it now, and have the reviewer read it in the week after the tender has gone out.",
+          "text": "Try the new version on last month's tender, compare the output, and install it if it matches.",
           "correct": false,
-          "reason": "Tender material would pass through unreviewed instructions and scripts."
+          "reason": "Matching output does not show what else the new instructions or scripts may do."
         },
         {
           "text": "Use the approved version for tomorrow, and have the new one reviewed before switching.",
@@ -453,9 +453,9 @@
           "reason": "An update is new content to vet, and the old version does the job meanwhile."
         },
         {
-          "text": "Stop using the consultancy's Skill altogether and format tenders with a prompt from now on.",
+          "text": "Install it for one colleague only, on this tender, and have it reviewed for everyone afterwards.",
           "correct": false,
-          "reason": "Nothing suggests that the Skill or its publisher is unsafe."
+          "reason": "The tender material would still pass through instructions and scripts nobody has reviewed."
         }
       ],
       "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise"

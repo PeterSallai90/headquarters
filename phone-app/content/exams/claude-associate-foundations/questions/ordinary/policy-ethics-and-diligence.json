@@ -383,28 +383,28 @@
     },
     {
       "id": "policy-ethics-and-diligence-q019",
-      "scenario": "A support manager set a target of closing forty enquiries a day with AI-drafted replies, and publishes a daily league table. The policy requires staff to read and correct each draft. Audits show wrong dates and fees going out, mostly from the top of the table, although staff passed the review training and can explain the rule. What should the manager change?",
+      "scenario": "A support manager set a target of closing forty enquiries a day with AI-drafted replies, and publishes a daily league table. The policy requires staff to read and correct each draft, and the drafts highlight every date and fee. Audits show wrong dates and fees going out, mostly from the top of the table, although those staff passed the review training and can explain the rule. What should the manager change?",
       "select": 1,
       "options": [
         {
-          "text": "Repeat the review training for everyone, with the audit's wrong replies as worked examples.",
+          "text": "Lower the target to thirty a day, and keep the daily table so that progress stays visible.",
           "correct": false,
-          "reason": "Staff already know how to review and why."
+          "reason": "A table that ranks by speed goes on rewarding those who skip the check."
         },
         {
-          "text": "Add a line to the policy stating that the sender is responsible for each reply's accuracy.",
+          "text": "Drop the public table, and keep the target of forty as each person's private daily goal.",
           "correct": false,
-          "reason": "The rule is already known; more wording does not remove the pressure."
+          "reason": "The pressure to close forty remains, and with it the reason to skim drafts."
         },
         {
-          "text": "Replace the volume target and league table with measures that also count reply accuracy.",
+          "text": "Replace the daily target and table with measures that also count whether replies are right.",
           "correct": true,
           "reason": "The pattern points to the incentive: speed is rewarded and checking costs speed."
         },
         {
-          "text": "Have a senior agent review a sample of the top performers' replies before they are sent.",
+          "text": "Have each wrong reply found in an audit sent back to its author to correct the same day.",
           "correct": false,
-          "reason": "A sample catches some errors and leaves the reward for skipping checks in place."
+          "reason": "This repairs some errors afterwards and leaves the reason for them in place."
         }
       ],
       "source": "https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence"
@@ -448,14 +448,14 @@
       "select": 1,
       "options": [
         {
-          "text": "Connect it, since the purpose and the account are the ones the policy already approved.",
+          "text": "Check that the plan's data terms still exclude training on this material, then connect it.",
           "correct": false,
-          "reason": "The approval rested on anonymised pasting; direct access changes what Claude can reach."
+          "reason": "Data terms are one condition; they do not show that named records were approved."
         },
         {
-          "text": "Connect it for one worker as a trial, and report to the policy owner after a month.",
+          "text": "Connect it, and instruct Claude to leave names out of everything it reads and drafts.",
           "correct": false,
-          "reason": "A trial on live records is already the new use."
+          "reason": "The names would still reach Claude, which the approval of anonymised notes did not cover."
         },
         {
           "text": "Take the connection to the policy owner, as it opens named records that pasting left out.",
@@ -463,9 +463,9 @@
           "reason": "A new route to identifiable data goes beyond what was approved."
         },
         {
-          "text": "Refuse the connection, because the policy allows only anonymised notes to be used.",
+          "text": "Connect it read-only for one worker's own cases, and keep a log of each record opened.",
           "correct": false,
-          "reason": "The policy owner can review and approve a new use with safeguards."
+          "reason": "Narrow and logged access to named records is still a use nobody has approved."
         }
       ],
       "source": "https://academy.claude.com/tutorials/claude-for-nonprofits-data-handling-and-your-ai-use-policy"
