@@ -443,12 +443,12 @@
           "reason": "Prompt and effort are exhausted, so a stronger model is the lever left to test."
         },
         {
-          "text": "Lower the effort level, since very long deliberation can make a model overlook details.",
+          "text": "Lower the effort level and rerun the test documents, in case long deliberation loses details.",
           "correct": false,
           "reason": "Nothing here suggests that less effort would find more conflicts."
         },
         {
-          "text": "Rewrite the prompt again in stronger terms, stressing that no conflict may be missed.",
+          "text": "Rewrite the prompt in stronger terms and compare the results on the same test documents.",
           "correct": false,
           "reason": "The prompt is already clear and tested; force adds no ability."
         },

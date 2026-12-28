@@ -359,9 +359,9 @@
       "select": 1,
       "options": [
         {
-          "text": "Read the points aloud into the chat by voice, heading by heading, and ask for a tidy list.",
+          "text": "Attach the photo, ask for a word-for-word transcript and then move the points yourself in the email.",
           "correct": false,
-          "reason": "The assistant would have to work out every arrow and deletion first, which Claude can try from the image."
+          "reason": "Claude can try the moves from the image too, and the result gets compared anyway, so this adds work."
         },
         {
           "text": "Save the photo to Drive, connect Drive and ask Claude to find it there and type out the points.",
@@ -369,9 +369,9 @@
           "reason": "A connector adds set-up for one photo that is already to hand."
         },
         {
-          "text": "Attach the photo to a chat and ask for the points as the arrows and crossings leave them.",
+          "text": "Attach the photo to a chat, say what the email needs and ask for the list to be drafted.",
           "correct": true,
-          "reason": "Claude can work from the uploaded image, and the assistant can compare the result with it."
+          "reason": "Claude can try the arrows and deletions from the image, and the assistant compares the result."
         },
         {
           "text": "Ask an attendee for their own notes and have Claude group those under the three headings.",
