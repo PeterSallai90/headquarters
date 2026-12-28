@@ -1,0 +1,62 @@
+{
+  "skill": "few-shot-prompting",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "few-shot-prompting-q001",
+      "scenario": "A review assistant must judge whether a new code branch needs its own test. Detailed guidelines ask for tests on meaningful branches, yet runs disagree on cases such as a logging-only branch or a rare fallback that changes stored data. The team has past reviews in which it settled such cases. What helps most?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Add a few of those settled cases as examples, each with its verdict and the reason.",
+          "correct": true,
+          "reason": "Instructions leave the judgment open; examples with reasons show how to weigh a case and carry over to new ones."
+        },
+        {
+          "text": "Extend the guidelines with a list of every branch type that does or does not need a test.",
+          "correct": false,
+          "reason": "A list cannot foresee every branch, and detailed instructions already left these cases open."
+        },
+        {
+          "text": "Require a test for every new branch, so that all reviews apply one and the same rule.",
+          "correct": false,
+          "reason": "This is consistent but drops the judgment the team wants, including for logging-only branches."
+        },
+        {
+          "text": "Run each review three times and require a test when two of the runs ask for one.",
+          "correct": false,
+          "reason": "Voting smooths the variation without telling the model how the team decides."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "id": "few-shot-prompting-q002",
+      "scenario": "A prompt that sorts facility requests has four examples so that all replies share one layout. All four happen to be urgent plumbing faults. Replies now follow the layout well, but many electrical and cleaning requests that could wait are also marked urgent. What is the best fix?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Use examples that differ in trade and urgency while keeping the same layout.",
+          "correct": true,
+          "reason": "The examples share a detail that the model treats as part of the pattern; varied ones keep the layout without it."
+        },
+        {
+          "text": "Remove the examples and describe the reply layout as a numbered list instead.",
+          "correct": false,
+          "reason": "This gives up what already works, the consistent layout."
+        },
+        {
+          "text": "Keep the examples and add a rule against marking requests urgent without cause.",
+          "correct": false,
+          "reason": "The examples keep showing urgency in every case, against the added rule."
+        },
+        {
+          "text": "Add a second call that checks every request marked urgent once more.",
+          "correct": false,
+          "reason": "It adds cost to every urgent case and leaves the misleading examples in place."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    }
+  ]
+}

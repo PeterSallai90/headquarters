@@ -1,0 +1,67 @@
+{
+  "skill": "structured-output-with-tool-use",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "structured-output-with-tool-use-q001",
+      "scenario": "An intake service receives scans that may be invoices, delivery notes or claims, and the type is not known in advance. There is one extraction tool per type. With tool_choice at auto, the model sometimes answers in prose and the parser fails. The model in use accepts forced tool use and runs without manual extended thinking. What should change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Set tool_choice to any, so a tool call is required and the model picks which one.",
+          "correct": true,
+          "reason": "A call is guaranteed while the choice among the three types stays with the model."
+        },
+        {
+          "text": "Set tool_choice to the invoice tool, and send the other types again when it fails.",
+          "correct": false,
+          "reason": "Forcing one named tool pushes the other document types into the wrong schema."
+        },
+        {
+          "text": "Merge the three tools into one schema that holds the fields of all three types.",
+          "correct": false,
+          "reason": "With auto the model may still answer in prose."
+        },
+        {
+          "text": "Keep auto and state in the system prompt that each reply should be a tool call.",
+          "correct": false,
+          "reason": "This is the route for models that reject forced calls, but it does not guarantee one, and this model accepts forcing."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+    },
+    {
+      "id": "structured-output-with-tool-use-q002",
+      "scenario": "A contract extractor uses a strict schema in which every field is required and the contract type is one of four fixed values, which downstream routing relies on. Some contracts have no renewal date, and some are of other kinds. Output validates, yet reviewers find invented dates and leases filed as service agreements. Which two changes fix this?",
+      "select": 2,
+      "options": [
+        {
+          "text": "Allow null for the renewal date, so that a missing date can be reported as missing.",
+          "correct": true,
+          "reason": "A required text field with no honest empty value invites an invented date."
+        },
+        {
+          "text": "Add an other value to the type list, with a text field that names the actual kind.",
+          "correct": true,
+          "reason": "Other kinds get an honest value while routing keeps a fixed list; the exam guide recommends this pattern."
+        },
+        {
+          "text": "Add a date format to the renewal date, so that only well-formed dates come back.",
+          "correct": false,
+          "reason": "An invented date can be perfectly well formed."
+        },
+        {
+          "text": "Turn the contract type into free text, so that any kind can be named as found.",
+          "correct": false,
+          "reason": "Routing relies on fixed values, which free text would break."
+        },
+        {
+          "text": "Add a confidence score beside each field, so that values the model doubts can be filtered out later.",
+          "correct": false,
+          "reason": "The schema would still force a date and one of four types."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules"
+    }
+  ]
+}

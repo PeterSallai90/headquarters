@@ -1,0 +1,62 @@
+{
+  "skill": "explicit-criteria-prompts",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "explicit-criteria-prompts-q001",
+      "scenario": "An automated reviewer is asked to check that code comments are accurate. It reports comments that are brief, that leave out an edge case or that it would word differently. Among these, developers overlooked a docstring promising a retry that the code no longer performs. They want to hear about misleading comments only. How should the instruction change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Report a comment only when the behaviour it claims differs from what the code does.",
+          "correct": true,
+          "reason": "It states a testable condition that matches what developers want, the misleading comment."
+        },
+        {
+          "text": "Report a comment only when you are highly confident a developer would care about it.",
+          "correct": false,
+          "reason": "Confidence and caring are not criteria; the model still has to guess what counts."
+        },
+        {
+          "text": "Report every comment weakness with a severity, so developers can filter the minor ones.",
+          "correct": false,
+          "reason": "No filtering step exists here and developers want only misleading comments; this keeps the noise."
+        },
+        {
+          "text": "Check the comments carefully and conservatively, and focus on the ones that matter.",
+          "correct": false,
+          "reason": "Vague caution does not say which comments matter and may also hide real faults."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-4-8"
+    },
+    {
+      "id": "explicit-criteria-prompts-q002",
+      "scenario": "A team's automated pull request review posts many remarks about formatting and unused imports. A linter in the same pipeline already rejects both before the review starts. The team is satisfied with the review's findings on logic and security and wants to keep all of them. What is the smallest change that deals with the noise?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Tell the reviewer to skip what the linter enforces, such as formatting and imports.",
+          "correct": true,
+          "reason": "It removes exactly the duplicated category and leaves the logic and security findings as they are."
+        },
+        {
+          "text": "Add a second pass that rates each finding and posts just those it rates as important.",
+          "correct": false,
+          "reason": "An extra stage costs more and could drop useful logic findings that the team wants to keep."
+        },
+        {
+          "text": "Ask the reviewer to report a problem only when it would clearly break production.",
+          "correct": false,
+          "reason": "This also hides lesser logic and security findings, which the team wants."
+        },
+        {
+          "text": "Limit each review to five comments, ordered so that the most serious ones come first.",
+          "correct": false,
+          "reason": "A cap can cut wanted findings and still lets formatting remarks fill free places."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/code-review-customize"
+    }
+  ]
+}

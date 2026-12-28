@@ -1,0 +1,62 @@
+{
+  "skill": "multi-pass-review",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "multi-pass-review-q001",
+      "scenario": "Over an hour of work, a Claude Code session wrote a database migration and gave several reasons for skipping a data backfill. The team wants Claude to review it before merging. The same session has approved its own migrations before, and one of those lost data. How should the review be set up?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Use a fresh instance that gets the diff and the requirements, not the conversation.",
+          "correct": true,
+          "reason": "A reviewer without the writing reasoning judges the result on its own and is less likely to accept its assumptions."
+        },
+        {
+          "text": "Ask the same session to review it again, with extended thinking and high effort.",
+          "correct": false,
+          "reason": "More thinking still starts from the reasoning that justified skipping the backfill."
+        },
+        {
+          "text": "Ask the same session to argue against each of its choices before giving a verdict.",
+          "correct": false,
+          "reason": "The session keeps its own context and assumptions while it argues."
+        },
+        {
+          "text": "Start a fresh instance and paste in the whole conversation so it knows the reasons.",
+          "correct": false,
+          "reason": "This hands the reviewer the same reasoning that it should test independently."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "id": "multi-pass-review-q002",
+      "scenario": "A security review runs as a finding pass followed by a separate ranking pass that removes weak findings. The finding prompt says to report only serious issues that you are sure of. An audit shows that the finding pass noticed a real injection flaw in its reasoning and left it out. What should change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Let the finding pass report all it sees, rated, and leave filtering to ranking.",
+          "correct": true,
+          "reason": "The ranking pass can only filter what reaches it, so the first stage should aim at coverage."
+        },
+        {
+          "text": "Drop the ranking pass, so that each finding is filtered once rather than twice.",
+          "correct": false,
+          "reason": "The flaw was lost in the finding pass, which would be unchanged."
+        },
+        {
+          "text": "Run the finding pass twice and hand on only what both of the runs report.",
+          "correct": false,
+          "reason": "Requiring agreement removes even more of the doubtful but real findings."
+        },
+        {
+          "text": "Tell the ranking pass to be more lenient with findings about injection flaws.",
+          "correct": false,
+          "reason": "The finding never reached the ranking pass."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-4-8"
+    }
+  ]
+}

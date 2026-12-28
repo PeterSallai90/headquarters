@@ -1,0 +1,62 @@
+{
+  "skill": "validation-and-retry-loops",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "validation-and-retry-loops-q001",
+      "scenario": "A permit cannot be issued without the inspector's licence number, and one extraction fails validation because it is empty. The form says the number is listed in a separate annex, which the pipeline does not receive. The retry loop returns the error up to five times and sometimes ends with a plausible number that matches no licence. What should the pipeline do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Stop retrying, mark the number as not available and request the annex for the case.",
+          "correct": true,
+          "reason": "The fact is not in the input, so retries cannot find it and only invite a made-up value."
+        },
+        {
+          "text": "Keep retrying, with a fuller error message that describes the licence number format.",
+          "correct": false,
+          "reason": "A format description helps a malformed value and makes an invented one look more plausible."
+        },
+        {
+          "text": "Retry once with the form, the rejected output and the rule that the field broke.",
+          "correct": false,
+          "reason": "This fixes format or placement errors, not information that was never provided."
+        },
+        {
+          "text": "Stop retrying and accept the record, treating the licence number as optional.",
+          "correct": false,
+          "reason": "The permit needs the number, so the record would pass with a gap nobody follows up."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    },
+    {
+      "id": "validation-and-retry-loops-q002",
+      "scenario": "A code scanner shows findings to developers, who dismiss many with one click. The team wants to improve its prompt but stores only file, line, message and whether a finding was dismissed. Developers will not be asked for more input, and reading hundreds of dismissals has not revealed the common causes. What should be added?",
+      "select": 1,
+      "options": [
+        {
+          "text": "A field naming the code construct behind each finding, to group the dismissals by.",
+          "correct": true,
+          "reason": "Counting dismissals per construct shows which criteria cause false positives; the exam guide recommends such a field."
+        },
+        {
+          "text": "A field holding the model's confidence in each finding, to hide the doubtful ones.",
+          "correct": false,
+          "reason": "Hiding findings does not show why they are wrong, and confidence may not match dismissals."
+        },
+        {
+          "text": "A field rating the severity of each finding, to group the dismissals by rating.",
+          "correct": false,
+          "reason": "Severity says how much a finding would matter, not what set it off."
+        },
+        {
+          "text": "A second model call for each finding that predicts whether it will be dismissed.",
+          "correct": false,
+          "reason": "A prediction filters output but still names no cause to fix in the prompt."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    }
+  ]
+}
