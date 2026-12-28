@@ -1,0 +1,67 @@
+{
+  "skill": "built-in-tools",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "built-in-tools-q001",
+      "scenario": "A developer asks Claude Code why a payroll system prints \"rate table missing\" for some employees. The repository holds about two thousand files that nobody on the team knows well. The message text appears somewhere in the code. Which two actions should come first? (Select two.)",
+      "select": 2,
+      "options": [
+        {
+          "text": "Search the file contents for the message text to find where it is raised.",
+          "correct": true,
+          "reason": "A content search turns the one known fact into an entry point."
+        },
+        {
+          "text": "List all source files with a glob and read them in folder order to learn the system.",
+          "correct": false,
+          "reason": "Reading everything fills the context long before the cause is found."
+        },
+        {
+          "text": "Find files with \"payroll\" in their names and read each of them from top to bottom.",
+          "correct": false,
+          "reason": "Names are a weaker lead than the exact message, and the code may sit elsewhere."
+        },
+        {
+          "text": "Read the matching code and follow its imports and callers to the rate lookup.",
+          "correct": true,
+          "reason": "Reading along the references builds understanding of the one path that matters."
+        },
+        {
+          "text": "Write a CLAUDE.md overview of the whole repository before looking for the fault.",
+          "correct": false,
+          "reason": "An overview helps later work but does not bring this fault closer."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/common-workflows"
+    },
+    {
+      "id": "built-in-tools-q002",
+      "scenario": "A team's hook runs a code formatter after each file edit. In a long session, Claude Code edits a configuration file, then tries a second edit using the lines as it first wrote them. The Edit call fails because that text is not found. The formatter must keep running. What should Claude do next?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Repeat the Edit with replace_all set, so that each matching place is changed.",
+          "correct": false,
+          "reason": "replace_all handles several matches; here the old text matches nothing."
+        },
+        {
+          "text": "Rewrite the whole file with Write, using the content it had before the formatter ran.",
+          "correct": false,
+          "reason": "That would discard the formatter's changes and any other change made since."
+        },
+        {
+          "text": "Turn off the formatter hook for the session and then make the second edit.",
+          "correct": false,
+          "reason": "The formatter has to keep running, and removing it does not refresh the stale text."
+        },
+        {
+          "text": "Read the file again and base the Edit on the text as it now stands in the file.",
+          "correct": true,
+          "reason": "Edit needs an exact match with the current content, which the formatter changed."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/tools-reference"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "skill": "tool-interface-design",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "tool-interface-design-q001",
+      "scenario": "A library network's agent finds a book with one tool and places a hold with another. Search results identify branches and editions by 36-character UUIDs. The agent often places holds at the wrong branch, copying or mixing up identifiers, although its choice of tool is correct. Which change addresses the cause?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Turn on strict tool use for the hold tool, so that its branch field must be a string.",
+          "correct": false,
+          "reason": "Strict mode enforces the schema, and a wrong identifier is still a valid string."
+        },
+        {
+          "text": "Return branch names and short readable edition codes, and accept those in the hold tool.",
+          "correct": true,
+          "reason": "Agents handle meaningful identifiers far more reliably than cryptic ones such as UUIDs."
+        },
+        {
+          "text": "Extend the hold tool's description to say that identifiers must be copied with care.",
+          "correct": false,
+          "reason": "The description affects how a tool is used, but the lookalike values stay as hard to tell apart."
+        },
+        {
+          "text": "Return the branch name beside each UUID, and keep the UUID as the hold input.",
+          "correct": false,
+          "reason": "The agent would still have to copy the long identifier into the hold call, where the mix-ups happen."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/writing-tools-for-agents"
+    },
+    {
+      "id": "tool-interface-design-q002",
+      "scenario": "A clinic's scheduling agent books a room by calling list_rooms, list_bookings and create_booking, then comparing the results itself. It often overlooks a booking and double-books, and the long lists fill its context. The three tools are used in no other task. What is the best change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Write the required order of the three calls into the system prompt, with an example.",
+          "correct": false,
+          "reason": "The order is not what fails; the agent still compares long lists itself."
+        },
+        {
+          "text": "Replace list_bookings with a tool that returns one room's day as a short table.",
+          "correct": false,
+          "reason": "Shorter lists help, but the agent still has to compare rooms and bookings across several calls."
+        },
+        {
+          "text": "State in each tool's description which of the other two tools should run before it.",
+          "correct": false,
+          "reason": "Clearer descriptions help selection, yet the comparison and the long lists remain."
+        },
+        {
+          "text": "Replace them with one book_room tool that finds a free room and books it in code.",
+          "correct": true,
+          "reason": "One tool for the frequently chained task does the comparison in code and returns only what matters."
+        }
+      ],
+      "source": "https://www.anthropic.com/research/writing-tools-for-agents"
+    }
+  ]
+}

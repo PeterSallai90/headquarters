@@ -1,0 +1,62 @@
+{
+  "skill": "mcp-server-integration",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "mcp-server-integration-q001",
+      "scenario": "A print shop connects its order system to an Agent SDK application as an MCP server named \"orders\". The server connects and Claude can see its tools, but each attempt to call one is refused for lack of permission. No person is there to approve calls. The shop trusts all the server's tools. What should you add?",
+      "select": 1,
+      "options": [
+        {
+          "text": "alwaysLoad: true in the server's configuration, so that its tools are loaded upfront.",
+          "correct": false,
+          "reason": "This affects when definitions are loaded, not whether calls are permitted."
+        },
+        {
+          "text": "permissionMode \"acceptEdits\", so that the application approves actions on its own.",
+          "correct": false,
+          "reason": "That mode covers file edits, not calls to tools from this server."
+        },
+        {
+          "text": "The entry mcp__orders__* in allowedTools, which approves the tools of that server.",
+          "correct": true,
+          "reason": "MCP tools need explicit permission, and a wildcard entry allows all tools of the one server."
+        },
+        {
+          "text": "A PreToolUse hook that logs each call to the orders tools before it goes ahead.",
+          "correct": false,
+          "reason": "Logging does not grant permission unless the hook also returns an allow decision."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/agent-sdk/mcp"
+    },
+    {
+      "id": "mcp-server-integration-q002",
+      "scenario": "A game studio shares a \"tracker\" MCP server through the project's .mcp.json. One designer's Claude Code still reaches last year's test instance, while colleagues reach the current one. The designer pulled the latest file today and recalls trying out a tracker server in this repository last spring. What should they do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Add the current tracker address to their user configuration under the same name.",
+          "correct": false,
+          "reason": "A user entry ranks below both the local and the project entry, so nothing would change."
+        },
+        {
+          "text": "Remove the tracker entry at local scope, which takes precedence over the shared one.",
+          "correct": true,
+          "reason": "For a server name defined twice, the local definition is used in place of the project one."
+        },
+        {
+          "text": "Reset their approval of the project's MCP servers and approve them once more.",
+          "correct": false,
+          "reason": "Approval decides whether project servers load; it does not replace a local entry with the same name."
+        },
+        {
+          "text": "Remove the tracker entry at user scope, which takes precedence over the shared one.",
+          "correct": false,
+          "reason": "A user entry ranks below the project one, so it cannot be what hides the shared server."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/mcp"
+    }
+  ]
+}

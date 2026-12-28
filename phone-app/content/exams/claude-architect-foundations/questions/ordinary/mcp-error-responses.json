@@ -1,0 +1,67 @@
+{
+  "skill": "mcp-error-responses",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "mcp-error-responses-q001",
+      "scenario": "A gym chain's MCP tool looks up class reservations. When its database times out, the tool returns an empty list, as it does for a member with no reservations. The agent then tells members they have no booking. Real empty results are common and correct. What should the tool do?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Return isError for each empty list, so that the agent treats it as a problem to retry.",
+          "correct": false,
+          "reason": "Members without bookings would then be handled as failures, although the query succeeded."
+        },
+        {
+          "text": "Keep the empty list and add a prompt rule to say the booking system may be down.",
+          "correct": false,
+          "reason": "The agent still cannot tell which of the two happened, so it has to guess."
+        },
+        {
+          "text": "Return isError with a timeout message, and keep the empty list for a real no-match.",
+          "correct": true,
+          "reason": "A failure marked as one is not read as data, while a successful query with no matches stays a normal result."
+        },
+        {
+          "text": "Return isError for both, with one message for a timeout and another for no match.",
+          "correct": false,
+          "reason": "No match is a successful query, and marking it as an error invites pointless recovery."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/agent-sdk/custom-tools"
+    },
+    {
+      "id": "mcp-error-responses-q002",
+      "scenario": "A car rental agent calls a tool to extend a booking. Company policy forbids extensions on vehicles due for inspection, and the tool now answers \"Operation failed\". The agent retries several times and then gives the customer a vague apology. Which two things should the error result convey? (Select two.)",
+      "select": 2,
+      "options": [
+        {
+          "text": "That a rental policy blocks the extension, so another attempt cannot succeed.",
+          "correct": true,
+          "reason": "Saying why it failed and that retrying is pointless lets the agent stop and explain."
+        },
+        {
+          "text": "That the service is busy, with a number of seconds to wait before the next call.",
+          "correct": false,
+          "reason": "This suits a rate limit; a policy refusal does not change after a wait."
+        },
+        {
+          "text": "That the request was accepted, with a status field in the body reading \"refused\".",
+          "correct": false,
+          "reason": "A refusal presented as success can be read as done; the failure should be marked."
+        },
+        {
+          "text": "That the agent can offer a different vehicle, with wording to tell the customer.",
+          "correct": true,
+          "reason": "An instructive error says what to try next instead of leaving the agent to guess."
+        },
+        {
+          "text": "That the internal policy engine raised an exception, with its stack trace attached.",
+          "correct": false,
+          "reason": "A trace describes the code, not what the agent or the customer can do now."
+        }
+      ],
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "skill": "tool-distribution-and-choice",
+  "pool": "ordinary",
+  "questions": [
+    {
+      "id": "tool-distribution-and-choice-q001",
+      "scenario": "A translation bureau's Agent SDK application has a main agent that edits glossary files, and a subagent meant only to check them and report. Last week the subagent rewrote entries itself. Its definition has a description and a prompt but no tools field. The main agent must keep its editing tools. What should the team change?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Add Read, Grep and Glob to allowedTools, so that the session is limited to reading.",
+          "correct": false,
+          "reason": "allowedTools approves tools without asking; it does not take other tools away."
+        },
+        {
+          "text": "Add Edit and Write to disallowedTools for the session, so that files cannot be changed.",
+          "correct": false,
+          "reason": "This blocks the main agent too, which has to keep editing the glossaries."
+        },
+        {
+          "text": "List Read, Grep and Glob in the tools field of the checking subagent's definition.",
+          "correct": true,
+          "reason": "A subagent without a tools field inherits the tools; listing them limits this one role."
+        },
+        {
+          "text": "State in the subagent's prompt that it reports findings and leaves the files as they are.",
+          "correct": false,
+          "reason": "An instruction guides the model but leaves the editing tools within its reach."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/agent-sdk/subagents"
+    },
+    {
+      "id": "tool-distribution-and-choice-q002",
+      "scenario": "A facilities helpdesk uses one Agent SDK agent, which handles each ticket from start to end with 80 tools from several MCP servers. Tool search was switched off during an earlier experiment. A typical ticket needs three or four tools, though any of them may be needed. The agent now picks wrong tools and its context fills early. What should you change first?",
+      "select": 1,
+      "options": [
+        {
+          "text": "Split the agent into one subagent per server, each holding that server's tools.",
+          "correct": false,
+          "reason": "The exam guide advises small tool sets by role; here one ticket can need any server, and loading on demand is a far smaller change."
+        },
+        {
+          "text": "Remove the tools that are used least, until about twenty remain in the list.",
+          "correct": false,
+          "reason": "Any of the tools may be needed for a ticket, so removing them loses capability."
+        },
+        {
+          "text": "Rewrite all the tool descriptions to be longer and to contrast them with each other.",
+          "correct": false,
+          "reason": "Longer descriptions add to a context that is already filling with definitions."
+        },
+        {
+          "text": "Turn tool search back on, so that definitions are loaded when a ticket needs them.",
+          "correct": true,
+          "reason": "Selection degrades with more than 30 to 50 tools loaded at once, and search loads only the relevant ones."
+        }
+      ],
+      "source": "https://code.claude.com/docs/en/agent-sdk/tool-search"
+    }
+  ]
+}
