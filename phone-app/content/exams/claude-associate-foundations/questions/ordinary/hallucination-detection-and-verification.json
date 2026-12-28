@@ -262,7 +262,7 @@
           "reason": "Quotes cannot come from a page it could not reach."
         }
       ],
-      "source": "https://support.claude.com/en/articles/8525154-claude-is-providing-incorrect-or-misleading-responses-what-s-going-on"
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-fetch-tool"
     },
     {
       "id": "hallucination-detection-and-verification-q012",

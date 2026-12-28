@@ -10,7 +10,7 @@
         {
           "text": "A spreadsheet file with input cells and working formulas for the totals.",
           "correct": true,
-          "reason": "Totals that follow changed inputs need formulas in a real file."
+          "reason": "Totals follow changed inputs only through working formulas, which a spreadsheet file gives."
         },
         {
           "text": "The chat table with each calculation written out beside its total.",
