@@ -64,8 +64,9 @@ npm run build
 npm start
 ```
 
-`npm run build` puts the page into `dist/ui` and the server into `dist/server`. `npm start` serves
-the built page from `dist/ui` at the same address. If `dist/ui` is missing, `npm start` says
+`npm run build` puts the page into `dist/ui` and the server into `dist/src/server` (with the channel
+store code it uses in `dist/tools`). `npm start` serves the built page from `dist/ui` at the same address.
+A `dist/server` folder left from an earlier build is no longer used and can be deleted. If `dist/ui` is missing, `npm start` says
 "run npm run build first". To also test the built app, run `npm run test:build` after the build.
 
 ## The port is in use

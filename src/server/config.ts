@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { StartupError } from "./errors.ts";
 
@@ -5,8 +6,9 @@ import { StartupError } from "./errors.ts";
 export const HOST = "127.0.0.1";
 export const DEFAULT_PORT = 5190;
 
-/** Project root: the same folder whether this runs from src/server or dist/server. */
-export const ROOT = resolve(import.meta.dirname, "..", "..");
+/** Project root: the same folder whether this runs from src/server or dist/src/server (ADR 0021 rule 2). */
+const twoUp = resolve(import.meta.dirname, "..", "..");
+export const ROOT = existsSync(join(twoUp, "package.json")) ? twoUp : resolve(twoUp, "..");
 export const UI_DIST = join(ROOT, "dist", "ui");
 export const UI_SRC = join(ROOT, "src", "ui");
 
