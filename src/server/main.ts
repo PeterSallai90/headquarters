@@ -20,6 +20,8 @@ import { StartupError } from "./errors.ts";
 import { createFolderDialog } from "./folder-dialog.ts";
 import { createGhRunner } from "./github/gh.ts";
 import { listen } from "./listen.ts";
+import { createMessagesService } from "./messages/service.ts";
+import { storePath } from "./messages/store-read.ts";
 import { createRegistry, toStatus } from "./registry.ts";
 import { createRegistryWriter } from "./registry-writer.ts";
 import { createRestoreLog } from "./restore/restore-log.ts";
@@ -90,6 +92,7 @@ async function start(): Promise<void> {
     scheduler,
     folderDialog,
     runs,
+    messages: createMessagesService({ file: storePath, now: () => new Date() }),
     csp: !dev,
   });
   // Listen first, so a failed listen exits before Vite starts any watchers.

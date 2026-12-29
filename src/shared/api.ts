@@ -730,3 +730,52 @@ export type AddAnswer =
       code: "registry-invalid" | "review-expired" | "write-failed" | "internal" | "invalid";
       message: string;
     };
+
+/** #121 Messages (ADR 0021). Read only; the channel store file itself never reaches the page. */
+export type MessageAccount = "C" | "P" | "L";
+export interface MessageThreadHead {
+  /** 32 hex characters. */
+  id: string;
+  /** null: "Any session". */
+  title: string | null;
+  account: MessageAccount | null;
+}
+export interface MessageThreadRow extends MessageThreadHead {
+  /** ISO; null when invalid. */
+  time: string | null;
+  /** One line, at most 200 characters. */
+  preview: string;
+  openQuestion: boolean;
+  openTask: boolean;
+}
+export interface ChannelMessage {
+  id: string;
+  sender: "you-phone" | "you-voice" | "session" | "automated";
+  time: string | null;
+  text: string;
+  choices: string[];
+  answer: { text: string; by: "phone" | "voice" | "pc" } | null;
+  /** The text, a choice or the answer was cut: "Show all". */
+  cut: boolean;
+  mark: "waiting-answer" | "not-picked-up" | "too-old" | null;
+}
+export type MessagesUnreadable = { ok: false; code: "unreadable" };
+/** Answer of GET /api/messages. */
+export type MessageThreadsAnswer =
+  | { ok: true; threads: MessageThreadRow[]; next: string | null; someUnreadable: boolean }
+  | MessagesUnreadable;
+/** Answer of GET /api/messages/:thread. */
+export type MessageThreadAnswer =
+  | {
+      ok: true;
+      thread: MessageThreadHead;
+      messages: ChannelMessage[];
+      older: string | null;
+      reset: boolean;
+      someUnreadable: boolean;
+    }
+  | MessagesUnreadable;
+/** Answer of GET /api/messages/:thread/text?message=<id>. */
+export type MessageTextAnswer =
+  | { ok: true; text: string; choices: string[]; answer: string | null }
+  | MessagesUnreadable;
