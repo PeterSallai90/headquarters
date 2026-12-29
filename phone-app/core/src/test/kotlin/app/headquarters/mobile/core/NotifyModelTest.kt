@@ -1,0 +1,343 @@
+package app.headquarters.mobile.core
+
+import kotlinx.coroutines.CompletableDeferred
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+private const val MINUTE = 60_000L
+private const val ASKS = "A session asks you something"
+
+/** Switch, what is missing, the service, the ongoing text and the lock screen (#116, plan 2.3 and 2.4). */
+class NotifyModelTest {
+    private val rejected = ReadAnswer.Failed(RelayStatus.KeyRejected)
+    private val offline = ReadAnswer.Failed(RelayStatus.Offline)
+
+    private fun SyncRig.withPc(): PcId {
+        val id = add("a", ONE, "Desk")
+        start()
+        settle()
+        return id
+    }
+
+    private fun SyncRig.running() {
+        add("a", ONE, "Desk")
+        one.put(openAsk("q", "Alpha", "private question"))
+        background()
+        until("the notification") { platform.posted.isNotEmpty() }
+        pass(1_000)
+    }
+
+    private val Notice.words get() = "${title.value} ${text?.value.orEmpty()}"
+
+    private fun SyncRig.line() = notify.ongoing.value.value
+
+    // ---- the switch and the service ----
+
+    @Test
+    fun `116 AC7 notifications are off until the owner turns them on`() = syncTest {
+        withPc()
+        assertFalse(notify.state.value.on)
+        assertFalse(notify.state.value.textOnLockScreen)
+        assertFalse(notify.wanted.value)
+        notify.look()
+        notify.startIfWanted()
+        pass(MINUTE)
+        assertEquals(0, platform.starts)
+        assertEquals("nothing is sent for it", 0, one.requests.size)
+    }
+
+    @Test
+    fun `116 AC7 turning them on starts the service`() = syncTest {
+        withPc()
+        notify.turnOn()
+        pass(1_000)
+        assertTrue(notify.wanted.value)
+        assertTrue(platform.starts > 0)
+    }
+
+    @Test
+    fun `116 AC7 switching off ends the wish for the service, and its end stops every request`() = syncTest {
+        running()
+        notify.turnOff()
+        pass(1_000)
+        assertFalse(notify.wanted.value)
+        notify.serviceEnded()
+        settle()
+        val requests = one.requests.size
+        val starts = platform.starts
+        notify.look()
+        notify.startIfWanted()
+        pass(10 * MINUTE)
+        assertEquals(requests, one.requests.size)
+        assertEquals(starts, platform.starts)
+        start()
+        notify.startIfWanted()
+        assertEquals("not at boot either", starts, platform.starts)
+    }
+
+    @Test
+    fun `116 AC7 removing the last PC ends the wish for the service, also for the next boot`() = syncTest {
+        running()
+        val id = PcId("a")
+        store.remove(id)
+        sync.forget(id)
+        sync.wake()
+        pass(2_000)
+        assertFalse(notify.wanted.value)
+        val starts = platform.starts
+        start()
+        notify.startIfWanted()
+        assertEquals(starts, platform.starts)
+    }
+
+    @Test
+    fun `116 AC8 at boot the service is started at once, before anything else runs`() = syncTest {
+        withPc()
+        notify.turnOn()
+        settle()
+        start()
+        val before = platform.starts
+        notify.startIfWanted()
+        assertEquals(before + 1, platform.starts)
+    }
+
+    @Test
+    fun `116 AC9 without the permission the service is not wanted and not started`() = syncTest {
+        withPc()
+        platform.mayNotify = false
+        notify.turnOn()
+        notify.permissionAnswered()
+        pass(1_000)
+        assertFalse(notify.wanted.value)
+        notify.startIfWanted()
+        assertEquals(0, platform.starts)
+    }
+
+    @Test
+    fun `116 AC9 a start that Android refuses crashes nothing and is tried at the next opening`() = syncTest {
+        withPc()
+        platform.startable = false
+        notify.turnOn()
+        pass(1_000)
+        val starts = platform.starts
+        platform.startable = true
+        notify.look()
+        pass(1_000)
+        assertTrue(platform.starts > starts)
+    }
+
+    // ---- what is missing ----
+
+    @Test
+    fun `116 AC9 with everything allowed nothing is missing and nothing is asked`() = syncTest {
+        withPc()
+        notify.turnOn()
+        pass(1_000)
+        assertNull(notify.state.value.step)
+        assertEquals(emptyList<Missing>(), notify.state.value.missing)
+    }
+
+    @Test
+    fun `116 AC9 the permission is asked first, then the battery exemption is explained`() = syncTest {
+        withPc()
+        platform.mayNotify = false
+        platform.unlimited = false
+        notify.turnOn()
+        settle()
+        assertTrue(notify.state.value.on)
+        assertEquals(Step.AskPermission, notify.state.value.step)
+        platform.mayNotify = true
+        notify.permissionAnswered()
+        settle()
+        assertEquals(Step.ExplainBattery, notify.state.value.step)
+        notify.notNow()
+        settle()
+        assertNull(notify.state.value.step)
+        assertEquals(listOf(Missing.Battery), notify.state.value.missing)
+        assertTrue("late, but it works", notify.wanted.value)
+    }
+
+    @Test
+    fun `116 AC9 refusing both is said below the switch`() = syncTest {
+        withPc()
+        platform.mayNotify = false
+        platform.unlimited = false
+        notify.turnOn()
+        settle()
+        notify.permissionAnswered()
+        settle()
+        notify.notNow()
+        settle()
+        assertNull(notify.state.value.step)
+        assertEquals(setOf(Missing.Blocked, Missing.Battery), notify.state.value.missing.toSet())
+    }
+
+    @Test
+    fun `116 AC9 after a change in Android's settings the next look sees it`() = syncTest {
+        withPc()
+        platform.mayNotify = false
+        platform.unlimited = false
+        notify.turnOn()
+        notify.permissionAnswered()
+        notify.notNow()
+        settle()
+        platform.mayNotify = true
+        platform.unlimited = true
+        notify.look()
+        pass(1_000)
+        assertEquals(emptyList<Missing>(), notify.state.value.missing)
+        assertTrue(notify.wanted.value)
+        assertTrue(platform.starts > 0)
+    }
+
+    @Test
+    fun `116 AC1 a question that was open while notifications were blocked is shown once they are allowed`() = syncTest {
+        add("a", ONE, "Desk")
+        one.put(openAsk("q"))
+        platform.mayNotify = false
+        shown()
+        notify.turnOn()
+        until("the row") { rows().isNotEmpty() }
+        pass(2_000)
+        platform.mayNotify = true
+        notify.permissionAnswered()
+        notify.look()
+        pass(2_000)
+        assertTrue("q:a:q" in platform.shown)
+    }
+
+    // ---- the ongoing notification and the wake lock ----
+
+    @Test
+    fun `116 AC4 the ongoing notification names the state of each PC`() = syncTest {
+        add("a", ONE, "Desk")
+        add("b", TWO, "Laptop")
+        val gate = CompletableDeferred<Unit>()
+        one.hold = { gate }
+        two.fail = { offline }
+        background()
+        pass(1_000)
+        assertEquals("Desk: checking... · Laptop: offline", line())
+        one.hold = { null }
+        gate.complete(Unit)
+        until("connected", 5_000) { line() == "Desk: connected · Laptop: offline" }
+        two.fail = { ReadAnswer.Failed(RelayStatus.Locked(10)) }
+        sync.networkChanged()
+        until("locked", 10_000) { line() == "Desk: connected · Laptop: locked" }
+    }
+
+    @Test
+    fun `116 AC4 certificate error, not a channel relay and key rejected are named`() = syncTest {
+        add("a", ONE, "Desk")
+        add("b", TWO, "Laptop")
+        one.fail = { ReadAnswer.Failed(RelayStatus.CertificateError) }
+        two.fail = { ReadAnswer.Failed(RelayStatus.NotARelay) }
+        background()
+        pass(1_000)
+        assertEquals("Desk: certificate error · Laptop: not a channel relay", line())
+        one.fail = { rejected }
+        sync.networkChanged()
+        until("key rejected", 10_000) { line().startsWith("Desk: key rejected · ") }
+    }
+
+    @Test
+    fun `116 the phone is kept awake only while the service runs and a PC can be asked`() = syncTest {
+        add("a", ONE, "Desk")
+        add("b", TWO, "Laptop")
+        one.fail = { rejected }
+        start()
+        notify.turnOn()
+        settle()
+        assertFalse("no service yet", notify.awake.value)
+        notify.serviceStarted()
+        pass(1_000)
+        assertTrue(notify.awake.value)
+        two.fail = { rejected }
+        sync.networkChanged()
+        until("every PC rejected the key", 10_000) { !notify.awake.value }
+        notify.serviceEnded()
+        settle()
+        assertFalse(notify.awake.value)
+    }
+
+    @Test
+    fun `116 the phone stays awake while a PC is off`() = syncTest {
+        add("a", ONE, "Desk")
+        one.fail = { offline }
+        background()
+        pass(10 * MINUTE)
+        assertTrue(notify.awake.value)
+        notify.serviceEnded()
+        settle()
+        assertFalse(notify.awake.value)
+    }
+
+    // ---- AC6: the lock screen ----
+
+    @Test
+    fun `116 AC6 by default the text is marked as not for the lock screen`() = syncTest {
+        running()
+        assertEquals(LockScreen.Redacted, platform.posted.single().lockScreen)
+    }
+
+    @Test
+    fun `116 AC6 while the phone is locked a new question shows no content`() = syncTest {
+        add("a", ONE, "Desk")
+        background()
+        notify.locked(true)
+        one.put(openAsk("q", "Alpha", "private question"))
+        until("the notification", 5_000) { platform.posted.isNotEmpty() }
+        val notice = platform.posted.single()
+        assertTrue(ASKS == notice.title.value || ASKS == notice.text?.value)
+        for (private in listOf("private question", "Alpha", "Desk")) assertFalse(private, private in notice.words)
+        assertTrue(notice.lockScreen != LockScreen.Full)
+        assertTrue(notice.sound)
+        assertEquals("q", notice.message)
+    }
+
+    @Test
+    fun `116 AC6 locking and unlocking post the shown notification again without sound`() = syncTest {
+        running()
+        notify.locked(true)
+        settle()
+        val locked = platform.shown.getValue("q:a:q")
+        assertFalse("private question" in locked.words)
+        assertFalse(locked.sound)
+        notify.locked(false)
+        settle()
+        val unlocked = platform.shown.getValue("q:a:q")
+        assertEquals("private question", unlocked.text?.value)
+        assertFalse(unlocked.sound)
+    }
+
+    @Test
+    fun `116 AC6 with the setting on the text is shown also while locked`() = syncTest {
+        running()
+        notify.setTextOnLockScreen(true)
+        settle()
+        assertEquals(LockScreen.Full, platform.shown.getValue("q:a:q").lockScreen)
+        notify.locked(true)
+        settle()
+        val notice = platform.shown.getValue("q:a:q")
+        assertEquals("private question", notice.text?.value)
+        assertEquals(LockScreen.Full, notice.lockScreen)
+        notify.setTextOnLockScreen(false)
+        settle()
+        assertFalse("private question" in platform.shown.getValue("q:a:q").words)
+        assertTrue(platform.posted.drop(1).none { it.sound })
+    }
+
+    @Test
+    fun `116 AC6 a notification that was swiped away does not come back`() = syncTest {
+        running()
+        platform.shown.clear()
+        notify.locked(true)
+        notify.locked(false)
+        notify.setTextOnLockScreen(true)
+        pass(2_000)
+        assertEquals(1, platform.posted.size)
+    }
+}

@@ -129,13 +129,46 @@ function manifestProblems(manifest: string, rules: string): string[] {
   const m = manifest.replace(/<!--[\s\S]*?-->/g, "");
   const out: string[] = [];
   const permissions = [...m.matchAll(/<uses-permission[^>]*android:name="([^"]+)"/g)].map((x) => x[1]).sort();
-  const wanted = ["INTERNET", "REQUEST_INSTALL_PACKAGES", "USE_BIOMETRIC"].map((p) => `android.permission.${p}`);
+  const wanted = [
+    "ACCESS_NETWORK_STATE",
+    "FOREGROUND_SERVICE",
+    "FOREGROUND_SERVICE_REMOTE_MESSAGING",
+    "INTERNET",
+    "POST_NOTIFICATIONS",
+    "RECEIVE_BOOT_COMPLETED",
+    "REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+    "REQUEST_INSTALL_PACKAGES",
+    "USE_BIOMETRIC",
+    "WAKE_LOCK",
+  ].map((p) => `android.permission.${p}`);
   if (permissions.join() !== wanted.join()) out.push("permissions");
   // #117: the receiver for the result of an install cannot be reached from outside.
   const install = (m.match(/<receiver\b[^>]*>/g) ?? []).filter((t) =>
     /android:name="(\.|app\.headquarters\.mobile\.)InstallReceiver"/.test(t),
   );
   if (install.length !== 1 || !/android:exported="false"/.test(install[0])) out.push("install receiver");
+  // #116: the notification service and the start after a boot or an update.
+  const services = m.match(/<service\b[^>]*>/g) ?? [];
+  if (
+    services.length !== 1 ||
+    !/android:name="(\.|app\.headquarters\.mobile\.)NotifyService"/.test(services[0]) ||
+    !/android:exported="false"/.test(services[0]) ||
+    !/android:foregroundServiceType="remoteMessaging"/.test(services[0])
+  ) {
+    out.push("notification service");
+  }
+  const start = (m.match(/<receiver\b[^>]*?(\/>|>[\s\S]*?<\/receiver>)/g) ?? []).filter((t) =>
+    /android:name="(\.|app\.headquarters\.mobile\.)StartReceiver"/.test(t),
+  );
+  const actions = [...(start[0] ?? "").matchAll(/<action android:name="([^"]+)"/g)].map((x) => x[1]).sort();
+  if (
+    start.length !== 1 ||
+    !/android:exported="false"/.test(start[0]) ||
+    actions.join() !== "android.intent.action.BOOT_COMPLETED,android.intent.action.MY_PACKAGE_REPLACED"
+  ) {
+    out.push("start receiver");
+  }
+  if (/android:directBootAware/.test(m)) out.push("direct boot");
   if (!/android:allowBackup="false"/.test(m)) out.push("allowBackup");
   if (!/android:usesCleartextTraffic="false"/.test(m)) out.push("clear text");
   if (!/android:dataExtractionRules="@xml\/data_extraction_rules"/.test(m)) out.push("extraction rules");
@@ -155,7 +188,7 @@ function manifestProblems(manifest: string, rules: string): string[] {
 const manifest = () => read("phone-app/app/src/main/AndroidManifest.xml");
 const rules = () => read("phone-app/app/src/main/res/xml/data_extraction_rules.xml");
 
-test("AC8 allowBackup is off, nothing is extracted, three permissions, one exported activity", () => {
+test("AC8 (#116) allowBackup is off, nothing is extracted, ten permissions, one exported activity", () => {
   assert.deepEqual(manifestProblems(manifest(), rules()), []);
 });
 
@@ -175,6 +208,23 @@ test("AC8 the manifest check rejects each bad change", () => {
     assert.notDeepEqual(manifestProblems(manifest().replace(from, to), rules()), [], to);
   }
   assert.notDeepEqual(manifestProblems(manifest(), rules().replace('<exclude domain="file" />', "")), []);
+});
+
+test("#116 the manifest check rejects each bad change of the service and the start receiver", () => {
+  const changes: [string, string][] = [
+    ['foregroundServiceType="remoteMessaging"', 'foregroundServiceType="dataSync"'],
+    ['android:name=".NotifyService"', 'android:name=".NotifyService" android:exported="true"'],
+    ['android:name=".StartReceiver"', 'android:name=".StartReceiver" android:exported="true"'],
+    ["android.intent.action.MY_PACKAGE_REPLACED", "android.intent.action.PACKAGE_ADDED"],
+    ['<action android:name="android.intent.action.BOOT_COMPLETED" />', ""],
+    ['android:name=".NotifyService"', 'android:name=".NotifyService" android:directBootAware="true"'],
+    ["android.permission.WAKE_LOCK", "android.permission.SCHEDULE_EXACT_ALARM"],
+  ];
+  for (const [from, to] of changes) {
+    const bad = manifest().replace(from, to);
+    assert.notEqual(bad, manifest(), `the manifest has no ${from}`);
+    assert.notDeepEqual(manifestProblems(bad, rules()), [], to);
+  }
 });
 
 // #179: lint reports MissingClass for the receiver that is only named to be removed. CI runs no
@@ -920,4 +970,91 @@ test("#117 criterion 9: no key or APK is in the repository, and an APK is ignore
 test("#117 criterion 9: the decisions are written down", () => {
   assert.match(read("docs/adr/0014-phone-channel-relay.md"), /#117/);
   assert.match(read("docs/adr/0016-android-app-stack.md"), /REQUEST_INSTALL_PACKAGES/);
+});
+
+// ---- #116: notification service ----
+
+const APP = "phone-app/app/src/main/kotlin/app/headquarters/mobile";
+const NOTIFY_FILES = [
+  `${CORE}/NotifyRules.kt`,
+  `${CORE}/NotifyStore.kt`,
+  `${CORE}/NotifyModel.kt`,
+  `${CORE}/NetworkWatch.kt`,
+  `${APP}/NotifyService.kt`,
+  `${APP}/StartReceiver.kt`,
+  `${APP}/AndroidNotices.kt`,
+  `${UI}/NotifySection.kt`,
+];
+const NOT_FOR_NOTIFICATIONS =
+  /\bRelayWriter\b|\bWriteModel\b|\bWriteRequest\b|\bWriteCodeVault\b|\bFingerprintVault\b|\bpost\(\s*pc\.address|\.starter\(|\bSessionsModel\b|\bUpdateModel\b/;
+
+test("#116 the notification files only read: no writer, write code, session list or update check", () => {
+  for (const file of NOTIFY_FILES) assert.doesNotMatch(read(file), NOT_FOR_NOTIFICATIONS, file);
+  for (const bad of ["val w: RelayWriter", "relay.starter(a, k)", "vault: WriteCodeVault"]) {
+    assert.match(bad, NOT_FOR_NOTIFICATIONS);
+  }
+});
+
+test("#116 the service starts in the foreground, the receiver checks the action, intents are immutable", () => {
+  assert.match(read(`${APP}/NotifyService.kt`), /startForeground\(/);
+  assert.match(read(`${APP}/NotifyService.kt`), /START_STICKY/);
+  assert.match(read(`${APP}/NotifyService.kt`), /PARTIAL_WAKE_LOCK/);
+  const receiver = read(`${APP}/StartReceiver.kt`);
+  assert.match(receiver, /ACTION_BOOT_COMPLETED/);
+  assert.match(receiver, /ACTION_MY_PACKAGE_REPLACED/);
+  assert.match(receiver, /startIfWanted\(\)/);
+  const notices = read(`${APP}/AndroidNotices.kt`);
+  assert.match(notices, /FLAG_IMMUTABLE/);
+  assert.match(notices, /VISIBILITY_SECRET/);
+  assert.match(notices, /VISIBILITY_PRIVATE/);
+  assert.match(read(`${APP}/MainActivity.kt`), /openFromNotification\(/);
+  assert.match(read(`${APP}/MainActivity.kt`), /onNewIntent/);
+});
+
+test("#116 the read keys can be used while the phone is locked", () => {
+  assert.doesNotMatch(appText(), /setUnlockedDeviceRequired\(\s*true|createDeviceProtectedStorageContext/);
+});
+
+test("#116 the screens and notifications have the texts of the requirements", () => {
+  const text = allSources()
+    .map((s) => s.text)
+    .join("\n");
+  for (const label of ["Notifications", "Show message text on the lock screen", "Allow", "Not now"]) {
+    assert.ok(text.includes(`"${label}"`), `no text "${label}" in the sources`);
+  }
+  for (const part of [
+    "Allow the app to run without battery limits so questions arrive on time",
+    "Notifications are blocked",
+    "Battery optimisation is on: notifications may be late",
+    "A session asks you something",
+    "questions waiting",
+    "key rejected. Open the app.",
+    "Questions",
+    "Connection",
+  ]) {
+    assert.ok(text.includes(part), `no text "${part}" in the sources`);
+  }
+});
+
+test("#116 AC13 the documentation explains notifications, their limits and the checks by hand", () => {
+  const doc = read(DOC).replace(/\s+/g, " ");
+  assert.doesNotMatch(doc, /It does not notify you/);
+  for (const need of [
+    /## Notifications/,
+    /force stop/i,
+    /battery sav/i,
+    /Restricted/,
+    /Tailscale/,
+    /lock screen/i,
+    /notify\.json|which questions (were|have been) notified|ids? of the notified/i,
+    /### 26\./,
+    /restart(ing)? (the|your) phone|reboot/i,
+    /30 minutes/,
+    /24 hours/,
+    /2 minutes/,
+    /battery use/i,
+    /logcat/,
+  ]) {
+    assert.match(doc, need);
+  }
 });

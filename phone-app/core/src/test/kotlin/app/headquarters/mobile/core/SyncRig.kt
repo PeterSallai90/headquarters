@@ -45,6 +45,12 @@ internal class SyncRig(private val test: TestScope) : Closeable {
     lateinit var sessions: SessionsModel
         private set
 
+    /** What Android would do for the notifications (#116). It outlives a restart of the app, as Android does. */
+    val platform = FakePlatform()
+
+    lateinit var notify: NotifyModel
+        private set
+
     /** The scope of the current models. */
     val scope: CoroutineScope get() = scopes.last()
 
@@ -77,6 +83,7 @@ internal class SyncRig(private val test: TestScope) : Closeable {
         val writer = RelayWriter(store, box, vault, net, dispatcher) { now() }
         writes = WriteModel(sync, model, writer, checker, scope) { now() }
         sessions = SessionsModel(sync, model, writes, writer, checker, store, box, net, scope, dispatcher) { now() }
+        notify = NotifyModel(sync, model, store, NotifyStore(folder), platform, scope, dispatcher)
         return model
     }
 
@@ -125,6 +132,67 @@ internal class SyncRig(private val test: TestScope) : Closeable {
         scopes.forEach { it.cancel() }
         folder.deleteRecursively()
     }
+}
+
+/** Android's side of the notifications (#116): what is shown, and what was asked of it. */
+internal class FakePlatform : NotifyPlatform {
+    /** The app and the channel "Questions" may notify. */
+    var mayNotify = true
+
+    /** Exempt from battery optimisation and not "Restricted". */
+    var unlimited = true
+
+    /** False: Android refuses to start the service. */
+    var startable = true
+
+    var starts = 0
+
+    val posted = mutableListOf<Notice>()
+    val cancelled = mutableListOf<String>()
+
+    /** What is on the screen of the phone, by tag. */
+    val shown = LinkedHashMap<String, Notice>()
+
+    /** Called inside [post], before it returns. */
+    var onPost: (Notice) -> Unit = {}
+
+    override fun allowed() = mayNotify
+
+    override fun unlimitedBattery() = unlimited
+
+    override fun start(): Boolean {
+        starts++
+        return startable
+    }
+
+    override fun post(notice: Notice) {
+        onPost(notice)
+        posted.add(notice)
+        // Android drops what an app without the permission posts.
+        if (mayNotify) shown[notice.tag] = notice
+    }
+
+    override fun cancel(tag: String) {
+        cancelled.add(tag)
+        shown.remove(tag)
+    }
+
+    override fun active(): Set<String> = shown.keys.toSet()
+
+    fun posts(tag: String) = posted.filter { it.tag == tag }
+}
+
+/** An open question of a session. */
+internal fun openAsk(id: String, session: String = "Alpha", text: String = "text of $id", minute: Int = 0) =
+    message(id, session, text, minute = minute, kind = "question")
+
+/** Notifications are switched on and the service has started, as on the phone with the app closed. */
+internal fun SyncRig.background() {
+    start()
+    notify.turnOn()
+    settle()
+    notify.serviceStarted()
+    settle()
 }
 
 /** A test on virtual time with a fresh [SyncRig]. */

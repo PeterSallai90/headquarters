@@ -216,4 +216,50 @@ class LogTest {
             for (text in texts) assertFalse("$secret in $text", secret in text)
         }
     }
+
+    @Test
+    fun `116 AC12 notifications leave no text, key, address or name in the log or in a toString`() = syncTest {
+        val words = "secret-words-Pq8Lm3"
+        val texts = mutableListOf<String>()
+        val log = runBlocking {
+            captured {
+                val a = add("a", ONE, NAME)
+                one.put(openAsk("q", "$words-session", "$words asks"))
+                background()
+                until("the notification") { platform.posted.isNotEmpty() }
+                fun note() {
+                    settle()
+                    texts += notify.state.value.toString()
+                    texts += notify.ongoing.value.toString()
+                    texts += platform.posted.toString()
+                    texts += platform.posted.map { "${it.title} ${it.text}" }
+                }
+                note()
+                notify.locked(true)
+                note()
+                notify.setTextOnLockScreen(true)
+                note()
+                notify.locked(false)
+                platform.startable = false
+                notify.look()
+                one.put(openAsk("r", "$words-session", "$words again", minute = 1))
+                pass(1_000)
+                one.fail = { throw IllegalStateException("$words $READ_KEY $ONE $NAME") }
+                sync.networkChanged()
+                pass(20_000)
+                one.fail = { ReadAnswer.Failed(RelayStatus.KeyRejected) }
+                sync.networkChanged()
+                pass(20_000)
+                note()
+                store.remove(a)
+                sync.forget(a)
+                note()
+            }
+        }
+        val secrets = listOf(words, READ_KEY, NAME, ONE.removePrefix("https://"))
+        for (secret in secrets) {
+            assertFalse("$secret in the log", secret in log)
+            for (text in texts) assertFalse("$secret in $text", secret in text)
+        }
+    }
 }
