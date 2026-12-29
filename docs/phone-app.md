@@ -103,8 +103,13 @@ app on your phone.
 
 **On the PC**
 
-1. Restart the relay once after you got this function: `node tools/channel/autostart.ts install`
-   (see [channel-autostart.md](channel-autostart.md)). Later versions need no restart.
+1. Restart the relay once after you got this function: `node tools/channel/autostart.ts uninstall`, then
+   `node tools/channel/autostart.ts install` (see [channel-autostart.md](channel-autostart.md)). Later
+   versions need no restart.
+   How to check: `uninstall` says "Relay stopped.", `install` says "Task registered, relay started", and
+   after a few seconds `node tools/channel/autostart.ts status` shows two "yes". If `install` says "A relay
+   already answers", the old relay is still running (for example one you started by hand in a window):
+   stop it there and run `install` again.
 2. Build the newer version: in `phone-app`, run `.\gradlew.bat assembleDebug`.
 3. Publish it: in the repository folder, run `node tools/channel/publish-app.ts`.
    How to check: it prints `Published version <version> ...`.
@@ -989,10 +994,11 @@ Use your own app. Do not start a mock exam: its questions would no longer be new
 
 ### 25. Self-update (#117)
 
-Before: install this version once by cable or file, and restart the relay
-(`node tools/channel/autostart.ts install`). For steps 1 to 3 the published version must be higher than
-the one on the phone: build once with a higher PATCH number in `package.json`, and do not commit that
-change.
+Before: install this version once by cable or file, and restart the relay: run
+`node tools/channel/autostart.ts uninstall`, then `node tools/channel/autostart.ts install`, and check that
+`node tools/channel/autostart.ts status` shows two "yes" after a few seconds. For steps 1 to 3 the
+published version must be higher than the one on the phone: build once with a higher PATCH number in
+`package.json`, and do not commit that change.
 
 1. Publish the higher version, then on the phone tap "Check for update" and "Update".
    Expected: the first time, Android asks for "Allow from this source". After the install, all PCs, keys
