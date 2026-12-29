@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -32,6 +33,9 @@ data class MessagesState(
 
 /** How the line at the top ends for a PC at its first check: that is no problem yet. */
 const val CHECKING = ": checking..."
+
+/** As long as the id of a message can be; our ids of PCs are shorter. */
+private const val LONGEST_ID = 64
 
 private const val NO_PCS = "No PCs yet"
 private const val NO_MESSAGES = "No messages. Start /listen in a Claude session on a PC, or tap New message."
@@ -83,6 +87,23 @@ class MessagesModel(
 
     fun openThread(key: ThreadKey) {
         chosen.value = Chosen(Screen.OpenThread(key))
+    }
+
+    /**
+     * A tapped notification. Any app can send these ids, so they are only looked up in the stored
+     * messages; unknown ones open the list. With the app closed the list is read first, and a screen
+     * chosen meanwhile stays.
+     */
+    fun openFromNotification(pc: String?, message: String?) {
+        val list = Chosen(Screen.Messages)
+        chosen.value = list
+        if (pc == null || message == null || pc.length > LONGEST_ID || message.length > LONGEST_ID) return
+        scope.launch {
+            val id = PcId(pc)
+            val known = sync.state.first { it.read }
+            val found = known.pcs.find { it.id == id }?.messages?.find { it.id == message } ?: return@launch
+            chosen.compareAndSet(list, Chosen(Screen.OpenThread(keyOf(id, found))))
+        }
     }
 
     /** "PCs". */

@@ -13,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import app.headquarters.mobile.core.AppModel
 import app.headquarters.mobile.core.MessagesModel
+import app.headquarters.mobile.core.NotifyModel
 import app.headquarters.mobile.core.Screen
 import app.headquarters.mobile.core.SessionsModel
 import app.headquarters.mobile.core.UpdateModel
@@ -33,6 +34,7 @@ fun App(
     places: Places,
     exam: ExamModel,
     update: UpdateModel,
+    notifications: NotifyModel,
 ) {
     // Immediate: a text field must see what was typed without a frame's delay.
     val state by model.state.collectAsState(Dispatchers.Main.immediate)
@@ -50,7 +52,8 @@ fun App(
             when {
                 editor != null -> PcScreen(editor, state.pcs.find { it.id == editor.id }, model)
                 screen == Screen.Exam -> ExamScreen(exam, onBack = messages::back)
-                screen == Screen.Pcs -> PcList(state, model, update, onBack = messages::back)
+                screen == Screen.Pcs ->
+                    PcList(state, model, update, notifications, onBack = messages::back)
                 screen == Screen.NewMessage && form != null -> NewMessageScreen(form, write.busy, messages, writes)
                 screen == Screen.Sessions -> SessionsScreen(session, messages, sessions)
                 // Its form follows the choice of the screen at once; until then nothing is shown.
