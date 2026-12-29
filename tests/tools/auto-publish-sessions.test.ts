@@ -12,6 +12,7 @@ import {
   COMMAND,
   clean,
   cleanUp,
+  DUE,
   failsWith,
   hook,
   otherRun,
@@ -215,6 +216,20 @@ describe("#215 criterion 10: the session start", () => {
     const w = world();
     const text = await hook(w, { address: path.join(w.root, "no-such-repository") });
     assert.match(text, UNREACHABLE);
+  });
+
+  test("after a failed publish the start text does not ask to run it again in that session", async () => {
+    const w = world();
+    w.mode({ kind: "fail" });
+    await run(w);
+    assert.equal(w.sent.length, 1, "setup: the publish did not fail");
+    // the same session after a compaction: the publish still waits
+    const text = (await hook(w)).replace(COMMAND, "<command>");
+    assert.match(text, DUE);
+    const exception = text.split(/[.!?](?:\s|$)/).find((s) => /\b(unless|except)\b/i.test(s));
+    assert.ok(exception, `no exception in: ${text}`);
+    assert.match(exception, /failed/i);
+    assert.match(exception, /this session/i);
   });
 });
 
