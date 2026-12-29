@@ -134,9 +134,12 @@ class SessionsModel internal constructor(
         var failed = false
         var reading: Job? = null
 
-        /** A session is starting, and the last read worked. */
+        /** A session was started from here, and no list was read since. */
+        var started = false
+
+        /** A session is starting, as far as is known: a failed read does not change that. */
         val isStarting: Boolean
-            get() = connected && !failed && offer?.sessions?.any { it.state == SessionState.Starting } == true
+            get() = connected && (started || offer?.sessions?.any { it.state == SessionState.Starting } == true)
     }
 
     /** What is chosen on "Start a session"; a null [model] is "Default". */
@@ -256,9 +259,9 @@ class SessionsModel internal constructor(
         val key = ThreadKey(pc, sessionKey(name), null)
         val known = sync.state.value.pcs.any { it.id == pc && it.messages.any { m -> keyOf(pc, m) == key } }
         if (known) {
-            messages.openThread(key)
+            messages.openFromSessions(Screen.OpenThread(key))
         } else {
-            messages.openNewMessage()
+            messages.openFromSessions(Screen.NewMessage)
             writes.writeTo(pc, session.account, name)
         }
     }
@@ -354,6 +357,7 @@ class SessionsModel internal constructor(
         listing.offer = offer
         listing.tooOld = tooOld
         listing.failed = false
+        listing.started = false
         val line = said
         if (line?.pc == pc && line.starting != null &&
             offer?.sessions?.any { it.id == line.starting && it.state == SessionState.Starting } != true
@@ -472,6 +476,7 @@ class SessionsModel internal constructor(
         when (result) {
             is WriteResult.Created -> {
                 starting = result.id
+                listings[write.pc]?.started = true
                 // "Start fresh": the old session is gone at once. A new one appears only from a read.
                 if (old != null) remove(write.pc, old.id)
                 if (write.request is WriteRequest.StartSession) choice = Choice()
