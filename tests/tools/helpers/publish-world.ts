@@ -1,11 +1,14 @@
 // #215: a fixture world for the automatic publish. GitHub is a bare repository in a temporary folder, the
 // Android build is a small Node script, the phone message and the chat lines are recorded. Nothing here
 // starts Gradle, reads the real signing key, home folder or switch, or uses the network.
+
+import assert from "node:assert/strict";
 import { type ChildProcess, execFileSync, spawn } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 
 export const REPO = path.resolve(import.meta.dirname, "..", "..", "..");
 export const APP_ID = "app.headquarters.mobile";
@@ -246,6 +249,36 @@ export async function cleanUp(): Promise<void> {
   for (const r of roots) fs.rmSync(r, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
 }
 
+let template: string | undefined;
+
+/** GitHub, the seed clone and the checkout, made once. Their remotes are relative, so a copy works as it is. */
+function repositories(): string {
+  if (template) return template;
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "hq-auto-template-")));
+  roots.push(root);
+  const seed = path.join(root, "seed");
+  fs.mkdirSync(seed);
+  git(root, "init", "-q", "--bare", "-b", "develop", "github.git");
+  git(seed, "init", "-q", "-b", "develop");
+  git(seed, "remote", "add", "origin", "../github.git");
+  write(seed, ".gitignore", "config/local/\nbuild/\nlocal.properties\n");
+  write(seed, "package.json", JSON.stringify({ name: "fixture", version: "0.0.46" }));
+  write(seed, "docs/readme.md", "docs");
+  write(seed, "phone-app/app/Screen.kt", "screen 0.0.46");
+  write(
+    seed,
+    "phone-app/gradle/wrapper/gradle-wrapper.jar",
+    fs.readFileSync(path.join(REPO, "phone-app", "gradle", "wrapper", "gradle-wrapper.jar")),
+  );
+  git(seed, "add", "-A");
+  git(seed, "commit", "-qm", "first");
+  git(seed, "push", "-q", "origin", "develop");
+  git(root, "clone", "-q", "-b", "develop", "github.git", "checkout");
+  git(path.join(root, "checkout"), "remote", "set-url", "origin", "../github.git");
+  template = root;
+  return root;
+}
+
 /** A project at version 0.0.46 with a phone app, on develop; the switch is on and everything is in place. */
 export function world(): World {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "hq-auto-")));
@@ -270,23 +303,9 @@ export function world(): World {
   write(sdk, "platform-tools/fixture", "fixture");
   write(home, ".android/debug.keystore", "not a key");
 
-  fs.mkdirSync(seed);
-  git(root, "init", "-q", "--bare", "-b", "develop", github);
-  git(seed, "init", "-q", "-b", "develop");
-  git(seed, "remote", "add", "origin", github);
-  write(seed, ".gitignore", "config/local/\nbuild/\nlocal.properties\n");
-  write(seed, "package.json", JSON.stringify({ name: "fixture", version: "0.0.46" }));
-  write(seed, "docs/readme.md", "docs");
-  write(seed, "phone-app/app/Screen.kt", "screen 0.0.46");
-  write(
-    seed,
-    "phone-app/gradle/wrapper/gradle-wrapper.jar",
-    fs.readFileSync(path.join(REPO, "phone-app", "gradle", "wrapper", "gradle-wrapper.jar")),
-  );
-  git(seed, "add", "-A");
-  git(seed, "commit", "-qm", "first");
-  git(seed, "push", "-q", "origin", "develop");
-  git(root, "clone", "-q", "-b", "develop", github, checkout);
+  for (const name of ["github.git", "seed", "checkout"]) {
+    fs.cpSync(path.join(repositories(), name), at(name), { recursive: true });
+  }
 
   const said: string[] = [];
   const sent: string[] = [];
@@ -378,4 +397,85 @@ export function world(): World {
   };
   worlds.push(w);
   return w;
+}
+
+export const TOOLS = path.join(REPO, "tools");
+
+export const runModule = async () => await import("../../../tools/phone-app/publish-run.ts");
+export const hookModule = async () => await import("../../../tools/phone-app/auto-publish.ts");
+
+export async function run(w: World, change: Partial<Parts> = {}): Promise<number> {
+  const { publishRun } = await runModule();
+  return publishRun(w.parts(change));
+}
+
+/** The hook's answer: "" or the text it gives the session. */
+export async function hook(w: World, change: Partial<Parts> = {}): Promise<string> {
+  const { sessionStart } = await hookModule();
+  const p = w.parts(change);
+  const out = await sessionStart({
+    repo: p.repo,
+    home: p.home,
+    appFolder: p.appFolder,
+    address: p.address,
+    env: p.env,
+    sessionPid: 4242,
+  });
+  if (out.trim() === "") return "";
+  const json = JSON.parse(out) as { hookSpecificOutput: { hookEventName: string; additionalContext: string } };
+  assert.equal(json.hookSpecificOutput.hookEventName, "SessionStart");
+  return json.hookSpecificOutput.additionalContext;
+}
+
+export const COMMAND = /node "[^"\n]*tools[\\/]phone-app[\\/]auto-publish\.ts" run --session-pid 4242/;
+export const DUE = /background/i;
+export const NOTHING = /nothing waits/i;
+export const UNREACHABLE = /GitHub could not be reached/i;
+
+/** No path, address, build output or commit text in what reaches the session and the phone. */
+export function clean(w: World, texts: string[]): void {
+  for (const text of texts) {
+    for (const bad of [w.root, w.root.replaceAll("\\", "/"), "BUILDOUTPUTMARK", "COMMITMARK", "github.git", "http"]) {
+      assert.ok(!text.includes(bad), `"${bad}" in: ${text}`);
+    }
+    assert.doesNotMatch(text, /[A-Za-z]:[\\/]|\\/, text);
+  }
+}
+
+/** One failure: one phone message and a chat line, the published app as it was, clean texts. */
+export async function failsWith(w: World, reason: RegExp, change: Partial<Parts> = {}): Promise<void> {
+  const before = snapshot(w.appFolder);
+  await run(w, change);
+  assert.deepEqual(snapshot(w.appFolder), before, "the published app changed");
+  assert.equal(w.sent.length, 1, `phone messages: ${w.sent.join(" | ")}; chat: ${w.said.join(" | ")}`);
+  assert.match(w.sent[0], /could not be published/i);
+  assert.match(w.sent[0], reason);
+  assert.ok(w.said.length >= 1, "no chat line");
+  assert.match(w.said.join("\n"), reason);
+  clean(w, [...w.sent, ...w.said]);
+}
+
+/** A world whose 0.0.46 is already published by the automatic way. */
+export async function settled(): Promise<World> {
+  const w = world();
+  w.publishByHand("0.0.46");
+  await run(w);
+  assert.equal(w.builds().length, 0, "setup: a published version was built again");
+  assert.ok(w.state()?.covered, "setup: the run did not compare the versions");
+  return w;
+}
+
+/** A run in another process, with the same stand-ins. */
+export function otherRun(w: World) {
+  const { now: _now, freeBytes: _free, notify: _notify, say: _say, ...plain } = w.parts({ limitMs: 600_000 });
+  const module = pathToFileURL(path.join(TOOLS, "phone-app", "publish-run.ts")).href;
+  const driver = path.join(w.root, "driver.mjs");
+  fs.writeFileSync(
+    driver,
+    `const { publishRun } = await import(${JSON.stringify(module)});
+await publishRun({ ...${JSON.stringify(plain)}, sessionPid: ${process.pid}, now: () => new Date("2026-12-08T14:00"),
+  freeBytes: async () => 1e12, notify: async () => true, say: () => {} });
+`,
+  );
+  return track(spawn(process.execPath, [driver], { stdio: "ignore" }));
 }
