@@ -62,8 +62,9 @@ A for the storage, B for the encryption, B for the sync.
    loop asks `/info`, then loads what is missing, then asks `/presence` and long-polls `/events` in turns. `/presence` is
    asked only while the app is visible.
    The screens and the service use the same `MessageSync` object in the same process, so there is never a second loop for
-   a PC. When the app is opened or the network changes, the running loops start again from the top, which ends a poll on
-   a dead connection and resets the back-off. A loop whose key was not accepted since it last started from the top keeps
+   a PC. When the app is opened, or the network changes while the notification service runs (only the service notices
+   that), the running loops start again from the top, which ends a poll on a dead connection and resets the back-off.
+   A loop whose key was not accepted since it last started from the top keeps
    its request in flight, because the relay would count a wrong key twice (it locks after 5); its back-off is reset and
    a pause between two requests ends at once. A loop that ended after a rejected key stays ended, and a locked one
    still waits for the end of the lock. When the app is left, the loops go on for the service, or end without it.

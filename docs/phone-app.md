@@ -236,6 +236,8 @@ It only reads; nothing is ever sent to a PC because of a notification.
   also after a restart.
 - **Battery savers of phone makers** can end the service although Android allows it. Look for the
   app in the maker's own battery settings.
+- **Many changes at once.** Android drops some updates when an app changes its notifications very
+  quickly, so for a moment one can show an older text.
 - **Tailscale off** on the phone or the PC: the PC shows as "offline" and nothing arrives from it.
 - **Battery use.** The app keeps the phone's processor awake while notifications are on, also at
   night while your PCs are off. Look at Android's battery screen; switch notifications off if it is
@@ -1108,6 +1110,8 @@ Before: at least one PC set up and no notification setting of the app changed by
    Expected: the service runs again without you opening the app, and nothing is notified twice.
 4. Switch "Notifications" off and restart the phone. Expected: no ongoing notification and nothing
    from the app.
+5. Switch "Notifications" on again, then remove the last PC.
+   Expected: the ongoing notification goes and does not come back.
 
 ### 29. Screen off: delay and battery use (#116, criterion 10)
 

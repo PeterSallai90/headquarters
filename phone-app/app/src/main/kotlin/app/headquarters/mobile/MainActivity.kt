@@ -55,7 +55,7 @@ class MainActivity : ComponentActivity() {
         parts.messages.openFromNotification(ids.first, ids.second)
     }
 
-    /** The messages are read while the app is visible, and only then. */
+    /** The messages are read while the app is visible, or while the notification service runs. */
     override fun onStart() {
         super.onStart()
         parts.messages.show()

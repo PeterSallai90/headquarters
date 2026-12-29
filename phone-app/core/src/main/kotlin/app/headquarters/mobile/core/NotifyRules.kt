@@ -135,11 +135,17 @@ internal fun notifyOutcome(
         val posted = post.mapTo(HashSet()) { it.tag }
         for ((id, ids) in next) {
             if (id in samePc) continue
-            val pc = known[id] ?: continue
-            for (message in pc.messages) {
-                val tag = questionTag(id, message.id)
-                if (message.id in ids.own && message.isOpenQuestion && tag in shown && tag !in posted) {
+            val pc = known[id]
+            val cached = pc?.messages?.associateBy { it.id }.orEmpty()
+            for (messageId in ids.own) {
+                val tag = questionTag(id, messageId)
+                if (tag !in shown || tag in posted) continue
+                val message = cached[messageId]
+                if (pc != null && message != null) {
                     post.add(questionNotice(pc, message, view, sound = false))
+                } else if (view.withoutContent) {
+                    // The text that is shown cannot be built again, and a locked phone must not keep it.
+                    post.add(neutralNotice(id, messageId, view))
                 }
             }
         }
@@ -187,6 +193,17 @@ private fun questionNotice(pc: PcMessages, message: Message, view: LockView, sou
         message = message.id,
     )
 }
+
+/** A question of which only the ids are left: no content, and a tap still opens its thread. */
+private fun neutralNotice(pc: PcId, message: String, view: LockView) = Notice(
+    tag = questionTag(pc, message),
+    title = PrivateText(ASKS),
+    text = null,
+    lockScreen = lockScreenOf(view),
+    sound = false,
+    pc = pc.value,
+    message = message,
+)
 
 /** A locked phone does not show the count either. */
 private fun summaryNotice(count: Int, view: LockView, sound: Boolean) = Notice(

@@ -93,7 +93,7 @@ class NotifyModel(
     /** The service should run. It ends itself when this is false. */
     val wanted: StateFlow<Boolean> = wish.asStateFlow()
 
-    /** The text of the ongoing notification. */
+    /** The text of the ongoing notification. It changes only while the service is [wanted]. */
     val ongoing: StateFlow<PrivateText> = statusLine.asStateFlow()
 
     /** The phone must not sleep: the service runs and a PC can be asked. */
@@ -185,7 +185,7 @@ class NotifyModel(
     private fun save(new: NotifySettings) {
         settings = new
         // A write that fails loses the choice at the next start of the app, and nothing else.
-        runCatching { files.save(new) }
+        runCatching { files.save(new) }.getOrElse { }
     }
 
     private fun readList() {
@@ -257,7 +257,8 @@ class NotifyModel(
         val allRejected = known.read && known.pcs.isNotEmpty() &&
             known.pcs.all { it.status == RelayStatus.KeyRejected }
         wish.value = wantedNow
-        statusLine.value = text
+        // A service that was told to end would post a new text once more, and it could stay.
+        if (wantedNow) statusLine.value = text
         stayAwake.value = serviceRuns && wantedNow && !allRejected
         val line = when {
             !on -> null
