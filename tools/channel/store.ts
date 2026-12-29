@@ -1,5 +1,5 @@
-// Channel store (#110, #112): types, path, complete-lines split and fold, shared by relay.ts (the CLI) and
-// relay-server.ts (the HTTP relay) so both see the same message states. Pure; node: modules only (D9).
+// Channel store (#110, #112): types, path, complete-lines split and fold, shared by relay.ts (the CLI),
+// relay-server.ts (the HTTP relay) and the Messages page (#121) so all see the same message states. Pure; node: modules only (D9).
 import os from "node:os";
 import path from "node:path";
 
@@ -29,6 +29,15 @@ export type Ev = Record<string, unknown> & { type: string; id: string };
 
 export const storePath = (): string =>
   process.env.HQ_CHANNEL_STORE || path.join(os.homedir(), ".headquarters", "channel", "store.jsonl");
+
+export const TASK_MAX_AGE_MS = 86_400_000; // 24 hours (D30)
+
+export function isTask(m: Pick<Msg, "kind" | "from">): boolean {
+  return m.kind === "task" || (m.kind === undefined && m.from !== "machine");
+}
+// false for an invalid time: such a task is never taken, it is mentioned instead
+export const isFreshTask = (m: Pick<Msg, "created">, now: number): boolean =>
+  now - Date.parse(m.created) <= TASK_MAX_AGE_MS;
 
 // Session names compare without case, extra spaces and a trailing part in brackets.
 export function normSession(s: string): string {
