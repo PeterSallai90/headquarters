@@ -46,6 +46,7 @@ const REASONS = {
   time: "the build took longer than 30 minutes and was stopped. Try again when the PC is less busy.",
   refused: "the built app was refused. Ask a session to look into it.",
   write: "the app could not be saved. Check that the disk is not full, then start a new session.",
+  error: "something went wrong. Ask a session to look into it.",
 } as const;
 export type Reason = keyof typeof REASONS;
 
@@ -119,11 +120,16 @@ export function readState(home: string): State {
   }
 }
 
+/** A state that cannot be written never changes what a run says or sends: a later run compares again. */
 function writeState(home: string, state: State): void {
   const file = path.join(workFolder(home), "state.json");
   const temp = `${file}.tmp`;
-  fs.writeFileSync(temp, `${JSON.stringify(state)}\n`);
-  fs.renameSync(temp, file);
+  try {
+    fs.writeFileSync(temp, `${JSON.stringify(state)}\n`);
+    fs.renameSync(temp, file);
+  } catch {
+    // only the memory of this run is lost
+  }
 }
 
 export const versionCode = (name: string): number => {
@@ -368,21 +374,53 @@ const isNight = (parts: Parts): boolean => {
   );
 };
 
+/**
+ * The bare repository in the work folder, ready for a fetch. A damaged one (an interrupted run) is removed
+ * and made new; this is decided without the network, so an unreachable GitHub costs no new download.
+ */
+async function ownRepository(parts: Parts, repo: string, stop: AbortSignal): Promise<void> {
+  // left by a run that was killed; this run holds the claim
+  for (const lock of ["refs/heads/develop.lock", "packed-refs.lock", "config.lock", "HEAD.lock"]) {
+    try {
+      fs.rmSync(path.join(repo, lock), { force: true });
+    } catch {
+      // repo.git is not a folder: the check below removes it
+    }
+  }
+  if (fs.existsSync(repo)) {
+    const args = [`--git-dir=${repo}`, "fsck", "--no-dangling", "--no-progress"];
+    const sound = await git(parts.env, args, GIT_LIMIT_MS, stop);
+    if (!sound.ok && !sound.timedOut && !stop.aborted) removeFolder(repo);
+  }
+  if (!(await git(parts.env, ["init", "--bare", "--quiet", repo], GIT_LIMIT_MS, stop)).ok)
+    throw new Error("no repository");
+}
+
+/** What a run knows about what it publishes, for the message about an unexpected error. */
+interface Seen {
+  head?: string;
+  change?: string;
+  version?: string;
+}
+
 /** Publishes until nothing is due or something fails; the exit code. */
-async function publishWaiting(parts: Parts, stop: AbortSignal, sessionRuns: () => boolean): Promise<number> {
+async function publishWaiting(
+  parts: Parts,
+  seen: Seen,
+  stop: AbortSignal,
+  sessionRuns: () => boolean,
+): Promise<number> {
   const work = workFolder(parts.home);
   const repo = path.join(work, "repo.git");
   const built = new Set<string>(); // a head is built once in a run
   for (;;) {
-    let ok = (await git(parts.env, ["init", "--bare", "--quiet", repo], GIT_LIMIT_MS, stop)).ok;
-    // left by a run that was killed; this run holds the claim
-    for (const lock of ["refs/heads/develop.lock", "packed-refs.lock", "config.lock", "HEAD.lock"])
-      fs.rmSync(path.join(repo, lock), { force: true });
+    Object.assign(seen, { head: undefined, change: undefined, version: undefined });
+    await ownRepository(parts, repo, stop);
     const at = `--git-dir=${repo}`;
     const fetch = [at, "fetch", "--quiet", "--no-tags", parts.address, "+refs/heads/develop:refs/heads/develop"];
-    ok &&= (await git(parts.env, fetch, FETCH_LIMIT_MS, stop)).ok;
+    const fetched = (await git(parts.env, fetch, FETCH_LIMIT_MS, stop)).ok;
     if (stop.aborted) return 0;
-    if (!ok) {
+    if (!fetched) {
       parts.say("The phone app was not published: GitHub could not be reached. The next session tries again.");
       return 1;
     }
@@ -397,10 +435,12 @@ async function publishWaiting(parts: Parts, stop: AbortSignal, sessionRuns: () =
       return version;
     };
     const head = await read(["rev-parse", "refs/heads/develop"]);
+    seen.head = head;
     const change = await read(["log", "-1", "--first-parent", "--format=%H", head, "--", "phone-app"]);
     if (!change) return 0;
-    const needed = versionCode(await versionAt(change));
-    const target = await versionAt(head);
+    seen.change = change;
+    seen.version = await versionAt(change);
+    const needed = versionCode(seen.version);
 
     const cover = (): void => {
       writeState(parts.home, { ...readState(parts.home), covered: { head, versionCode: needed } });
@@ -409,6 +449,10 @@ async function publishWaiting(parts: Parts, stop: AbortSignal, sessionRuns: () =
       cover();
       return 0;
     }
+    const target = await versionAt(head);
+    // develop's version went down: what a build of it gives can never hold the change
+    if (versionCode(target) < needed) throw new Error("the version went down");
+    seen.version = target;
     if (built.has(head)) return 0;
     if (isNight(parts)) {
       parts.say("The new phone app version is left for later: the PC goes off soon. A later session publishes it.");
@@ -417,10 +461,7 @@ async function publishWaiting(parts: Parts, stop: AbortSignal, sessionRuns: () =
     built.add(head);
     const result = await buildAndPublish(parts, head, target, stop, sessionRuns);
     if (result === "stopped") return 0;
-    if (result === "not-higher") {
-      built.delete(head); // someone published meanwhile: compare again
-      continue;
-    }
+    if (result === "not-higher") continue; // someone published meanwhile: compare again
     if (result !== "published") {
       await failed(parts, result, target, change);
       return 1;
@@ -455,8 +496,17 @@ export async function publishRun(parts: Parts): Promise<number> {
     watch = setInterval(() => {
       if (!session.running()) ended.abort();
     }, WATCH_MS);
-    return await publishWaiting(parts, ended.signal, () => session.running());
+    const seen: Seen = {};
+    try {
+      return await publishWaiting(parts, seen, ended.signal, () => session.running());
+    } catch {
+      if (ended.signal.aborted || !session.running()) return 0;
+      // sent once for a phone app change; for a head when the change could not be found
+      await failed(parts, "error", seen.version ?? null, seen.change ?? seen.head ?? "unknown");
+      return 1;
+    }
   } catch {
+    // before the claim, or the failure itself could not be told
     // no detail: it could hold a path or text from outside (rule 49)
     parts.say("The phone app could not be published: something went wrong. Ask a session to look into it.");
     return 1;

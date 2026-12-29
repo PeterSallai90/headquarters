@@ -69,7 +69,7 @@ export async function sessionStart(start: Start): Promise<string> {
       `Phone app publishing: nothing waits. After a merge of a pull request that changes phone-app/, run this as a background command: ${command}`,
     );
   return context(
-    `Phone app publishing: start this now as a background command and answer the owner without waiting for it: ${command}`,
+    `Phone app publishing: start this now as a background command and answer the owner without waiting for it, unless a publish has already failed in this session: ${command}`,
   );
 }
 
