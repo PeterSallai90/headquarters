@@ -8,6 +8,8 @@ import app.headquarters.mobile.core.AppModel
 import app.headquarters.mobile.core.MessageCache
 import app.headquarters.mobile.core.MessageSync
 import app.headquarters.mobile.core.MessagesModel
+import app.headquarters.mobile.core.NotifyModel
+import app.headquarters.mobile.core.NotifyStore
 import app.headquarters.mobile.core.PcStore
 import app.headquarters.mobile.core.RelayWriter
 import app.headquarters.mobile.core.SessionsModel
@@ -41,9 +43,14 @@ object AppGraph {
         val places: Places,
         val exam: ExamModel,
         val update: UpdateModel,
+        val sync: MessageSync,
+        val notifications: NotifyModel,
     )
 
     private var parts: Parts? = null
+
+    /** The objects, if they were made already; asking does not read anything. */
+    val created: Parts? get() = parts
 
     /** The screen the fingerprint prompt belongs to. */
     private var screen = WeakReference<Activity>(null)
@@ -108,6 +115,16 @@ object AppGraph {
             File(context.noBackupFilesDir, "app-update"),
             scope,
         )
-        return Parts(model, messages, writes, sessions, Places(), exam, update)
+        // It gets the store and the sync, never the writer or the write codes.
+        val notifications = NotifyModel(
+            sync,
+            messages,
+            store,
+            NotifyStore(context.noBackupFilesDir),
+            AndroidNotices(context),
+            scope,
+            Dispatchers.IO,
+        )
+        return Parts(model, messages, writes, sessions, Places(), exam, update, sync, notifications)
     }
 }

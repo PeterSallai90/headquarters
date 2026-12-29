@@ -26,14 +26,23 @@ import androidx.compose.ui.unit.dp
 import app.headquarters.mobile.R
 import app.headquarters.mobile.core.AppModel
 import app.headquarters.mobile.core.AppState
+import app.headquarters.mobile.core.NotifyModel
 import app.headquarters.mobile.core.PcRow
 import app.headquarters.mobile.core.UpdateModel
 
 @Composable
-fun PcList(state: AppState, model: AppModel, update: UpdateModel, onBack: () -> Unit) {
+fun PcList(
+    state: AppState,
+    model: AppModel,
+    update: UpdateModel,
+    notifications: NotifyModel,
+    onBack: () -> Unit,
+) {
     BackHandler(onBack = onBack)
     // Each time the list is shown.
     LaunchedEffect(Unit) { model.open() }
+    // Outside the list, so that scrolling does not lose Android's answer.
+    AskToNotify(notifications)
     Column(
         Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -67,6 +76,7 @@ fun PcList(state: AppState, model: AppModel, update: UpdateModel, onBack: () -> 
                     Text("Add PC")
                 }
             }
+            item { NotifySection(notifications, gap) }
             item { UpdateSection(update, gap) }
         }
     }
