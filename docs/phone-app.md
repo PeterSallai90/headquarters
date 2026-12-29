@@ -1,10 +1,12 @@
 # Headquarters mobile (the phone app)
 
 An Android app that connects to the channel relay on each of your PCs. It shows your message threads,
-lets you read them, answer questions, write new messages and delete messages, starts and stops
+lets you read them, answer questions, write new messages and delete messages, notifies you when a
+session asks something, starts and stops
 sessions on a PC, shows whether each PC can be reached, and keeps each write code behind your
 fingerprint. The code is in `phone-app/`; the decisions behind it are in [ADR 0016](adr/0016-android-app-stack.md) and
-[ADR 0017](adr/0017-phone-message-sync-and-cache.md).
+[ADR 0017](adr/0017-phone-message-sync-and-cache.md) and, for notifications,
+[ADR 0020](adr/0020-phone-notification-service.md).
 
 Names below in `<...>` are placeholders. Write real names and keys only on your own devices, never
 in this repository.
@@ -189,7 +191,55 @@ Text is shown exactly as written; links cannot be tapped.
   cannot be read, with the status from the table below. Its threads stay.
 - **Same PC as <name>** in the list of PCs: two entries lead to the same PC. Its messages are listed
   once. Remove or correct one of the two.
-- The app reads only while it is open on the screen. It does not notify you (#116).
+- The app reads while it is open on the screen. With "Notifications" on, it also reads while it is
+  closed (next section).
+
+## Notifications
+
+The app can tell you when a session asks something, without you opening it. Switch on
+**"Notifications"** on the screen "PCs"; it is off until you do. Android then asks whether the app
+may notify you, and the app explains why it should run without battery limits ("Allow" or "Not
+now"). There is no push service: while notifications are on, the app itself keeps asking your PCs.
+It only reads; nothing is ever sent to a PC because of a notification.
+
+- **What you get.** One notification for each open question, with the PC, the session and the start
+  of the question. More than 5 new ones at once become one, "<n> questions waiting". Notices, your
+  own messages and "session started" or "stopped" never notify. Questions that are already open when
+  you switch on are included. A question is not notified for the thread you are looking at.
+- **When it goes.** A notification disappears when the question is answered or deleted, not when you
+  tap it. One that you swipe away does not come back. A tap opens the thread.
+- **Lock screen.** By default a locked phone shows only "A session asks you something". Switch on
+  "Show message text on the lock screen" to see the text there. Android's own notification settings
+  may hide more.
+- **The ongoing notification** "Waiting for questions" shows each PC, for example
+  "Desk: connected · Laptop: offline". Android requires it; it is not shown on the lock screen.
+- **A PC that is off** is asked again after 5 seconds, then less often, at most every 5 minutes
+  (every minute while the app is open). A change of the network and opening the app ask at once.
+- **"<name>: key rejected. Open the app."** The app stops asking that PC until you enter the key
+  again or tap "Check connection". After 5 wrong keys a PC locks itself; the app waits for the lock
+  to end.
+- **Channels.** In Android's settings of the app, "Questions" holds the questions (sound and
+  vibration are set there) and "Connection" the ongoing notification.
+- **Switching off**, or removing the last PC, ends the service. Switching off also removes the app's
+  notifications and forgets which questions were notified, so switching on again notifies every open
+  question.
+
+### Limits
+
+- **After a restart of the phone** the service starts again at your first unlock. Before that nothing
+  runs. Notifications of questions that were already open do **not** come back after a restart of the
+  phone: the question is still marked in the app.
+- **Force stop** (in Android's settings), or "Stop" in the list of active apps: nothing runs until you
+  open the app again.
+- **Battery optimisation.** Without the exemption Android holds the app back while the screen is off,
+  and questions arrive late. With the app's battery use set to **"Restricted"** it may not run at all,
+  also after a restart.
+- **Battery savers of phone makers** can end the service although Android allows it. Look for the
+  app in the maker's own battery settings.
+- **Tailscale off** on the phone or the PC: the PC shows as "offline" and nothing arrives from it.
+- **Battery use.** The app keeps the phone's processor awake while notifications are on, also at
+  night while your PCs are off. Look at Android's battery screen; switch notifications off if it is
+  too much. Only when every PC has rejected its key does the app let the phone sleep.
 
 ## Answer, new message, delete
 
@@ -500,6 +550,9 @@ answer text.
 - For each PC: a copy of its newest 2,000 messages and of every open question, so that you can read
   them while the PC is off. The file is encrypted with another Keystore key. Reading needs no
   fingerprint: anyone who can use your unlocked phone can read the messages.
+- For notifications: whether they are on and whether the lock screen shows text (`notify.json`), and
+  which questions were notified, as ids only (`notified.json`). There is no text, name or address in
+  these two files, so they are not encrypted.
 - None of this is in a backup or on shared storage, and no message text or key is written to the
   phone's log. Removing a PC, or changing its address, deletes its copy. Uninstalling the app deletes
   everything.
@@ -1017,3 +1070,59 @@ published version must be higher than the one on the phone: build once with a hi
    Expected: a plain message each time, never a crash, and nothing installs without your tap.
 5. Set the largest font size in Android's settings and turn the phone sideways on "PCs".
    Expected: every button can be reached by scrolling.
+
+### 26. Switch notifications on and refuse (#116, criterion 9)
+
+Before: at least one PC set up and no notification setting of the app changed by hand.
+
+1. On "PCs", switch on "Notifications". In Android's window choose "Don't allow", then "Not now".
+   Expected: the app works as before. Below the switch it says "Notifications are blocked" and
+   "Battery optimisation is on: notifications may be late", each with a button.
+2. Use both buttons, allow both in Android's settings and come back.
+   Expected: both lines go, the states of the PCs are shown, and there is an ongoing notification
+   "Waiting for questions".
+
+### 27. A question arrives (#116, criteria 1, 6 and 11)
+
+1. Lock the phone and let a session ask a question.
+   Expected: one notification with sound; the lock screen shows only "A session asks you something".
+   Unlock: now it shows the PC, the session and the start of the question. Repeat once with Android's
+   setting "show all notification content" for the lock screen.
+2. Tap it, once with the app open and once after swiping the app out of the recent apps.
+   Expected: the thread of the question opens both times. Answer it: the notification goes.
+3. Switch on "Show message text on the lock screen" and ask again.
+   Expected: the lock screen shows the text.
+4. Open a thread and let its session ask while you look at it. Expected: no notification.
+
+### 28. Restarts, update and switching off (#116, criteria 1, 7, 8 and 14)
+
+1. With one question open and notified: close the app, open it again. Expected: no second
+   notification.
+2. Restart the phone and unlock it once, without opening the app.
+   Expected: the ongoing notification is there again. The old question does not notify again (see
+   the limits); a new question does.
+3. Install a newer build over the app, once with `adb` or by file and once with "Update" in the app.
+   Expected: the service runs again without you opening the app, and nothing is notified twice.
+4. Switch "Notifications" off and restart the phone. Expected: no ongoing notification and nothing
+   from the app.
+
+### 29. Screen off: delay and battery use (#116, criterion 10)
+
+With the battery exemption given and Tailscale on.
+
+1. Switch the screen off and leave the phone alone for 30 minutes on Wi-Fi. Then let a session ask a
+   question and note the time until the notification.
+   Expected: within 2 minutes. Write down the real delay.
+2. Do the same on mobile data (Wi-Fi off). Expected: within 2 minutes. Write down the delay.
+3. Do not open the app for 24 hours, with the PCs off at night, then ask once more.
+   Expected: it still arrives.
+4. Look at Android's battery screen and write down the battery use of the app for that day.
+
+### 30. Nothing private in the log from notifications (#116, criterion 12, optional)
+
+1. With "USB debugging" on, run `& "<SDK folder>\platform-tools\adb.exe" logcat -c`. Then let a
+   session ask, tap the notification, and lock and unlock the phone.
+2. Run `& "<SDK folder>\platform-tools\adb.exe" logcat -d | Select-String -SimpleMatch "<a few words from the question>"`,
+   and the same for the PC's name, its address and the first 8 characters of its read key.
+   Expected: no lines.
+3. Switch "USB debugging" off.
