@@ -22,7 +22,7 @@ neither in this repository's folder nor in a registered project.
 | | B. Move `store.ts` into `src/` | No build change | The relay and the CLI would depend on the app's folder, against ADR 0001 section 6. |
 | | C. Load the `.ts` file at run time by its path | The output layout stays | The types must be written twice, or the import is not checked. |
 | | D. Do not compile the server; run `src/server/main.ts` | No server build | Changes how the finished app runs, for one import. |
-| Reading | A. Read and fold the file for each request | No state, always current | Repeats work: about 25 ms for 5,000 messages (11 MB). |
+| Reading | A. Read and fold the file for each request | No state, always current | Repeats work: splitting and folding 5,000 messages (11 MB) already in memory was measured at about 25 ms; reading the file comes on top. |
 | | B. Keep the folded messages in memory | Faster | Message text stays in memory; one more thing to keep current. |
 | Thread id | A. The session name, encoded | Can be read back | The name is in the address and history; no fixed length. |
 | | B. Part of a SHA-256 of the thread's key | Fixed length, allowed characters only, same after a restart | Found by comparing with the threads in the store. |
