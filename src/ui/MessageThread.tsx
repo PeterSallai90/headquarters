@@ -33,7 +33,9 @@ async function fetchPage(id: string, before: string | null, signal: AbortSignal)
   return page?.ok === true && Array.isArray(page.messages) && page.thread ? page : "failed";
 }
 
-function Message({ message, onShowAll }: { message: ChannelMessage; onShowAll: () => void }) {
+type MessageProps = { message: ChannelMessage; failed: boolean; onShowAll: () => void };
+
+function Message({ message, failed, onShowAll }: MessageProps) {
   return (
     <li style={{ marginBottom: "1rem" }}>
       <div>
@@ -62,13 +64,15 @@ function Message({ message, onShowAll }: { message: ChannelMessage; onShowAll: (
           Show all
         </button>
       )}
+      {failed && <p>{CANNOT_READ}</p>}
     </li>
   );
 }
 
 export default function MessageThread({ id }: { id: string }) {
   const [load, setLoad] = useState<Load>("loading");
-  const [moreFailed, setMoreFailed] = useState(false);
+  // where the last failed "Show older" (null) or "Show all" (the message's id) is said
+  const [failedAt, setFailedAt] = useState<{ messageId: string | null } | null>(null);
   const [busy, setBusy] = useState(false);
   const controller = useRef<AbortController | null>(null);
 
@@ -77,7 +81,7 @@ export default function MessageThread({ id }: { id: string }) {
     const ctl = new AbortController();
     controller.current = ctl;
     setLoad("loading");
-    setMoreFailed(false);
+    setFailedAt(null);
     setBusy(false);
     void fetchPage(id, null, ctl.signal)
       .catch((): Load => "failed")
@@ -95,14 +99,14 @@ export default function MessageThread({ id }: { id: string }) {
     const signal = controller.current?.signal;
     if (!signal) return;
     setBusy(true);
-    setMoreFailed(false);
+    setFailedAt(null);
     void fetchPage(id, before, signal)
       .catch((): Load => "failed")
       .then((page) => {
         if (signal.aborted) return;
         setBusy(false);
         if (page === "gone") setLoad(page);
-        else if (typeof page === "string") setMoreFailed(true);
+        else if (typeof page === "string") setFailedAt({ messageId: null });
         else {
           // `reset`: the message the page started from is gone, so what is shown is replaced
           setLoad((shown) => {
@@ -117,14 +121,19 @@ export default function MessageThread({ id }: { id: string }) {
   const showAll = (messageId: string) => {
     const signal = controller.current?.signal;
     if (!signal) return;
-    setMoreFailed(false);
+    setFailedAt(null);
     void getAnswer(`/api/messages/${id}/text?message=${encodeURIComponent(messageId)}`, signal)
-      .then(({ body }) => body as MessageTextAnswer | null)
+      .then(({ status, body }) => (status === 404 ? "gone" : (body as MessageTextAnswer | null)))
       .catch(() => null)
       .then((full) => {
         if (signal.aborted) return;
+        // the message or the whole conversation is no longer there: the first page tells which
+        if (full === "gone") {
+          refresh();
+          return;
+        }
         if (full?.ok !== true || typeof full.text !== "string" || !Array.isArray(full.choices)) {
-          setMoreFailed(true);
+          setFailedAt({ messageId });
           return;
         }
         setLoad((shown) => {
@@ -172,12 +181,12 @@ export default function MessageThread({ id }: { id: string }) {
             Show older
           </button>
         )}
+        {failedAt?.messageId === null && <p>{CANNOT_READ}</p>}
         <ul>
           {load.messages.map((m) => (
-            <Message key={m.id} message={m} onShowAll={() => showAll(m.id)} />
+            <Message key={m.id} message={m} failed={failedAt?.messageId === m.id} onShowAll={() => showAll(m.id)} />
           ))}
         </ul>
-        {moreFailed && <p>{CANNOT_READ}</p>}
       </>
     );
   }
