@@ -21,5 +21,6 @@ test("AC5 dist/ is gitignored", () => {
 test("AC18 node_modules, config/local and data are gitignored", () => {
   assert.ok(ignored("node_modules/x/index.js"));
   assert.ok(ignored("config/local/night-guard.json"));
+  assert.ok(ignored("config/local/accounts.json"));
   assert.ok(ignored("data/ai-usage.json"));
 });

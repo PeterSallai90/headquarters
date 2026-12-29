@@ -1,7 +1,7 @@
 // AC12: tools/ai-stats/collect.ts. Run: node --test tests/tools/ai-stats.test.ts
 // The script runs from a temp copy with a temp home, so the real ledger and ~/.claude* are never touched.
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { after, afterEach, beforeEach, describe, test } from "node:test";
@@ -466,5 +466,680 @@ describe("command line", () => {
     });
     assert.equal(out, "");
     assert.equal((JSON.parse(fs.readFileSync(path.join(t.root, "data", "ai-usage.json"), "utf8")) as Row[]).length, 7);
+  });
+});
+
+// Issue #108: the account key and the cost rule for local models. All folder names are invented.
+interface AccountRow extends Row {
+  configDir?: string;
+  account?: string;
+}
+interface AccountMod {
+  configDirs(): string[];
+  scan(): Map<string, AccountRow>;
+  collect(): { total: number; fresh: number };
+  loadLedger(): AccountRow[];
+  loadAccounts(): { labels: Map<string, string>; warning: string };
+  accountOf(configDir: string | undefined, labels: Map<string, string>): string;
+  withAccounts(rows: AccountRow[], labels: Map<string, string>): AccountRow[];
+  isLocalModel(model: string): boolean;
+}
+
+const CLAUDE_MODEL = "claude-opus-5-5";
+const LOCAL_MODEL = "qwen4-fixture-30b";
+const NOTE = "weighted is 0 for local models (no cost)";
+const loadAccountMod = async (): Promise<AccountMod> =>
+  (await import(pathToFileURL(t.script).href)) as unknown as AccountMod;
+const home = (folder: string): string => path.join(t.home, folder);
+
+interface Session {
+  project?: string;
+  session?: string;
+  model?: string;
+  calls?: number;
+  input?: number;
+  output?: number;
+  cacheRead?: number;
+  cacheWrite?: number;
+  day?: string;
+  agentCalls?: number; // also write one team agent run with this many calls
+}
+
+// Writes a transcript into <dir>/projects/; calls are 10 s apart, the usage figures are per call.
+function writeSession(dir: string, s: Session = {}): string {
+  const { project = "demo", session = "s1", model = CLAUDE_MODEL, calls = 1, day = "2027-04-01" } = s;
+  const entries = (run: string, n: number): string[] =>
+    Array.from({ length: n }, (_, i) =>
+      JSON.stringify({
+        type: "assistant",
+        timestamp: new Date(Date.parse(`${day}T10:00:00.000Z`) + i * 10_000).toISOString(),
+        cwd: `/fixtures/${project}`,
+        gitBranch: "1-demo",
+        message: {
+          id: `${session}-${run}-${i}`,
+          model,
+          usage: {
+            input_tokens: s.input ?? 1,
+            output_tokens: s.output ?? 0,
+            cache_read_input_tokens: s.cacheRead ?? 0,
+            cache_creation_input_tokens: s.cacheWrite ?? 0,
+          },
+        },
+      }),
+    );
+  const lines = (run: string, n: number): string => `${entries(run, n).join("\n")}\n`;
+  const projectDir = path.join(dir, "projects", project);
+  fs.mkdirSync(projectDir, { recursive: true });
+  const file = path.join(projectDir, `${session}.jsonl`);
+  fs.writeFileSync(file, lines("main", calls));
+  if (s.agentCalls) {
+    const sub = path.join(projectDir, session, "subagents");
+    fs.mkdirSync(sub, { recursive: true });
+    fs.writeFileSync(path.join(sub, "agent-a1.jsonl"), lines("a1", s.agentCalls));
+    fs.writeFileSync(path.join(sub, "agent-a1.meta.json"), '{"agentType":"tester"}');
+  }
+  return file;
+}
+
+const ledgerPath = (): string => path.join(t.root, "data", "ai-usage.json");
+const readLedger = (): AccountRow[] => JSON.parse(fs.readFileSync(ledgerPath(), "utf8")) as AccountRow[];
+const writeLedger = (rows: AccountRow[]): void => {
+  fs.mkdirSync(path.dirname(ledgerPath()), { recursive: true });
+  fs.writeFileSync(ledgerPath(), JSON.stringify(rows));
+};
+const writeMapping = (content: string | Record<string, string>): void => {
+  const dir = path.join(t.root, "config", "local");
+  fs.mkdirSync(dir, { recursive: true });
+  const text = typeof content === "string" ? content : JSON.stringify({ accounts: content });
+  fs.writeFileSync(path.join(dir, "accounts.json"), text);
+};
+
+function cli(args: string[], env: Record<string, string> = {}): { status: number | null; out: string; err: string } {
+  const r = spawnSync(process.execPath, [t.script, ...args], {
+    env: isolatedEnv(t.home, env),
+    cwd: t.root,
+    encoding: "utf8",
+    timeout: 90_000,
+  });
+  return { status: r.status, out: r.stdout, err: r.stderr };
+}
+const lines = (text: string): string[] => text.split("\n").filter((l) => l.trim() !== "");
+const report = (...args: string[]): Group[] => {
+  const r = cli(["report", "--json", ...args]);
+  assert.equal(r.status, 0, r.err);
+  return JSON.parse(r.out) as Group[];
+};
+// { "<key values joined by />": calls }
+const callsBy = (...args: string[]): Record<string, number> =>
+  Object.fromEntries(report(...args).map((g) => [Object.values(g.group).join("/"), g.calls]));
+
+const threeAccounts = (): void => {
+  writeSession(home(".claude"), { session: "c1", calls: 1 });
+  writeSession(home(".claude-personal"), { session: "p1", calls: 2, agentCalls: 3 });
+  writeSession(home(".claude-local"), { session: "l1", calls: 4, model: LOCAL_MODEL });
+};
+
+describe("AC1 a local-config session is in the report and collected exactly once", () => {
+  const figures = { model: LOCAL_MODEL, calls: 2, input: 11, output: 12, cacheRead: 13, cacheWrite: 14 };
+
+  test("its model id and token figures appear, and a second collect changes nothing", () => {
+    writeSession(home(".claude-local"), figures);
+    assert.equal(cli(["collect"]).status, 0);
+    const first = readLedger();
+    assert.equal(cli(["collect"]).status, 0);
+    assert.deepEqual(readLedger(), first);
+    assert.equal(first.length, 1);
+    const [g] = report("--by", "model");
+    assert.equal(g.group.model, LOCAL_MODEL);
+    assert.deepEqual([g.calls, g.input, g.output, g.cacheRead, g.cacheWrite], [2, 22, 24, 26, 28]);
+  });
+
+  test("the ledger row stores the config folder name", () => {
+    writeSession(home(".claude-local"), figures);
+    cli(["collect"]);
+    assert.equal(readLedger()[0].configDir, ".claude-local");
+  });
+});
+
+describe("AC2 report --by account", () => {
+  test("one line per account with the default labels company, personal, local", () => {
+    threeAccounts();
+    assert.deepEqual(callsBy("--by", "account"), { company: 1, personal: 5, local: 4 });
+    const table = cli(["report", "--by", "account"]).out;
+    for (const label of ["company", "personal", "local"]) assert.match(table, new RegExp(`^${label}\\s`, "m"));
+  });
+
+  test("the orchestrator row and the agent rows of one session have the same account", () => {
+    threeAccounts();
+    assert.deepEqual(callsBy("--by", "session,role,account", "--account", "personal"), {
+      "p1/orchestrator/personal": 2,
+      "p1/tester/personal": 3,
+    });
+  });
+
+  test("the account is the folder, not the model: a local model in the default folder is company", () => {
+    writeSession(home(".claude"), { session: "night", model: LOCAL_MODEL, calls: 2 });
+    writeSession(home(".claude-local"), { session: "l1", model: LOCAL_MODEL, calls: 3 });
+    assert.deepEqual(callsBy("--by", "account,model", "--model", "qwen"), {
+      [`company/${LOCAL_MODEL}`]: 2,
+      [`local/${LOCAL_MODEL}`]: 3,
+    });
+  });
+
+  test("default labels: .claude, .claude-<name>, any other folder; no folder is unknown", async () => {
+    const m = await loadAccountMod();
+    const none = new Map<string, string>();
+    assert.deepEqual(
+      [".claude", ".claude-personal", ".claude-local", ".claude-work", "custom", ".hidden", undefined, ""].map((d) =>
+        m.accountOf(d, none),
+      ),
+      ["company", "personal", "local", "work", "custom", "hidden", "unknown", "unknown"],
+    );
+  });
+
+  test("a CLAUDE_CONFIG_DIR folder outside the home is labelled by its folder name", () => {
+    const dir = path.join(t.root, ".spare-config");
+    writeSession(dir);
+    assert.equal(cli(["collect"], { CLAUDE_CONFIG_DIR: dir }).status, 0);
+    assert.equal(readLedger()[0].configDir, ".spare-config");
+    assert.deepEqual(callsBy("--by", "account"), { "spare-config": 1 });
+  });
+});
+
+describe("AC3 --account filter", () => {
+  test("shows only that account and combines with other filters and --by keys", () => {
+    threeAccounts();
+    writeSession(home(".claude-local"), { session: "l2", project: "other", calls: 6, model: LOCAL_MODEL });
+    assert.deepEqual(callsBy("--account", "local", "--by", "project,model"), {
+      [`demo/${LOCAL_MODEL}`]: 4,
+      [`other/${LOCAL_MODEL}`]: 6,
+    });
+    assert.deepEqual(callsBy("--account", "local", "--project", "other", "--by", "role"), { orchestrator: 6 });
+    assert.deepEqual(callsBy("--account", "personal", "--role", "tester", "--by", "account"), { personal: 3 });
+  });
+
+  test("an unknown account value gives the header line only and no error", () => {
+    threeAccounts();
+    const r = cli(["report", "--account", "nobody", "--by", "account"]);
+    assert.equal(r.status, 0);
+    assert.equal(r.err, "");
+    assert.equal(lines(r.out).length, 1, r.out);
+    assert.match(r.out, /^account\s+runs/);
+    assert.deepEqual(report("--account", "nobody"), []);
+  });
+});
+
+describe("AC4 one project used from two accounts", () => {
+  test("--by project sums both accounts, --by project,account shows one line each", () => {
+    writeSession(home(".claude"), { session: "c1", calls: 2 });
+    writeSession(home(".claude-personal"), { session: "p1", calls: 3 });
+    assert.deepEqual(callsBy("--by", "project"), { demo: 5 });
+    assert.deepEqual(callsBy("--by", "project,account"), { "demo/company": 2, "demo/personal": 3 });
+  });
+});
+
+describe("AC5 mapping file", () => {
+  test("its labels are used, unlisted folders get the default, two folders may share a label", () => {
+    threeAccounts();
+    writeMapping({ ".claude": "day job", ".claude-personal": "day job" });
+    assert.deepEqual(callsBy("--by", "account"), { "day job": 6, local: 4 });
+    assert.deepEqual(callsBy("--account", "day job", "--by", "account"), { "day job": 6 });
+  });
+
+  test("a change relabels all rows, also those whose transcripts are deleted", () => {
+    threeAccounts();
+    assert.equal(cli(["collect"]).status, 0);
+    for (const folder of [".claude", ".claude-personal", ".claude-local"])
+      fs.rmSync(path.join(home(folder), "projects"), { recursive: true });
+    writeMapping({ ".claude-local": "first" });
+    assert.deepEqual(callsBy("--by", "account"), { company: 1, personal: 5, first: 4 });
+    writeMapping({ ".claude-local": "second" });
+    assert.deepEqual(callsBy("--by", "account"), { company: 1, personal: 5, second: 4 });
+    assert.ok(
+      readLedger().every((r) => r.account === undefined),
+      "labels are never stored",
+    );
+  });
+
+  test("labels are trimmed and a leading BOM is accepted", async () => {
+    writeMapping(`\uFEFF${JSON.stringify({ accounts: { ".claude": "  home office " } })}`);
+    const { labels, warning } = (await loadAccountMod()).loadAccounts();
+    assert.equal(warning, "");
+    assert.equal(labels.get(".claude"), "home office");
+  });
+});
+
+describe("AC6 missing or broken mapping file", () => {
+  test("a missing file is silent", async () => {
+    threeAccounts();
+    const { labels, warning } = (await loadAccountMod()).loadAccounts();
+    assert.deepEqual([labels.size, warning], [0, ""]);
+    const r = cli(["report", "--by", "account"]);
+    assert.deepEqual([r.status, r.err], [0, ""]);
+    assert.match(r.out, /^company\s/m);
+  });
+
+  const broken: [string, string][] = [
+    ["invalid JSON", "{ not json"],
+    ["an array", "[]"],
+    ["null", "null"],
+    ["no accounts key", "{}"],
+    ["accounts is an array", '{"accounts":["company"]}'],
+  ];
+  for (const [name, text] of broken) {
+    test(`${name}: one warning line, default labels, exit 0, valid JSON, ledger intact`, () => {
+      threeAccounts();
+      writeMapping(text);
+      const r = cli(["report", "--json", "--by", "account"]);
+      assert.equal(r.status, 0, r.err);
+      assert.equal(lines(r.err).length, 1, r.err);
+      assert.ok(r.err.startsWith("config/local/accounts.json:"), r.err);
+      assert.ok(!r.err.includes(t.root), "no absolute path in the warning");
+      const groups = JSON.parse(r.out) as Group[];
+      assert.deepEqual(groups.map((g) => g.group.account).sort(), ["company", "local", "personal"]);
+      assert.equal(readLedger().length, 4);
+    });
+  }
+
+  test("an unreadable file (a directory) warns once and uses the defaults", () => {
+    threeAccounts();
+    fs.mkdirSync(path.join(t.root, "config", "local", "accounts.json"), { recursive: true });
+    const r = cli(["report", "--by", "account"]);
+    assert.equal(r.status, 0, r.err);
+    assert.equal(lines(r.err).length, 1, r.err);
+    assert.ok(r.err.startsWith("config/local/accounts.json:"), r.err);
+    assert.match(r.out, /^company\s/m);
+  });
+
+  test("empty and non-string labels fall back per folder, the good entries still count, one warning", () => {
+    threeAccounts();
+    writeMapping('{"accounts":{".claude":"  ",".claude-local":7,".claude-personal":"mine"}}');
+    const r = cli(["report", "--json", "--by", "account"]);
+    assert.equal(r.status, 0, r.err);
+    assert.equal(lines(r.err).length, 1, r.err);
+    assert.ok(r.err.startsWith("config/local/accounts.json:"), r.err);
+    const groups = JSON.parse(r.out) as Group[];
+    assert.deepEqual(groups.map((g) => g.group.account).sort(), ["company", "local", "mine"]);
+  });
+
+  test("collect --quiet prints nothing and succeeds with a broken file", () => {
+    threeAccounts();
+    writeMapping("{ not json");
+    const r = cli(["collect", "--quiet"]);
+    assert.deepEqual([r.status, r.out, r.err], [0, "", ""]);
+    assert.equal(readLedger().length, 4);
+  });
+});
+
+describe("AC7 ledger rows without an account", () => {
+  const oldRow = (project: string, extra: Partial<AccountRow> = {}): AccountRow => ({
+    key: `${project}|s1|main|${CLAUDE_MODEL}||2027-04-01|1-demo`,
+    project,
+    session: "s1",
+    run: "main",
+    role: "orchestrator",
+    kind: "orchestrator",
+    description: "",
+    task: "1",
+    branch: "1-demo",
+    model: CLAUDE_MODEL,
+    effort: "",
+    overridden: false,
+    day: "2027-04-01",
+    calls: 9,
+    input: 91,
+    output: 92,
+    cacheRead: 93,
+    cacheWrite: 94,
+    activeMs: 120_000,
+    firstTs: "2027-04-01T10:00:00.000Z",
+    lastTs: "2027-04-01T10:02:00.000Z",
+    ...extra,
+  });
+
+  test("a row with a transcript gets its account; one without keeps its numbers and is unknown", () => {
+    writeSession(home(".claude-personal"), { calls: 2 });
+    writeLedger([oldRow("demo"), oldRow("gone")]);
+    const r = cli(["collect"]);
+    assert.equal(r.status, 0, r.err);
+    const rows = readLedger();
+    assert.equal(rows.length, 2);
+    const demo = rows.find((x) => x.project === "demo");
+    assert.deepEqual([demo?.configDir, demo?.calls], [".claude-personal", 2]);
+    assert.deepEqual(
+      rows.find((x) => x.project === "gone"),
+      oldRow("gone"),
+    );
+    assert.deepEqual(callsBy("--by", "project,account"), { "demo/personal": 2, "gone/unknown": 9 });
+    assert.deepEqual(callsBy("--account", "unknown", "--by", "project"), { gone: 9 });
+  });
+
+  test("the mapping file cannot give unknown rows an account", () => {
+    writeLedger([oldRow("gone"), oldRow("empty", { configDir: "" })]);
+    writeMapping({ "": "company", ".claude": "company", unknown: "company" });
+    assert.deepEqual(callsBy("--by", "account"), { unknown: 18 });
+  });
+
+  test("withAccounts adds the account, drops the folder field and leaves its input alone", async () => {
+    const m = await loadAccountMod();
+    const rows = [oldRow("demo", { configDir: ".claude-local" }), oldRow("gone")];
+    const out = m.withAccounts(rows, new Map());
+    assert.deepEqual(
+      out.map((r) => [r.account, "configDir" in r, r.calls]),
+      [
+        ["local", false, 9],
+        ["unknown", false, 9],
+      ],
+    );
+    assert.deepEqual([rows[0].configDir, "account" in rows[0]], [".claude-local", false]);
+  });
+});
+
+describe("AC8 missing and empty config folders", () => {
+  test("no projects folder, projects as a file, and an empty projects folder add nothing", async () => {
+    fs.mkdirSync(home(".claude-noprojects"));
+    fs.mkdirSync(home(".claude-fileprojects"));
+    fs.writeFileSync(path.join(home(".claude-fileprojects"), "projects"), "not a folder");
+    fs.writeFileSync(home(".claude-afile"), "not a folder");
+    fs.mkdirSync(path.join(home(".claude-empty"), "projects"), { recursive: true });
+    const m = await loadAccountMod();
+    assert.equal(m.scan().size, 0);
+    assert.deepEqual(m.configDirs(), [home(".claude-empty")]);
+  });
+
+  test("CLAUDE_CONFIG_DIR without a usable projects folder is skipped", async () => {
+    const noProjects = path.join(t.root, "bare");
+    const fileProjects = path.join(t.root, "filed");
+    fs.mkdirSync(noProjects);
+    fs.mkdirSync(fileProjects);
+    fs.writeFileSync(path.join(fileProjects, "projects"), "not a folder");
+    const m = await loadAccountMod();
+    for (const dir of [noProjects, fileProjects, path.join(t.root, "missing")]) {
+      restore();
+      restore = isolateHome(t.home, dir);
+      assert.deepEqual(m.configDirs(), [], path.basename(dir));
+      assert.equal(m.scan().size, 0);
+    }
+  });
+
+  test("with no config folder at all, report prints the header line only", () => {
+    const r = cli(["report", "--by", "account"]);
+    assert.deepEqual([r.status, r.err], [0, ""]);
+    assert.equal(lines(r.out).length, 1, r.out);
+    assert.match(r.out, /^account\s+runs/);
+  });
+});
+
+describe("AC9 a folder reached through CLAUDE_CONFIG_DIR and the home scan counts once", () => {
+  const once = async (configDir: string): Promise<void> => {
+    writeSession(home(".claude"), { calls: 3 });
+    restore();
+    restore = isolateHome(t.home, configDir);
+    const m = await loadAccountMod();
+    assert.equal(m.configDirs().length, 1, m.configDirs().join(", "));
+    m.collect();
+    const rows = m.loadLedger();
+    assert.deepEqual(
+      rows.map((r) => [r.calls, r.configDir]),
+      [[3, ".claude"]],
+    );
+  };
+  const windowsOnly = { skip: process.platform !== "win32" };
+
+  test("the same path", () => once(home(".claude")));
+  test("with a trailing separator", () => once(home(".claude") + path.sep));
+  test("in other letter case", windowsOnly, () => once(home(".claude").toUpperCase()));
+  test("through a directory link", () => {
+    const link = path.join(t.root, "linked-config");
+    fs.mkdirSync(home(".claude"), { recursive: true });
+    fs.symlinkSync(home(".claude"), link, "junction");
+    return once(link);
+  });
+
+  test("home folders come first, sorted by name, then CLAUDE_CONFIG_DIR", async () => {
+    for (const name of [".claude-zeta", ".claude", ".claude-alpha"]) writeSession(home(name));
+    const extra = path.join(t.root, "aaa");
+    writeSession(extra);
+    restore();
+    restore = isolateHome(t.home, extra);
+    assert.deepEqual((await loadAccountMod()).configDirs(), [
+      home(".claude"),
+      home(".claude-alpha"),
+      home(".claude-zeta"),
+      extra,
+    ]);
+  });
+});
+
+describe("AC10 the same session in two config folders is counted once", () => {
+  const winner = async (): Promise<[number, number, string | undefined][]> => {
+    const m = await loadAccountMod();
+    assert.equal(m.collect().total, 1);
+    assert.equal(m.collect().total, 1);
+    return m.loadLedger().map((r) => [r.calls, r.input, r.configDir]);
+  };
+
+  for (const [more, less] of [
+    [".claude", ".claude-personal"],
+    [".claude-personal", ".claude"],
+  ]) {
+    test(`the copy with the most calls wins whole, not summed (${more} has more)`, async () => {
+      writeSession(home(more), { calls: 3, input: 1 });
+      writeSession(home(less), { calls: 1, input: 500 });
+      assert.deepEqual(await winner(), [[3, 3, more]]);
+    });
+  }
+
+  for (const [first, second] of [
+    [".claude", ".claude-personal"],
+    [".claude-local", ".claude-personal"],
+    [".claude-Zed", ".claude-amy"],
+  ]) {
+    test(`identical copies: the folder name that sorts first wins (${first} before ${second})`, async () => {
+      writeSession(home(second), { calls: 2 });
+      writeSession(home(first), { calls: 2 });
+      assert.deepEqual(await winner(), [[2, 2, first]]);
+    });
+  }
+
+  test("a copied and continued session with an agent run stays under one account", async () => {
+    writeSession(home(".claude"), { calls: 2 });
+    writeSession(home(".claude-personal"), { calls: 2, agentCalls: 3 });
+    const m = await loadAccountMod();
+    assert.deepEqual(m.collect(), { total: 2, fresh: 2 });
+    assert.deepEqual(
+      m
+        .loadLedger()
+        .map((r) => `${r.run} ${r.calls} ${r.configDir}`)
+        .sort(),
+      ["a1 3 .claude-personal", "main 2 .claude-personal"],
+    );
+  });
+
+  // One transcript in `.claude`, and a ledger row for the same key edited to the given calls and folder.
+  const against = async (ledgerCalls: number, ledgerDir: string | undefined, scanCalls: number) => {
+    writeSession(home(".claude"), { calls: scanCalls });
+    const m = await loadAccountMod();
+    m.collect();
+    const [row] = m.loadLedger();
+    writeLedger([{ ...row, calls: ledgerCalls, configDir: ledgerDir }]);
+    m.collect();
+    return m.loadLedger().map((r) => [r.calls, r.configDir]);
+  };
+
+  test("an old ledger row is replaced by the transcript, even with more calls", async () => {
+    assert.deepEqual(await against(999, undefined, 2), [[2, ".claude"]]);
+  });
+  test("a stale row of a folder that still has the key is replaced", async () => {
+    assert.deepEqual(await against(999, ".claude", 2), [[2, ".claude"]]);
+  });
+  test("a row whose folder lost the key stays when it has more calls", async () => {
+    assert.deepEqual(await against(5, ".claude-personal", 2), [[5, ".claude-personal"]]);
+  });
+  test("a row whose folder lost the key is replaced by a copy with more calls", async () => {
+    assert.deepEqual(await against(5, ".claude-personal", 7), [[7, ".claude"]]);
+  });
+  test("a row whose folder lost the key stays on a tie", async () => {
+    assert.deepEqual(await against(2, ".claude-personal", 2), [[2, ".claude-personal"]]);
+  });
+
+  test("the ledger row's own folder still has the key: the scan winner replaces it", async () => {
+    writeSession(home(".claude"), { calls: 3 });
+    writeSession(home(".claude-personal"), { calls: 2 });
+    const m = await loadAccountMod();
+    m.collect();
+    const [row] = m.loadLedger();
+    writeLedger([{ ...row, calls: 999, configDir: ".claude-personal" }]);
+    m.collect();
+    assert.deepEqual(
+      m.loadLedger().map((r) => [r.calls, r.configDir]),
+      [[3, ".claude"]],
+    );
+  });
+
+  test("cleaning up the winning copy does not move the row to the other account", async () => {
+    writeSession(home(".claude"), { calls: 1 });
+    const file = writeSession(home(".claude-personal"), { calls: 4 });
+    const m = await loadAccountMod();
+    m.collect();
+    fs.rmSync(file);
+    m.collect();
+    assert.deepEqual(
+      m.loadLedger().map((r) => [r.calls, r.configDir]),
+      [[4, ".claude-personal"]],
+    );
+  });
+});
+
+describe("AC11 local models cost nothing", () => {
+  const usage = { calls: 2, input: 10, output: 20, cacheRead: 30, cacheWrite: 40 };
+  const mixed = (): void => {
+    writeSession(home(".claude"), { ...usage, session: "c1" });
+    writeSession(home(".claude-local"), { ...usage, session: "l1", model: LOCAL_MODEL });
+  };
+
+  test("a model id without claude is local", async () => {
+    const m = await loadAccountMod();
+    assert.deepEqual(
+      [LOCAL_MODEL, "some-other-model", CLAUDE_MODEL, "vendor.claude-x"].map((id) => m.isLocalModel(id)),
+      [true, true, false, false],
+    );
+  });
+
+  test("a local row keeps every figure and weighted is 0", () => {
+    mixed();
+    const [g] = report("--account", "local", "--by", "model");
+    assert.deepEqual(
+      [g.calls, g.input, g.output, g.cacheRead, g.cacheWrite, g.total, g.weighted, g.activeMin],
+      [2, 20, 40, 60, 80, 200, 0, 0.2],
+    );
+  });
+
+  test("in a mixed group weighted counts only the Claude rows", () => {
+    mixed();
+    const [g] = report("--by", "project");
+    assert.deepEqual([g.calls, g.input, g.output, g.total], [4, 40, 80, 400]);
+    assert.equal(g.weighted, 2 * (10 + 40 * 1.25 + 30 * 0.1 + 20 * 5));
+  });
+
+  test("groups with equal weighted are sorted by total, descending", () => {
+    writeSession(home(".claude-local"), { project: "small", session: "a", model: LOCAL_MODEL, day: "2027-04-01" });
+    writeSession(home(".claude-local"), {
+      project: "large",
+      session: "b",
+      model: LOCAL_MODEL,
+      input: 100,
+      day: "2027-04-02",
+    });
+    assert.deepEqual(
+      report("--by", "project").map((g) => g.group.project),
+      ["large", "small"],
+    );
+  });
+
+  test("the table ends with the note when a shown row is a local model", () => {
+    mixed();
+    for (const by of ["project", "role", "account"]) {
+      const out = lines(cli(["report", "--by", by]).out);
+      assert.equal(out.at(-1), NOTE, `--by ${by}`);
+    }
+  });
+
+  test("no note without a shown local row, and none with --json", () => {
+    mixed();
+    for (const args of [
+      ["--account", "company"],
+      ["--model", "opus"],
+      ["--project", "nothing"],
+    ]) {
+      const r = cli(["report", ...args]);
+      assert.equal(r.status, 0, r.err);
+      assert.ok(!r.out.includes(NOTE), args.join(" "));
+    }
+    const json = cli(["report", "--json"]);
+    assert.ok(!`${json.out}${json.err}`.includes(NOTE));
+    assert.ok(Array.isArray(JSON.parse(json.out)));
+  });
+});
+
+describe("AC12 usage text and document list the account key", () => {
+  test("the usage text shows the --account filter and the account group key", () => {
+    const out = cli([]).out;
+    assert.match(out, /--account\b/);
+    assert.match(out, /--by:.*\baccount\b/);
+    assert.match(out, /gitignored/, "the whole header comment is printed");
+    assert.doesNotMatch(out, /^import /m);
+  });
+
+  test("docs/ai-statistics.md names the filter, the mapping file, unknown and local models", () => {
+    const doc = fs.readFileSync(path.join(REPO, "docs", "ai-statistics.md"), "utf8");
+    for (const text of [/--account\b/, /config\/local\/accounts\.json/, /\bunknown\b/, /local model/i, /\bcompany\b/])
+      assert.match(doc, text);
+  });
+});
+
+describe("AC13 large transcript set", () => {
+  test("5000 sessions in three folders: report --by account within 60 s", { timeout: 240_000 }, () => {
+    const folders = [".claude", ".claude-personal", ".claude-local"];
+    for (let i = 0; i < 5000; i++)
+      writeSession(home(folders[i % 3]), { project: `p${i % 30}`, session: `s${i}`, calls: 2 });
+    const t0 = performance.now();
+    const r = cli(["report", "--json", "--by", "account"]);
+    const ms = performance.now() - t0;
+    assert.equal(r.status, 0, r.err);
+    assert.ok(ms < 60_000, `report took ${ms} ms`);
+    const groups = JSON.parse(r.out) as Group[];
+    assert.deepEqual(Object.fromEntries(groups.map((g) => [g.group.account, g.runs])), {
+      company: 1667,
+      personal: 1667,
+      local: 1666,
+    });
+  });
+});
+
+describe("AC14 no folder paths in output or ledger", () => {
+  test("reports print labels only, never folder names or paths", () => {
+    threeAccounts();
+    for (const args of [
+      ["--by", "account"],
+      ["--by", "configDir"],
+      ["--by", "configDir", "--json"],
+      ["--by", "account,project", "--json"],
+    ]) {
+      const r = cli(["report", ...args]);
+      assert.equal(r.status, 0, r.err);
+      assert.ok(!r.out.includes(".claude"), `${args.join(" ")}: ${r.out}`);
+      assert.ok(!r.out.includes(path.basename(t.root)), args.join(" "));
+    }
+  });
+
+  test("the ledger stores folder names, never paths", () => {
+    threeAccounts();
+    cli(["collect"]);
+    assert.deepEqual([...new Set(readLedger().map((r) => r.configDir))].sort(), [
+      ".claude",
+      ".claude-local",
+      ".claude-personal",
+    ]);
   });
 });
