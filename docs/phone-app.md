@@ -216,6 +216,10 @@ shortened; "Show all" opens the rest.
 
 Text is shown exactly as written; links cannot be tapped.
 
+- **Not sent.** When the last message of a thread goes while you have typed text for it, the thread
+  stays at the top with "Not sent: <start of your text>". Tap it to send the text or to delete it.
+  The row goes when the field is empty or the text is sent, and becomes a normal row when a message
+  arrives in the thread.
 - **Refresh** loads everything again from each PC. Messages that the PC has removed as old disappear
   from the phone then, too.
 - **A line at the top**, for example "Desk: offline, shown from 2026-01-01 10:15", names a PC that
@@ -328,7 +332,9 @@ Unless the message was sent, your text stays in the field.
   `/listen`). A PC with an old copy of the `/listen` skill, or a wait that has ended (its time ran
   out, or the session was closed), leaves your answer stored on the PC but unread. The phone cannot
   see that.
-- What you type is kept in the app's memory only. It is lost when Android ends the app.
+- What you type is kept in the app's memory only. It is lost when Android ends the app. Text typed
+  for a PC is also dropped when you remove that PC or change its address; this includes "New message"
+  with that PC chosen.
 
 ## Sessions
 
@@ -825,11 +831,19 @@ Keep a question open for these checks, and the relay's log as in check 5.
    Expected: no crash, and the answer is sent once.
 3. Ask for another question, type a text, tap "Send" and, while the window is open, press Home. Go
    back to the app.
-   Expected: no `POST` line in the log, and your text is still in the field.
-4. Tap "Send" and, while the window is open, answer that question on the PC (ask the session to).
+   Expected: no new `POST` line in the log, and your text is still in the field.
+4. Prepare the answer to that question on the PC first (have the session ready to send it), because
+   Android closes the fingerprint window by itself after a while ("Cancelled. Nothing was sent.").
+   Then tap "Send" and, while the window is open, answer the question on the PC.
    Expected: the window closes by itself and the app says "Already answered"; your text stays.
-5. Switch Tailscale off on the phone and tap "Refresh".
+5. Switch Tailscale off on the phone, go back to "Messages", tap "Refresh" and open the thread again.
    Expected: "Send" is switched off with "offline", and your text stays. Switch Tailscale on again.
+6. Open a thread that is longer than the screen, scroll to its end and tap the field, upright and
+   sideways. Type until the field has several lines.
+   Expected: the end of the newest message stays visible above the field. With a newest message that
+   is longer than the visible space, you see its end.
+7. In the same thread, close the keyboard, scroll up and tap the field again.
+   Expected: the list does not jump to the end.
 
 ### 13. Start, Start fresh and stop a session (#139, criteria 8 and 16)
 
