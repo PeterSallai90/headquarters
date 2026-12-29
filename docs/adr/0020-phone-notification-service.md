@@ -89,7 +89,8 @@ B in all three. B for the wake lock is to be measured on the phone (hand check o
 14. The intent behind a notification is immutable and names `MainActivity`; it holds the PC id and the message id. Any app
     can send such an intent, so the ids are only looked up in the stored messages. Unknown ids open the thread list.
 15. The ongoing notification and "key rejected" contain names of PCs and are not shown on the lock screen
-    (`VISIBILITY_SECRET`).
+    (`VISIBILITY_SECRET`). While the phone is locked and the setting is off, a question and the summary (also its count)
+    say only "A session asks you something"; at the unlock they are posted again without a sound.
 
 ## Consequences
 

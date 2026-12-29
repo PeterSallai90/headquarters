@@ -41,7 +41,7 @@ class AndroidNotices(private val context: Context) : NotifyPlatform {
         false
     }
 
-    override fun post(notice: Notice) {
+    override fun show(notice: Notice) {
         val builder = builder(context, QUESTIONS)
             .setContentTitle(notice.title.value)
             .setContentText(notice.text?.value)

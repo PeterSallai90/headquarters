@@ -22,7 +22,7 @@ interface NotifyPlatform {
     fun start(): Boolean
 
     /** Shows the notification, or replaces the one with the same tag. */
-    fun post(notice: Notice)
+    fun show(notice: Notice)
 
     fun cancel(tag: String)
 
@@ -228,7 +228,7 @@ class NotifyModel(
             )
             outcome.cancel.forEach(platform::cancel)
             // Posted first and stored afterwards: if the app ends in between, the same tag is posted again.
-            for (notice in outcome.post) platform.post(notice)
+            for (notice in outcome.post) platform.show(notice)
             summary = outcome.summary
             // Before the list is read there is no text to post again.
             if (known.read) posted = view

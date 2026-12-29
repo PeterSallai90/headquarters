@@ -20,7 +20,7 @@ class Notice(
     val message: String?,
 )
 
-/** All that a locked phone shows of a question, unless the owner wants the text there. */
+/** All that a locked phone shows of a question or of the summary, unless the owner wants the text there. */
 const val ASKS = "A session asks you something"
 
 /** More new questions than this at once give one summary. */
@@ -35,7 +35,10 @@ private fun questionTag(pc: PcId, message: String) = "$QUESTION_TAG${pc.value}:$
 private fun keyTag(pc: PcId) = "$KEY_TAG${pc.value}"
 
 /** How a question looks right now. */
-internal data class LockView(val locked: Boolean, val textOnLockScreen: Boolean)
+internal data class LockView(val locked: Boolean, val textOnLockScreen: Boolean) {
+    /** The phone is locked and may show nothing but [ASKS]. */
+    val withoutContent get() = locked && !textOnLockScreen
+}
 
 /** What one look at the sync asks of Android, and what is to be stored afterwards. */
 internal class NotifyOutcome(
@@ -173,12 +176,11 @@ internal fun notifyTags(stored: Map<PcId, PcNotified>, shown: Set<String>): Set<
 private fun lockScreenOf(view: LockView) = if (view.textOnLockScreen) LockScreen.Full else LockScreen.Redacted
 
 private fun questionNotice(pc: PcMessages, message: Message, view: LockView, sound: Boolean): Notice {
-    val withoutContent = view.locked && !view.textOnLockScreen
     val session = preview(titleOf(keyOf(pc.id, message), message))
     return Notice(
         tag = questionTag(pc.id, message.id),
-        title = PrivateText(if (withoutContent) ASKS else "$session · ${pc.name}"),
-        text = if (withoutContent) null else PrivateText(preview(message.text.value)),
+        title = PrivateText(if (view.withoutContent) ASKS else "$session · ${pc.name}"),
+        text = if (view.withoutContent) null else PrivateText(preview(message.text.value)),
         lockScreen = lockScreenOf(view),
         sound = sound,
         pc = pc.id.value,
@@ -186,9 +188,16 @@ private fun questionNotice(pc: PcMessages, message: Message, view: LockView, sou
     )
 }
 
+/** A locked phone does not show the count either. */
 private fun summaryNotice(count: Int, view: LockView, sound: Boolean) = Notice(
     tag = SUMMARY_TAG,
-    title = PrivateText(if (count == 1) "1 question waiting" else "$count questions waiting"),
+    title = PrivateText(
+        when {
+            view.withoutContent -> ASKS
+            count == 1 -> "1 question waiting"
+            else -> "$count questions waiting"
+        },
+    ),
     text = null,
     lockScreen = lockScreenOf(view),
     sound = sound,

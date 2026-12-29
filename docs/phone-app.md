@@ -208,9 +208,9 @@ It only reads; nothing is ever sent to a PC because of a notification.
   you switch on are included. A question is not notified for the thread you are looking at.
 - **When it goes.** A notification disappears when the question is answered or deleted, not when you
   tap it. One that you swipe away does not come back. A tap opens the thread.
-- **Lock screen.** By default a locked phone shows only "A session asks you something". Switch on
-  "Show message text on the lock screen" to see the text there. Android's own notification settings
-  may hide more.
+- **Lock screen.** By default a locked phone shows only "A session asks you something", also in place
+  of the number of waiting questions. Switch on "Show message text on the lock screen" to see the text
+  and the number there. Android's own notification settings may hide more.
 - **The ongoing notification** "Waiting for questions" shows each PC, for example
   "Desk: connected · Laptop: offline". Android requires it; it is not shown on the lock screen.
 - **A PC that is off** is asked again after 5 seconds, then less often, at most every 5 minutes
@@ -1093,6 +1093,9 @@ Before: at least one PC set up and no notification setting of the app changed by
 3. Switch on "Show message text on the lock screen" and ask again.
    Expected: the lock screen shows the text.
 4. Open a thread and let its session ask while you look at it. Expected: no notification.
+5. Switch "Show message text on the lock screen" off, lock the phone and let six sessions ask at once.
+   Expected: the lock screen shows only "A session asks you something", without a number. Unlock: now
+   it says "6 questions waiting", without a new sound.
 
 ### 28. Restarts, update and switching off (#116, criteria 1, 7, 8 and 14)
 
