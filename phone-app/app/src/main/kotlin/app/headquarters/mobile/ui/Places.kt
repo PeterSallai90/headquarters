@@ -22,5 +22,8 @@ class Places {
     fun closeThreads() = threads.clear()
 }
 
-/** @param newest the id of the newest message that was shown */
-class ThreadPlace(val list: LazyListState, var newest: String? = null)
+/**
+ * @param newest the id of the newest message that was shown
+ * @param width the size the list had last, in pixels; 0 before it was shown
+ */
+class ThreadPlace(val list: LazyListState, var newest: String? = null, var width: Int = 0, var height: Int = 0)
