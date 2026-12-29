@@ -1,6 +1,6 @@
 # ADR 0014: Phone channel relay (HTTP)
 
-- Status: Proposed in the pull request of #112; accepted with it. Amended in #129, #118, #120, #128, #140 and #117 (last sections).
+- Status: Proposed in the pull request of #112; accepted with it. Amended in #129, #118, #120, #128, #140, #117 and #215 (last sections).
 - Date: 2026-12-21
 - Issues: #112 (HTTP relay), epic #109; builds on #110 (`tools/channel/relay.ts`), used by #113
   (`tailscale serve` check) and the phone app (#114)
@@ -372,3 +372,59 @@ B in all three.
 - If a new version is published between the phone's check and its download, the hash differs, the phone deletes the
   download and the owner checks again.
 - The drift check also covers `tools/channel/app-release.ts` and `tools/channel/publish-app.ts`.
+
+## Amendment (#215): a publish can start without the owner
+
+### Context
+
+Until now the owner, or a session he asked, built the app and ran the publish script. A merged change that nobody
+published was not offered on the phone. Owner decision D37: a session publishes by itself, after the team's merge or at
+its start; there is no background task. So code is built and signed with the owner's key while nobody watches, and
+a pull request that changes only `phone-app/` can reach develop without `owner-approved`.
+
+### Options
+
+| Question | Option | For | Against |
+|---|---|---|---|
+| What starts it | A. The SessionStart hook starts a detached process | Needs nothing from the model | Outlives the session; nobody can tell the owner in chat. |
+| | B. The hook only looks, and the session runs one command as its own background task | The session starts at once, ends the task with itself and reports the result | Relies on the session following its instructions. |
+| Source of the build | A. The checkout, or a git worktree of it | No second copy | Local files get into the build, or it writes to the repository the agents use. |
+| | B. A bare repository of its own, filled only from develop on GitHub | Nothing local can get in; the checkout is not touched | About 10 MB more, and a full build each time. |
+| What the published version holds | A. A new field with the commit in `app.json` | Exact | Missing after a publish by hand. |
+| | B. Compare version numbers | Also right after a publish by hand; every merge raises the number (D20, a required check) | Wrong if that check is ever dropped. |
+| One build at a time | A. A lock file | Known pattern | Needs rules for a crash and for reused process ids. |
+| | B. A named pipe that the running build holds | The system frees it when the process ends, however it ends | Windows and Linux only. |
+
+### Decision
+
+B in all four.
+
+42. A publish may start without the owner only on a PC where `config/local/app-publish.json` says `{"enabled":true}`. Without
+    the file, or with an invalid one, nothing is built. A key file never switches it on.
+43. The source is always `refs/heads/develop` of this project's GitHub address, which is fixed in the code. No option,
+    setting, message or issue text can name another branch, commit or address. It is fetched without credentials,
+    so no GitHub token is used.
+44. The key stays where the Android build expects it. Our code checks only that the file exists, never opens it, and
+    starts no build without it, so no new key is made. The build gets the folder that was checked
+    (`ANDROID_USER_HOME`) and a short list of environment variables, without tokens.
+45. No shell: Java starts the Gradle wrapper with an argument array. The checks of ADR 0016, section 6, apply
+    (pinned Gradle, verified libraries), and the wrapper file is compared with its known SHA-256 before it runs.
+46. Rule 37 stays: only `publish-app.ts` writes the app folder. The automatic way calls it with "only a higher version",
+    checked just before writing. By hand it works as before.
+47. The published version holds every merged change when its version code is at least the one in `package.json` at the
+    newest develop commit that changed `phone-app/`.
+48. One build per Windows user at a time. The build ends with the session that started it and after 30 minutes at the latest.
+    It does not start in the night guard's stages `wrapUp`, `stop` and `late`, or less than 30 minutes before them.
+49. What the hook and the command print, and the phone message, are fixed texts plus a checked version number. Build
+    output, commit messages and paths stay in a log file on the PC, so text from outside never reaches the session.
+
+### Consequences
+
+- Who can merge into develop can get code run on this PC and signed. That was already so for a build by hand; now
+  nobody looks in between. What remains is the team's review, the required checks, and the owner's taps on the phone.
+- The installed app is protected as before: Android refuses another signature, and nothing installs by itself.
+- A second PC that is switched on with a key of its own would publish a version that the phone refuses. Our code cannot
+  see this, because it does not read the key. Switch it on only where the owner's key is.
+- If the publishing process itself is killed hard, Gradle can go on until its build ends. It publishes nothing, and
+  each run uses a new folder, so it does not block the next one.
+- The drift check also covers `tools/phone-app/auto-publish.ts` and `tools/phone-app/publish-run.ts`.
