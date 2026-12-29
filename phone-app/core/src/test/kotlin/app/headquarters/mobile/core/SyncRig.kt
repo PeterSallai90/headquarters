@@ -153,7 +153,7 @@ internal class FakePlatform : NotifyPlatform {
     /** What is on the screen of the phone, by tag. */
     val shown = LinkedHashMap<String, Notice>()
 
-    /** Called inside [post], before it returns. */
+    /** Called inside [show], before it returns. */
     var onPost: (Notice) -> Unit = {}
 
     override fun allowed() = mayNotify
@@ -165,7 +165,7 @@ internal class FakePlatform : NotifyPlatform {
         return startable
     }
 
-    override fun post(notice: Notice) {
+    override fun show(notice: Notice) {
         onPost(notice)
         posted.add(notice)
         // Android drops what an app without the permission posts.

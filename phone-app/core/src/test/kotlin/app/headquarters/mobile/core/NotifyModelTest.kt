@@ -340,4 +340,83 @@ class NotifyModelTest {
         pass(2_000)
         assertEquals(1, platform.posted.size)
     }
+
+    // ---- AC6: the summary on the lock screen ----
+
+    private fun sixAsks() = (1..6).map { openAsk("q$it", minute = it) }.toTypedArray()
+
+    private fun SyncRig.summary() = platform.shown.getValue("sum")
+
+    private fun SyncRig.runningSummary() {
+        add("a", ONE, "Desk")
+        one.put(*sixAsks())
+        background()
+        until("the summary", 5_000) { "sum" in platform.shown }
+        pass(1_000)
+    }
+
+    private fun assertNeutral(notice: Notice) {
+        assertTrue(notice.words, ASKS == notice.title.value || ASKS == notice.text?.value)
+        assertFalse(notice.words, "waiting" in notice.words)
+        assertFalse(notice.words, notice.words.any { it.isDigit() })
+        assertTrue(notice.lockScreen != LockScreen.Full)
+    }
+
+    private fun assertCounts(count: Int, notice: Notice) =
+        assertTrue(notice.words, "$count questions waiting" in listOf(notice.title.value, notice.text?.value))
+
+    @Test
+    fun `116 AC6 locking takes the count from the shown summary and unlocking brings it back without sound`() = syncTest {
+        runningSummary()
+        assertCounts(6, summary())
+        val before = platform.posted.size
+
+        notify.locked(true)
+        settle()
+        assertNeutral(summary())
+
+        notify.locked(false)
+        settle()
+        assertCounts(6, summary())
+        assertTrue(platform.posted.drop(before).none { it.sound })
+    }
+
+    @Test
+    fun `116 AC6 a summary first shown while the phone is locked shows no count`() = syncTest {
+        add("a", ONE, "Desk")
+        background()
+        notify.locked(true)
+        one.put(*sixAsks())
+        until("the summary", 5_000) { "sum" in platform.shown }
+        assertNeutral(summary())
+        assertTrue(summary().sound)
+
+        // It stays neutral when the count changes.
+        val before = platform.posted.size
+        one.delete("q1")
+        until("the new count", 5_000) { platform.posted.size > before }
+        assertNeutral(summary())
+        assertFalse(summary().sound)
+
+        notify.locked(false)
+        settle()
+        assertCounts(5, summary())
+    }
+
+    @Test
+    fun `116 AC6 with the setting on the summary keeps its count while locked`() = syncTest {
+        runningSummary()
+        notify.setTextOnLockScreen(true)
+        settle()
+        notify.locked(true)
+        settle()
+        assertCounts(6, summary())
+        assertEquals(LockScreen.Full, summary().lockScreen)
+
+        // Switched off while locked: the count goes.
+        notify.setTextOnLockScreen(false)
+        settle()
+        assertNeutral(summary())
+        assertTrue(platform.posted.drop(1).none { it.sound })
+    }
 }
