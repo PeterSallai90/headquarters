@@ -347,7 +347,7 @@ time and state. Sessions that you started by hand on the PC are not listed.
 
 | State | Meaning |
 |---|---|
-| Starting... | The window is open, the session does not listen yet. The screen looks again every 5 seconds. |
+| Starting... | The window is open, the session does not listen yet. The screen looks again every 5 seconds, also after a try that failed. |
 | Listening. You can write to it. | "Open thread" opens its thread, or "New message" to it while there is none. |
 | Not listening right now. It may be working. | It listened before and is busy now. |
 | Open on the PC, but not listening. It may be waiting at a question on the PC. | Look at the window on the PC, or stop it. |
@@ -361,7 +361,10 @@ time and state. Sessions that you started by hand on the PC are not listed.
   an empty context: one question, one fingerprint. The thread stays the same, and messages still waiting
   in it are picked up by the new session. It cannot be tapped while the session is starting.
 - **Refresh** reads the lists again. A list marked "old" is what was read before; its buttons are
-  switched off until the PC answers again.
+  switched off until the PC answers again. While a session is starting you do not have to tap it. A PC
+  that is shown as offline, locked or "key rejected" is not asked again every 5 seconds.
+- **Back** from a thread or "New message" that you opened here returns to "Sessions", also after you
+  have sent the new message. Opened from "Messages", it returns to "Messages".
 
 **What the app says**
 
@@ -850,18 +853,19 @@ Keep a question open for these checks, and the relay's log as in check 5.
 The PC needs its starter set up ([channel-starter.md](channel-starter.md)) and its relay restarted after
 the update.
 
-1. On the phone tap "Sessions", then "Start a session". Choose the PC, a project, an account and
-   "Default", tap "Start" and touch the sensor.
+1. On the phone tap "Sessions", then "Start a session". Choose the PC, a project, an account with no
+   session listening on that PC and "Default", tap "Start" and touch the sensor.
    Expected: a window opens on the PC, the list shows "Starting..." and then "Listening. You can write
    to it." without a tap.
-2. Tap "Open thread" (or "New message") and send "Remember the word apple." Wait for the answer.
-3. Back in "Sessions" tap "Start fresh".
+2. Tap "Open thread" (or "New message") and send "The test word is apple. Do not save it anywhere."
+   Wait for the answer.
+3. Tap "Back". Expected: "Sessions", not "Messages". Then tap "Start fresh".
    Expected: a question that names the project, the account, the model and the PC.
 4. Tap "Start fresh" and touch the sensor (only once).
    Expected: the old window closes, a new one opens, the state reaches "Listening".
-5. In the same thread ask which word it should remember.
-   Expected: the new session answers and does not know it.
-6. Tap "Stop", confirm and touch the sensor.
+5. Tap "Open thread" and send "What was the test word? Do not search for it."
+   Expected: the new session answers in the same thread and does not know it.
+6. Tap "Back" and, in "Sessions", tap "Stop", confirm and touch the sensor.
    Expected: "Stopped.", and the window on the PC is closed.
 
 ### 14. Turning and leaving during a start or "Start fresh" (#139, criteria 9 and 17)
@@ -870,11 +874,13 @@ Keep the relay's log open as in check 5.
 
 1. Tap "Start" and, while the fingerprint window is open, turn the phone. Then use your fingerprint.
    Expected: no crash, one `POST /start` line in the log, one window on the PC.
-2. Tap "Start fresh", confirm and, while the window is open, press Home. Go back to the app.
+2. Wait until the session no longer shows "Starting...". Tap "Start fresh", confirm and, while the
+   window is open, press Home. Go back to the app.
    Expected: no `POST` line, and the session is still listed.
-3. Tap "Start fresh", confirm, touch the sensor and at once turn the phone.
+3. Wait until the session no longer shows "Starting...". Tap "Start fresh", confirm, touch the sensor
+   and at once turn the phone.
    Expected: one `POST /start-fresh` line, one window closes and one opens.
-4. Tap "Start fresh", confirm, touch the sensor and at once close the app in the list of recent apps.
+4. Wait until the session no longer shows "Starting...". Tap "Start fresh", confirm, touch the sensor and at once close the app in the list of recent apps.
    Open it again and go to "Sessions".
    Expected: no further `POST` line, and the list shows what really runs.
 

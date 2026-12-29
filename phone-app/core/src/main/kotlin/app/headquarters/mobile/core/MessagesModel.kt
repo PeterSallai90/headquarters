@@ -48,8 +48,16 @@ class MessagesModel(
     private val work: CoroutineDispatcher,
     private val zone: ZoneId,
 ) {
-    /** What the owner chose: the screen, and the messages after "Show all". */
-    private class Chosen(val screen: Screen, val expanded: Set<String> = emptySet())
+    /**
+     * What the owner chose: the screen, and the messages after "Show all".
+     *
+     * @param back where "Back" goes
+     */
+    private class Chosen(
+        val screen: Screen,
+        val expanded: Set<String> = emptySet(),
+        val back: Screen = Screen.Messages,
+    )
 
     /**
      * A thread that stays open without messages, as it was last shown.
@@ -92,6 +100,16 @@ class MessagesModel(
 
     fun openThread(key: ThreadKey) {
         chosen.value = Chosen(Screen.OpenThread(key))
+    }
+
+    /** A thread or "New message" opened on "Sessions": "Back" returns there. */
+    internal fun openFromSessions(screen: Screen) {
+        chosen.value = Chosen(screen, back = Screen.Sessions)
+    }
+
+    /** The thread of a sent "New message": "Back" goes where it would have gone from the form. */
+    internal fun openSent(key: ThreadKey) {
+        chosen.update { Chosen(Screen.OpenThread(key), back = it.back) }
     }
 
     /**
@@ -148,13 +166,13 @@ class MessagesModel(
         held.update { it - key }
     }
 
-    /** Back to "Messages". */
+    /** "Back": to "Sessions" from what was opened there, otherwise to "Messages". */
     fun back() {
-        chosen.value = Chosen(Screen.Messages)
+        chosen.update { Chosen(it.back) }
     }
 
     /** "Show all" of one message. */
-    fun showAll(message: String) = chosen.update { Chosen(it.screen, it.expanded + message) }
+    fun showAll(message: String) = chosen.update { Chosen(it.screen, it.expanded + message, it.back) }
 
     private fun build(known: SyncState, choice: Chosen, kept: Map<ThreadKey, Held>): MessagesState {
         val noPcs = known.read && known.pcs.isEmpty()

@@ -537,7 +537,7 @@ class WriteModel(
         draft.said = said
         draft.title = titleOf(key, message)
         draft.pcName = pcNameOf(key, pc)
-        messages.openThread(key)
+        messages.openSent(key)
     }
 
     /**
