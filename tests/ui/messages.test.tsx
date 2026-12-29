@@ -378,6 +378,66 @@ describe("thread", () => {
     expect(screen.getByText("hello there")).toBeTruthy();
   });
 
+  /** Both notices' positions matter: a long conversation hides anything below the list. */
+  const precedes = (a: Node, b: Node) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+  const failures: [string, () => Response | Promise<Response>][] = [
+    ["an unreadable store", () => json(unreadable)],
+    ["a failed request", () => Promise.reject(new Error("down"))],
+  ];
+
+  it.each(failures)("#121 AC4 Show older with %s says so next to the button, above the messages", async (_n, fail) => {
+    stub((url) => (url.searchParams.has("before") ? fail() : json(thread([item()], { older: "m1" }))));
+    openThread();
+    await screen.findByText("hello there");
+    fireEvent.click(button("Show older"));
+    const notice = await screen.findByText(CANNOT);
+    const messages = screen.getByRole("list");
+    expect(precedes(notice, messages)).toBe(true);
+    expect(messages.contains(notice)).toBe(false);
+    expect(precedes(button("Refresh"), notice)).toBe(true);
+    expect(button("Show older")).toBeTruthy();
+  });
+
+  it.each(failures)("#121 AC4 Show all with %s says so inside its own message only", async (_n, fail) => {
+    const two = [item({ cut: true, text: "first cut" }), item({ id: "m2", cut: true, text: "second cut" })];
+    stub((url) => (url.pathname.endsWith("/text") ? fail() : json(thread(two))));
+    openThread();
+    const first = (await screen.findByText("first cut")).closest("li") as HTMLElement;
+    const second = screen.getByText("second cut").closest("li") as HTMLElement;
+    fireEvent.click(within(first).getByRole("button", { name: "Show all" }));
+    const notice = await screen.findByText(CANNOT);
+    expect(first.contains(notice)).toBe(true);
+    expect(second.contains(notice)).toBe(false);
+    expect(screen.getAllByText(CANNOT).length).toBe(1);
+  });
+
+  it("#121 AC5 Show all answered with 404 loads the conversation again, without the notice", async () => {
+    const calls = stub((url, call) => {
+      if (url.pathname.endsWith("/text")) return new Response("Not found", { status: 404 });
+      const kept = item({ id: "m2", text: "still here" });
+      return json(thread(call === 1 ? [item({ cut: true, text: "removed soon" }), kept] : [kept]));
+    });
+    openThread();
+    await screen.findByText("removed soon");
+    fireEvent.click(button("Show all"));
+    await waitFor(() => expect(screen.queryByText("removed soon")).toBeNull());
+    expect(await screen.findByText("still here")).toBeTruthy();
+    expect(screen.queryByText(CANNOT)).toBeNull();
+    expect(calls[2]?.pathname).toBe(`/api/messages/${ID}`);
+    expect(calls[2]?.search).toBe("");
+  });
+
+  it("#121 AC8 Show all in a conversation that was removed says it no longer exists", async () => {
+    stub((_url, call) =>
+      call === 1 ? json(thread([item({ cut: true })])) : new Response("Not found", { status: 404 }),
+    );
+    openThread();
+    await screen.findByText("hello there");
+    fireEvent.click(button("Show all"));
+    expect(await screen.findByText(GONE)).toBeTruthy();
+    expect(screen.queryByText(CANNOT)).toBeNull();
+  });
+
   it("#121 AC6 markup, scripts and links are shown literally and are not clickable", async () => {
     const bad = '<script>window.x = 1</script> <a href="https://bad.example">go</a> <img src=x> https://bad.example';
     stub(() => json(thread([item({ text: bad, choices: [bad], answer: { text: bad, by: "phone" } })])));
