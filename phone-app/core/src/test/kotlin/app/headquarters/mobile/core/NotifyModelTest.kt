@@ -1,6 +1,12 @@
 package app.headquarters.mobile.core
 
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -91,6 +97,72 @@ class NotifyModelTest {
         start()
         notify.startIfWanted()
         assertEquals(starts, platform.starts)
+    }
+
+    /**
+     * What NotifyService's two collectors see, in the order they see it: they run at once, as on
+     * Dispatchers.Main.immediate, and the one for the ongoing text is started first.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun SyncRig.serviceCollectors(test: TestScope): List<String> {
+        val seen = mutableListOf<String>()
+        val now = UnconfinedTestDispatcher(test.testScheduler)
+        test.backgroundScope.launch(now, CoroutineStart.UNDISPATCHED) {
+            notify.ongoing.collect { seen.add("post ${it.value}") }
+        }
+        test.backgroundScope.launch(now, CoroutineStart.UNDISPATCHED) {
+            notify.wanted.collect { seen.add(if (it) "run" else "stop") }
+        }
+        return seen
+    }
+
+    private fun assertNothingPostedAfterStop(seen: List<String>) {
+        assertTrue("never told to stop: $seen", "stop" in seen)
+        assertEquals("posted after the service was told to stop: $seen", listOf("stop"), seen.drop(seen.indexOf("stop")))
+    }
+
+    @Test
+    fun `116 AC7 after the last PC is removed the ongoing notification is not posted again`() = runTest {
+        SyncRig(this).use { rig ->
+            with(rig) {
+                running()
+                val seen = serviceCollectors(this@runTest)
+                val id = PcId("a")
+                store.remove(id)
+                sync.forget(id)
+                sync.wake()
+                pass(2_000)
+                sync.networkChanged()
+                pass(MINUTE)
+                assertNothingPostedAfterStop(seen)
+            }
+        }
+    }
+
+    @Test
+    fun `116 AC7 after switching off the ongoing notification is not posted again`() = runTest {
+        SyncRig(this).use { rig ->
+            with(rig) {
+                running()
+                assertEquals("Desk: connected", line())
+                val seen = serviceCollectors(this@runTest)
+                notify.turnOff()
+                settle()
+                // The service has not ended yet, and the PC goes off.
+                one.fail = { offline }
+                sync.networkChanged()
+                until("offline", 10_000) { sync.state.value.pcs.single().status == RelayStatus.Offline }
+                pass(1_000)
+                assertNothingPostedAfterStop(seen)
+
+                val before = seen.size
+                notify.turnOn()
+                pass(1_000)
+                assertEquals("Desk: offline", line())
+                assertTrue("${seen.drop(before)}", "run" in seen.drop(before))
+                assertEquals("post Desk: offline", seen.last { it.startsWith("post ") })
+            }
+        }
     }
 
     @Test
@@ -339,6 +411,42 @@ class NotifyModelTest {
         notify.setTextOnLockScreen(true)
         pass(2_000)
         assertEquals(1, platform.posted.size)
+    }
+
+    @Test
+    fun `116 AC6 a shown question whose message left the cache becomes neutral when the phone locks`() = syncTest {
+        running()
+        val id = PcId("a")
+        val before = platform.shown.getValue("q:a:q")
+        assertEquals("private question", before.text?.value)
+
+        // A new address, as saved on the screen "PCs": the cache goes, and the PC does not answer there yet.
+        two.fail = { offline }
+        store.save(stored(id).copy(address = TWO))
+        sync.forget(id)
+        sync.checkFirst(id)
+        sync.wake()
+        pass(5_000)
+        assertNull("nothing is cached", cached(id))
+        assertTrue("still shown", "q:a:q" in platform.shown)
+        val posts = platform.posted.size
+
+        notify.locked(true)
+        pass(1_000)
+        val locked = platform.shown.getValue("q:a:q")
+        assertTrue(locked.words, ASKS == locked.title.value || ASKS == locked.text?.value)
+        for (private in listOf("private question", "Alpha", "Desk")) {
+            assertFalse(locked.words, private in locked.words)
+        }
+        assertTrue(locked.lockScreen != LockScreen.Full)
+        assertEquals("a tap still finds it", "a" to "q", locked.pc to locked.message)
+
+        notify.locked(false)
+        pass(1_000)
+        // The app has no text of it now: it stays neutral, or is as it was before.
+        val unlocked = platform.shown.getValue("q:a:q")
+        assertTrue(unlocked.words, unlocked.words.trim() == ASKS || unlocked.words == before.words)
+        assertTrue(platform.posted.drop(posts).none { it.sound })
     }
 
     // ---- AC6: the summary on the lock screen ----
