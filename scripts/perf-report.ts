@@ -13,6 +13,7 @@ export const PERF_LIMITS = {
 /** Limits added after #130. */
 export const ADDED_PERF_LIMITS = {
   listenBacklogMs: 2000, // one listen on 5,000 messages with 1,000 waiting tasks (#128)
+  messagesPageMs: 2000, // one Messages page of 5,000 messages of about 1 KB (#121)
 } as const;
 
 export interface Measurement {

@@ -10,6 +10,11 @@ const SAMPLES = [
   "/settings",
   "/settings/",
   "/settings/x",
+  "/messages",
+  "/messages/",
+  "/messages/0123456789abcdef0123456789abcdef",
+  "/messages/a/b",
+  "/messages/a.b",
   "/projects",
   "/projects/",
   "/projects/a",
@@ -31,6 +36,13 @@ const SAMPLES = [
   "/projects/a/pulls/1/x",
   "/nope",
 ];
+
+it("#121 AC8 the Messages addresses are screens of the page", () => {
+  for (const p of ["/messages", "/messages/0123456789abcdef0123456789abcdef"]) {
+    expect(isPagePath(p), p).toBe(true);
+    expect(matchRoute(p).page, p).not.toBe("not-found");
+  }
+});
 
 it("#69 every path the router renders as a screen is a server page path, and the reverse", () => {
   for (const p of SAMPLES) expect(isPagePath(p), p).toBe(matchRoute(p).page !== "not-found");
