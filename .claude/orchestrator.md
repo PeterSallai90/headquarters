@@ -56,10 +56,20 @@ earlier steps (it reads the issue comments itself). One issue in delivery at a t
    --body-file <file>` alone, then `gh pr merge <number> --auto --squash` alone. Add
    `needs:owner` when the reviewer says the change is visible.
 7. CI and the owner gate run; fix CI failures through the developer and a new review. Close the
-   board item yourself.
+   board item yourself. A merged change in `phone-app/`: see "Publishing the phone app".
 
 **Fast lane** (`lane:fast`: docs, chores, tooling, no visible change, no rule change):
 developer, then code-reviewer, then step 6.
+
+## Publishing the phone app
+
+The session start message gives a publish command when automatic publishing is on. Run it exactly
+as given, as a background command, when that message says so and each time you see that a pull
+request with changes in `phone-app/` was merged. Do not wait for it, poll it or look for merges
+because of it; it ends by itself, and a build can take longer than a foreground command may. Say in
+chat what it prints; when it prints nothing, say nothing. After a failure do not start it again in
+this session unless the owner asks or something was fixed. No command in the start message: do
+nothing.
 
 ## Questions to the owner
 
