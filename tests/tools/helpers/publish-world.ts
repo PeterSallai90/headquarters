@@ -91,8 +91,12 @@ const files = fs.readdirSync(src, { recursive: true }).map((f) => String(f).spli
 const screenFile = path.join(process.cwd(), "app", "Screen.kt");
 const screen = fs.existsSync(screenFile) ? fs.readFileSync(screenFile, "utf8") : null;
 let child = null;
+// A hanging build ends by itself when the test file is done. It is never ended by its id from outside: the
+// ids of exited builds are soon given to other processes, such as another test file's git push.
+const stop = path.join(path.dirname(log), "stop");
+const WAIT = "const fs = require('node:fs'); setInterval(() => { if (fs.existsSync(process.argv[1]) || !fs.existsSync(process.argv[2])) process.exit(); }, 100);";
 if (mode.kind === "hang") {
-  child = spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"], { stdio: "ignore" }).pid;
+  child = spawn(process.execPath, ["-e", WAIT, stop, modeFile], { stdio: "ignore" }).pid;
 }
 fs.appendFileSync(log, JSON.stringify({ pid: process.pid, child, cwd: process.cwd(), env: process.env, version, files, screen }) + "\\n");
 console.log("BUILDOUTPUTMARK compiling in " + process.cwd());
@@ -111,7 +115,7 @@ function output(dir, name, applicationId, size) {
 const out = path.join(process.cwd(), "app", "build", "outputs", "apk", "debug");
 
 if (mode.kind === "hang") {
-  setInterval(() => {}, 1000);
+  setInterval(() => { if (fs.existsSync(stop) || !fs.existsSync(modeFile)) process.exit(); }, 100);
 } else if (mode.kind === "fail") {
   console.error("BUILDOUTPUTMARK FAILURE: compile error in " + process.cwd());
   process.exit(1);
@@ -226,19 +230,9 @@ export function track(child: ChildProcess): ChildProcess {
 }
 
 export async function cleanUp(): Promise<void> {
-  for (const w of worlds) {
-    for (const b of w.builds()) {
-      for (const pid of [b.pid, b.child]) {
-        if (pid && alive(pid)) {
-          try {
-            process.kill(pid, "SIGKILL");
-          } catch {
-            // gone meanwhile
-          }
-        }
-      }
-    }
-  }
+  // only processes this file holds a handle of are killed; hanging builds are told to stop
+  for (const w of worlds) fs.writeFileSync(path.join(w.root, "stop"), "");
+  await new Promise((r) => setTimeout(r, 1000));
   for (const c of children) {
     if (c.exitCode === null && c.signalCode === null) {
       const gone = new Promise((r) => c.once("close", r));
