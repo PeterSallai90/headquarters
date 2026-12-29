@@ -1,9 +1,9 @@
 # ADR 0017: Message sync and encrypted cache on the phone
 
-- Status: Proposed in the pull request of #115; accepted with it. Amended in #138 (rules 8, 9, 15 and 17) and #139
-  (rules 15 and 18)
+- Status: Proposed in the pull request of #115; accepted with it. Amended in #138 (rules 8, 9, 15 and 17), #139
+  (rules 15 and 18) and #116 (rules 8, 13 and 15)
 - Date: 2026-12-22
-- Issues: #115 (thread list and thread view), epic #109; used by #116 (notifications) and #138 (writing)
+- Issues: #115 (thread list and thread view), epic #109; used by #116 (notifications, ADR 0020) and #138 (writing)
 - Elaborates: ADR 0014 (the relay and its cursor), ADR 0016 (`:core` and `:app`, Keystore, one use of OkHttp)
 
 ## Context
@@ -58,8 +58,14 @@ A for the storage, B for the encryption, B for the sync.
 
 ### Sync
 
-8. `MessageSync` in `:core` runs one loop per PC while it is switched on (#115: while the app is visible). A loop
-   asks `/info`, then loads what is missing, then asks `/presence` and long-polls `/events` in turns.
+8. `MessageSync` in `:core` runs one loop per PC while the app is visible or the notification service runs (#116). A
+   loop asks `/info`, then loads what is missing, then asks `/presence` and long-polls `/events` in turns. `/presence` is
+   asked only while the app is visible.
+   The screens and the service use the same `MessageSync` object in the same process, so there is never a second loop for
+   a PC. When the app is opened or the network changes, the running loops start again from the top, which ends a poll on
+   a dead connection and resets the back-off. A loop whose key was not accepted yet since its start is not
+   interrupted, because the relay would count a wrong key twice (it locks after 5); only its back-off is reset. When the
+   app is left, the loops go on for the service, or end without it.
    The relay counts every wrong key, so the status check and the loop share the first request to a PC (#138): while the
    check or the loop's `/info` is running, the other one waits and takes over what it found out. A loop that takes over
    a successful check still asks `/info` once, to learn which PC it is; that costs no attempt, because the key was just
@@ -76,13 +82,16 @@ A for the storage, B for the encryption, B for the sync.
 12. No answer may be larger than 16 MB; the limit counts bytes while reading. A `/messages` page over it is asked again
     with half the size; a single message over it is left out.
 13. 401 ends the loop of that PC until the owner acts; 429 pauses it until the lock ends (ADR 0016, section 4). Other
-    failures are repeated after 5 s, doubled up to 60 s.
+    failures are repeated after 5 s, doubled up to 60 s while the app is visible and up to 5 minutes in the background
+    (#116). The wait is 5 s again after a success, after a change of the network and when the app is opened. No change
+    of network or screen makes a request to a PC that rejected the key or is locked.
 14. The PC id from `/info` is part of the cache header. Of several entries with one id only the first in the stored
     list is synced and shown. A relay without `/info` or `/presence` (404) works without these features.
 15. Reading and writing stay apart: `MessageSync` and `MessagesModel` do not know `RelayWriter`, and the interface
     they use for the relay has only `GET` calls. Writing is in `WriteModel` (#138), which tells the sync what was confirmed
     and asks it to read a PC again. Screens call `WriteModel`, never `RelayWriter`.
-    `SessionsModel` (#139) does the same for sessions.
+    `SessionsModel` (#139) does the same for sessions. `NotifyModel` (#116) only reads the state of the sync; it knows
+    neither `RelayWriter` nor the vault of the write codes.
 
 ### Privacy of text in memory
 
