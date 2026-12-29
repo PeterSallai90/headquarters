@@ -41,10 +41,12 @@ Do this on each PC that runs a relay.
   keys, messages and log are not touched. "not installed" means there was nothing to remove.
 - Second PC: follow [channel-second-pc.md](channel-second-pc.md) (each PC has its own keys, its own
   machine file and its own relay).
-- After changes: run `uninstall`, then `install`, after moving the repository folder, after Node moves to
-  another folder (an upgrade can do that), or after changing the port, the host, or the keys or store
-  location (`HQ_RELAY_PORT`, `HQ_RELAY_HOST`, `HQ_RELAY_KEYS`, `HQ_RELAY_MACHINE`,
-  `HQ_CHANNEL_STORE`, `HQ_RELAY_LOCKOUT_SECONDS`, `HQ_RELAY_STARTER`, `HQ_RELAY_APP`). `install` alone
+- Moving the repository folder: run `uninstall` first, then move the folder, then run `install` from the
+  new place. Windows refuses to move the folder while the relay runs from it.
+- After changes: run `uninstall`, then `install`, after Node moves to another folder (an upgrade can do
+  that), or after changing the port, the host, or the keys or store location (`HQ_RELAY_PORT`,
+  `HQ_RELAY_HOST`, `HQ_RELAY_KEYS`, `HQ_RELAY_MACHINE`, `HQ_CHANNEL_STORE`,
+  `HQ_RELAY_LOCKOUT_SECONDS`, `HQ_RELAY_STARTER`, `HQ_RELAY_APP`). `install` alone
   does not stop a running relay. Set every setting you use in the same terminal before `install`: it saves
   only those set there (values are a port, a host or file paths, never keys) to
   `<home>/.headquarters/channel/autostart.json`.
