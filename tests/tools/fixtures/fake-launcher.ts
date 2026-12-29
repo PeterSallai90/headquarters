@@ -22,8 +22,8 @@ fs.writeFileSync(`${call}.tmp`, JSON.stringify({ argv: process.argv.slice(3), pi
 fs.renameSync(`${call}.tmp`, call);
 
 const session = path.join(import.meta.dirname, "fake-session.ts");
-function startSession(withChild: boolean): number {
-  const child = spawn(process.execPath, [session, control, withChild ? "parent" : "idle"], {
+function startSession(withChild: boolean, args = [withChild ? "parent" : "idle"]): number {
+  const child = spawn(process.execPath, [session, control, ...args], {
     detached: true,
     stdio: "ignore",
     windowsHide: true,
@@ -45,6 +45,15 @@ switch (mode.mode) {
   case "ok-child":
     answer(startSession(true));
     break;
+  case "ok-listener": {
+    // the session runs the listen command of its start message inside its own process tree (#154)
+    const data = JSON.parse(Buffer.from(process.argv.at(-1) as string, "base64").toString("utf8"));
+    const line = (data.startMessage as string).split("\n").find((x) => x.startsWith('node "')) as string;
+    const words = [...line.matchAll(/"([^"]*)"|(\S+)/g)].map((m) => m[1] ?? m[2]).slice(1);
+    words[words.indexOf("--timeout") + 1] = "90";
+    answer(startSession(false, ["listener", ...words]));
+    break;
+  }
   case "noisy": // other output before, a byte order mark, CRLF, empty lines after, text on stderr
     process.stderr.write('{"pid":1}\n');
     process.stdout.write(`opening a window\r\n${"x".repeat(10_000)}\r\n`);

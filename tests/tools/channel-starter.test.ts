@@ -309,18 +309,21 @@ function nothingLeft(w: World): void {
 }
 
 // ---- the listener a started session would run ----
-const COMMAND = /^node "([^"]+)" listen --session "([^"]+)" --account ([CPL]) --timeout (\d+)$/m;
+// --start-id (#154) is optional here so that only the tests about it depend on it; they assert it.
+const COMMAND =
+  /^node "([^"]+)" listen --session "([^"]+)" --account ([CPL])(?: --start-id ([0-9a-f-]{36}))? --timeout (\d+)$/m;
 function commandOf(message: string) {
   const m = COMMAND.exec(message);
   assert.ok(m, `the start message has the listen command:\n${message}`);
-  return { cli: m[1], session: m[2], account: m[3], timeout: m[4] };
+  return { cli: m[1], session: m[2], account: m[3], startId: m[4] as string | undefined, timeout: m[5] };
 }
 function listen(w: World, cli: string, args: string[]) {
   return spawnOwned([cli, "listen", ...args], childEnv(w));
 }
 function listenFromMessage(w: World) {
   const c = commandOf(payload(w).startMessage);
-  return listen(w, c.cli, ["--session", c.session, "--account", c.account, "--timeout", "90"]);
+  const startId = c.startId === undefined ? [] : ["--start-id", c.startId];
+  return listen(w, c.cli, ["--session", c.session, "--account", c.account, ...startId, "--timeout", "90"]);
 }
 
 interface Stored {
@@ -1341,11 +1344,13 @@ describe("#139 AC10: Start fresh ends exactly that session and starts one with t
     assert.equal(payload(w).model, "example-model");
   });
 
+  // #154: with a session from before the fix; a listener of a newer one ends itself (#154 criterion 13).
   test("a listener of the old session that ends a moment after it does not block the new one", async () => {
     const w = newWorld();
     const r = await startRelay(w);
     const id = await started(r, w);
-    const listener = listenFromMessage(w);
+    startedTheOldWay(w);
+    const listener = listenTheOldWay(w);
     await waitState(r, w, id, "listening");
     const answer = freshReq(r, w, id);
     await sleep(1500);
@@ -1480,13 +1485,16 @@ describe("#139 AC11, AC13, AC14: nothing is started without an ended session, an
     await started(r, w);
   });
 
-  test("a listener of the old session name outlives it: 409 already listening, stopped true", async () => {
+  // #154: was any listener under the old name; now only one of a session from before the fix (criterion 17). A
+  // newer one ends itself (criterion 13), or is the fake of criterion 14.
+  test("#154 AC17: a session started the old way, its listener outlives it: 409 already listening, stopped true", async () => {
     const w = newWorld();
     const r = await startRelay(w);
     const id = await started(r, w);
     const [pid] = sessionPids(w);
+    startedTheOldWay(w);
     // started by the test, so it is not in the session's process tree
-    listenFromMessage(w);
+    listenTheOldWay(w);
     await waitState(r, w, id, "listening");
     const t0 = Date.now();
     freshRefused(await freshReq(r, w, id), 409, { error: "already listening", stopped: true });
@@ -1535,4 +1543,596 @@ describe("#139 AC11, AC13, AC14: nothing is started without an ended session, an
       assert.equal(calls(w).length, 1);
     });
   });
+});
+
+// ---- #154: a stop leaves no listener behind ----
+// A "tied" listener is run by the test with the command of the start message: it is outside the session's
+// process tree, like a listener whose parent shell has already ended.
+
+const STUCK = path.join(import.meta.dirname, "fixtures", "stuck-listener.ts");
+const NAME = "Example Story C";
+const STOPPED_TEXT = /this session was stopped by the channel starter; do not start its listener again/;
+type Proc = ReturnType<typeof spawnOwned>;
+
+const recordPath = (w: World, account = "C") => path.join(starterDir(w), `${account}.json`);
+const presenceFolder = (w: World) => path.join(path.dirname(w.store), "presence");
+const presenceFiles = (w: World) =>
+  (fs.existsSync(presenceFolder(w)) ? fs.readdirSync(presenceFolder(w)) : [])
+    .filter((n) => n.endsWith(".json"))
+    .map((n) => JSON.parse(fs.readFileSync(path.join(presenceFolder(w), n), "utf8")) as Record<string, unknown>);
+const marks = (w: World) => starterFiles(w).filter((n) => n.endsWith(".stopped"));
+
+// Makes the record of account C one from before the fix, and runs its listener without --start-id.
+function startedTheOldWay(w: World): void {
+  const data = JSON.parse(fs.readFileSync(recordPath(w), "utf8"));
+  delete data.tied;
+  fs.writeFileSync(recordPath(w), JSON.stringify(data));
+}
+function listenTheOldWay(w: World): Proc {
+  const c = commandOf(payload(w).startMessage);
+  return listen(w, c.cli, ["--session", c.session, "--account", c.account, "--timeout", "90"]);
+}
+const byHand = (w: World, session: string, account: string): Proc =>
+  listen(w, tools.cli, ["--session", session, "--account", account, "--timeout", "90"]);
+const listens = (w: World, p: Proc) =>
+  until("the listener shows", () => presenceFiles(w).some((f) => f.pid === p.child.pid));
+
+async function endsWithin(p: Proc, ms = 5000): Promise<number | null> {
+  const none = Symbol("none");
+  const code = await Promise.race([p.exited, sleep(ms).then(() => none)]);
+  assert.notEqual(code, none, `the listener still runs after ${ms} ms`);
+  return code as number | null;
+}
+async function endedStopped(p: Proc, ms = 5000): Promise<void> {
+  assert.equal(await endsWithin(p, ms), 1, p.err());
+  assert.match(p.err(), STOPPED_TEXT);
+  assert.equal(p.out(), "", "it took and printed nothing");
+}
+const stillRunning = (p: Proc, what: string) => assert.equal(p.child.exitCode, null, `${what}: ${p.err()}`);
+
+async function send(r: Relay, w: World, text: string, session = NAME, account = "C"): Promise<void> {
+  const res = await post(r, w, "/message", { text, session, account });
+  assert.equal(res.status, 201, res.text);
+}
+function messageState(w: World, text: string): string | undefined {
+  const res = spawnSync(process.execPath, [tools.cli, "list"], { env: childEnv(w), encoding: "utf8" });
+  assert.equal(res.status, 0, res.stderr);
+  const all = res.stdout.split("\n").filter(Boolean);
+  return all.map((x) => JSON.parse(x) as { text: string; state: string }).find((m) => m.text === text)?.state;
+}
+async function takes(p: Proc, text: string): Promise<void> {
+  assert.equal(await endsWithin(p, 10_000), 0, p.err());
+  assert.equal((JSON.parse(p.out()) as { text: string }).text, text);
+}
+async function nobodyOn(r: Relay, w: World, account = "C"): Promise<void> {
+  const p = (await get(r, w, "/presence")).json;
+  assert.equal(p.accounts[account], NOBODY, JSON.stringify(p));
+  assert.ok(!p.sessions.some((s: { account: string }) => s.account === account), JSON.stringify(p));
+}
+// A started session with its tied listener listening.
+async function withTied(r: Relay, w: World): Promise<{ id: string; pid: number; l: Proc }> {
+  const id = await started(r, w);
+  const l = listenFromMessage(w);
+  await waitState(r, w, id, "listening");
+  return { id, pid: sessionPids(w).at(-1) as number, l };
+}
+async function sessionDies(w: World, pid: number): Promise<void> {
+  fs.writeFileSync(path.join(w.control, `quit-${pid}`), "");
+  await gone(pid, "the session");
+}
+function stuck(w: World, startId: string): Proc {
+  return spawnOwned([STUCK, presenceFolder(w), NAME, "C", startId], childEnv(w));
+}
+
+describe("#154: the start message ties the listener to its start", () => {
+  test("the command has --start-id with the id of the start, the message asks for the complete command, the record is tied", async () => {
+    const w = newWorld();
+    const r = await startRelay(w);
+    const id = await started(r, w);
+    const message = payload(w).startMessage;
+    assert.equal(commandOf(message).startId, id, message);
+    assert.match(
+      message,
+      /^node "[^"]+" listen --session "[^"]+" --account C --start-id [0-9a-f-]{36} --timeout 3600$/m,
+    );
+    assert.equal(message.match(/--start-id/g)?.length, 2, "the command, and the sentence about every restart");
+    assert.equal(JSON.parse(fs.readFileSync(recordPath(w), "utf8")).tied, true);
+  });
+
+  test("listen --start-id writes it into the presence file; without the option there is none", async () => {
+    const w = newWorld();
+    const startId = crypto.randomUUID();
+    const tied = listen(w, tools.cli, ["--session", "a", "--start-id", startId, "--timeout", "90"]);
+    const plain = byHand(w, "b", "C");
+    await listens(w, plain);
+    await until("both presence files", () => presenceFiles(w).length === 2 || tied.child.exitCode !== null);
+    stillRunning(tied, "the listener with --start-id");
+    const of = (p: Proc) => presenceFiles(w).find((f) => f.pid === p.child.pid) as Record<string, unknown>;
+    assert.equal(of(tied).startId, startId);
+    assert.ok(!("startId" in of(plain)));
+  });
+
+  test("listen --start-id with no UUID is refused; other commands ignore the option; the help names it", () => {
+    const w = newWorld();
+    const run = (...args: string[]) =>
+      spawnSync(process.execPath, [tools.cli, ...args], { env: childEnv(w), encoding: "utf8" });
+    for (const bad of ["nope", "../x", ""]) {
+      const res = run("listen", "--start-id", bad, "--timeout", "0");
+      assert.equal(res.status, 1, res.stderr);
+      assert.match(res.stderr, /--start-id/);
+      assert.doesNotMatch(res.stderr, /unknown option/);
+    }
+    assert.equal(run("list", "--start-id", "nope").status, 0);
+    assert.match(run("--help").stderr, /--start-id/);
+  });
+
+  test("the skill and the channel rules say to keep --start-id", () => {
+    for (const file of [
+      ["tools", "channel", "skill", "listen", "SKILL.md"],
+      ["docs", "channel-rules.md"],
+    ])
+      assert.match(fs.readFileSync(path.join(REPO, ...file), "utf8"), /--start-id/);
+  });
+});
+
+describe("#154 AC1, AC2: a stopped session's listener ends and takes nothing", () => {
+  test("AC1, AC2: stop answers 200, at once nobody listens, the listener ends within 5 s; a task sent then waits for the new session", async () => {
+    const w = newWorld();
+    const r = await startRelay(w);
+    const { id, pid, l } = await withTied(r, w);
+    const res = await stopReq(r, w, id);
+    assert.deepEqual([res.status, res.json], [200, { id }], res.text);
+    const answered = performance.now();
+    await send(r, w, "sent right after the 200");
+    await nobodyOn(r, w);
+    assert.deepEqual(await sessions(r, w), []);
+    await endedStopped(l, 5000 - (performance.now() - answered));
+    await gone(pid, "the session");
+    assert.equal(messageState(w, "sent right after the 200"), "open");
+    await started(r, w);
+    const next = listenFromMessage(w);
+    await takes(next, "sent right after the 200");
+  });
+
+  test("AC3: stop and a new start right after one another: the new listener stays, the old one takes nothing", async () => {
+    const w = newWorld();
+    const r = await startRelay(w);
+    const { id, l } = await withTied(r, w);
+    assert.equal((await stopReq(r, w, id)).status, 200);
+    const nextId = await started(r, w);
+    const next = listenFromMessage(w);
+    await waitState(r, w, nextId, "listening");
+    await endedStopped(l);
+    await sleep(600);
+    stillRunning(next, "the new listener is not ended by the old stop");
+    await send(r, w, "for the new session");
+    await takes(next, "for the new session");
+  });
+
+  test("AC3: a presence file of a stopped start does not count for a new listener; without the stop it does", async () => {
+    const w = newWorld();
+    const old = crypto.randomUUID();
+    const fake = stuck(w, old);
+    await listens(w, fake);
+    const args = () => ["--session", NAME, "--account", "C", "--start-id", crypto.randomUUID(), "--timeout", "90"];
+    const refusedOne = listen(w, tools.cli, args());
+    assert.equal(await endsWithin(refusedOne, 10_000), 1);
+    assert.match(refusedOne.err(), /already listening/);
+    fs.mkdirSync(starterDir(w), { recursive: true });
+    fs.writeFileSync(path.join(starterDir(w), `${old}.stopped`), "");
+    const next = listen(w, tools.cli, args());
+    await until("the new listener shows", () => next.child.exitCode !== null || presenceFiles(w).length === 2);
+    stillRunning(next, "not blocked by the stopped one");
+  });
+
+  test("AC3: two starts while a stopped listener is still there start exactly one session", async () => {
+    const w = newWorld();
+    const r = await startRelay(w);
+    const id = await started(r, w);
+    const fake = stuck(w, id);
+    await listens(w, fake);
+    assert.equal((await stopReq(r, w, id)).status, 200);
+    const both = Promise.all([startReq(r, w), startReq(r, w)]);
+    await sleep(1000);
+    await end(fake.child);
+    const res = await both;
+    assert.deepEqual(res.map((x) => x.status).sort(), [201, 409], res.map((x) => x.text).join(" "));
+    assert.equal(calls(w).length, 2, "one more launch");
+  });
+
+  test("AC1: a listener started after the stop ends at once, shows nothing and takes nothing", async () => {
+    const w = newWorld();
+    const r = await startRelay(w);
+    const id = await started(r, w);
+    assert.equal((await stopReq(r, w, id)).status, 200);
+    await send(r, w, "waiting");
+    const l = listen(w, tools.cli, ["--session", NAME, "--account", "C", "--start-id", id, "--timeout", "90"]);
+    await endedStopped(l);
+    assert.deepEqual(presenceFiles(w), []);
+    assert.equal(messageState(w, "waiting"), "open");
+  });
+
+  test("AC1: a listener that waits for the store lock while its start is stopped takes nothing", async () => {
+    const w = newWorld();
+    const startId = crypto.randomUUID();
+    const l = listen(w, tools.cli, ["--session", NAME, "--account", "C", "--start-id", startId, "--timeout", "90"]);
+    await until("the listener shows", () => presenceFiles(w).length === 1 || l.child.exitCode !== null);
+    stillRunning(l, "the listener");
+    // the task is made in another store and appended while this test holds the lock of the real one
+    const other = path.join(w.dir, "other", "store.jsonl");
+    const made = spawnSync(process.execPath, [tools.cli, "inbox", "under the lock", "--session", NAME], {
+      env: childEnv(w, { HQ_CHANNEL_STORE: other }),
+      encoding: "utf8",
+    });
+    assert.equal(made.status, 0, made.stderr);
+    fs.writeFileSync(`${w.store}.lock`, "test", { flag: "wx" });
+    try {
+      fs.appendFileSync(w.store, fs.readFileSync(other, "utf8"));
+      await sleep(1500); // the listener has seen the task and waits for the lock
+      fs.mkdirSync(starterDir(w), { recursive: true });
+      fs.writeFileSync(path.join(starterDir(w), `${startId}.stopped`), "");
+    } finally {
+      fs.rmSync(`${w.store}.lock`, { force: true });
+    }
+    await endedStopped(l);
+    assert.equal(messageState(w, "under the lock"), "open");
+    assert.deepEqual(presenceFiles(w), []);
+  });
+
+  test("AC11: with 5,000 messages and 200 listed projects the listener still ends within 5 s", async () => {
+    const w = newWorld();
+    const folder = w.settings.projects[0].folder;
+    w.settings.projects = [
+      w.settings.projects[0],
+      ...Array.from({ length: 199 }, (_, i) => ({ id: `project-${i}`, name: `Project number ${i}`, folder })),
+    ];
+    save(w);
+    const made = spawnSync(process.execPath, [tools.cli, "inbox", "filler", "--session", "somebody else"], {
+      env: childEnv(w),
+      encoding: "utf8",
+    });
+    assert.equal(made.status, 0, made.stderr);
+    const one = JSON.parse(fs.readFileSync(w.store, "utf8")) as Record<string, unknown>;
+    fs.appendFileSync(
+      w.store,
+      Array.from({ length: 4999 }, () => `${JSON.stringify({ ...one, id: crypto.randomUUID() })}\n`).join(""),
+    );
+    const r = await startRelay(w);
+    const { id, l } = await withTied(r, w);
+    assert.equal((await stopReq(r, w, id)).status, 200);
+    const answered = performance.now();
+    await nobodyOn(r, w);
+    assert.deepEqual(await sessions(r, w), []);
+    await endedStopped(l, 5000 - (performance.now() - answered));
+  });
+});
+
+describe("#154 AC4: a normal stop, with the listener inside the process tree", () => {
+  test("AC4: the account is free at once, window and listener are gone", async () => {
+    const w = newWorld();
+    setMode(w, "ok-listener");
+    const r = await startRelay(w);
+    const id = await started(r, w);
+    await waitState(r, w, id, "listening");
+    const [pid] = sessionPids(w);
+    const child = Number(fs.readFileSync(path.join(w.control, `child-${pid}.txt`), "utf8"));
+    assert.equal((await stopReq(r, w, id)).status, 200);
+    await nobodyOn(r, w);
+    await gone(pid, "the session");
+    await gone(child, "its listener");
+    setMode(w, "ok");
+    await started(r, w);
+  });
+});
+
+describe("#154 AC5, AC15: the session process has already ended and its listener still runs", () => {
+  for (const [route, listFirst] of [
+    ["/stop", false],
+    ["/stop", true],
+    ["/start-fresh", false],
+    ["/start-fresh", true],
+  ] as const) {
+    const ac = route === "/stop" ? "AC5" : "AC15";
+    test(`${ac}: ${route}${listFirst ? " after a list read dropped the record" : ""}: 404, the listener ends without a task, the account is free`, async () => {
+      const w = newWorld();
+      const r = await startRelay(w);
+      const { id, pid, l } = await withTied(r, w);
+      await sessionDies(w, pid);
+      if (listFirst) assert.deepEqual(await sessions(r, w), []);
+      const res = await post(r, w, route, { id });
+      const body = route === "/stop" ? { error: "not found" } : { error: "not found", stopped: false };
+      assert.deepEqual([res.status, res.json], [404, body], res.text);
+      await send(r, w, "after the 404");
+      await nobodyOn(r, w);
+      await endedStopped(l);
+      assert.equal(messageState(w, "after the 404"), "open");
+      assert.equal(calls(w).length, 1, "nothing new is started");
+      await started(r, w);
+    });
+  }
+});
+
+describe("#154 AC6, AC16: listeners started by hand and of other accounts", () => {
+  test("AC6: a hand-started listener under the same name and account keeps running through a stop and receives", async () => {
+    const w = newWorld();
+    const r = await startRelay(w);
+    const id = await started(r, w);
+    const other = await started(r, w, { project: "example-game", account: "P" });
+    const tiedOther = listenFromMessage(w);
+    const hand = byHand(w, NAME, "C");
+    await listens(w, hand);
+    await waitState(r, w, other, "listening");
+    assert.equal((await stopReq(r, w, id)).status, 200);
+    await sleep(1000);
+    stillRunning(hand, "the hand-started listener");
+    stillRunning(tiedOther, "the listener of the other account");
+    assert.equal((await get(r, w, "/presence")).json.accounts.C, "listening");
+    await send(r, w, "for the hand-started one");
+    await takes(hand, "for the hand-started one");
+    await send(r, w, "for the other account", "Example Game P", "P");
+    await takes(tiedOther, "for the other account");
+  });
+
+  test("AC16: Start fresh with a hand-started listener of the same name: 409 already listening, stopped false", async () => {
+    const w = newWorld();
+    const r = await startRelay(w);
+    const id = await started(r, w);
+    const hand = byHand(w, NAME, "C");
+    await listens(w, hand);
+    freshRefused(await freshReq(r, w, id), 409, { error: "already listening", stopped: false });
+    await untouched(r, w, id);
+    stillRunning(hand, "the hand-started listener");
+    assert.deepEqual(marks(w), []);
+  });
+});
+
+describe("#154 AC7: a stop that fails or is refused while the session runs leaves the listener", () => {
+  test("AC7: the stop fails (500): no stop mark, the listener keeps running", async () => {
+    await withFakeProcesses(async (_fake, starter, w, id) => {
+      const l = listenFromMessage(w);
+      await listens(w, l);
+      assert.deepEqual(await starter.stop(id), { status: 500, error: "internal error" });
+      await sleep(800);
+      stillRunning(l, "the listener");
+      assert.deepEqual(marks(w), []);
+    });
+  });
+
+  test("AC7: a damaged record with a running session (404): the listener keeps running", async () => {
+    const w = newWorld();
+    const r = await startRelay(w);
+    const { id, pid, l } = await withTied(r, w);
+    fs.writeFileSync(recordPath(w), "{damaged");
+    refused(await stopReq(r, w, id), 404, "not found");
+    await sleep(800);
+    assert.ok(alive(pid), "the session runs");
+    stillRunning(l, "the listener");
+    assert.deepEqual(marks(w), []);
+  });
+
+  test("AC7: a stop while the launcher still runs, and an unknown id (404): no mark is written", async () => {
+    const w = newWorld();
+    setMode(w, "ok", { delayMs: 3000 });
+    const r = await startRelay(w);
+    const first = startReq(r, w);
+    await until("the launcher runs", () => calls(w).length === 1);
+    const [s] = await sessions(r, w);
+    refused(await stopReq(r, w, s.id), 404, "not found");
+    refused(await stopReq(r, w, crypto.randomUUID()), 404, "not found");
+    assert.equal((await first).status, 201);
+    assert.deepEqual(marks(w), []);
+    const l = listenFromMessage(w);
+    await listens(w, l);
+    stillRunning(l, "the listener");
+  });
+});
+
+describe("#154 AC8: a relay restart between start and stop", () => {
+  test("AC8: stop by the new relay: 200, the listener ends without a task", async () => {
+    const w = newWorld();
+    const first = await startRelay(w);
+    const { id, l } = await withTied(first, w);
+    await first.stop();
+    const second = await startRelay(w);
+    assert.equal((await stopReq(second, w, id)).status, 200);
+    await nobodyOn(second, w);
+    await endedStopped(l);
+  });
+
+  test("AC8: the session ended and the record was dropped before the restart: 404, the listener ends", async () => {
+    const w = newWorld();
+    const first = await startRelay(w);
+    const { id, pid, l } = await withTied(first, w);
+    await sessionDies(w, pid);
+    assert.deepEqual(await sessions(first, w), []);
+    await first.stop();
+    const second = await startRelay(w);
+    refused(await stopReq(second, w, id), 404, "not found");
+    await endedStopped(l);
+  });
+});
+
+describe("#154 AC9, AC14: a left-behind listener that does not end", () => {
+  function noPrivate(w: World, id: string): void {
+    const log = readLog(w);
+    for (const secret of ["zz-private", w.readKey, w.writeCode, w.dir, id, "private message text"])
+      assert.ok(!log.includes(secret), `leaked into starter.log: ${secret}`);
+  }
+
+  test("AC9: stop answers 200 after the wait, the log says a listener was left, nothing else is ended", async () => {
+    const w = newWorld();
+    const r = await startRelay(w);
+    const id = await started(r, w);
+    await started(r, w, { project: "example-game", account: "P" });
+    const [, otherPid] = sessionPids(w);
+    await send(r, w, "private message text", "somebody else");
+    const fake = stuck(w, id);
+    await listens(w, fake);
+    const t0 = performance.now();
+    assert.equal((await stopReq(r, w, id)).status, 200);
+    const took = performance.now() - t0;
+    assert.ok(took >= 4000 && took < 15_000, `the stop took ${Math.round(took)} ms`);
+    assert.match(readLog(w), /stop project=example-story account=C model=- result=listener left$/m);
+    noPrivate(w, id);
+    stillRunning(fake, "the listener that ignores the stop");
+    assert.ok(alive(otherPid), "the other session runs");
+    await nobodyOn(r, w); // it is not shown, although it still counts for a new start
+    refused(await startReq(r, w), 409, "already listening");
+    assert.equal(calls(w).length, 2);
+  });
+
+  test("AC14: Start fresh: 409 already listening, stopped true, nothing more started, the log says so", async () => {
+    const w = newWorld();
+    const r = await startRelay(w);
+    const id = await started(r, w);
+    const [pid] = sessionPids(w);
+    const fake = stuck(w, id);
+    await listens(w, fake);
+    freshRefused(await freshReq(r, w, id), 409, { error: "already listening", stopped: true });
+    await gone(pid, "the old session");
+    assert.equal(calls(w).length, 1);
+    stillRunning(fake, "the listener that ignores the stop");
+    assert.match(readLog(w), /result=listener left$/m);
+    noPrivate(w, id);
+  });
+});
+
+describe("#154 AC13: Start fresh with a left-behind listener", () => {
+  test("AC13: 201, one new session; the old listener has ended and took nothing; the new one takes the task", async () => {
+    const w = newWorld();
+    const r = await startRelay(w);
+    const { id, pid, l } = await withTied(r, w);
+    const next = await freshOk(await freshReq(r, w, id), id);
+    await send(r, w, "waiting for the new session");
+    await endedStopped(l, 1000); // Start fresh already waited for it
+    await gone(pid, "the old session");
+    assert.equal(calls(w).length, 2, "exactly one new session");
+    assert.deepEqual(
+      (await sessions(r, w)).map((s) => s.id),
+      [next],
+    );
+    const fresh = listenFromMessage(w);
+    await takes(fresh, "waiting for the new session");
+  });
+});
+
+describe("#154 AC17: a session started the old way is stopped as before", () => {
+  test("AC17: stop answers 200 at once and its listener keeps running", async () => {
+    const w = newWorld();
+    const r = await startRelay(w);
+    const id = await started(r, w);
+    startedTheOldWay(w);
+    const l = listenTheOldWay(w);
+    await listens(w, l);
+    const t0 = performance.now();
+    assert.equal((await stopReq(r, w, id)).status, 200);
+    assert.ok(performance.now() - t0 < 4000, "no wait for a listener that cannot be told apart");
+    await sleep(800);
+    stillRunning(l, "the listener");
+    assert.equal((await get(r, w, "/presence")).json.accounts.C, "listening");
+  });
+});
+
+interface Marks {
+  isStopped(startId: string | undefined): boolean;
+  markStopped(id: string): void;
+  markGone(id: string): void;
+  wasGone(id: string): boolean;
+  wasHeard(id: string): boolean;
+  markHeard(session: string, account: string, startId?: string): void;
+  writeRecord(record: Record<string, unknown>): void;
+  removeOrphans(): void;
+}
+async function withRecords(script: (m: Marks, w: World) => void | Promise<void>): Promise<void> {
+  const w = newWorld();
+  const before_ = process.env.HQ_CHANNEL_STORE;
+  process.env.HQ_CHANNEL_STORE = w.store;
+  try {
+    await script(await import(pathToFileURL(path.join(tools.dir, "tools", "channel", "starter-records.ts")).href), w);
+  } finally {
+    if (before_ === undefined) delete process.env.HQ_CHANNEL_STORE;
+    else process.env.HQ_CHANNEL_STORE = before_;
+  }
+}
+
+describe("#154 AC10: a file that cannot be read never ends a listener", () => {
+  test("AC10: isStopped is false for no id, no UUID, a missing folder and a file in place of the folder", async () => {
+    await withRecords((m, w) => {
+      const id = crypto.randomUUID();
+      for (const bad of [undefined, "", "nope", "../x", id]) assert.equal(m.isStopped(bad), false, `${bad}`);
+      fs.writeFileSync(starterDir(w), "a file");
+      assert.equal(m.isStopped(id), false);
+      assert.equal(m.wasGone(id), false);
+      assert.doesNotThrow(() => m.markStopped(id));
+      assert.doesNotThrow(() => m.markGone(id));
+    });
+  });
+
+  test("AC10: the marks are made for a UUID only; a stop mark replaces the gone mark", async () => {
+    await withRecords((m, w) => {
+      for (const bad of ["nope", "../x", "C"]) {
+        m.markStopped(bad);
+        m.markGone(bad);
+      }
+      assert.deepEqual(starterFiles(w), []);
+      const id = crypto.randomUUID();
+      m.markGone(id);
+      assert.deepEqual([m.wasGone(id), m.isStopped(id)], [true, false]);
+      m.markStopped(id);
+      assert.deepEqual([m.wasGone(id), m.isStopped(id)], [false, true]);
+      assert.deepEqual(starterFiles(w), [`${id}.stopped`]);
+      assert.equal(m.isStopped(crypto.randomUUID()), false, "another start");
+    });
+  });
+
+  test("the marks stay without a record and go after 7 days, also with a file time in the future", async () => {
+    await withRecords((m, w) => {
+      const [young, old, ahead, gone_] = [1, 2, 3, 4].map(() => crypto.randomUUID());
+      for (const id of [young, old, ahead]) m.markStopped(id);
+      m.markGone(gone_);
+      const days = (n: number) => new Date(Date.now() + n * 86_400_000);
+      fs.utimesSync(path.join(starterDir(w), `${old}.stopped`), days(-8), days(-8));
+      fs.utimesSync(path.join(starterDir(w), `${ahead}.stopped`), days(8), days(8));
+      m.removeOrphans();
+      assert.deepEqual(starterFiles(w).sort(), [`${gone_}.gone`, `${young}.stopped`].sort());
+      fs.utimesSync(path.join(starterDir(w), `${gone_}.gone`), days(-8), days(-8));
+      m.removeOrphans();
+      assert.deepEqual(starterFiles(w), [`${young}.stopped`]);
+    });
+  });
+
+  test("AC3: a listener of an old start does not mark the new record as heard", async () => {
+    await withRecords((m) => {
+      const id = crypto.randomUUID();
+      const record = { v: 1, id, project: "example-story", session: NAME, account: "C", model: null };
+      m.writeRecord({ ...record, createdAt: new Date().toISOString(), pid: null, processStart: null, tied: true });
+      m.markHeard(NAME, "C", crypto.randomUUID());
+      assert.equal(m.wasHeard(id), false);
+      m.markHeard(NAME, "C", id);
+      assert.equal(m.wasHeard(id), true);
+    });
+  });
+
+  for (const [what, damage] of [
+    ["a damaged record", (w: World) => fs.writeFileSync(recordPath(w), "{damaged")],
+    ["a folder in place of the record", (w: World) => fs.mkdirSync(recordPath(w), { recursive: true })],
+    ["a file in place of the starter folder", (w: World) => fs.writeFileSync(starterDir(w), "a file")],
+  ] as const) {
+    test(`AC10: ${what}: listen starts, keeps listening and takes a task`, async () => {
+      const w = newWorld();
+      if (!what.startsWith("a file")) fs.mkdirSync(starterDir(w), { recursive: true });
+      damage(w);
+      const startId = crypto.randomUUID();
+      const l = listen(w, tools.cli, ["--session", NAME, "--account", "C", "--start-id", startId, "--timeout", "90"]);
+      await until("the listener shows", () => presenceFiles(w).length === 1 || l.child.exitCode !== null);
+      await sleep(600);
+      stillRunning(l, "the listener");
+      const sent = spawnSync(process.execPath, [tools.cli, "inbox", "go", "--session", NAME], {
+        env: childEnv(w),
+        encoding: "utf8",
+      });
+      assert.equal(sent.status, 0, sent.stderr);
+      await takes(l, "go");
+    });
+  }
 });

@@ -7,7 +7,7 @@ import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { cleanPresence, createReader, createWriter, heartbeatMs, presenceDir, staleMs } from "./presence.ts";
 import { shutdownWatch } from "./shutdown.ts";
-import { markHeard } from "./starter-records.ts";
+import { isStartId, isStopped, markHeard } from "./starter-records.ts";
 import { completeLines, dropOld, fold, isFreshTask, isTask, type Msg, normSession, storePath } from "./store.ts";
 
 const HELP = `Headquarters channel relay
@@ -18,7 +18,7 @@ Commands
   send "<text>" --session <name> [--choice X ...]   Ask a question (max 6 choices). Prints {"id":"..."}.
   send --notice "<text>" --session <name>           Tell something that needs no answer. Prints {"id":"..."}.
   wait <id> [--timeout <seconds>]                   Wait for the answer. Prints {"id","answer":{"text","from"}}.
-  listen [--session <name>] [--account C|P|L] [--timeout <seconds>]
+  listen [--session <name>] [--account C|P|L] [--start-id <id>] [--timeout <seconds>]
                                                     Take the oldest open incoming task that fits and is at most
                                                     24 hours old, or wait for one; print the message.
                                                     When the PC shuts down soon: exit 3, no task taken.
@@ -66,6 +66,8 @@ must be greater than the heartbeat).
 
 Channel starter: a session started from the phone takes its session name, account and the full relay command
 from its start message (docs/channel-starter.md). The first run of its listener is noted next to the store.
+The command there has --start-id <id> (the id of that start; other commands ignore it). Once the starter has
+stopped that session, its listener ends with exit 1 and takes no task: do not start it again.
 
 --stdin (inbox and answer only): the text is all of standard input, strict UTF-8, at most 100 KB; it cannot
 be combined with a text on the command line. Use it for long text (a Windows command line is limited) and
@@ -96,6 +98,7 @@ const END_SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP", "SIGBREAK"] as const; // SIG
 const TRIES = 5; // for reads and renames that collide on Windows
 const RETRY_MS = 50;
 const NOTICE_NO_ANSWER = "this is a notice; it takes no answer";
+const STOPPED = "this session was stopped by the channel starter; do not start its listener again";
 const POLL_MS = 200;
 const ORIGINS = ["phone", "machine", "voice"];
 const ACCOUNTS = ["C", "P", "L"];
@@ -266,7 +269,7 @@ interface Args {
   flags: Set<string>;
 }
 function parseArgs(argv: string[]): Args {
-  const valued = new Set(["session", "choice", "timeout", "account", "from"]);
+  const valued = new Set(["session", "choice", "timeout", "account", "from", "start-id"]);
   const known = new Set([...valued, "open", "old", "stdin", "notice", "unreported"]);
   const a: Args = { pos: [], opt: new Map(), flags: new Set() };
   for (let i = 0; i < argv.length; i++) {
@@ -408,7 +411,8 @@ function claim(
     const other = key
       ? createReader(stale)
           .live(presenceDir())
-          .find((l) => l.pid !== process.pid && normSession(l.session) === key)
+          // a listener of a stopped session is on its way out and does not hold the session name
+          .find((l) => l.pid !== process.pid && normSession(l.session) === key && !isStopped(l.startId))
       : undefined;
     if (!other) writer?.beat();
     return other?.pid;
@@ -437,6 +441,9 @@ async function cmdListen(a: Args, file: string): Promise<number> {
   const session = one(a, "session");
   const key = session === undefined ? null : normSession(session);
   const acc = account(a);
+  const startId = one(a, "start-id");
+  if (startId !== undefined && !isStartId(startId)) throw new Fail("--start-id must be the id from the start message");
+  const stopped = (): boolean => isStopped(startId);
   const single = timeoutMs(a) === 0;
   const heartbeat = heartbeatMs();
   const stale = staleMs();
@@ -447,6 +454,7 @@ async function cmdListen(a: Args, file: string): Promise<number> {
   });
   const dueNow = shutdownDue();
   if (dueNow !== null) return shutdownSignal(dueNow);
+  if (stopped()) throw new Fail(STOPPED);
   try {
     cleanup(file, CLEANUP_LOCK_WAIT_MS);
   } catch (e) {
@@ -459,12 +467,12 @@ async function cmdListen(a: Args, file: string): Promise<number> {
     warned = true;
     process.stderr.write(`warning: presence cannot be written (${code}); this session may show as not listening\n`);
   };
-  const who = { session: session?.trim() ?? "", account: acc ?? "" };
+  const who = { session: session?.trim() ?? "", account: acc ?? "", startId };
   const writer = single ? null : createWriter(presenceDir(), who, heartbeat, warn);
   const holder = claim(key, stale, writer, warn);
   if (holder !== undefined) throw new Fail(`this session is already listening (process ${holder})`);
   // a session the channel starter opened has listened now (#119)
-  if (writer && session !== undefined && acc !== null) markHeard(session, acc);
+  if (writer && session !== undefined && acc !== null) markHeard(session, acc, startId);
 
   // The oldest open task this listener may take, or undefined.
   const pick = (msgs: Map<string, Msg>): Msg | undefined => {
@@ -485,6 +493,8 @@ async function cmdListen(a: Args, file: string): Promise<number> {
     return withLock(file, () => {
       const cur = pick(load(file)); // again: another listener may have taken it meanwhile
       if (!cur) return undefined;
+      // after the store was read, under its lock: a task sent after the stop answered is never taken
+      if (stopped()) throw new Fail(STOPPED);
       const by = `listener-${process.pid}`;
       append(file, [{ type: "taken", id: cur.id, by, at: nowIso() }]);
       // the first taken event wins: our lock can be broken as stale (PC standby)
@@ -495,6 +505,7 @@ async function cmdListen(a: Args, file: string): Promise<number> {
   const probe = (): { msg: Msg } | { shutdown: string } | undefined => {
     const shutdown = shutdownDue(); // first, so that from wrap-up on nothing is taken
     if (shutdown !== null) return { shutdown };
+    if (stopped()) throw new Fail(STOPPED);
     writer?.tick();
     const msg = take();
     return msg && { msg };

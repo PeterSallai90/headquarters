@@ -23,6 +23,9 @@ relay CLI is `tools/channel/relay.ts`.
 - A session opened by the channel starter (docs/channel-starter.md) takes its session name, account and the
   full relay command from its start message, the first prompt of the session, and uses them in every relay
   command, whatever folder it works in. The start message holds no task.
+- Such a session keeps `--start-id <id>` of that command at every start and restart of its listener, so that a
+  stop from the phone can end it. When `listen` exits 1 with "stopped by the channel starter", it does not
+  restart it.
 - On a message: act, reply with `relay send --notice` under the same session name, restart the listener.
 - Replies, "started", results and "ready for shutdown" use `send --notice`: they are notices, closed from the
   start, so nothing waits for the owner.

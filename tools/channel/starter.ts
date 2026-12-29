@@ -14,11 +14,15 @@ import { buildStart, sessionNameOf } from "./start-message.ts";
 import {
   ACCOUNTS,
   type Account,
+  isStopped,
+  markGone,
+  markStopped,
   outputFile,
   readRecord,
   removeOrphans,
   removeRecord,
   type StarterRecord,
+  wasGone,
   wasHeard,
   writeRecord,
 } from "./starter-records.ts";
@@ -124,6 +128,13 @@ function lastLinePid(file: string): number | undefined {
   }
 }
 
+// Is this the listener that the recorded session started? By its start id. A listener without one can only belong
+// to a session from before #154; one started by hand never belongs to a tied record.
+const belongs = (l: Listener, r: StarterRecord): boolean =>
+  l.startId === undefined
+    ? r.tied !== true && l.account === r.account && normSession(l.session) === normSession(r.session)
+    : l.startId === r.id;
+
 export function createStarter(deps: StarterDeps) {
   const processes = deps.processes ?? { openProcess, endTree };
   const startingMs = (deps.startingSeconds ?? STARTING_SECONDS) * 1000;
@@ -194,12 +205,14 @@ export function createStarter(deps: StarterDeps) {
       const { pid } = record;
       const valid = pid === null ? young || inFlight.has(record.id) : stillRuns({ ...record, pid });
       if (!valid) {
+        if (pid !== null) markGone(record.id); // its process has ended: a stop may still come
         removeRecord(record);
         continue;
       }
       const key = normSession(record.session);
       let state: State = "started, not listening";
-      if (live.some((l) => l.account === account && normSession(l.session) === key)) state = "listening";
+      if (live.some((l) => l.account === account && normSession(l.session) === key && !isStopped(l.startId)))
+        state = "listening";
       else if (wasHeard(record.id)) state = "busy";
       else if (pid === null || young) state = "starting";
       found.push({ record, state });
@@ -325,7 +338,7 @@ export function createStarter(deps: StarterDeps) {
   }
 
   // Every reason to refuse a start, in this order. "old" is the session that a fresh one is to replace: it and
-  // its listener do not take the account, and its model has to be offered still. No await in here.
+  // its own listener do not take the account, and its model has to be offered still. No await in here.
   function check(want: Record<string, unknown>, due: () => string | null, old?: StarterRecord): Checked {
     const s = settings();
     const project = s?.projects.find((p) => p.id === want.project);
@@ -346,14 +359,22 @@ export function createStarter(deps: StarterDeps) {
     if (!canRead()) return refuse(502, "starter not set up");
     const mine = look().find((x) => x.record.account === account && x.record.id !== old?.id);
     if (mine?.state === "starting") return refuse(409, "already starting");
-    const oldName = old && normSession(old.session);
-    if (mine || deps.live().some((l) => l.account === account && normSession(l.session) !== oldName))
+    // also a listener of a stopped session counts while it lives: two listeners on one account are worse
+    if (mine || deps.live().some((l) => l.account === account && !(old && belongs(l, old))))
       return refuse(409, "already listening");
     if (!isFolder(project.folder)) return refuse(502, "project folder missing");
     return { who, settings: s, project, account, model };
   }
 
+  // A stopped session's listener that is still on its way out gets time to go before the start is checked.
   async function start(body: Record<string, unknown>): Promise<StartResult> {
+    const leaving = () => deps.live().some((l) => l.account === body.account && isStopped(l.startId));
+    const t0 = performance.now();
+    while (leaving() && performance.now() - t0 < STOP_WAIT_MS) await delay(50);
+    return begin(body);
+  }
+
+  async function begin(body: Record<string, unknown>): Promise<StartResult> {
     const due = await nightWatch();
     // From here to the written record there is no await: that is what lets only one of parallel requests start.
     const checked = check(body, due);
@@ -374,8 +395,10 @@ export function createStarter(deps: StarterDeps) {
       createdAt: new Date().toISOString(),
       pid: null,
       processStart: null,
+      tied: true,
     };
     const { payload } = buildStart({
+      startId: record.id,
       account,
       model,
       project,
@@ -399,24 +422,45 @@ export function createStarter(deps: StarterDeps) {
     }
   }
 
+  // Only once the session is known to have ended: its listener is told to end, and gets what is left of the
+  // stop's wait that began at t0. The relay ends no process for this.
+  async function release(id: string, who: Who, t0: number): Promise<void> {
+    markStopped(id);
+    const left = () => deps.live().some((l) => l.startId === id);
+    while (left() && performance.now() - t0 < STOP_WAIT_MS) await delay(50);
+    if (left()) note("stop", who, "listener left");
+  }
+
   async function end(id: string | null): Promise<StopResult> {
     const record = ACCOUNTS.map(readRecord).find((r) => r !== null && r.id === id);
     const notFound = (): StopResult => {
       note("stop", record ? whoOf(record) : {}, "refused: not found");
       return { status: 404, error: "not found" };
     };
-    if (!record || record.pid === null) return notFound();
+    if (!record) {
+      const result = notFound();
+      // a look dropped it because its process had ended: its listener may still run
+      if (id !== null && wasGone(id)) await release(id, {}, performance.now());
+      return result;
+    }
+    if (record.pid === null) return notFound();
     const ref = processes.openProcess(record.pid);
     if (!ref || ref.start !== record.processStart) {
       ref?.close();
       const result = notFound();
-      if (canRead()) removeRecord(record);
+      // only when processes can be read is the recorded one known to be gone
+      if (canRead()) {
+        markStopped(record.id); // before the record goes, so that the knowledge of the end is never lost
+        removeRecord(record);
+        await release(record.id, whoOf(record), performance.now());
+      }
       return result;
     }
     // the open handle keeps the process id from passing to another process until the end is seen
+    let t0: number;
     try {
       await processes.endTree(record.pid);
-      const t0 = performance.now();
+      t0 = performance.now();
       while (ref.running() && performance.now() - t0 < STOP_WAIT_MS) await delay(50);
       if (ref.running()) {
         note("stop", whoOf(record), "failed: still running");
@@ -425,7 +469,9 @@ export function createStarter(deps: StarterDeps) {
     } finally {
       ref.close();
     }
+    markStopped(record.id); // the end was seen; before the record goes
     removeRecord(record);
+    await release(record.id, whoOf(record), t0);
     note("stop", whoOf(record), "stopped");
     // the project's name may have left the settings; the session name ends with the account
     announce(record, record.session.slice(0, -(record.account.length + 1)), "stopped");
@@ -452,7 +498,12 @@ export function createStarter(deps: StarterDeps) {
       const result = { status, error, stopped: false };
       return shutdown === undefined ? result : { ...result, shutdown };
     };
-    if (!old) return refuse(404, "not found");
+    if (!old) {
+      const result = refuse(404, "not found");
+      // the session had already ended (also when the look above dropped its record): as with a stop
+      if (id !== null && wasGone(id)) await release(id, {}, performance.now());
+      return result;
+    }
     const { project, account, model } = old;
     const want = model === null ? { project, account } : { project, account, model };
     const { refusal } = check(want, due, old);
@@ -460,10 +511,12 @@ export function createStarter(deps: StarterDeps) {
     const ended = await stop(old.id);
     if (ended.status === 404) return refuse(404, "not found");
     if (ended.status !== 200) return refuse(500, "not stopped");
-    // a child of the ended window can live a moment longer: its listener gets time to go
+    // a child of the ended window can live a moment longer: its listener gets time to go. The stop has already
+    // waited for the listeners with the old start id.
+    const leaving = () => deps.live().some((l) => l.account === account && l.startId !== old.id);
     const t0 = performance.now();
-    while (deps.live().some((l) => l.account === account) && performance.now() - t0 < STOP_WAIT_MS) await delay(50);
-    const started = await start(want);
+    while (leaving() && performance.now() - t0 < STOP_WAIT_MS) await delay(50);
+    const started = await begin(want);
     return started.status === 201 ? started : { ...started, stopped: true };
   }
 

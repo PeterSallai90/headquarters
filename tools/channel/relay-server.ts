@@ -17,6 +17,7 @@ import { refuseInsideRepo } from "./outside-repo.ts";
 import { createReader, heartbeatMs, presenceDir, staleMs } from "./presence.ts";
 import { changesSince, makeCursor, parseCursor } from "./relay-events.ts";
 import { createStarter, LAUNCH_SECONDS, STARTING_SECONDS } from "./starter.ts";
+import { isStopped } from "./starter-records.ts";
 import { defaultStarterFile, readStarterSettings } from "./starter-settings.ts";
 import { completeLines, fold, type Msg, storePath } from "./store.ts";
 
@@ -96,7 +97,7 @@ stopped; the other errors are those of /start.
 Presence: each running "relay.ts listen" writes a heartbeat every 30 seconds. A state is "listening" while
 such a listener runs and beat within the last 90 seconds, else "stored, nobody listening". "sessions" lists
 the listening ones that have a session name; one listener per session name (a second one is refused as
-already listening).
+already listening). The listener of a session that was stopped here is not shown.
 Each message has a "kind" and a "state". Only a question that is open takes an answer. A notice (a reply or
 report from a session) has kind "notice" and state "closed". A task is the owner's or a machine's message.
 Send text as raw UTF-8 in the JSON (not as \\uXXXX escapes): the body limit is 128 KB, the text limit 100 KB.
@@ -620,7 +621,8 @@ export function createRelay(opts: RelayOptions) {
   };
 
   function getPresence(req: http.IncomingMessage, res: http.ServerResponse): void {
-    const live = presence.live(presenceDir());
+    // the listener of a stopped session never counts, also while it has not ended yet
+    const live = presence.live(presenceDir()).filter((l) => !isStopped(l.startId));
     const state = (on: boolean): string => (on ? "listening" : "stored, nobody listening");
     const account = (a: string): string => state(live.some((l) => l.account === a));
     const sessions = live
