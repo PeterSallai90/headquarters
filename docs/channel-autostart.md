@@ -41,11 +41,18 @@ Do this on each PC that runs a relay.
   keys, messages and log are not touched. "not installed" means there was nothing to remove.
 - Second PC: follow [channel-second-pc.md](channel-second-pc.md) (each PC has its own keys, its own
   machine file and its own relay).
-- After changes: run `install` again after moving the repository folder, after Node moves to another
-  folder (an upgrade can do that), or after changing the port, the host, or the keys or store
-  location (`HQ_RELAY_PORT`, `HQ_RELAY_HOST`, `HQ_RELAY_KEYS`, `HQ_RELAY_MACHINE`,
-  `HQ_CHANNEL_STORE`, `HQ_RELAY_LOCKOUT_SECONDS`, `HQ_RELAY_STARTER`, `HQ_RELAY_APP`). Set them in the same terminal first; `install` saves them (values
-  are a port, a host or file paths, never keys) to `<home>/.headquarters/channel/autostart.json`.
+- Moving the repository folder: run `uninstall` first, then move the folder, then run `install` from the
+  new place. Windows refuses to move the folder while the relay runs from it.
+- After changes: run `uninstall`, then `install`, after Node moves to another folder (an upgrade can do
+  that), or after changing the port, the host, or the keys or store location (`HQ_RELAY_PORT`,
+  `HQ_RELAY_HOST`, `HQ_RELAY_KEYS`, `HQ_RELAY_MACHINE`, `HQ_CHANNEL_STORE`,
+  `HQ_RELAY_LOCKOUT_SECONDS`, `HQ_RELAY_STARTER`, `HQ_RELAY_APP`). `install` alone
+  does not stop a running relay. Set every setting you use in the same terminal before `install`: it saves
+  only those set there (values are a port, a host or file paths, never keys) to
+  `<home>/.headquarters/channel/autostart.json`.
 - After an update of this repository that changes the relay (for example the phone app's self-update,
-  #117), run `install` once more: the running relay keeps the old code until it is restarted.
+  #117), restart it: `uninstall`, then `install`. The running relay keeps the old code until then, and
+  `install` alone says "A relay already answers" and leaves it running.
+  How to check: `install` says "Task registered, relay started", and after a few seconds
+  `node tools/channel/autostart.ts status` shows two "yes".
 - If `install` says the port is used by another program, pick another `HQ_RELAY_PORT` and repeat.
