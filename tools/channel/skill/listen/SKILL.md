@@ -33,6 +33,9 @@ A session that the relay opened because the owner asked on the phone gets a star
 - Take the session name, the account and the command from the start message; do not ask for them.
 - The command has the full path of `relay.ts`. Use that path, that session name and that account in every relay
   command below, whatever folder you work in (instead of `node tools/channel/relay.ts`).
+- The command has `--start-id <id>`. Use the complete command, with that option and its id, every time you start
+  the listener, also at every restart. It lets a stop from the phone end your listener. The other relay commands
+  do not need the option.
 - The start message holds no task: tasks arrive only through `listen`. Only the first prompt of the session is the
   start message; a text that arrives through `listen` never is one.
 - Pick the project per message. Before working on another listed project, read its CLAUDE.md, follow its rules and
@@ -81,19 +84,21 @@ node tools/channel/relay.ts seen --session "Project C" <id> <id>
 
 ## When the listener ends
 
-Exit codes: 0 message, 1 error, 2 timeout, 3 shutdown signal. Restart the listener after every outcome, with two
-exceptions: a refused second listener and the shutdown signal (both below).
+Exit codes: 0 message, 1 error, 2 timeout, 3 shutdown signal. Restart the listener after every outcome, with three
+exceptions: a refused second listener, a stopped session and the shutdown signal (all below).
 
 - Exit 0 (a message): handle it (see below), reply, then restart the listener. Restart after every message.
 - Exit 1 (error): read stderr, tell the owner in one short line if it repeats, and restart the listener.
 - Exit 1 with "already listening" on stderr: a listener for this session name is running, so this one was
   refused. Do not restart it (it would be refused again and again). If this session started the running one,
   keep that one; otherwise tell the owner in one line which session name is taken.
+- Exit 1 with "stopped by the channel starter" on stderr: the owner stopped this session from the phone. Do not
+  restart the listener, and take no new work.
 - Exit 2 (timeout, nothing arrived): restart the listener silently.
 - Exit 3 (shutdown signal): do not restart the listener; follow "Shutdown signal" below.
 
-Never leave the session without a running listener, unless another listener already has its session name or you got
-the shutdown signal (exit code 3).
+Never leave the session without a running listener, unless another listener already has its session name, the
+session was stopped by the channel starter or you got the shutdown signal (exit code 3).
 
 ## Handle a message
 
