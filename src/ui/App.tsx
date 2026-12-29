@@ -1,6 +1,8 @@
 import { Component, type ReactNode, useEffect, useState } from "react";
 import { isValidVersion } from "../shared/version.ts";
 import Decisions from "./Decisions.tsx";
+import Messages from "./Messages.tsx";
+import MessageThread from "./MessageThread.tsx";
 import ProjectFiles from "./ProjectFiles.tsx";
 import ProjectHome from "./ProjectHome.tsx";
 import ProjectList from "./ProjectList.tsx";
@@ -71,12 +73,15 @@ export default function App() {
       <h1>Headquarters</h1>
       <p>Your place to manage your AI-team projects.</p>
       <nav>
-        <Link to="/decisions">Decisions</Link> <Link to="/restore">Restore</Link> <Link to="/settings">Settings</Link>
+        <Link to="/decisions">Decisions</Link> <Link to="/restore">Restore</Link> <Link to="/settings">Settings</Link>{" "}
+        <Link to="/messages">Messages</Link>
       </nav>
       <PageGuard key={path}>
         {route.page === "decisions" && <Decisions />}
         {route.page === "settings" && <Settings />}
         {route.page === "restore" && <Restore />}
+        {route.page === "messages" && <Messages />}
+        {route.page === "thread" && <MessageThread id={route.id} />}
         {route.page === "list" && <ProjectList />}
         {route.page === "project" && <ProjectHome id={route.id} />}
         {route.page === "files" && <ProjectFiles id={route.id} />}
