@@ -76,3 +76,9 @@ test("#130 AC6 a measurement that did not happen is not a pass", async () => {
   assert.equal(perfReport([]).ok, false);
   assert.equal(perfReport([{ name: "registry", value: Number.NaN, limit: 100 }]).ok, false);
 });
+
+test("#121 AC5 npm run test:perf measures a Messages page of 5,000 messages against 2 seconds", async () => {
+  const { ADDED_PERF_LIMITS } = (await load()) as unknown as { ADDED_PERF_LIMITS: Record<string, number> };
+  assert.equal(ADDED_PERF_LIMITS.messagesPageMs, 2000);
+  assert.match(text("scripts/perf.ts"), /\["messagesPageMs",/);
+});

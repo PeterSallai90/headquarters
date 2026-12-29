@@ -21,6 +21,9 @@ import type {
   IssueOptionsAnswer,
   IssuesAnswer,
   LinkCheckAnswer,
+  MessageTextAnswer,
+  MessageThreadAnswer,
+  MessageThreadsAnswer,
   NewIssueAnswer,
   OpenAnswer,
   OpenCode,
@@ -62,6 +65,9 @@ import { readIssueOptions, toOptionsAnswer } from "./github/issue-options.ts";
 import { listOpenIssues } from "./github/issues.ts";
 import { listPulls, readPull } from "./github/pulls.ts";
 import { hostOriginGuard } from "./guard.ts";
+import type { MessagesService } from "./messages/service.ts";
+import { MESSAGE_ID } from "./messages/store-read.ts";
+import { parseThreadCursor } from "./messages/threads.ts";
 import { openInEditor } from "./open-editor.ts";
 import { openProjectItem } from "./open-item.ts";
 import { createLauncher, type Launcher } from "./open-launcher.ts";
@@ -119,6 +125,8 @@ export function createApp(opts: {
   restore?: RestoreService;
   /** The project scan (#96, ADR 0013). Without it the discover routes answer 404. */
   discover?: DiscoverService;
+  /** The channel messages of this PC, read only (#121, ADR 0021). Without it the message routes answer 404. */
+  messages?: MessagesService;
   /** The automatic backup scheduler (#68): poked after the automatic backup settings were saved. */
   scheduler?: { poke(): unknown };
   /** True while a backup or a restore runs; the default asks the two services. */
@@ -434,6 +442,38 @@ export function createApp(opts: {
     if (c.req.header("sec-fetch-site")?.toLowerCase() === "cross-site") return c.text("Forbidden", 403);
     await next();
   };
+  // #121 (ADR 0021): the Messages page reads the channel store. GET only; no part of a request reaches a path.
+  const messages = opts.messages;
+  if (messages) {
+    const THREAD_ID = /^[A-Za-z0-9_-]{1,100}$/;
+    const invalid = (c: Context) => c.text("The request is not valid.", 400);
+    app.get("/api/messages", sameSiteOnly, async (c) => {
+      c.header("Cache-Control", "no-store");
+      const raw = c.req.query("before");
+      const before = raw === undefined ? null : parseThreadCursor(raw);
+      if (raw !== undefined && before === null) return invalid(c);
+      return c.json<MessageThreadsAnswer>(await messages.threads(before));
+    });
+    app.get("/api/messages/:thread", sameSiteOnly, async (c) => {
+      c.header("Cache-Control", "no-store");
+      const id = c.req.param("thread");
+      if (!THREAD_ID.test(id)) return c.text("Not found", 404);
+      const before = c.req.query("before") ?? null;
+      if (before !== null && !MESSAGE_ID.test(before)) return invalid(c);
+      const answer = await messages.thread(id, before);
+      return answer ? c.json<MessageThreadAnswer>(answer) : c.text("Not found", 404);
+    });
+    app.get("/api/messages/:thread/text", sameSiteOnly, async (c) => {
+      c.header("Cache-Control", "no-store");
+      const id = c.req.param("thread");
+      const message = c.req.query("message") ?? "";
+      if (!THREAD_ID.test(id) || !MESSAGE_ID.test(message)) return c.text("Not found", 404);
+      const answer = await messages.text(id, message);
+      return answer ? c.json<MessageTextAnswer>(answer) : c.text("Not found", 404);
+    });
+  }
+  app.all("/api/messages", notFoundHandler);
+  app.all("/api/messages/*", notFoundHandler);
   /** The automatic backup part of GET /api/settings and of the save answer; the folder rules are the manual folder's. */
   async function autoBackupAnswer(
     stored: Settings,

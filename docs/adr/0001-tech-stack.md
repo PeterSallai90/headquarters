@@ -116,7 +116,8 @@ Rejected: ESLint + Prettier (five tools instead of one), no linter (too few chec
 
 - Files in `tools/` import only `node:` modules; a test checks this.
 - The app's AI statistics read the ledger (`data/ai-usage.json`) and may import exported types and
-  pure functions from `tools/ai-stats/collect.ts`.
+  pure functions from `tools/ai-stats/collect.ts`. The server also imports `tools/channel/store.ts`; which files may be
+  imported, and how the build includes them, is in [ADR 0021](0021-reading-the-channel-store.md).
 - Hooks in `.claude/settings.json`: no change.
 - Tests: `tests/tools/*.test.ts` with `node:test`. `tsconfig` and Biome include `tools/`, so
   typecheck and lint cover them.

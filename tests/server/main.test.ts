@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import net from "node:net";
+import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { cleanEnv, getFreePort, rawGet, root, startNode, stopChild, waitForLine } from "../helpers/net.ts";
@@ -55,5 +56,24 @@ test("AC4 dev start prints the address and serves the home page", async () => {
     assert.match(res.body, /Headquarters/);
   } finally {
     await stopChild(child);
+  }
+});
+
+test("#121 AC9 the server from source shows a temporary channel store without a relay", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "hq-main-messages-"));
+  const store = path.join(dir, "store.jsonl");
+  const line = { type: "message", v: 2, id: "s1", session: "source", text: "seen", created: new Date().toISOString() };
+  fs.writeFileSync(store, `${JSON.stringify(line)}\n`);
+  const port = await getFreePort();
+  const env = cleanEnv({ HQ_PORT: String(port), HQ_CHANNEL_STORE: store });
+  const child = startNode(["src/server/main.ts", "--dev"], env);
+  try {
+    await waitForLine(child, /running at/);
+    const res = await rawGet(port, "/api/messages");
+    assert.equal(res.status, 200);
+    assert.equal(JSON.parse(res.body).threads[0]?.preview, "seen");
+  } finally {
+    await stopChild(child);
+    fs.rmSync(dir, { recursive: true, force: true });
   }
 });

@@ -8,7 +8,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { cleanPresence, createReader, createWriter, heartbeatMs, presenceDir, staleMs } from "./presence.ts";
 import { shutdownWatch } from "./shutdown.ts";
 import { markHeard } from "./starter-records.ts";
-import { completeLines, dropOld, fold, type Msg, normSession, storePath } from "./store.ts";
+import { completeLines, dropOld, fold, isFreshTask, isTask, type Msg, normSession, storePath } from "./store.ts";
 
 const HELP = `Headquarters channel relay
 
@@ -97,7 +97,6 @@ const TRIES = 5; // for reads and renames that collide on Windows
 const RETRY_MS = 50;
 const NOTICE_NO_ANSWER = "this is a notice; it takes no answer";
 const POLL_MS = 200;
-const MAX_WAIT_MS = 86_400_000; // 24 hours (D30)
 const ORIGINS = ["phone", "machine", "voice"];
 const ACCOUNTS = ["C", "P", "L"];
 
@@ -393,14 +392,8 @@ async function cmdWait(a: Args, file: string): Promise<number> {
   return 0;
 }
 
-function incoming(m: Msg): boolean {
-  return m.kind === "task" || (m.kind === undefined && m.from !== "machine");
-}
-
 // Which tasks fit: shared by listen and list --unreported, so the two cannot drift apart.
 const fitsSession = (m: Msg, key: string): boolean => m.session === "" || normSession(m.session) === key;
-// false for an invalid time: such a task is never taken, it is mentioned instead
-const fresh = (m: Msg, now: number): boolean => now - Date.parse(m.created) <= MAX_WAIT_MS;
 
 // Claims the session for this listener and writes its first beat. Returns the process id of the listener that
 // already has the session, or undefined. Check and beat happen under a lock of their own (not the store's), so
@@ -478,7 +471,7 @@ async function cmdListen(a: Args, file: string): Promise<number> {
     const now = Date.now();
     let oldest: Msg | undefined;
     for (const x of msgs.values()) {
-      if (x.state !== "open" || !incoming(x) || !fresh(x, now) || !fitsAccount(x, acc)) continue;
+      if (x.state !== "open" || !isTask(x) || !isFreshTask(x, now) || !fitsAccount(x, acc)) continue;
       const fits =
         key === null
           ? x.session === "" || (Date.parse(x.created) >= startMs && (x.from === "phone" || x.from === "voice"))
@@ -541,10 +534,10 @@ function listFilter(a: Args): (m: Msg) => boolean {
   const now = Date.now();
   return (m) =>
     m.state === "open" &&
-    incoming(m) &&
+    isTask(m) &&
     fitsSession(m, key) &&
     fitsAccount(m, acc) &&
-    !fresh(m, now) &&
+    !isFreshTask(m, now) &&
     !toldTo(m, key);
 }
 

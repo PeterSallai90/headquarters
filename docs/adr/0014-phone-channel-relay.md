@@ -36,7 +36,8 @@ the last complete line.
 Writes C, reads B, cursor C.
 
 1. `tools/channel/store.ts` holds the store types, the complete-lines split and `fold`, shared by
-   `relay.ts` and `relay-server.ts`, so both see the same message states.
+   `relay.ts` and `relay-server.ts`, so both see the same message states. Since #121 the Headquarters server reads the
+   store with it too, and it also holds the 24-hour rule (D30) ([ADR 0021](0021-reading-the-channel-store.md)).
 2. `relay.ts` gets `--stdin` for `inbox` and `answer`: the text is all of standard input, strict
    UTF-8, at most 102,400 bytes; a positional text together with `--stdin` is an error.
 3. The relay starts the CLI with `spawn(process.execPath, [cli, ...args])`, no shell, with

@@ -272,6 +272,32 @@ async function listenBacklog(): Promise<number> {
   return took;
 }
 
+/** The slowest of three Messages pages (threads, a thread, an older page) of 5,000 messages of about 1 KB. */
+async function messagesPage(): Promise<number> {
+  const { harness, message: line, sessionThread } = await import("../tests/helpers/messages.ts");
+  const text = "x".repeat(1000);
+  const h = harness(
+    Array.from({ length: 5000 }, (_, i) => line({ id: `p${i}`, session: i < 4880 ? "big" : `s${i}`, text })),
+  );
+  try {
+    let slowest = 0;
+    const timed = async (url: string) => {
+      const t0 = performance.now();
+      const answer = await h.read(url);
+      slowest = Math.max(slowest, performance.now() - t0);
+      assert.equal(answer.ok, true);
+      return answer;
+    };
+    assert.equal((await timed("/api/messages")).threads.length, 50);
+    const first = await timed(`/api/messages/${sessionThread("big")}`);
+    assert.equal(first.messages.length, 50);
+    await timed(`/api/messages/${sessionThread("big")}?before=${first.older}`);
+    return slowest;
+  } finally {
+    fs.rmSync(h.dir, { recursive: true, force: true });
+  }
+}
+
 const LIMITS = { ...PERF_LIMITS, ...ADDED_PERF_LIMITS };
 const MEASUREMENTS: [keyof typeof LIMITS, string, () => Promise<number>][] = [
   ["registryLoadMs", "load 100 projects (median of 3)", registryLoad],
@@ -281,6 +307,7 @@ const MEASUREMENTS: [keyof typeof LIMITS, string, () => Promise<number>][] = [
   ["listMs", "list 10,000 messages", list],
   ["pollAnswerMs", "a write answers a waiting poll", pollAnswer],
   ["listenBacklogMs", "listen with 1,000 waiting tasks among 5,000 messages", listenBacklog],
+  ["messagesPageMs", "a Messages page of 5,000 messages", messagesPage],
 ];
 
 async function main(): Promise<void> {
