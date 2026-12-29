@@ -63,9 +63,10 @@ A for the storage, B for the encryption, B for the sync.
    asked only while the app is visible.
    The screens and the service use the same `MessageSync` object in the same process, so there is never a second loop for
    a PC. When the app is opened or the network changes, the running loops start again from the top, which ends a poll on
-   a dead connection and resets the back-off. A loop whose key was not accepted yet since its start is not
-   interrupted, because the relay would count a wrong key twice (it locks after 5); only its back-off is reset. When the
-   app is left, the loops go on for the service, or end without it.
+   a dead connection and resets the back-off. A loop whose key was not accepted since it last started from the top keeps
+   its request in flight, because the relay would count a wrong key twice (it locks after 5); its back-off is reset and
+   a pause between two requests ends at once. A loop that ended after a rejected key stays ended, and a locked one
+   still waits for the end of the lock. When the app is left, the loops go on for the service, or end without it.
    The relay counts every wrong key, so the status check and the loop share the first request to a PC (#138): while the
    check or the loop's `/info` is running, the other one waits and takes over what it found out. A loop that takes over
    a successful check still asks `/info` once, to learn which PC it is; that costs no attempt, because the key was just

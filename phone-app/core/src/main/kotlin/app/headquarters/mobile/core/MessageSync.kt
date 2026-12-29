@@ -32,6 +32,8 @@ internal class PcMessages(
     val status: RelayStatus?,
     /** When the messages were last up to date; null: never. */
     val updatedAt: Long?,
+    /** Connected, a cursor is known and no first page of a full load is shown: nothing is missing. */
+    val complete: Boolean,
 ) {
     /** What is shown of it may be out of date. */
     val old: Boolean get() = status != null && status != RelayStatus.Connected
@@ -52,6 +54,10 @@ private const val POLL_SECONDS = 25
 private const val PAUSE_MILLIS = 250L
 private const val FIRST_BACK_OFF_MILLIS = 5_000L
 private const val LONGEST_BACK_OFF_MILLIS = 60_000L
+private const val LONGEST_BACKGROUND_BACK_OFF_MILLIS = 300_000L
+
+/** 5 s shifted by this is above the longest wait. */
+private const val LONGEST_SHIFT = 6
 
 /** The loop starts again from the top. */
 private class Restart : Exception()
@@ -61,7 +67,8 @@ private class Ended : Exception()
 
 /**
  * Keeps the messages of every stored PC up to date (ADR 0017): one loop per PC while the app is
- * visible. It only reads from the PCs; what a write changed is told to it.
+ * visible or the notification service runs. It only reads from the PCs; what a write changed is told
+ * to it.
  *
  * Confined to the one thread of [scope] (the main thread in the app), so it needs no locks of its
  * own; files, Keystore and list are touched in [work].
@@ -90,6 +97,9 @@ class MessageSync internal constructor(
         var name = ""
         var writeCode = CodeState.None
         var job: Job? = null
+
+        /** What the newest loop remembers. */
+        var run: Run? = null
 
         /** Ends a wait early. */
         val nudge = Channel<Unit>(Channel.CONFLATED)
@@ -142,12 +152,20 @@ class MessageSync internal constructor(
     ) {
         var failures = 0
         var resets = 0
+
+        /** The relay took the key since the loop last started from the top. */
+        var accepted = false
     }
 
     private val entries = HashMap<PcId, Entry>()
     private var order = emptyList<PcId>()
     private var listRead = false
     private var visible = false
+
+    /** The notification service runs. */
+    private var background = false
+    private val running: Boolean get() = visible || background
+
     private var cleaned = false
     private val reconciling = Mutex()
 
@@ -165,31 +183,73 @@ class MessageSync internal constructor(
 
     internal val state: StateFlow<SyncState> = known.asStateFlow()
 
-    /** The app became visible: the caches are shown at once, then each PC is updated. */
+    /**
+     * The app became visible: the caches are shown at once, then each PC is updated. Loops that run
+     * already for the service start again, as after a change of the network.
+     */
     fun show() {
         if (visible) return
         visible = true
-        reconcile(manual = false)
+        reconcile(manual = false, again = background)
     }
 
-    /** The app is no longer visible: every request is cancelled. */
+    /** The app is no longer visible: every request is cancelled, unless the service still wants them. */
     fun hide() {
         visible = false
+        quieten()
+    }
+
+    /** The notification service runs: the loops also run without a screen. */
+    fun startBackground() {
+        if (background) return
+        background = true
+        if (!visible) reconcile(manual = false)
+    }
+
+    /** The notification service ended. While the app is visible nothing changes. */
+    fun stopBackground() {
+        if (!background) return
+        background = false
+        if (!visible) quieten()
+    }
+
+    /** Ends a poll on a connection that may be dead, and every wait. */
+    fun networkChanged() {
+        if (running) entries.values.forEach(::startAgain)
+    }
+
+    private fun quieten() {
         entries.values.forEach {
-            it.job?.cancel()
+            if (!background) it.job?.cancel()
             it.presence = null
         }
         publish()
     }
 
+    /**
+     * Starts a running loop again from the top. One whose key was not accepted yet is not interrupted,
+     * because the relay would count a wrong key twice; only its waiting ends.
+     */
+    private fun startAgain(entry: Entry) {
+        val run = entry.run ?: return
+        if (entry.job?.isActive != true) return
+        if (run.accepted) {
+            entry.job?.cancel()
+            start(entry, manual = false)
+        } else {
+            run.failures = 0
+            entry.nudge.trySend(Unit)
+        }
+    }
+
     /** The stored list or a status may have changed: new PCs are read, waiting loops try again. */
     fun wake() {
-        if (visible) reconcile(manual = false)
+        if (running) reconcile(manual = false)
     }
 
     /** "Refresh": every PC is loaded again, completely. */
     fun refresh() {
-        if (visible) reconcile(manual = true)
+        if (running) reconcile(manual = true)
     }
 
     /**
@@ -198,8 +258,8 @@ class MessageSync internal constructor(
      * list starts at the same time joins that request. No other PC waits.
      */
     fun checkFirst(id: PcId) {
-        // Nothing is sent from here while the app is not visible.
-        if (!visible) return
+        // Nothing is sent from here while neither the app nor the service wants it.
+        if (!running) return
         entries[id]?.let {
             it.job?.cancel()
             it.presence = null
@@ -278,7 +338,7 @@ class MessageSync internal constructor(
      * As with every start, nothing is sent to a PC that rejected the key or is locked.
      */
     internal fun reload(id: PcId) {
-        if (!visible) return
+        if (!running) return
         val entry = entries[id] ?: return
         entry.job?.cancel()
         start(entry, manual = false)
@@ -287,10 +347,10 @@ class MessageSync internal constructor(
     private fun lockOf(id: PcId): Mutex = locks.getOrPut(id) { Mutex() }
 
     /** Brings the loops in line with the stored list. */
-    private fun reconcile(manual: Boolean) {
+    private fun reconcile(manual: Boolean, again: Boolean = false) {
         scope.launch {
             reconciling.withLock {
-                if (!visible) return@withLock
+                if (!running) return@withLock
                 val stored = withContext(work) { store.load().pcs }
                 val ids = stored.map { it.id }.toSet()
                 if (!cleaned) {
@@ -312,7 +372,12 @@ class MessageSync internal constructor(
                 // Everything that was kept is shown before the first request.
                 listRead = true
                 publish()
-                if (visible) stored.forEach { pc -> entries[pc.id]?.let { start(it, manual) } }
+                if (running) {
+                    stored.forEach { pc ->
+                        val entry = entries[pc.id] ?: return@forEach
+                        if (again && entry.job?.isActive == true) startAgain(entry) else start(entry, manual)
+                    }
+                }
             }
         }
     }
@@ -346,8 +411,10 @@ class MessageSync internal constructor(
         }
         entry.job?.cancel()
         if (manual) entry.full = true
+        val run = Run(manual)
+        entry.run = run
         entry.job = scope.launch {
-            lockOf(entry.id).withLock { run(entry, Run(manual)) }
+            lockOf(entry.id).withLock { run(entry, run) }
         }
     }
 
@@ -377,6 +444,7 @@ class MessageSync internal constructor(
     /** Asks who the PC is, loads what is missing, then waits for changes. Ends only by throwing. */
     private suspend fun follow(entry: Entry, run: Run): Nothing {
         entry.nudge.tryReceive()
+        run.accepted = false
         identify(entry, run)
         // The first look is answered at once, so that "up to date" is known.
         var wait = 0
@@ -390,7 +458,8 @@ class MessageSync internal constructor(
                 continue
             }
             if (entry.changed) save(entry)
-            presence(entry, run)
+            // Who listens is shown on the screens only.
+            if (visible) presence(entry, run)
             wait = POLL_SECONDS
             delay(PAUSE_MILLIS)
         }
@@ -596,6 +665,8 @@ class MessageSync internal constructor(
             ReadAnswer.Missing -> null
             else -> backOff(entry, run, RelayStatus.NotARelay)
         }
+        // The app may have been left while the answer was on its way.
+        if (!visible) return
         if (presence != entry.presence) {
             entry.presence = presence
             publish()
@@ -631,6 +702,7 @@ class MessageSync internal constructor(
         if (!stored(entry).sameAccess(pc)) throw Restart()
         // A 404 can come from an old relay before it looks at the key: it says nothing about it.
         if (answer != ReadAnswer.Missing) run.manual = false
+        if (answer != ReadAnswer.Missing && answer !is ReadAnswer.Failed) run.accepted = true
         if (answer is ReadAnswer.Failed) {
             val status = answer.status
             if (status == RelayStatus.KeyRejected) {
@@ -681,8 +753,10 @@ class MessageSync internal constructor(
         throw Restart()
     }
 
+    /** Decided when the wait begins: with a screen the owner is waiting, without one the battery counts. */
     private fun backOffMillis(failures: Int): Long =
-        (FIRST_BACK_OFF_MILLIS shl minOf(failures - 1, 4)).coerceAtMost(LONGEST_BACK_OFF_MILLIS)
+        (FIRST_BACK_OFF_MILLIS shl (failures - 1).coerceIn(0, LONGEST_SHIFT))
+            .coerceAtMost(if (visible) LONGEST_BACK_OFF_MILLIS else LONGEST_BACKGROUND_BACK_OFF_MILLIS)
 
     /** Waits; [wake] ends it early. */
     private suspend fun pause(entry: Entry, millis: Long) {
@@ -709,7 +783,8 @@ class MessageSync internal constructor(
         val pcs = order.mapNotNull { id ->
             entries[id]?.takeUnless { id in hidden }?.let {
                 val messages = it.firstPage ?: it.messages
-                PcMessages(it.id, it.name, messages, it.presence, it.writeCode, it.status, it.updatedAt)
+                val complete = it.status == RelayStatus.Connected && it.cursor != null && it.firstPage == null
+                PcMessages(it.id, it.name, messages, it.presence, it.writeCode, it.status, it.updatedAt, complete)
             }
         }
         known.value = SyncState(listRead, pcs)

@@ -81,7 +81,8 @@ B in all three. B for the wake lock is to be measured on the phone (hand check o
 ### Rules for notifications
 
 11. All rules are in `:core` and are computed from the state of the sync. A PC counts only while it is connected and
-    completely loaded. In every other state nothing is posted, removed or forgotten for it.
+    completely loaded. In every other state nothing is posted, removed or forgotten for it. Outside that state only
+    "key rejected" is notified, and a PC that was removed or is listed as "Same PC as" loses its notifications.
 12. A notification is posted first and then stored. If the app ends in between, the same tag is posted again and
     replaces the first one without a sound.
 13. Tags are built from internal ids only, because Android writes tags to its own log.
