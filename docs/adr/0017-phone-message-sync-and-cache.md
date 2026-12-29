@@ -1,7 +1,7 @@
 # ADR 0017: Message sync and encrypted cache on the phone
 
-- Status: Proposed in the pull request of #115; accepted with it. Amended in #138 (rules 8, 9, 15 and 17), #139
-  (rules 15 and 18) and #116 (rules 8, 13 and 15)
+- Status: Proposed in the pull request of #115; accepted with it. Amended in #138 (rules 8, 9, 15, 16 and 17), #139
+  (rules 15 and 18), #116 (rules 8, 13 and 15) and #152 (rule 17)
 - Date: 2026-12-22
 - Issues: #115 (thread list and thread view), epic #109; used by #116 (notifications, ADR 0020) and #138 (writing)
 - Elaborates: ADR 0014 (the relay and its cursor), ADR 0016 (`:core` and `:app`, Keystore, one use of OkHttp)
@@ -100,7 +100,8 @@ A for the storage, B for the encryption, B for the sync.
 16. Message texts, choices, answers and previews are of the type `PrivateText`, whose `toString` is `***`. So no state
     object, test failure or exception text can show them by accident. Typed text and the texts in `WriteRequest` are
     `PrivateText` as well (#138).
-17. A thread stays open without messages while it holds typed text or the result of a write (#138).
+17. A thread stays open without messages while it holds typed text or the result of a write (#138). While it holds
+    typed text (not only spaces), "Messages" lists it first with "Not sent: <start of the text>" (#152).
 
 ### Sessions (#139)
 

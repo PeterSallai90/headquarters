@@ -123,6 +123,9 @@ class WriteModel(
     /** The "New message" screen. */
     private class Form {
         var pc: PcId? = null
+
+        /** The PC the form is filled in for, chosen or preselected; the form goes with it. */
+        var filledFor: PcId? = null
         var account: String? = null
         var session: String? = null
 
@@ -133,8 +136,17 @@ class WriteModel(
         var said: Said? = null
     }
 
-    /** The write under way; [thread] is null for the form. PC, target and text are fixed at the tap. */
-    private class Write(val pc: PcId, val request: WriteRequest, val thread: ThreadKey?, val clearsText: Boolean) {
+    /**
+     * The write under way; [thread] is null for the form, and [form] is the one it was sent from. PC,
+     * target and text are fixed at the tap.
+     */
+    private class Write(
+        val pc: PcId,
+        val request: WriteRequest,
+        val thread: ThreadKey?,
+        val clearsText: Boolean,
+        val form: Form? = null,
+    ) {
         var sending = false
         var job: Job? = null
     }
@@ -276,6 +288,7 @@ class WriteModel(
         if (current != null) return
         form.said = null
         form.pc = pc
+        form.filledFor = pc
         form.account = account
         form.session = session
         form.follows = false
@@ -327,6 +340,8 @@ class WriteModel(
             form.follows = false
         }
         form.text = text
+        // With several PCs and none chosen, the text belongs to none of them.
+        form.filledFor = formPc()?.id
     }
 
     private fun sendInThread(key: ThreadKey) {
@@ -342,7 +357,7 @@ class WriteModel(
         val plan = formPlan()
         val pc = plan.pc
         if (plan.blocked == null && pc != null) {
-            start(Write(pc.id, plan.request, thread = null, clearsText = true))
+            start(Write(pc.id, plan.request, thread = null, clearsText = true, form = form))
         } else {
             update()
         }
@@ -388,7 +403,7 @@ class WriteModel(
      * From a yes on, the app does not cancel it any more.
      */
     private fun lastLook(write: Write): Boolean {
-        if (current !== write || !sync.isVisible || !stillThere(write)) return false
+        if (current !== write || !sync.isVisible || !sync.has(write.pc) || !stillThere(write)) return false
         write.sending = true
         update()
         return true
@@ -416,7 +431,7 @@ class WriteModel(
 
     private fun say(write: Write, said: Said) {
         val thread = write.thread
-        if (thread == null) form.said = said else draft(thread).said = said
+        if (thread == null) write.form?.said = said else draft(thread).said = said
     }
 
     /**
@@ -511,10 +526,12 @@ class WriteModel(
             sync.added(write.pc, message)
             return
         }
-        form = Form()
+        // The form is another one already when its PC went while the message was on its way.
+        val same = form === write.form
+        if (same) form = Form()
         sync.added(write.pc, message)
         // The thread of the new message opens, unless the owner has gone elsewhere meanwhile.
-        if (messages.screen != Screen.NewMessage || pc == null) return
+        if (!same || messages.screen != Screen.NewMessage || pc == null) return
         val key = keyOf(write.pc, message)
         val draft = draft(key)
         draft.said = said
@@ -691,10 +708,8 @@ class WriteModel(
             drafts.remove(it)
             messages.release(it)
         }
-        if (form.pc?.let(sync::has) == false) {
-            form.pc = null
-            sessionAnew()
-        }
+        if (form.filledFor?.let(sync::has) == false) form = Form()
+        if (messages.screen == Screen.NewMessage) formPc()?.let { form.filledFor = it.id }
         val open = openKey()
         deleting?.let { if (it.thread != open || sync.find(it.thread.pc, it.id) == null) deleting = null }
         open?.let(::viewOf)?.let { view ->
@@ -710,7 +725,8 @@ class WriteModel(
                 draft.target = Target.Automatic
             }
             if (draft.text.isNotEmpty() || draft.said != null || writing) {
-                messages.hold(key, draft.title, draft.pcName)
+                val unsent = preview(draft.text).takeIf { it.isNotEmpty() }?.let(::PrivateText)
+                messages.hold(key, draft.title, draft.pcName, unsent)
             } else {
                 messages.release(key)
             }

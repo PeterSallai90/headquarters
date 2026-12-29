@@ -94,6 +94,10 @@ internal fun titleOf(key: ThreadKey, newest: Message): String =
 internal fun pcNameOf(key: ThreadKey, pc: PcMessages): String =
     if (key.account == null) pc.name else "${pc.name} · account ${key.account}"
 
+/** A session with the thread's name is listening. */
+internal fun listensTo(pc: PcMessages, key: ThreadKey): Boolean =
+    key.session.isNotEmpty() && pc.presence?.sessions?.any { it.key == key.session } == true
+
 /** The rows of all PCs, the newest message first. */
 internal fun rowsOf(pcs: List<PcMessages>, zone: ZoneId): List<ThreadRow> = pcs
     .flatMap { pc ->
@@ -107,7 +111,7 @@ internal fun rowsOf(pcs: List<PcMessages>, zone: ZoneId): List<ThreadRow> = pcs
                 preview = PrivateText(preview(newest.text.value)),
                 time = timeText(millis, zone),
                 question = messages.any { it.isOpenQuestion },
-                listening = key.session.isNotEmpty() && pc.presence?.sessions?.any { it.key == key.session } == true,
+                listening = listensTo(pc, key),
                 old = pc.old,
             )
             row to (millis ?: Long.MIN_VALUE)

@@ -22,8 +22,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.headquarters.mobile.core.Compose
@@ -37,6 +39,9 @@ import app.headquarters.mobile.core.WriteState
 
 /** Less than this is left, as with the keyboard open on a phone held sideways. */
 private val LITTLE_ROOM = 360.dp
+
+/** An offset beyond the end of any item: the list then stops at its own end. */
+private const val PAST_END = 1 shl 24
 
 /**
  * One thread: the oldest message at the top, the newest at the bottom, and below them the field for an
@@ -70,7 +75,8 @@ fun ThreadScreen(view: ThreadView, place: ThreadPlace, write: WriteState, messag
                     }
                 }
             }
-            LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = place.list) {
+            val list = Modifier.weight(1f).fillMaxWidth().keepEnd(place, view.items.lastIndex)
+            LazyColumn(list, state = place.list) {
                 items(view.items.size, key = { keys[it] }) { at ->
                     val item = view.items[at]
                     Line(
@@ -101,6 +107,25 @@ fun ThreadScreen(view: ThreadView, place: ThreadPlace, write: WriteState, messag
             place.newest = newest
         }
     }
+}
+
+/**
+ * When the list gets shorter or changes its width while it shows its end, the end stays in view: the
+ * keyboard opens, the field grows, a line appears under it or the phone is turned. Done while
+ * measuring, so that no frame shows the end cut off.
+ */
+private fun Modifier.keepEnd(place: ThreadPlace, last: Int): Modifier = layout { measurable, constraints ->
+    val width = constraints.maxWidth
+    val height = constraints.maxHeight
+    val changed = place.width != 0 && (height < place.height || width != place.width)
+    // Read without observing: scrolling alone must not measure the list again.
+    Snapshot.withoutReadObservation {
+        if (changed && last >= 0 && !place.list.canScrollForward) place.list.requestScrollToItem(last, PAST_END)
+    }
+    place.width = width
+    place.height = height
+    val placeable = measurable.measure(constraints)
+    layout(placeable.width, placeable.height) { placeable.place(0, 0) }
 }
 
 /** Where the text goes, the field with "Send", and what is to be said about it. */

@@ -37,6 +37,7 @@ const val CHECKING = ": checking..."
 /** As long as the id of a message can be; our ids of PCs are shorter. */
 private const val LONGEST_ID = 64
 
+private const val NOT_SENT = "Not sent: "
 private const val NO_PCS = "No PCs yet"
 private const val NO_MESSAGES = "No messages. Start /listen in a Claude session on a PC, or tap New message."
 
@@ -50,8 +51,12 @@ class MessagesModel(
     /** What the owner chose: the screen, and the messages after "Show all". */
     private class Chosen(val screen: Screen, val expanded: Set<String> = emptySet())
 
-    /** A thread that stays open without messages, as it was last shown. */
-    private data class Held(val title: String, val pcName: String)
+    /**
+     * A thread that stays open without messages, as it was last shown.
+     *
+     * @param unsent the start of its typed text; null when there is none
+     */
+    private data class Held(val title: String, val pcName: String, val unsent: PrivateText?)
 
     private val chosen = MutableStateFlow(Chosen(Screen.Messages))
     private val held = MutableStateFlow<Map<ThreadKey, Held>>(emptyMap())
@@ -135,8 +140,8 @@ class MessagesModel(
     internal val screen: Screen get() = chosen.value.screen
 
     /** The thread holds typed text, a result or a write: it stays open when its last message goes. */
-    internal fun hold(key: ThreadKey, title: String, pcName: String) {
-        held.update { it + (key to Held(title, pcName)) }
+    internal fun hold(key: ThreadKey, title: String, pcName: String, unsent: PrivateText?) {
+        held.update { it + (key to Held(title, pcName, unsent)) }
     }
 
     internal fun release(key: ThreadKey) {
@@ -153,7 +158,8 @@ class MessagesModel(
 
     private fun build(known: SyncState, choice: Chosen, kept: Map<ThreadKey, Held>): MessagesState {
         val noPcs = known.read && known.pcs.isEmpty()
-        val rows = rowsOf(known.pcs, zone)
+        val written = rowsOf(known.pcs, zone)
+        val rows = unsentRows(known.pcs, kept, written) + written
         val emptyText = when {
             noPcs -> NO_PCS
             known.read && rows.isEmpty() && known.pcs.none { it.starting } -> NO_MESSAGES
@@ -163,6 +169,25 @@ class MessagesModel(
             threadViewOf(known.pcs, it.key, choice.expanded, zone) ?: emptyThread(known, it.key, kept[it.key])
         }
         return MessagesState(choice.screen, known.pcs.mapNotNull(::noticeOf), rows, emptyText, noPcs, thread)
+    }
+
+    /** The held threads that have typed text and no message any more, by title. */
+    private fun unsentRows(pcs: List<PcMessages>, kept: Map<ThreadKey, Held>, written: List<ThreadRow>): List<ThreadRow> {
+        val listed = written.mapTo(HashSet()) { it.key }
+        return kept.mapNotNull { (key, was) ->
+            val text = was.unsent?.takeUnless { key in listed } ?: return@mapNotNull null
+            val pc = pcs.find { it.id == key.pc } ?: return@mapNotNull null
+            ThreadRow(
+                key = key,
+                title = was.title,
+                pcName = was.pcName,
+                preview = PrivateText(NOT_SENT + text.value),
+                time = "",
+                question = false,
+                listening = listensTo(pc, key),
+                old = pc.old,
+            )
+        }.sortedWith(compareBy<ThreadRow, String>(String.CASE_INSENSITIVE_ORDER) { it.title }.thenBy { it.pcName })
     }
 
     /** A held thread without messages, while its PC is listed. */
