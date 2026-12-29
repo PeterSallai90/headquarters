@@ -10,6 +10,7 @@ export interface Listener {
   session: string;
   account: "" | "C" | "P" | "L";
   pid: number;
+  startId?: string; // of a listener that the channel starter's session started (#154)
 }
 
 const MAX_FILE_BYTES = 4096;
@@ -57,10 +58,12 @@ function readPresence(file: string): Content | "busy" | null {
       if (!st.isFile() || st.size > MAX_FILE_BYTES) return null;
       const data = JSON.parse(fs.readFileSync(file, "utf8")) as Record<string, unknown> | null;
       if (typeof data !== "object" || data === null) return null;
-      const { v, session, account, pid, beat } = data;
+      const { v, session, account, pid, beat, startId } = data;
       if (v !== 1 || typeof session !== "string" || !positive(pid) || !positive(beat)) return null;
       if (account !== "" && account !== "C" && account !== "P" && account !== "L") return null;
-      return { who: { session, account, pid }, beat, mtimeMs: st.mtimeMs };
+      const who: Listener = { session, account, pid };
+      if (typeof startId === "string") who.startId = startId;
+      return { who, beat, mtimeMs: st.mtimeMs };
     } catch (e) {
       if (!BUSY.includes(errorCode(e))) return null;
       if (attempt >= READ_TRIES) return "busy"; // no pause: the relay must not block
@@ -140,7 +143,7 @@ function whileBusy(fn: () => void): void {
 // The presence file of this process. onFail gets an error code only (a message would hold the path).
 export function createWriter(
   dir: string,
-  who: { session: string; account: string },
+  who: { session: string; account: string; startId?: string },
   heartbeat: number,
   onFail: (code: string) => void,
 ): { beat(): void; tick(): void; remove(): void } {
@@ -164,8 +167,9 @@ export function createWriter(
     lastWall = Date.now();
     try {
       fs.mkdirSync(dir, { recursive: true });
-      const { session, account } = who;
-      const content = { v: 1, session, account, pid: process.pid, beat: count, at: new Date().toISOString() };
+      const { session, account, startId } = who;
+      const at = new Date().toISOString();
+      const content = { v: 1, session, account, pid: process.pid, beat: count, at, startId }; // no id: left out
       fs.writeFileSync(tmp, JSON.stringify(content), "utf8");
       whileBusy(() => fs.renameSync(tmp, file)); // a reader never sees half a file
     } catch (e) {
