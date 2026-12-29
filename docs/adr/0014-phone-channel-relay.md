@@ -137,7 +137,8 @@ C.
 12. Each listener has its own file `presence/<random UUID>.json` next to the store:
     `{"v":1,"session","account","pid","beat","at"}`. It is replaced by temporary file and rename, first
     before the first look for a task, then every 30 s. `at` is for people; no code reads it. Heartbeats
-    never touch the store or its lock.
+    never touch the store or its lock. A listener that the channel starter's start message named has `startId` too
+    (ADR 0018 rule 20).
 13. A listener is live when its process exists **and** its beat is recent (less than 90 s):
     - Beat changed since the previous look, and that look was less than 90 s ago: recent as of now.
     - Beat unchanged: recent while less than 90 s passed on the reader's monotonic clock since it was

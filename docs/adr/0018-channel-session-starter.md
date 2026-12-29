@@ -1,6 +1,6 @@
 # ADR 0018: Channel session starter
 
-- Status: Proposed in the pull request of #119; accepted with it. Amended in #139 (last section).
+- Status: Proposed in the pull request of #119; accepted with it. Amended in #139 and #154 (last two sections).
 - Date: 2026-12-23
 - Issues: #119, epic #109; used by the phone screen #139
 - Elaborates: D22 and D24, ADR 0014 (relay, presence rules 12 to 18, shutdown rules 30 to 35), ADR 0015
@@ -68,7 +68,7 @@ B in all four.
    gone, or has another start time, is removed at the next look.
 8. **First heartbeat.** After its first beat, `listen` with a session and an account looks for a record with
    the same session name (compared like everywhere) and account, and creates `starter/<id>.heard`. A failure
-   is ignored: listening matters more.
+   is ignored: listening matters more. A listener with a start id marks only the record with that id (rule 20).
 9. **States.** In this order: live presence with that session name and account: `listening`; heard before:
    `busy`; not older than 180 seconds: `starting`; else `started, not listening`. An account is taken by any
    live presence with that account or by any record that is still valid.
@@ -97,8 +97,9 @@ B in all four.
 - One relay per channel folder is assumed (ADR 0015). Two relays on one folder could start two sessions.
 - A session started by hand is known only while it listens. If one listens under the same session name without
   an account, the started session's listener is refused and the state becomes `started, not listening`.
-- `taskkill /T` misses children whose parent already ended. A listener left that way keeps the account taken
-  until its own timeout (one hour in the start message's command).
+- `taskkill /T` misses children whose parent already ended. A listener left that way ends itself after a stop
+  (amendment #154). Without a stop it keeps the account taken until its own timeout (one hour in the start
+  message's command).
 - `listen` from a checkout older than #119 leaves no mark; the start message always names this checkout.
 - The drift check compares `tools/channel/starter*.ts`, `tools/channel/start-message.ts`,
   `tools/channel/processes.ts` and the starter routes of `tools/channel/relay-server.ts` with this ADR.
@@ -128,11 +129,13 @@ nothing can be started that `/start` would refuse.
     value taken from the request. Project, account and model come from the record (rule 7) and are looked up in the
     settings again.
 15. **Checks first.** Before anything is ended, the relay makes the checks of `/start`, with two differences: a
-    model must still be in the offered list, and only the session to be replaced (its record, and listeners with its
-    session name) does not count as taking the account. A refusal leaves the session running.
+    model must still be in the offered list, and only the session to be replaced (its record and its own listener,
+    rule 20) does not count as taking the account. A listener started by hand counts, also under the same session
+    name. A refusal leaves the session running.
 16. **Then stop, then start.** The start follows only after a stop with the result "ended" (rule 11), and makes all
-    checks of `/start` again. In between the relay waits at most 5 seconds until no listener has the account,
-    because a child of the ended window can live a moment longer. Nothing is repeated and nothing is undone.
+    checks of `/start` again. The stop has already waited for the session's own listener (rule 23). For any other
+    listener of the account the relay waits at most 5 seconds more, because the child of a window from before #154
+    can live a moment longer. Nothing is repeated and nothing is undone.
 17. **Answers.** 201 `{"id","state":"starting","stopped":true}`. A refusal or failure whose outcome is certain has
     `"stopped": true` or `false` beside `error`: whether the old session was ended. An answer without `stopped`
     says nothing about it.
@@ -147,6 +150,66 @@ nothing can be started that `/start` would refuse.
 - If the project was renamed in the settings, the new session gets the new name, and so another thread.
 - Another phone can take the account between stop and start. The answer is then `already starting` with
   `"stopped": true`, and there is still one session.
-- A listener that outlives its session (see "Consequences" above, #154) makes the start fail with `already
-  listening` after the stop.
+- A listener that outlives its session ends itself during the stop (amendment #154), so the start follows. Only one
+  that does not end makes the start fail with `already listening` and `"stopped": true`.
 - If the relay ends between stop and start, the old session is gone and no new one is started.
+
+## Amendment (#154): a listener that outlives its session
+
+### Context
+
+When the shell that started a listener has ended, `taskkill /T` does not reach the listener. After a stop it kept
+the account taken for up to an hour, could take a message for a session that no longer existed, and made Start fresh
+fail after the old session was gone. The starter may end only processes it recorded (rule 11), and a presence file
+names a process id without a start time (ADR 0014), so the relay must not end such a listener.
+
+### Options
+
+| Option | For | Against |
+|---|---|---|
+| A. The relay ends the process named in the presence file | Quick, also for a hanging listener | Ends a process it did not record: against rule 11, a change of the security model. |
+| B. The listener watches the process of its session | No file from the relay | Every listener needs `node:ffi`; it would also end without a stop, which is another feature; a wrong reading ends a good listener. |
+| C. The session is known by its name and account; the relay leaves a mark for them | No change of the command | Also ends a listener started by hand, and the one of the next session. |
+| D. The start's id in an environment variable; the relay leaves a mark for that id | No change of the command | A terminal program that already runs may not pass the environment on; everything started in that window gets the id. |
+| E. The start's id in the `listen` command of the start message; the relay leaves a mark for that id | Exactly the command of the start message; an id is never used twice; nothing new is ended by the relay | The session has to repeat the option at every restart of its listener. |
+
+### Decision
+
+E. The security model stays as it is: a listener ends itself, and the relay ends no process more than before.
+
+20. **Start id.** The `listen` command of the start message has `--start-id <record id>`. `listen` writes it into its
+    presence file as `startId`. The record has `"tied": true`: its start message had the option. A listener belongs
+    to a record when its start id is the record's id. A listener without a start id belongs only to a record without
+    `tied` (from before #154), by session name and account, as before. The id is not a secret and gives no right.
+21. **Marks.** Two empty files in `starter/`, only for ids in UUID form (they are part of a file name):
+    - `<id>.stopped`: this session has ended and a stop was asked for. Its listener ends itself.
+    - `<id>.gone`: a look removed the record because its process had ended. It lets a later stop write the first
+      mark. By itself it ends nothing.
+    A start removes marks that are 7 days old. A new session has a new id, so an old mark never touches it.
+22. **When a mark is written.** `<id>.stopped` only after the recorded process is known to have ended: the stop saw it
+    end; or the stop finds that the recorded process id is gone or has another start time; or `<id>.gone` exists. Not
+    after a failed stop, not while the launcher runs, not when processes cannot be read, and not for an id that is
+    unknown or whose record is damaged, because then the session may still run. Start fresh with an ended session
+    (404) does the same.
+23. **Stop waits.** After the mark, a stop waits until no live listener has that start id, within the same 5
+    seconds in which it waits for the process. Then it answers as before (200 or 404). If one is still live,
+    `starter.log` gets a line with `listener left`.
+24. **The listener.** With a start id it looks for the mark when it starts, at every look for a task, and again under
+    the store's lock after it has read the store and before it takes a task. So it never takes a message that was
+    sent after the stop answered. It ends with exit 1 and a text that says not to restart it. Only a mark that is
+    there ends it: when the file system gives an error, it keeps listening.
+25. **Who counts.** A listener with a `stopped` mark is not shown as listening and does not refuse a listener with
+    the same session name. For a new start it still counts as long as it lives, because two listeners for one account
+    are worse than a refusal. `/start` waits at most 5 seconds for such a listener to go before it checks.
+
+### Consequences
+
+- A message that a listener took before the stop stays taken and is not delivered again.
+- Not covered: a listener left behind without any stop (the window was closed at the PC, or the session crashed) ends
+  at its own timeout. So does the listener of a session from before #154, and one that the session restarted without
+  `--start-id`. The last one counts as started by hand: Start fresh refuses while it listens, stop works.
+- A listener that hangs is not ended. It is logged, and it stops counting 90 seconds after its last heartbeat
+  (ADR 0014 rule 13).
+- When a mark cannot be written, the listener stays until its own timeout, and `starter.log` says `listener left`.
+- Any program of the same user can write a mark and so end a listener. It could also end the process.
+- The drift check compares also the start id in `tools/channel/relay.ts` and `tools/channel/presence.ts`.
