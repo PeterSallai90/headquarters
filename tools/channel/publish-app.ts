@@ -12,6 +12,7 @@ import {
   isWholeNumber,
   MAX_APK_BYTES,
   MAX_VERSION_CODE,
+  openPublished,
   refuseAppFolderInsideRepo,
   VERSION_NAME_RE,
 } from "./app-release.ts";
@@ -37,10 +38,12 @@ const RENAME_PAUSE_MS = 100;
 const NO_BUILD = "no built app found. Build it first: in phone-app, run gradlew.bat assembleDebug";
 const BAD_INFO = "the build information is not valid. Build the app again";
 const BAD_APK = "the built file is not a usable APK";
-const NOT_WRITTEN = "the app could not be published. The version published before is unchanged";
+export const NOT_WRITTEN = "the app could not be published. The version published before is unchanged";
 
 /** A fixed text without a path. */
-class Refused extends Error {}
+export class Refused extends Error {}
+/** With onlyHigher: the published version is the same or higher. */
+export class NotHigher extends Refused {}
 
 interface Version {
   versionCode: number;
@@ -175,8 +178,20 @@ async function write(apk: fs.promises.FileHandle, version: Version, folder: stri
   }
 }
 
-/** Publishes what is in [build] to [folder] and returns the line to print. */
-export async function publish(build: string, folder: string): Promise<string> {
+/** Refuses a version that is not higher than the published one; nothing usable published refuses nothing. */
+async function refuseNotHigher(version: Version, folder: string): Promise<void> {
+  const published = await openPublished(folder);
+  if (typeof published === "string") return;
+  await published.apk.close().catch(() => {});
+  if (version.versionCode <= published.app.versionCode)
+    throw new NotHigher("the published version is the same or higher");
+}
+
+/**
+ * Publishes what is in [build] to [folder] and returns the line to print. With onlyHigher (the automatic
+ * publish, #215) only a version higher than the published one is written.
+ */
+export async function publish(build: string, folder: string, options: { onlyHigher?: boolean } = {}): Promise<string> {
   const apkFile = path.join(build, APK_NAME);
   if (!fs.existsSync(apkFile)) throw new Refused(NO_BUILD);
   const version = await readInfo(path.join(build, INFO_NAME));
@@ -187,6 +202,7 @@ export async function publish(build: string, folder: string): Promise<string> {
     } catch {
       throw new Refused("the app folder must be outside the repository");
     }
+    if (options.onlyHigher) await refuseNotHigher(version, folder);
     let size: number;
     try {
       size = await write(apk, version, folder);

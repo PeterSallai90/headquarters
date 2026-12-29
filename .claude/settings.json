@@ -43,6 +43,20 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/tools/phone-app/auto-publish.ts",
+              "session-start"
+            ],
+            "timeout": 5
+          }
+        ]
       }
     ],
     "SessionEnd": [

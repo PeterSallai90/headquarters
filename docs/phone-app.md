@@ -132,6 +132,37 @@ builds the app; a PC that never publishes simply has nothing to offer.
 5. Confirm in Android's install window. Your PCs, keys and Exam practice results stay. Open the app
    again.
 
+## Publish by itself
+
+A PC can publish a merged change of the app by itself, so you never build or publish by hand. Use it
+only on the PC that holds your own signing key: a PC with another key would publish a version your phone
+refuses. You need what "What you need" lists, and the relay set up as above.
+
+**Switch it on or off** (in the repository folder; a session can do it for you):
+
+- On: `node tools/phone-app/auto-publish.ts on`. It refuses when there is no signing key.
+- Off: `node tools/phone-app/auto-publish.ts off`.
+
+The switch is the file `config/local/app-publish.json`, which stays on your PC.
+
+**When it publishes**
+
+- There is no background task. A Headquarters session publishes what waits at every session start (new,
+  resumed or "Start fresh") and after it sees the team's merge of a change in `phone-app/`. So starting a
+  session from the phone for Headquarters publishes what is waiting.
+- A merge that no session notices waits for the next session.
+- It builds exactly what is merged on GitHub, in a folder of its own. Your files are not touched.
+- The build takes some minutes. Closing the session or the PC stops it, and a later session builds again.
+  It does not start late in the evening before a work day.
+
+**What you see:** a message in "Messages" with the version number, or with the reason when it failed and
+what to do. The version published before stays offered.
+
+**The last result:** `node tools/phone-app/auto-publish.ts status`. The full output of the last build is in
+`<home>\.headquarters\app-build\last-build.log`.
+
+The two commands by hand (build, then `node tools/channel/publish-app.ts`) still work as before.
+
 ## Add a PC
 
 **On the PC** (once per PC)
